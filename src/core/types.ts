@@ -58,6 +58,8 @@ export interface Choice {
   kind: SceneKind;
   /** kind 가 "event" 면 벌어질 이벤트 id (data/events/) */
   eventId?: string;
+  /** kind 가 "dungeon" 이고 이 값이 있으면 그 고정 장소에 들어간다 (data/places.ts). 고정 장소 단서는 속이지 않는다 */
+  placeId?: string;
 }
 
 export interface Enemy {
@@ -93,6 +95,10 @@ export interface Dungeon {
   cleared: number;
   /** 지금 고를 갈림길. 방 안에서 일이 벌어지는 중이면 빈 배열 */
   choices: RoomChoice[];
+  /** 고정 장소(data/places.ts)면 그 id. 방과 우두머리가 정해져 있다 */
+  place?: string;
+  /** 고정 장소의 우두머리를 쓰러뜨린 뒤 끝 장면 중이다. 끝 장면이 끝나면 밖으로 나온다 */
+  ending?: true;
 }
 
 /** 공격 / 강타(기력) / 방어 / 룬(마력) / 아이템 / 도망(기력). 전투 시작 전에는 몰래 지나가기 / 기습 / 맞서기 (F4) */
@@ -178,6 +184,8 @@ export interface GameState {
   questSeq: number;
   /** 일지의 지난 일 (새것이 앞, 개수 제한 있음) */
   journal: string[];
+  /** 표식 (03 G1): 세계가 기억하는 내가 한 일. core/flags.ts */
+  flags: string[];
   /** 지금까지 끝낸 의뢰 수와 쓰러뜨린 우두머리 수 (일지 밖 집계, 시뮬레이션도 본다) */
   tally: { questsDone: number; chiefs: number };
   /** 지금 고를 수 있는 길 위 선택지 2~3개. 마을이거나 다른 화면 중이면 빈 배열 */

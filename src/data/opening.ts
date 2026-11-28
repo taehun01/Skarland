@@ -16,6 +16,8 @@ export interface OpeningOption {
   say?: readonly string[];
   /** 고르면 치유 룬을 써 본다 (마력이 모자라면 그냥 넘어간다) */
   castHeal?: true;
+  /** 고르면 남는 표식 (03 G1). 서리항 사슬에서 이르사가 기억한다 */
+  mark?: readonly string[];
 }
 
 export interface OpeningScene {
@@ -73,11 +75,13 @@ export const OPENING_SCENES: readonly OpeningScene[] = [
       {
         label: "이르사를 끌고 갈라진 틈으로 나간다",
         next: "ice",
+        mark: ["opening:dragged"],
         say: ["이르사의 팔을 붙잡고 틈으로 밀어 올렸다. 그가 뒤돌아 당신의 손목을 붙든다. 입술이 달싹이는데, 말이 되어 나오지 않는다."],
       },
       {
         label: "사슬을 끌어당겨 먼저 빠져나간다",
         next: "ice",
+        mark: ["opening:went_first"],
         say: ["먼저 틈으로 몸을 밀어 넣었다. 사슬이 팽팽해지고, 뒤에서 이르사가 끌려 나온다. 비명 한 번 지르지 않는다."],
       },
     ],
@@ -115,8 +119,8 @@ export const OPENING_SCENES: readonly OpeningScene[] = [
     ],
     tip: "룬은 마력을 써서 쓴다. 치유 룬은 싸움 밖에서도 쓸 수 있다. 마력은 쉬거나 걸으면 다시 찬다.",
     options: [
-      { label: "치유 룬에 힘을 준다", next: "door", castHeal: true },
-      { label: "참고 간다", next: "door", say: ["피가 배어 나온다. 이르사가 입술을 깨문다."] },
+      { label: "치유 룬에 힘을 준다", next: "door", castHeal: true, mark: ["opening:healed"] },
+      { label: "참고 간다", next: "door", mark: ["opening:endured"], say: ["피가 배어 나온다. 이르사가 입술을 깨문다."] },
     ],
   },
   {

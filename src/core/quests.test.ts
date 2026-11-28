@@ -151,9 +151,9 @@ describe("해내고 마치기", () => {
     const g = withBoard([{ kind: "clear", region: "bones" }]);
     g.takeQuest(0);
     const q = g.state.quests[0];
-    onChief(g.state, "pines", "갱도의 늙은 곰");
+    onChief(g.state, "pines", REGIONS.pines.dungeon.chief);
     expect(q.progress).toBe(0);
-    onChief(g.state, "bones", "고분의 옛 전사");
+    onChief(g.state, "bones", REGIONS.bones.dungeon.chief);
     expect(q.progress).toBe(1);
     expect(questProgress(q)).toContain("서리항");
   });
@@ -195,7 +195,7 @@ describe("고유 의뢰", () => {
     const i = g.state.board.findIndex((q) => q.unique === "bran");
     g.takeQuest(i);
     expect(g.state.story[0]).toContain("브란");
-    onChief(g.state, "harbor", "외팔이 하랄");
+    onChief(g.state, "harbor", REGIONS.harbor.dungeon.chief);
     turnIn(g.state, "harbor");
     expect(g.state.uniqueDone).toEqual(["bran"]);
     expect(g.state.player.bag).toContain("iron_sword");

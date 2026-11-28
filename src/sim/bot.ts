@@ -2,7 +2,7 @@
 // "무난하게 하는 플레이어"를 흉내 낸다: 다치면 쉬고, 의뢰를 맡아 그쪽으로 가고, 잡동사니는 팔고, 더 좋은 장비는 낀다.
 // 봇의 판단은 일부러 단순하다. 숫자를 맞출 기준선이지 최선의 플레이가 아니다.
 
-import { eventById } from "../data/events";
+import { eventById, townEvents } from "../data/events";
 import { itemDef, type ItemId } from "../data/items";
 import { RUNES } from "../data/runes";
 import { FLEE_COST, POWER_COST } from "../core/battle";
@@ -119,6 +119,12 @@ function town(g: Game, rng: Rng) {
     flags.runes = true;
     return g.openRunes();
   }
+  // 사슬의 마을 장면이 있으면 찾아간다 (03 G3)
+  const scene = townEvents(s.at, s.flags)[0];
+  if (scene && !flags.visited) {
+    flags.visited = true;
+    return g.visit(scene.id);
+  }
   if (s.quests.length < MAX_QUESTS && s.board.length > 0) {
     // 배달은 가까운 곳, 처치·던전은 아무거나
     const i = s.board.findIndex((q) => q.kind !== "deliver" || distance(s.at, q.region) <= 9);
@@ -172,12 +178,12 @@ function shop(g: Game) {
 }
 
 /** 마을에 머무는 동안 한 일 (같은 마을 방문 안에서만 기억) */
-const visits = new WeakMap<object, { key: string; slept: boolean; shopped: boolean; runes: boolean }>();
+const visits = new WeakMap<object, { key: string; slept: boolean; shopped: boolean; runes: boolean; visited: boolean }>();
 function visit(s: Game["state"]) {
   const key = `${s.at}:${s.questSeq}`; // 마을에 닿을 때마다 게시판이 새로 붙어 questSeq 가 바뀐다
   let v = visits.get(s);
   if (!v || v.key !== key) {
-    v = { key, slept: false, shopped: false, runes: false };
+    v = { key, slept: false, shopped: false, runes: false, visited: false };
     visits.set(s, v);
   }
   return v;

@@ -57,6 +57,8 @@ const handlers: Handlers = {
   onSkipOpening: run(() => game.skipOpening()),
   onLevelUp: (stat) => keep(() => game.levelUp(stat))(),
   onInn: run(() => game.inn()),
+  onTalk: run(() => game.talk()),
+  onVisit: (id) => run(() => game.visit(id))(),
   onOpenShop: run(() => game.openShop()),
   onOpenRunes: run(() => game.openRunes()),
   onLearnRune: (id) => keep(() => game.learnRune(id))(),

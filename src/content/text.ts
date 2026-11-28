@@ -58,6 +58,9 @@ export const TOWN_TEXT = {
   map: "지도를 펼친다 (길을 떠난다)",
   mapTitle: "어디로 갈까.",
   mapBack: "지도를 접는다",
+  /** 말 섞기 (03 G2) */
+  talk: "사람들과 말을 섞는다",
+  talkIntro: (inn: string) => `'${inn}' 난롯가에 끼어 앉아, 오가는 말에 귀를 기울인다.`,
 };
 
 /** 적의 남은 체력 비율에 따른 묘사. 위에서부터 보고 비율이 min 이상인 첫 줄을 쓴다 */
@@ -207,6 +210,9 @@ export const QUEST_TEXT = {
   logAbandoned: (title: string) => `의뢰 포기: ${title}`,
   logFailed: (title: string) => `의뢰 실패: ${title}`,
   logChief: (chief: string, dungeon: string) => `${dungeon}에서 ${josa(chief, "을/를")} 쓰러뜨렸다`,
+  // 실마리 (03 G3)
+  clues: "실마리",
+  clueNew: `<span class="quest">일지에 실마리가 적혔다.</span>`,
 };
 
 /** 짐과 장비 (F2) */

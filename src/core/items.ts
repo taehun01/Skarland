@@ -30,7 +30,7 @@ export const SHOP_ITEM_IDS = ITEM_IDS.filter((id) => itemDef(id).kind === "use" 
 /** 마을 상인이 파는 장비 */
 export const GEAR_IDS = ITEM_IDS.filter((id) => {
   const k = itemDef(id).kind;
-  return k === "weapon" || k === "armor";
+  return (k === "weapon" || k === "armor") && !itemDef(id).named;
 });
 
 /** 이 물건을 팔면 받는 값 */

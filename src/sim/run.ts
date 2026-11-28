@@ -22,6 +22,8 @@ export interface RunResult {
   goldOut: number;
   questsDone: number;
   chiefs: number;
+  /** 서리항 사슬(03 G3)을 끝낸 걸음 (못 끝냈으면 null) */
+  chainDone: number | null;
   /** 걸은 걸음 가운데 짐이 들 수 있는 무게의 80%를 넘었던 걸음 비율 */
   heavySteps: number;
   steps: number;
@@ -49,6 +51,7 @@ export function runOne(seed: number, maxSteps = 600, race: RaceId = RACE_IDS[see
     goldOut: 0,
     questsDone: 0,
     chiefs: 0,
+    chainDone: null,
     heavySteps: 0,
     steps: 0,
   };
@@ -66,6 +69,7 @@ export function runOne(seed: number, maxSteps = 600, race: RaceId = RACE_IDS[see
     lastGold = s.player.gold;
     r.questsDone = s.tally.questsDone;
     r.chiefs = s.tally.chiefs;
+    if (r.chainDone === null && s.flags.includes("chest:done")) r.chainDone = s.step;
     if (s.step > lastStep) {
       const band = levelBand(s.player.level);
       const b = r.byLevel.get(band) ?? { steps: 0, deaths: 0 };
@@ -116,6 +120,8 @@ export function report(runs: RunResult[]): string {
   out.push(`| 판당 끝낸 의뢰 (평균) | ${avg(runs.map((r) => r.questsDone)).toFixed(1)} |`);
   out.push(`| 판당 쓰러뜨린 우두머리 (평균) | ${avg(runs.map((r) => r.chiefs)).toFixed(1)} |`);
   out.push(`| 판당 번 골드 / 쓴 골드 (평균) | ${avg(runs.map((r) => r.goldIn)).toFixed(0)} / ${avg(runs.map((r) => r.goldOut)).toFixed(0)} |`);
+  const chains = runs.map((r) => r.chainDone).filter((x): x is number => x !== null);
+  out.push(`| 서리항 사슬을 끝낸 판 / 끝낸 걸음 (중간값) | ${pct(chains.length, n)} / ${median(chains)} |`);
   out.push(`| 짐이 80%를 넘은 걸음 비율 | ${pct(runs.reduce((a, r) => a + r.heavySteps, 0), runs.reduce((a, r) => a + r.steps, 0))} |`);
   out.push("");
   out.push("레벨 곡선과 골드 (걸음별 중간값)", "", "| 걸음 | 레벨 | 골드 |", "|---|---|---|");

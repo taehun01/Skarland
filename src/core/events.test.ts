@@ -33,8 +33,10 @@ describe("이벤트 데이터", () => {
     expect(FIELD_EVENTS.filter((e) => e.region === undefined).length).toBe(3);
     expect(DUNGEON_EVENTS.length).toBe(4);
     for (const e of EVENTS) {
-      expect(e.options.length).toBeGreaterThanOrEqual(2);
-      expect(e.options.length).toBeLessThanOrEqual(3);
+      // 길·던전 이벤트는 2~3개. 사슬의 정해진 장면(마을·고정 장소)은 1~4개
+      const fixed = e.place === "town" || e.place === "scene";
+      expect(e.options.length).toBeGreaterThanOrEqual(fixed ? 1 : 2);
+      expect(e.options.length).toBeLessThanOrEqual(fixed ? 4 : 3);
       // 마지막은 늘 조건 없이 고를 수 있는 '지나간다' (막다른 화면 방지)
       expect(e.options[e.options.length - 1].require).toBeUndefined();
     }

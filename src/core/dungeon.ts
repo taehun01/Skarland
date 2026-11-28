@@ -3,9 +3,11 @@
 // 갈림길 화면에서는 언제든 나갈 수 있지만, 나가면 끝 보상은 없다.
 // 방을 다 지나면 그 지역 던전의 우두머리가 나오고, 쓰러뜨리면 골드 + 아이템 1개 (F1, data/regions.ts).
 // 전투는 그 지역 적을 쓰고, 이벤트는 던전 전용(data/events/ 의 place: "dungeon")만 나온다.
+// 고정 장소 (03 G3, data/places.ts): 방이 정해진 순서로 하나씩 나오고, 갈림길 대신 그 방 단서 하나만 보인다.
 
 import { ROOM_HINTS } from "../content/text";
-import { DUNGEON_EVENTS, eventByHint } from "../data/events";
+import { dungeonEvents, eventByHint } from "../data/events";
+import { placeById, placeRoom } from "../data/places";
 import { DECEIVE_CHANCE } from "./choices";
 import { itemDef } from "../data/items";
 import { GEAR_IDS, SHOP_ITEM_IDS } from "./items";
@@ -31,23 +33,36 @@ export const REWARD_GOLD: [number, number] = [6, 14];
 export const HEART_CHANCE = 0.3;
 export const GEAR_CHANCE = 0.3;
 
-export function newDungeon(rng: Rng, region: RegionId): Dungeon {
-  return { region, rooms: rng.int(DUNGEON_ROOMS[0], DUNGEON_ROOMS[1]), cleared: 0, choices: rollRoomChoices(rng) };
+export function newDungeon(rng: Rng, region: RegionId, flags: readonly string[] = []): Dungeon {
+  return { region, rooms: rng.int(DUNGEON_ROOMS[0], DUNGEON_ROOMS[1]), cleared: 0, choices: rollRoomChoices(rng, flags) };
+}
+
+/** 고정 장소에 들어선다 */
+export function newPlace(id: string, flags: readonly string[]): Dungeon {
+  const place = placeById(id);
+  return { region: place.region, rooms: place.rooms.length, cleared: 0, choices: placeChoices(place.id, 0, flags), place: id };
+}
+
+/** 고정 장소의 n 번째 방(0부터) 앞: 그 방 단서 하나 */
+export function placeChoices(id: string, n: number, flags: readonly string[]): RoomChoice[] {
+  const ev = placeRoom(placeById(id), n, flags);
+  return [{ hintKind: "event", hint: ev.hints[0], kind: "event", eventId: ev.id }];
 }
 
 /** 갈림길 2개. 한 화면 안에서 종류는 겹치지 않고, 필드와 같은 확률로 단서가 속인다 */
-export function rollRoomChoices(rng: Rng): RoomChoice[] {
+export function rollRoomChoices(rng: Rng, flags: readonly string[] = []): RoomChoice[] {
+  const events = dungeonEvents(flags);
   const pool = Object.keys(ROOM_WEIGHTS) as RoomKind[];
   const out: RoomChoice[] = [];
   while (out.length < ROOM_CHOICES) {
     const hintKind = weightedPick(pool, rng);
     pool.splice(pool.indexOf(hintKind), 1);
     // 이벤트 단서는 이벤트 자기 단서를 쓴다 (고른 단서가 어떤 이벤트인지 정한다)
-    const hint = rng.pick(hintKind === "event" ? DUNGEON_EVENTS.flatMap((e) => e.hints) : ROOM_HINTS[hintKind]);
+    const hint = rng.pick(hintKind === "event" ? events.flatMap((e) => e.hints) : ROOM_HINTS[hintKind]);
     const kind =
       rng.next() < DECEIVE_CHANCE ? weightedPick((Object.keys(ROOM_WEIGHTS) as RoomKind[]).filter((k) => k !== hintKind), rng) : hintKind;
     const choice: RoomChoice = { hintKind, hint, kind };
-    if (kind === "event") choice.eventId = hintKind === "event" ? eventByHint(hint)!.id : rng.pick(DUNGEON_EVENTS).id;
+    if (kind === "event") choice.eventId = hintKind === "event" ? eventByHint(hint)!.id : rng.pick(events).id;
     out.push(choice);
   }
   return out;

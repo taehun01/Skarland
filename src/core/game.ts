@@ -13,6 +13,9 @@
 //   새 시드로 다시 시작한다 (불러오면 무작위 결과를 새로 굴린다, save.ts).
 // - 오프닝 (F7): 죄수선에서 종족을 고르고 정해진 고분 튜토리얼을 지나 서리항에 닿는다 (data/opening.ts).
 //   오프닝 안에서는 죽지 않는다: 쓰러지면 동행이 끌어내고 다음 장면으로 간다.
+// - 기억 (03 G1): 한 일은 표식(state.flags, flags.ts)으로 남고, 이벤트·소문·실마리·고정 장소가 표식을 본다.
+// - 말 섞기 (03 G2): 마을에서 소문을 듣는다 (talk.ts). 마을 장면(place: "town")은 표식이 맞으면 마을 버튼으로 찾아간다.
+// - 사슬 (03 G3): 고정 장소(data/places.ts)는 정해진 방을 지나 우두머리, 끝 장면까지 보고 나온다.
 // 화면과 분리된 순수 로직이라 테스트와 밸런스 시뮬레이션에서 그대로 돌릴 수 있다.
 
 import {
@@ -33,17 +36,21 @@ import {
 import { itemDef } from "../data/items";
 import { OPENING_RESCUE, OPENING_START, openingScene } from "../data/opening";
 import { RUNE_IDS, RUNES } from "../data/runes";
-import { REGIONS } from "../data/regions";
-import { eventById } from "../data/events";
+import { chiefOf, REGIONS } from "../data/regions";
+import { eventById, townEvents, type EventDef } from "../data/events";
+import { placeById, placeChief } from "../data/places";
+import { activeClues } from "./clues";
+import { mark } from "./flags";
+import { hasTalk, talk } from "./talk";
 import { battleTurn, makeEnemy, startBattle, startBattleWith } from "./battle";
 import { rollChoices } from "./choices";
-import { EMPTY_ROOM_GOLD, newDungeon, rollReward, rollRoomChoices } from "./dungeon";
-import { resolveOption } from "./events";
+import { EMPTY_ROOM_GOLD, newDungeon, newPlace, placeChoices, rollReward, rollRoomChoices } from "./dungeon";
+import { introOf, resolveOption } from "./events";
 import { buyPrice, CHARM_REVIVE, gearTier, rollDrops, rollStock, sellPrice, useItem } from "./items";
 import { castRune, RUNE_PRACTICE } from "./magic";
 import { levelUp, sellRate, speechPractice, train, type LevelStat } from "./skills";
 import { equip, newPlayer, overloaded, regen, restoreAll, unequip } from "./player";
-import { abandonQuest, checkDeliveries, MAX_QUESTS, onChief, onKill, postBoard, takeQuest, turnIn } from "./quests";
+import { abandonQuest, checkDeliveries, logPast, MAX_QUESTS, onChief, onKill, onPlaceChief, postBoard, takeQuest, turnIn } from "./quests";
 import { regionAt, reverse, roadBetween, START_REGION } from "./map";
 import { createRng } from "./rng";
 import type { BattleAction, GameState, RaceId, RegionId, RuneId, SceneKind, SkillId } from "./types";
@@ -82,6 +89,10 @@ export interface Game {
   // ── 마을 ──
   /** 여관에서 묵는다 (전부 회복). */
   inn(): void;
+  /** 마을 사람들과 말을 섞는다: 표식에 따라 소문 몇 줄과 다시 찾아간 사람의 한마디 (03 G2). */
+  talk(): void;
+  /** 마을 장면(data/events/ 의 place: "town")을 찾아간다. 지금 표식으로 갈 수 없으면 아무 일도 없다. */
+  visit(eventId: string): void;
   /** 마을 상점에 들어간다. */
   openShop(): void;
   /** 마을 룬새김이에게 간다. */
@@ -166,6 +177,7 @@ function initialState(seed: number, race: RaceId | null): GameState {
     uniqueDone: [],
     questSeq: 1,
     journal: [],
+    flags: [],
     tally: { questsDone: 0, chiefs: 0 },
     event: null,
     dungeon: null,
@@ -266,7 +278,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
       return;
     }
     state.here = regionAt(t, t.walked);
-    state.choices = rollChoices(rng, { since: state.since, lastHints: state.lastHints, region: state.here });
+    state.choices = rollChoices(rng, { since: state.since, lastHints: state.lastHints, region: state.here, flags: state.flags });
   }
 
   /** 장면(전투·이벤트)이 끝났다. 던전 안이면 방 하나를 지난 것이고, 아니면 다음 걸음 */
@@ -275,35 +287,86 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
     else nextStep();
   }
 
+  /** 이벤트를 연다: 처음 문장(표식에 맞는 덧붙임 포함)을 보이고, 만나기만 해도 남는 표식을 남긴다 */
+  function openEvent(ev: EventDef, prefix: string[] = []) {
+    const clues = activeClues(state.flags);
+    state.event = { id: ev.id };
+    state.story = [...prefix, ...introOf(ev, state.flags)];
+    if (ev.marks) mark(state.flags, ...ev.marks);
+    noteClue(clues);
+  }
+
+  /** 실마리가 새로 생겼으면 이야기 칸 끝에 알린다 */
+  function noteClue(before: string[]) {
+    if (activeClues(state.flags).some((c) => !before.includes(c))) state.story.push(QUEST_TEXT.clueNew);
+  }
+
   /** 던전 방 하나를 지났다. 방을 다 지났으면 우두머리, 아니면 다음 갈림길 */
   function roomDone() {
     const d = state.dungeon!;
     d.cleared++;
     if (d.cleared < d.rooms) {
-      d.choices = rollRoomChoices(rng);
+      d.choices = d.place ? placeChoices(d.place, d.cleared, state.flags) : rollRoomChoices(rng, state.flags);
       state.story.push(DUNGEON_TEXT.next(d.cleared));
       return;
     }
-    const chief = REGIONS[d.region].dungeon.chief;
     d.choices = [];
+    if (d.place) {
+      const c = placeChief(placeById(d.place), state.flags);
+      state.battle = { enemy: makeEnemy(c.enemy, p.level), chief: true };
+      if (c.sneak) state.battle.opening = true;
+      state.story.push(...c.intro);
+      return;
+    }
+    const chief = chiefOf(d.region, state.flags);
     // 우두머리는 몰래 지나갈 수 없지만, 아직 나를 못 봤으니 기습은 할 수 있다
     state.battle = { enemy: makeEnemy(chief, p.level), chief: true, opening: true };
     state.story.push(...chief.intro);
   }
 
+  /** 고정 장소의 우두머리전이 끝났다. 이기면 정해진 보상과 표식, 끝 장면이 있으면 그것을 연다 */
+  function placeChiefDone(won: boolean) {
+    const d = state.dungeon!;
+    const place = placeById(d.place!);
+    if (!won) {
+      state.story.push(DUNGEON_TEXT.fledChief);
+      state.dungeon = null;
+      nextStep();
+      return;
+    }
+    const c = placeChief(place, state.flags);
+    const clues = activeClues(state.flags);
+    p.gold += place.reward.gold;
+    p.bag.push(place.reward.item);
+    state.story.push(c.won, DUNGEON_TEXT.reward(place.reward.gold, itemDef(place.reward.item).name));
+    onPlaceChief(state, c.enemy);
+    mark(state.flags, ...place.done);
+    logPast(state, place.log);
+    if (place.ending) {
+      d.ending = true;
+      openEvent(eventById(place.ending), state.story);
+      return;
+    }
+    noteClue(clues);
+    state.story.push(DUNGEON_TEXT.out);
+    state.dungeon = null;
+    nextStep();
+  }
+
   /** 우두머리전이 끝났다. 이겼으면 궤짝을 열고, 달아났으면 빈손으로 나온다. 어느 쪽이든 길로 돌아간다 */
   function chiefDone(won: boolean) {
     const d = state.dungeon!;
+    if (d.place) return placeChiefDone(won);
     if (won) {
       const { gold, item } = rollReward(rng, tier());
-      const chief = REGIONS[d.region].dungeon.chief;
+      const chief = chiefOf(d.region, state.flags);
       p.gold += gold;
       p.bag.push(item);
       state.story.push(
         chief.won,
         DUNGEON_TEXT.treasure,
         DUNGEON_TEXT.reward(gold, itemDef(item).name),
-        ...onChief(state, d.region, chief.name),
+        ...onChief(state, d.region, chief),
         DUNGEON_TEXT.out,
       );
     } else {
@@ -356,6 +419,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
       const opt = openingScene(state.opening.scene).options[index];
       if (!opt) return;
       const prefix: string[] = [...(opt.say ?? [])];
+      if (opt.mark) mark(state.flags, ...opt.mark);
       if (opt.race) Object.assign(p, newPlayer(opt.race));
       if (opt.castHeal) {
         const cast = castRune(p, "heal", null);
@@ -414,6 +478,17 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
       restoreAll(p);
       state.story = [TOWN_TEXT.slept(name, price)];
       hooks.onSave?.(state);
+    },
+
+    talk() {
+      if (!inTown() || !hasTalk(state.at)) return;
+      state.story = [TOWN_TEXT.talkIntro(REGIONS[state.at].inn), ...talk(state.at, state.flags, rng)];
+    },
+
+    visit(eventId) {
+      if (!inTown()) return;
+      const ev = townEvents(state.at, state.flags).find((e) => e.id === eventId);
+      if (ev) openEvent(ev);
     },
 
     openShop() {
@@ -499,15 +574,17 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
           state.camp = true;
           state.story = [CAMP_TEXT.enter];
           break;
-        case "event": {
-          const ev = eventById(choice.eventId!);
-          state.event = { id: ev.id };
-          state.story = [...ev.intro];
+        case "event":
+          openEvent(eventById(choice.eventId!));
           break;
-        }
         case "dungeon": {
+          if (choice.placeId) {
+            state.dungeon = newPlace(choice.placeId, state.flags);
+            state.story = [...placeById(choice.placeId).enter];
+            break;
+          }
           const dg = REGIONS[state.here].dungeon;
-          state.dungeon = newDungeon(rng, state.here);
+          state.dungeon = newDungeon(rng, state.here, state.flags);
           state.story = [...dg.enter];
         }
       }
@@ -599,11 +676,24 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
 
     answer(index) {
       if (state.dead || !state.event) return;
-      const result = resolveOption(eventById(state.event.id), index, p, rng);
+      const clues = activeClues(state.flags);
+      const result = resolveOption(eventById(state.event.id), index, p, rng, state.flags);
       if (!result) return;
       state.event = null;
       state.story = result.lines;
+      noteClue(clues);
       if (checkDeath()) return;
+      if (state.dungeon?.ending) {
+        // 고정 장소의 끝 장면이 끝났다: 밖으로 나온다 (나오는 모습은 끝 장면 글에 있다)
+        state.dungeon = null;
+        nextStep();
+        return;
+      }
+      if (!result.battle && state.travel === null && state.dungeon === null) {
+        // 마을 장면이 끝났다: 고른 것이 사라지지 않게 저장한다 (저장은 마을에서만 한다)
+        hooks.onSave?.(state);
+        return;
+      }
       if (result.battle) {
         // 이벤트 끝에 벌어지는 싸움은 이미 마주친 상태라 몰래 지나가거나 기습할 수 없다
         state.battle = result.enemy ? startBattleWith(result.enemy, p.level) : startBattle(rng, state.here, p.level);
@@ -628,12 +718,9 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
           state.battle = startBattle(rng, d.region, p.level);
           state.story = [BATTLE_TEXT.spot(state.battle.enemy.name)];
           break;
-        case "event": {
-          const ev = eventById(room.eventId!);
-          state.event = { id: ev.id };
-          state.story = [...ev.intro];
+        case "event":
+          openEvent(eventById(room.eventId!));
           break;
-        }
         case "empty": {
           const gold = rng.int(EMPTY_ROOM_GOLD[0], EMPTY_ROOM_GOLD[1]);
           p.gold += gold;

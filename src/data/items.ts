@@ -26,6 +26,8 @@ export interface ItemDef {
   heavy?: boolean;
   /** 장비 등급 0 낡은 · 1 철 · 2 강철. 상점과 드롭은 강해질수록 높은 등급이 나온다 */
   tier?: number;
+  /** 이름 있는 물건 (03 G3). 한 판에 하나뿐이고 상점·드롭·보상 궤짝에는 나오지 않는다 */
+  named?: true;
 }
 
 export const ITEMS = {
@@ -47,6 +49,8 @@ export const ITEMS = {
   old_greataxe: { name: "낡은 양손 도끼", desc: "양손", kind: "weapon", price: 20, weight: 10, shop: true, hand: "two", atk: 5, tier: 0 },
   iron_greatsword: { name: "철 대검", desc: "양손", kind: "weapon", price: 70, weight: 14, shop: true, hand: "two", atk: 8, tier: 1 },
   steel_greataxe: { name: "강철 대도끼", desc: "양손", kind: "weapon", price: 150, weight: 18, shop: true, hand: "two", atk: 11, tier: 2 },
+  // ── 이름 있는 무기 (사슬 보상). 철 검과 강철 검 사이: 사슬 끝 보상이 상점 장비를 단번에 넘지 않게 ──
+  saltfang: { name: "소금이빨", desc: "한손 · 크누트가 쓰던 도끼. 날에 소금꽃이 앉아 있다", kind: "weapon", price: 90, weight: 5, hand: "one", atk: 6, named: true },
   // ── 갑옷 ──
   worn_furs: { name: "해진 털옷", desc: "가벼움", kind: "armor", price: 8, weight: 4, shop: true, def: 1, tier: 0 },
   leather: { name: "가죽 갑옷", desc: "가벼움", kind: "armor", price: 35, weight: 8, shop: true, def: 2, tier: 1 },
@@ -71,6 +75,8 @@ export const ITEMS = {
   sealed_letter: { name: "봉인된 편지", desc: "배달할 물건", kind: "quest", price: 2, weight: 1 },
   fish_barrel: { name: "소금 절인 생선 통", desc: "배달할 물건", kind: "quest", price: 4, weight: 6 },
   herb_bundle: { name: "약초 꾸러미", desc: "배달할 물건", kind: "quest", price: 3, weight: 2 },
+  // 사슬에서 이르사의 책을 내가 가지면 (팔 수도 있다)
+  irsa_book: { name: "이르사 집안의 책", desc: "닳은 표지, 여백에 아이 글씨", kind: "junk", price: 30, weight: 1, named: true },
   hild_axe: { name: "천에 싼 도끼", desc: "힐드가 맡긴 물건", kind: "quest", price: 15, weight: 5 },
 } satisfies Record<string, ItemDef>;
 
@@ -101,4 +107,4 @@ export const DROPS: Record<string, { item: ItemId; chance: number }[]> = {
 };
 
 /** 장비를 떨어뜨릴 수 있는 적 (무기를 든 사람·망자) */
-export const ARMED = new Set(["thug", "smuggler", "bandit", "robber", "draugr", "collector", "pirate_chief", "barrow_warrior"]);
+export const ARMED = new Set(["smuggler_boss", "pirate_heir", "pirate_upstart", "thug", "smuggler", "bandit", "robber", "draugr", "collector", "pirate_chief", "barrow_warrior"]);

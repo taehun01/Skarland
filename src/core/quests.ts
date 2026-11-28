@@ -4,11 +4,13 @@
 // - 배달: 받을 때 물건이 짐에 들어오고, 목적지 마을에 닿으면 끝난다. 물건을 버리거나 팔면 실패한다.
 // 동시에 MAX_QUESTS 개까지, 기한은 없고 언제든 포기할 수 있다. 게시판은 마을에 닿을 때마다 새로 붙는다.
 // 마을마다 고유 인물의 한 번짜리 의뢰가 하나씩 게시판에 같이 붙는다 (data/quests.ts). 숫자는 모두 [임시값].
+// 표식 (03 G1): 고유 의뢰를 맡으면 took:<id>, 마치면 quest:<id>, 우두머리를 쓰러뜨리면 chief:<적 id>.
 
 import { QUEST_TEXT } from "../content/text";
 import { itemDef } from "../data/items";
 import { PARCELS, UNIQUE_QUESTS, uniqueQuest } from "../data/quests";
-import { REGIONS, REGION_IDS } from "../data/regions";
+import { chiefOf, REGIONS, REGION_IDS } from "../data/regions";
+import { mark } from "./flags";
 import { GEAR_IDS, gearTier } from "./items";
 import { distance } from "./map";
 import type { Rng } from "./rng";
@@ -103,9 +105,10 @@ export function takeQuest(s: GameState, index: number): string[] | null {
   if (!q || s.quests.length >= MAX_QUESTS) return null;
   s.board.splice(index, 1);
   s.quests.push(q);
+  if (q.unique) mark(s.flags, `took:${q.unique}`);
   if (q.kind === "deliver") s.player.bag.push(q.item!);
   const lines = q.unique ? [...uniqueQuest(q.unique).intro] : [];
-  lines.push(QUEST_TEXT.taken(questTitle(q)));
+  lines.push(QUEST_TEXT.taken(questTitle(q, s.flags)));
   if (q.kind === "deliver") lines.push(QUEST_TEXT.gotParcel(itemDef(q.item!).name));
   return lines;
 }
@@ -119,8 +122,8 @@ export function abandonQuest(s: GameState, id: number): string[] | null {
     const j = s.player.bag.indexOf(q.item!);
     if (j >= 0) s.player.bag.splice(j, 1);
   }
-  log(s, QUEST_TEXT.logAbandoned(questTitle(q)));
-  return [QUEST_TEXT.abandoned(questTitle(q))];
+  log(s, QUEST_TEXT.logAbandoned(questTitle(q, s.flags)));
+  return [QUEST_TEXT.abandoned(questTitle(q, s.flags))];
 }
 
 /** 적을 쓰러뜨렸다 (몰래 지나간 것은 부르지 않는다). 처치 의뢰가 오르면 그 문장 */
@@ -129,22 +132,34 @@ export function onKill(s: GameState, enemyId: string, region: RegionId): string[
   for (const q of s.quests) {
     if (q.kind !== "hunt" || q.enemy !== enemyId || q.region !== region || q.progress >= q.count!) continue;
     q.progress++;
-    lines.push(q.progress >= q.count! ? QUEST_TEXT.huntDone(questTitle(q), REGIONS[q.giver].town) : QUEST_TEXT.huntProgress(q.progress, q.count!));
+    lines.push(q.progress >= q.count! ? QUEST_TEXT.huntDone(questTitle(q, s.flags), REGIONS[q.giver].town) : QUEST_TEXT.huntProgress(q.progress, q.count!));
   }
   return lines;
 }
 
-/** 던전 우두머리를 쓰러뜨렸다 */
-export function onChief(s: GameState, region: RegionId, chiefName: string): string[] {
+/** 던전 우두머리를 쓰러뜨렸다. 의뢰 제목은 쓰러뜨리기 전 우두머리 이름으로 적는다 */
+export function onChief(s: GameState, region: RegionId, chief: { id: string; name: string }): string[] {
   s.tally.chiefs++;
-  log(s, QUEST_TEXT.logChief(chiefName, REGIONS[region].dungeon.name));
+  log(s, QUEST_TEXT.logChief(chief.name, REGIONS[region].dungeon.name));
   const lines: string[] = [];
   for (const q of s.quests) {
     if (q.kind !== "clear" || q.region !== region || q.progress >= 1) continue;
     q.progress = 1;
-    lines.push(QUEST_TEXT.clearDone(questTitle(q), REGIONS[q.giver].town));
+    lines.push(QUEST_TEXT.clearDone(questTitle(q, s.flags), REGIONS[q.giver].town));
   }
+  mark(s.flags, `chief:${chief.id}`);
   return lines;
+}
+
+/** 고정 장소(data/places.ts)의 우두머리를 쓰러뜨렸다. 던전 의뢰는 오르지 않고, 일지에는 장소가 따로 적는다 */
+export function onPlaceChief(s: GameState, chief: { id: string }) {
+  s.tally.chiefs++;
+  mark(s.flags, `chief:${chief.id}`);
+}
+
+/** 일지의 지난 일에 한 줄 남긴다 */
+export function logPast(s: GameState, line: string) {
+  log(s, line);
 }
 
 /** 이 의뢰를 지금 마을에서 마칠 수 있나 */
@@ -156,19 +171,29 @@ export function completable(s: GameState, q: Quest, town: RegionId): boolean {
 /** 마을에 닿으면 마칠 수 있는 의뢰를 모두 마치고 보상을 준다. 보상 문장을 돌려준다 */
 export function turnIn(s: GameState, town: RegionId): string[] {
   const lines: string[] = [];
+  // 맡지 않았어도 이미 해낸 고유 의뢰: 그 사람이 먼저 알아보고 보상을 준다
+  for (const u of UNIQUE_QUESTS) {
+    if (u.town !== town || !u.doneBy || !s.flags.includes(u.doneBy)) continue;
+    if (s.uniqueDone.includes(u.id) || s.quests.some((q) => q.unique === u.id)) continue;
+    const q = fromUnique(u.id, s.questSeq++);
+    q.progress = 1;
+    s.quests.push(q);
+    lines.push(...(u.doneEarly ?? []));
+  }
   for (const q of [...s.quests]) {
     if (!completable(s, q, town)) continue;
     s.quests.splice(s.quests.indexOf(q), 1);
     if (q.kind === "deliver") s.player.bag.splice(s.player.bag.indexOf(q.item!), 1);
     if (q.unique) {
       s.uniqueDone.push(q.unique);
+      mark(s.flags, `quest:${q.unique}`);
       lines.push(...uniqueQuest(q.unique).done);
     }
     s.player.gold += q.reward.gold;
     if (q.reward.item) s.player.bag.push(q.reward.item);
-    lines.push(QUEST_TEXT.completed(questTitle(q), q.reward.gold, q.reward.item ? itemDef(q.reward.item).name : null));
+    lines.push(QUEST_TEXT.completed(questTitle(q, s.flags), q.reward.gold, q.reward.item ? itemDef(q.reward.item).name : null));
     s.tally.questsDone++;
-    log(s, QUEST_TEXT.logDone(questTitle(q)));
+    log(s, QUEST_TEXT.logDone(questTitle(q, s.flags)));
   }
   return lines;
 }
@@ -186,14 +211,14 @@ export function checkDeliveries(s: GameState): string[] {
       continue;
     }
     s.quests.splice(s.quests.indexOf(q), 1);
-    log(s, QUEST_TEXT.logFailed(questTitle(q)));
-    lines.push(QUEST_TEXT.failed(questTitle(q)));
+    log(s, QUEST_TEXT.logFailed(questTitle(q, s.flags)));
+    lines.push(QUEST_TEXT.failed(questTitle(q, s.flags)));
   }
   return lines;
 }
 
-/** 게시판·일지에 보이는 의뢰 한 줄 */
-export function questTitle(q: Quest): string {
+/** 게시판·일지에 보이는 의뢰 한 줄. 던전 의뢰는 지금 그 자리에 앉은 우두머리 이름으로 (flags) */
+export function questTitle(q: Quest, flags: readonly string[] = []): string {
   if (q.unique) return uniqueQuest(q.unique).title;
   const where = REGIONS[q.region];
   if (q.kind === "hunt") {
@@ -201,7 +226,7 @@ export function questTitle(q: Quest): string {
     return QUEST_TEXT.hunt(where.name, name, q.count!);
   }
   if (q.kind === "deliver") return QUEST_TEXT.deliver(itemDef(q.item!).name, where.town);
-  return QUEST_TEXT.clear(where.name, where.dungeon.name, where.dungeon.chief.name);
+  return QUEST_TEXT.clear(where.name, where.dungeon.name, chiefOf(q.region, flags).name);
 }
 
 /** 일지에 보이는 진행 상황 */

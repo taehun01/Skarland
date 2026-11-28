@@ -5,8 +5,10 @@
 // 4) 가끔 속임: 낮은 확률로 단서와 다른 일이 벌어진다 (속여도 막힌 종류는 안 벌어진다)
 // 5) 이벤트 단서는 이벤트마다 따로 있어, 고른 단서가 어떤 이벤트인지 정한다 (5단계)
 // 6) 단서와 이벤트는 지금 걸음의 지역 것만 나온다 (F1, data/regions.ts)
+// 7) 이벤트는 표식 조건이 맞는 것만 나온다 (03 G1). 조건이 맞는 고정 장소가 있으면 그 단서가 늘 하나 더 붙고 속이지 않는다 (03 G3)
 
 import { eventByHint, fieldEvents } from "../data/events";
+import { placesOn } from "../data/places";
 import { REGIONS } from "../data/regions";
 import type { Rng } from "./rng";
 import type { Choice, RegionId, SceneKind } from "./types";
@@ -37,13 +39,15 @@ export interface ChoiceContext {
   lastHints: readonly string[];
   /** 이 걸음이 어느 지역인가 */
   region: RegionId;
+  /** 지금 표식 */
+  flags?: readonly string[];
 }
 
 export const EMPTY_CONTEXT: ChoiceContext = { since: {}, lastHints: [], region: "harbor" };
 
 /** region 지역 길에서 kind 종류의 단서들 */
-export function hintsFor(region: RegionId, kind: SceneKind): readonly string[] {
-  return kind === "event" ? fieldEvents(region).flatMap((e) => e.hints) : REGIONS[region].hints[kind];
+export function hintsFor(region: RegionId, kind: SceneKind, flags: readonly string[] = []): readonly string[] {
+  return kind === "event" ? fieldEvents(region, flags).flatMap((e) => e.hints) : REGIONS[region].hints[kind];
 }
 
 /** 지금 화면의 종류별 가중치 */
@@ -65,12 +69,15 @@ export function rollChoices(rng: Rng, ctx: ChoiceContext = EMPTY_CONTEXT): Choic
   while (out.length < count) {
     const hintKind = weightedPick(pool, weights, rng);
     pool.splice(pool.indexOf(hintKind), 1);
-    const hint = pickHint(hintsFor(ctx.region, hintKind), ctx.lastHints, rng);
+    const hint = pickHint(hintsFor(ctx.region, hintKind, ctx.flags), ctx.lastHints, rng);
     const kind = rng.next() < DECEIVE_CHANCE ? otherKind(hintKind, weights, rng) : hintKind;
     const choice: Choice = { hintKind, hint, kind };
     // 이벤트 단서면 그 이벤트가, 다른 단서에 속아 이벤트가 벌어지면 아무 이벤트나 벌어진다
-    if (kind === "event") choice.eventId = hintKind === "event" ? eventByHint(hint)!.id : rng.pick(fieldEvents(ctx.region)).id;
+    if (kind === "event") choice.eventId = hintKind === "event" ? eventByHint(hint)!.id : rng.pick(fieldEvents(ctx.region, ctx.flags)).id;
     out.push(choice);
+  }
+  for (const place of placesOn(ctx.region, ctx.flags ?? [])) {
+    out.push({ hintKind: "dungeon", hint: place.hint, kind: "dungeon", placeId: place.id });
   }
   return out;
 }

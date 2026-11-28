@@ -2,6 +2,7 @@
 // 결과의 숫자 변화(체력 +8 등)는 처리하는 쪽(core/events.ts)이 문장 끝에 붙이므로, 문장에는 숫자를 쓰지 않는다.
 import type { RegionId } from "../../core/types";
 import type { ItemId } from "../items";
+import type { FlagCond } from "../../core/flags";
 
 /** 고정값 또는 [최소, 최대] 범위 */
 export type Amount = number | [number, number];
@@ -18,6 +19,8 @@ export interface EventEffect {
   /** 결과 문장 뒤에 전투가 시작된다. 적은 지금 지역 적 가운데 무작위, enemy 가 있으면 그 적 (data/regions.ts id) */
   battle?: true;
   enemy?: string;
+  /** 표식을 남긴다 (core/flags.ts) */
+  mark?: readonly string[];
 }
 
 export interface EventOutcome {
@@ -29,19 +32,25 @@ export interface EventOutcome {
 
 export interface EventOption {
   label: string;
+  /** 표식 조건이 안 맞으면 이 고를 거리는 아예 안 보인다 */
+  when?: FlagCond;
   /** 이 조건이 안 되면 버튼이 꺼진다 */
   require?: { gold?: number; item?: ItemId };
   outcomes: EventOutcome[];
 }
 
-export interface EventDef {
+export interface EventDef extends FlagCond {
   id: string;
-  /** 어디서 벌어지나 */
-  place: "field" | "dungeon";
+  /** 어디서 벌어지나. town 은 마을 버튼으로 찾아가는 장면, scene 은 고정 장소(data/places.ts)의 방과 끝 장면 */
+  place: "field" | "dungeon" | "town" | "scene";
   /** 필드 이벤트가 나오는 지역. 없으면 어느 지역에서나 */
   region?: RegionId;
   /** 선택지에 보이는 단서. 이 단서를 고르면 이 이벤트가 벌어진다 */
   hints: string[];
   intro: string[];
+  /** 표식에 따라 처음 문장 뒤에 붙는 문장 */
+  extra?: readonly (FlagCond & { text: readonly string[] })[];
+  /** 이 이벤트를 만나기만 해도 남는 표식 (무엇을 고르든) */
+  marks?: readonly string[];
   options: EventOption[];
 }

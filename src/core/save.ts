@@ -4,8 +4,14 @@
 
 import type { GameState } from "./types";
 
-/** 상태 모양이 바뀌면 올린다. 다른 버전의 저장은 읽지 않는다 */
-export const SAVE_VERSION = 1;
+/** 상태 모양이 바뀌면 올린다. 옛 버전은 migrate 로 고쳐 읽고, 모르는 버전은 읽지 않는다.
+ *  1 → 2 (03 G1): 표식 칸(flags)이 생겼다. 옛 저장은 빈 표식으로 읽는다 */
+export const SAVE_VERSION = 2;
+
+/** 옛 버전 상태를 지금 모양으로 고친다 */
+function migrate(version: number, s: Partial<GameState>): void {
+  if (version < 2) s.flags = [];
+}
 
 export interface SaveFile {
   version: number;
@@ -19,15 +25,18 @@ export function serialize(state: GameState, now = Date.now()): string {
   return JSON.stringify(file);
 }
 
-/** 저장 글을 읽는다. 깨졌거나 버전이 다르면 null */
+/** 저장 글을 읽는다. 깨졌거나 모르는 버전이면 null. 옛 버전은 지금 모양으로 고쳐서 돌려준다 */
 export function deserialize(text: string | null): SaveFile | null {
   if (!text) return null;
   try {
     const file = JSON.parse(text) as Partial<SaveFile>;
-    if (file.version !== SAVE_VERSION || !file.state || typeof file.savedAt !== "number") return null;
+    const v = file.version;
+    if (typeof v !== "number" || v < 1 || v > SAVE_VERSION || !file.state || typeof file.savedAt !== "number") return null;
     const s = file.state;
+    migrate(v, s);
+    file.version = SAVE_VERSION;
     // 최소한의 모양 확인: 이게 없으면 게임을 이어 갈 수 없다
-    if (!s.player || typeof s.player.hp !== "number" || !s.at || !Array.isArray(s.quests) || !s.tally) return null;
+    if (!s.player || typeof s.player.hp !== "number" || !s.at || !Array.isArray(s.quests) || !s.tally || !Array.isArray(s.flags)) return null;
     return file as SaveFile;
   } catch {
     return null;

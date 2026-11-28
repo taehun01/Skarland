@@ -17,14 +17,17 @@ import {
   TOWN_TEXT,
   TRAVEL_TEXT,
 } from "../content/text";
-import { eventById } from "../data/events";
+import { eventById, townEvents } from "../data/events";
+import { placeById } from "../data/places";
 import { itemDef, type ItemId } from "../data/items";
 import { OPENING_START, openingScene } from "../data/opening";
 import { RACES } from "../data/races";
 import { REGIONS } from "../data/regions";
 import { RUNE_IDS, RUNES } from "../data/runes";
 import { FLEE_COST, POWER_COST } from "../core/battle";
-import { canChoose } from "../core/events";
+import { activeClues } from "../core/clues";
+import { canChoose, shownOptions } from "../core/events";
+import { hasTalk } from "../core/talk";
 import { innPrice } from "../core/game";
 import { buyPrice, sellPrice } from "../core/items";
 import { neighbors } from "../core/map";
@@ -43,6 +46,10 @@ export interface Handlers {
   onSkipOpening(): void;
   onLevelUp(stat: LevelStat): void;
   onInn(): void;
+  /** 마을 사람들과 말을 섞는다 (03 G2) */
+  onTalk(): void;
+  /** 마을 장면을 찾아간다 (03 G3) */
+  onVisit(eventId: string): void;
   onOpenShop(): void;
   onOpenRunes(): void;
   onLearnRune(id: RuneId): void;
@@ -128,7 +135,9 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
     <section class="story">${s.story.map((line) => `<p>${line}</p>`).join("")}</section>
     <section class="choices"></section>
     <section class="bag"></section>
-    <footer class="dim seed">시드 ${s.seed} · ${s.step}걸음</footer>
+    <footer class="dim seed">시드 ${s.seed} · ${s.step}걸음${
+      import.meta.env.DEV ? `<div class="debug flags">표식 ${s.flags.length ? s.flags.join(" · ") : "없음"}</div>` : ""
+    }</footer>
   `;
 
   const box = root.querySelector<HTMLElement>(".choices")!;
@@ -247,7 +256,9 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
   }
 
   if (s.event) {
-    eventById(s.event.id).options.forEach((opt, i) => {
+    const ev = eventById(s.event.id);
+    shownOptions(ev, s.flags).forEach((i) => {
+      const opt = ev.options[i];
       const r = opt.require;
       const tag = r?.gold ? ` <span class="gold">${r.gold}골드</span>` : r?.item ? ` <span class="dim">(${itemDef(r.item).name} 필요)</span>` : "";
       add(opt.label + tag, () => h.onAnswer(i), !canChoose(opt, p));
@@ -280,7 +291,7 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
     if (s.quests.length >= MAX_QUESTS) note(QUEST_TEXT.full(MAX_QUESTS));
     s.board.forEach((q, i) => {
       const reward = QUEST_TEXT.reward(q.reward.gold, q.reward.item ? itemDef(q.reward.item).name : null);
-      add(`${q.unique ? `<span class="quest">★</span> ` : ""}${questTitle(q)} ${reward}`, () => h.onTakeQuest(i), s.quests.length >= MAX_QUESTS);
+      add(`${q.unique ? `<span class="quest">★</span> ` : ""}${questTitle(q, s.flags)} ${reward}`, () => h.onTakeQuest(i), s.quests.length >= MAX_QUESTS);
     });
     add(QUEST_TEXT.boardBack, () => h.onBoardMenu(false));
     return;
@@ -297,13 +308,16 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
   add(TOWN_TEXT.shop, h.onOpenShop);
   add(RUNE_TEXT.shop, h.onOpenRunes);
   add(QUEST_TEXT.boardButton, () => h.onBoardMenu(true));
+  if (hasTalk(s.at)) add(TOWN_TEXT.talk, h.onTalk);
+  // 표식이 맞으면 찾아갈 사람이 생긴다 (사슬의 마을 장면)
+  for (const ev of townEvents(s.at, s.flags)) add(`<span class="quest">${ev.hints[0]}</span>`, () => h.onVisit(ev.id));
   add(TOWN_TEXT.map, () => h.onMapMenu(true));
 }
 
 /** 머리줄의 지금 위치: 마을 이름, 또는 길 위 남은 걸음 (던전 안이면 던전 이름) */
 function where(s: GameState): string {
   if (s.opening) return openingScene(s.opening.scene).place;
-  if (s.dungeon) return `<span class="dungeon">${REGIONS[s.dungeon.region].dungeon.name}</span>`;
+  if (s.dungeon) return `<span class="dungeon">${s.dungeon.place ? placeById(s.dungeon.place).name : REGIONS[s.dungeon.region].dungeon.name}</span>`;
   if (s.travel) return TRAVEL_TEXT.left(REGIONS[s.travel.to].town, s.travel.total - s.travel.walked);
   return REGIONS[s.at].town;
 }
@@ -347,14 +361,22 @@ function renderBag(el: HTMLElement, s: GameState, ui: UiState, h: Handlers) {
   // 일지 (F5): 맡은 의뢰와 지난 일. 접어 둘 수 있다
   const jr = document.createElement("div");
   jr.className = "journal";
-  const toggle = small(`${QUEST_TEXT.journal} (${s.quests.length}/${MAX_QUESTS})`, () => h.onJournal(!ui.journal));
+  const clueTag = activeClues(s.flags).length ? ` · ${QUEST_TEXT.clues}` : "";
+  const toggle = small(`${QUEST_TEXT.journal} (${s.quests.length}/${MAX_QUESTS})${clueTag}`, () => h.onJournal(!ui.journal));
   jr.append(toggle);
   if (ui.journal) {
+    // 실마리 (03 G3): 따라가는 이야기의 다음 갈 곳
+    const clues = activeClues(s.flags);
+    if (clues.length) {
+      const box = document.createElement("div");
+      box.innerHTML = `<p class="dim">${QUEST_TEXT.clues}</p>${clues.map((c) => `<p class="clue">${c}</p>`).join("")}`;
+      jr.append(box);
+    }
     const active = document.createElement("div");
     active.innerHTML = `<p class="dim">${QUEST_TEXT.journalActive}</p>${s.quests.length ? "" : `<p class="dim">${QUEST_TEXT.journalNone}</p>`}`;
     for (const q of s.quests) {
       const row = document.createElement("p");
-      row.innerHTML = `${q.unique ? `<span class="quest">★</span> ` : ""}${questTitle(q)} <span class="dim">— ${questProgress(q)}</span> `;
+      row.innerHTML = `${q.unique ? `<span class="quest">★</span> ` : ""}${questTitle(q, s.flags)} <span class="dim">— ${questProgress(q)}</span> `;
       if (free) row.append(small(QUEST_TEXT.abandon, () => h.onAbandonQuest(q.id)));
       active.append(row);
     }
