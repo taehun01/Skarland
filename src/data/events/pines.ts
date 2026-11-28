@@ -12,9 +12,15 @@ export const PINES_EVENTS: readonly EventDef[] = [
       "곰덫에 발목이 물린 사냥꾼이 나무 밑동에 기대 있다. 눈 위가 붉다.",
       "\"덫 좀 벌려 주시오. 혼자선 못 하겠소.\"",
     ],
+    irsa: {
+      pick: 0,
+      say: "이르사가 벌써 덫 앞에 무릎을 꿇는다. \"한쪽은 내가 잡을게. 벌려.\"",
+      near: "이르사가 덫 한쪽을 붙든다. \"우리 둘이면 벌어져. 반대쪽 잡아.\"",
+    },
     options: [
       {
         label: "덫을 벌린다",
+        deed: "kind",
         outcomes: [
           {
             weight: 7,
@@ -30,6 +36,7 @@ export const PINES_EVENTS: readonly EventDef[] = [
       },
       {
         label: "사냥꾼의 짐을 챙긴다",
+        deed: "cruel",
         outcomes: [
           {
             weight: 5,
@@ -55,6 +62,11 @@ export const PINES_EVENTS: readonly EventDef[] = [
     region: "pines",
     hints: ["벌 떼가 윙윙거린다", "나무 구멍에서 단내가 난다"],
     intro: ["속이 빈 고목에 벌집이 들어앉았다. 구멍 가장자리로 꿀이 흘러내려 굳어 있다."],
+    irsa: {
+      pick: 0,
+      say: "\"도끼 소리는 숲 전체가 들어.\" 이르사가 소매를 내려 손등을 덮는다. \"손으로 꺼내. 몇 방 쏘이는 게 나아.\"",
+      near: "\"도끼는 두고 손으로 꺼내자. 쏘이면 우리한테 약이 있으니까.\"",
+    },
     options: [
       {
         label: "손을 넣어 꿀을 꺼낸다",
@@ -93,6 +105,11 @@ export const PINES_EVENTS: readonly EventDef[] = [
       "늙은 소나무 줄기에 사람 얼굴이 새겨져 있다. 벌목꾼들이 숲에 바치는 나무다.",
       "가지마다 작은 뼈 방울이 매달려 바람에 딸랑인다. 뿌리께에 동전이 몇 닢 놓여 있다.",
     ],
+    irsa: {
+      pick: 2,
+      say: "이르사가 나무 얼굴 앞에서 걸음을 늦춘다. \"남의 신 앞이야. 고개만 숙이고 가.\"",
+      near: "\"남의 신이야. 우리는 고개만 숙이고 가자.\"",
+    },
     options: [
       {
         label: "동전을 바친다",

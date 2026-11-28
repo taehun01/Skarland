@@ -28,6 +28,8 @@ import { FLEE_COST, POWER_COST } from "../core/battle";
 import { activeClues } from "../core/clues";
 import { canChoose, shownOptions } from "../core/events";
 import { hasTalk } from "../core/talk";
+import { needsRest, townAction } from "../core/companion";
+import { IRSA_TEXT } from "../data/irsa/lines";
 import { innPrice } from "../core/game";
 import { buyPrice, sellPrice } from "../core/items";
 import { neighbors } from "../core/map";
@@ -50,6 +52,8 @@ export interface Handlers {
   onTalk(): void;
   /** 마을 장면을 찾아간다 (03 G3) */
   onVisit(eventId: string): void;
+  /** 이르사를 두고 가거나 데려가거나 찾아간다 (03 G7) */
+  onCompanion(): void;
   onOpenShop(): void;
   onOpenRunes(): void;
   onLearnRune(id: RuneId): void;
@@ -128,10 +132,12 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
       <span>방어 ${defenseOf(p)}</span>
       <span class="gold">골드 ${p.gold}</span>
       <span class="${overloaded(p) ? "heavy" : ""}">무게 ${loadOf(p)}/${p.carry}</span>
+      ${s.companion?.mode === "with" ? `<span class="ally">이르사 ${s.companion.hp}/${s.companion.maxHp}${s.companion.down ? " (지침)" : ""}</span>` : ""}
       <span class="where">${where(s)}</span>
     </header>
     <div class="art"${s.opening ? " hidden" : ""}>${s.opening ? "" : mapSvg(s)}</div>
     ${s.battle ? enemyLine(s.battle.enemy) : ""}
+    ${s.battle && s.companion?.mode === "with" && !s.opening ? allyLine(s) : ""}
     <section class="story">${s.story.map((line) => `<p>${line}</p>`).join("")}</section>
     <section class="choices"></section>
     <section class="bag"></section>
@@ -304,13 +310,16 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
   }
   const town = REGIONS[s.at];
   const inn = innPrice(p.level);
-  add(TOWN_TEXT.inn(town.inn, inn), h.onInn, p.gold < inn || (p.hp >= p.maxHp && p.st >= p.maxSt && p.mp >= p.maxMp));
+  add(TOWN_TEXT.inn(town.inn, inn), h.onInn, p.gold < inn || (p.hp >= p.maxHp && p.st >= p.maxSt && p.mp >= p.maxMp && !needsRest(s)));
   add(TOWN_TEXT.shop, h.onOpenShop);
   add(RUNE_TEXT.shop, h.onOpenRunes);
   add(QUEST_TEXT.boardButton, () => h.onBoardMenu(true));
   if (hasTalk(s.at)) add(TOWN_TEXT.talk, h.onTalk);
   // 표식이 맞으면 찾아갈 사람이 생긴다 (사슬의 마을 장면)
   for (const ev of townEvents(s.at, s.flags)) add(`<span class="quest">${ev.hints[0]}</span>`, () => h.onVisit(ev.id));
+  // 동료 (03 G7): 두고 간다 / 데려간다 / 찾아간다
+  const act = townAction(s);
+  if (act) add(`<span class="ally">${{ send: IRSA_TEXT.sendLabel, bring: IRSA_TEXT.bringLabel, seek: IRSA_TEXT.seekLabel }[act]}</span>`, h.onCompanion);
   add(TOWN_TEXT.map, () => h.onMapMenu(true));
 }
 
@@ -357,6 +366,18 @@ function renderBag(el: HTMLElement, s: GameState, ui: UiState, h: Handlers) {
   skills.className = "slot skills";
   skills.innerHTML = `<span class="dim">기술</span> ${SKILL_IDS.map((id) => `${SKILL_NAMES[id]} <b>${p.skills[id]}</b>`).join(" · ")}`;
   el.append(skills);
+
+  // 동료 (03 G7): 어디 있는지. 신뢰·호감은 보이지 않는다
+  const c = s.companion;
+  if (c) {
+    const row = document.createElement("div");
+    row.className = "slot";
+    const town = REGIONS[c.town].town;
+    const text =
+      c.mode === "with" ? (c.down ? IRSA_TEXT.slotDown : IRSA_TEXT.slotWith) : c.mode === "waiting" ? IRSA_TEXT.slotWaiting(town) : IRSA_TEXT.slotLeft(town);
+    row.innerHTML = `<span class="dim">동료</span> <span class="ally">${IRSA_TEXT.name}</span> <span class="dim">${text}</span>`;
+    el.append(row);
+  }
 
   // 일지 (F5): 맡은 의뢰와 지난 일. 접어 둘 수 있다
   const jr = document.createElement("div");
@@ -436,6 +457,12 @@ function small(label: string, onClick: () => void): HTMLButtonElement {
   b.textContent = label;
   b.addEventListener("click", onClick);
   return b;
+}
+
+/** 전투 화면의 이르사 줄: 체력과 약 주머니 */
+function allyLine(s: GameState): string {
+  const c = s.companion!;
+  return `<p class="ally">${IRSA_TEXT.battleLine(c.hp, c.maxHp, c.pouch, c.down)}</p>`;
 }
 
 /** 적 이름과 상태 묘사. 개발 모드(npm run dev)에서는 밸런스·디버깅용 숫자도 같이 보인다 */

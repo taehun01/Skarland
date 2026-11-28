@@ -3,11 +3,12 @@
 // npm run sim 으로 돌린다 (src/sim/balance.sim.test.ts). 일반 테스트(npm test)에는 들어가지 않는다.
 
 import { RACE_IDS } from "../data/races";
+import { stageOf } from "../core/companion";
 import { newGame, resumeGame, type Game } from "../core/game";
 import { loadOf } from "../core/player";
 import { createRng } from "../core/rng";
 import type { GameState, RaceId } from "../core/types";
-import { botStep } from "./bot";
+import { botStep, type BotOptions } from "./bot";
 
 export interface RunResult {
   race: RaceId;
@@ -24,9 +25,19 @@ export interface RunResult {
   chiefs: number;
   /** 서리항 사슬(03 G3)을 끝낸 걸음 (못 끝냈으면 null) */
   chainDone: number | null;
+  /** 길 위 밀수꾼을 처음 만나 사슬이 시작된 걸음 */
+  chainSeen: number | null;
   /** 걸은 걸음 가운데 짐이 들 수 있는 무게의 80%를 넘었던 걸음 비율 */
   heavySteps: number;
   steps: number;
+  /** 동료 (03 G7): 합류한 뒤 걸은 걸음과 그동안 죽은 횟수, 이르사가 떠난 횟수, 끝날 때 함께인가와 호감 단계 */
+  joinedSteps: number;
+  joinedDeaths: number;
+  irsaLeft: number;
+  irsaWith: boolean;
+  irsaStage: number | null;
+  /** 합류한 뒤 호감 단계 1·2에 처음 닿기까지 걸은 걸음 (못 닿았으면 null) */
+  stageAt: [number | null, number | null];
 }
 
 export const CHECKPOINTS = [50, 100, 200, 400, 600];
@@ -36,7 +47,7 @@ export function levelBand(level: number): number {
   return level <= 2 ? 1 : level <= 4 ? 3 : level <= 6 ? 5 : level <= 9 ? 7 : 10;
 }
 
-export function runOne(seed: number, maxSteps = 600, race: RaceId = RACE_IDS[seed % RACE_IDS.length]): RunResult {
+export function runOne(seed: number, maxSteps = 600, race: RaceId = RACE_IDS[seed % RACE_IDS.length], bot: BotOptions = {}): RunResult {
   let lastSave: GameState | null = null;
   const hooks = { onSave: (s: GameState) => (lastSave = structuredClone(s)) };
   let g: Game = newGame(seed, race, hooks);
@@ -52,16 +63,27 @@ export function runOne(seed: number, maxSteps = 600, race: RaceId = RACE_IDS[see
     questsDone: 0,
     chiefs: 0,
     chainDone: null,
+    chainSeen: null,
     heavySteps: 0,
     steps: 0,
+    joinedSteps: 0,
+    joinedDeaths: 0,
+    irsaLeft: 0,
+    irsaWith: false,
+    irsaStage: null,
+    stageAt: [null, null],
   };
+  let wasWith = false;
   let lastStep = 0;
   let lastGold = g.state.player.gold;
   let guard = 0;
 
   while (lastStep < maxSteps && guard++ < maxSteps * 60) {
-    botStep(g, rng);
+    botStep(g, rng, bot);
     const s = g.state;
+    const c = s.companion;
+    if (wasWith && c?.mode === "left") r.irsaLeft++;
+    wasWith = c?.mode === "with";
     // 골드 들고 남
     const dg = s.player.gold - lastGold;
     if (dg > 0) r.goldIn += dg;
@@ -70,17 +92,25 @@ export function runOne(seed: number, maxSteps = 600, race: RaceId = RACE_IDS[see
     r.questsDone = s.tally.questsDone;
     r.chiefs = s.tally.chiefs;
     if (r.chainDone === null && s.flags.includes("chest:done")) r.chainDone = s.step;
+    if (r.chainSeen === null && s.flags.includes("chest:seen")) r.chainSeen = s.step;
     if (s.step > lastStep) {
       const band = levelBand(s.player.level);
       const b = r.byLevel.get(band) ?? { steps: 0, deaths: 0 };
       b.steps += s.step - lastStep;
       r.byLevel.set(band, b);
       if (loadOf(s.player) > s.player.carry * 0.8) r.heavySteps += s.step - lastStep;
+      if (c) r.joinedSteps += s.step - lastStep;
+      if (c?.mode === "with") {
+        const st = stageOf(c, s.flags);
+        if (st >= 1 && r.stageAt[0] === null) r.stageAt[0] = r.joinedSteps;
+        if (st >= 2 && r.stageAt[1] === null) r.stageAt[1] = r.joinedSteps;
+      }
       for (const c of CHECKPOINTS) if (lastStep < c && s.step >= c) r.checkpoints.set(c, { level: s.player.level, gold: s.player.gold });
       lastStep = s.step;
     }
     if (s.dead) {
       r.deaths++;
+      if (s.companion) r.joinedDeaths++;
       if (r.firstDeath === null) r.firstDeath = s.step;
       const band = levelBand(s.player.level);
       const b = r.byLevel.get(band) ?? { steps: 0, deaths: 0 };
@@ -94,6 +124,9 @@ export function runOne(seed: number, maxSteps = 600, race: RaceId = RACE_IDS[see
     }
   }
   r.steps = lastStep;
+  const c = g.state.companion;
+  r.irsaWith = c?.mode === "with";
+  r.irsaStage = c ? stageOf(c, g.state.flags) : null;
   return r;
 }
 
@@ -121,7 +154,17 @@ export function report(runs: RunResult[]): string {
   out.push(`| 판당 쓰러뜨린 우두머리 (평균) | ${avg(runs.map((r) => r.chiefs)).toFixed(1)} |`);
   out.push(`| 판당 번 골드 / 쓴 골드 (평균) | ${avg(runs.map((r) => r.goldIn)).toFixed(0)} / ${avg(runs.map((r) => r.goldOut)).toFixed(0)} |`);
   const chains = runs.map((r) => r.chainDone).filter((x): x is number => x !== null);
+  const seen = runs.map((r) => r.chainSeen).filter((x): x is number => x !== null);
+  out.push(`| 길 위 밀수꾼을 만난 판 / 만난 걸음 (중간값) | ${pct(seen.length, n)} / ${median(seen)} |`);
   out.push(`| 서리항 사슬을 끝낸 판 / 끝낸 걸음 (중간값) | ${pct(chains.length, n)} / ${median(chains)} |`);
+  const joined = runs.reduce((a, r) => a + r.joinedSteps, 0);
+  const joinedDeaths = runs.reduce((a, r) => a + r.joinedDeaths, 0);
+  out.push(`| 이르사 합류 뒤 100걸음당 죽음 | ${joined ? ((joinedDeaths / joined) * 100).toFixed(3) : "-"} |`);
+  out.push(`| 이르사가 한 번이라도 떠난 판 / 끝날 때 함께인 판 | ${pct(runs.filter((r) => r.irsaLeft > 0).length, n)} / ${pct(runs.filter((r) => r.irsaWith).length, n)} |`);
+  const stages = runs.map((r) => r.irsaStage).filter((x): x is number => x !== null);
+  out.push(`| 끝날 때 호감 단계 0 / 1 / 2 (합류한 판 중) | ${[0, 1, 2].map((k) => pct(stages.filter((x) => x === k).length, stages.length)).join(" / ")} |`);
+  const at = (k: 0 | 1) => runs.map((r) => r.stageAt[k]).filter((x): x is number => x !== null);
+  out.push(`| 합류 뒤 호감 단계 1 / 2 에 닿은 걸음 (중간값) | ${median(at(0))} / ${median(at(1))} |`);
   out.push(`| 짐이 80%를 넘은 걸음 비율 | ${pct(runs.reduce((a, r) => a + r.heavySteps, 0), runs.reduce((a, r) => a + r.steps, 0))} |`);
   out.push("");
   out.push("레벨 곡선과 골드 (걸음별 중간값)", "", "| 걸음 | 레벨 | 골드 |", "|---|---|---|");

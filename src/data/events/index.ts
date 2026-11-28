@@ -10,11 +10,20 @@ import { PINES_EVENTS } from "./pines";
 import { BONES_EVENTS } from "./bones";
 import { PLATEAU_EVENTS } from "./plateau";
 import { DUNGEON_ONLY_EVENTS } from "./dungeon";
+import { IRSA_CAMP_EVENTS } from "../irsa/camp";
 
-export type { Amount, EventDef, EventEffect, EventOption, EventOutcome } from "./types";
+export type { Amount, Deed, EventDef, EventEffect, EventOption, EventOutcome, IrsaHint } from "./types";
 
 /** 순서가 바뀌면 시드 결과가 달라지니, 새 이벤트는 그 파일 끝에 더한다 */
-export const EVENTS: readonly EventDef[] = [...COMMON_EVENTS, ...HARBOR_EVENTS, ...PINES_EVENTS, ...BONES_EVENTS, ...PLATEAU_EVENTS, ...DUNGEON_ONLY_EVENTS];
+export const EVENTS: readonly EventDef[] = [
+  ...COMMON_EVENTS,
+  ...HARBOR_EVENTS,
+  ...PINES_EVENTS,
+  ...BONES_EVENTS,
+  ...PLATEAU_EVENTS,
+  ...DUNGEON_ONLY_EVENTS,
+  ...IRSA_CAMP_EVENTS,
+];
 
 /** 필드 선택지에 나오는 이벤트 */
 export const FIELD_EVENTS = EVENTS.filter((e) => e.place === "field");

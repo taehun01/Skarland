@@ -82,6 +82,15 @@ export function damage(atk: number, def: number, rng: Rng): number {
   return Math.max(1, atk - def + rng.int(-1, 1));
 }
 
+/**
+ * 곁에서 거드는 동료 (03 G7, core/companion.ts 가 만든다). 직접 치지는 않는다.
+ * help: 내 행동 뒤, 적의 차례 전에 거든다 (몇 턴에 한 번). takeHit: 적이 나 대신 동료를 치면 그 문장, 아니면 null.
+ */
+export interface Ally {
+  help(b: Battle, p: Player, rng: Rng): string[];
+  takeHit(e: Enemy, rng: Rng): string[] | null;
+}
+
 /** sneaked = 몰래 지나감 (싸움 없이 끝남, 보상 없음) */
 export type TurnOutcome = "ongoing" | "won" | "fled" | "sneaked";
 
@@ -101,7 +110,7 @@ export const PRACTICE = { hit: 1, powerHit: 2, struck: 1, guarded: 2, sneakOk: 3
  * 쓸 수 없거나 기력·마력이 모자라면 턴을 쓰지 않는다 (적도 움직이지 않는다).
  * opening 중에는 sneak / ambush / fight 만 받는다. 우두머리(chief)는 몰래 지나갈 수 없다.
  */
-export function battleTurn(b: Battle, p: Player, action: BattleAction, rng: Rng, index = 0): TurnResult {
+export function battleTurn(b: Battle, p: Player, action: BattleAction, rng: Rng, index = 0, ally?: Ally): TurnResult {
   const e = b.enemy;
   const lines: string[] = [];
   const train: Partial<Record<SkillId, number>> = {};
@@ -122,6 +131,11 @@ export function battleTurn(b: Battle, p: Player, action: BattleAction, rng: Rng,
     if (b.frozen) {
       b.frozen--;
       lines.push(BATTLE_TEXT.frozen(e.name));
+      return { lines, outcome: "ongoing", train };
+    }
+    const atAlly = ally?.takeHit(e, rng);
+    if (atAlly) {
+      lines.push(...atAlly);
       return { lines, outcome: "ongoing", train };
     }
     let dmg = damage(e.atk, defenseOf(p), rng);
@@ -211,5 +225,8 @@ export function battleTurn(b: Battle, p: Player, action: BattleAction, rng: Rng,
 
   // 공격이나 룬·기름 단지로 쓰러뜨렸으면 반격 없이 승리
   if (e.hp <= 0) return win();
+  // 동료는 내 행동과 적의 차례 사이에 거든다
+  b.turns = (b.turns ?? 0) + 1;
+  if (ally) lines.push(...ally.help(b, p, rng));
   return enemyTurn();
 }

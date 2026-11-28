@@ -113,6 +113,33 @@ export interface Battle {
   frozen?: number;
   /** 적이 아직 나를 못 봤다: 몰래 지나가기 / 기습 / 맞서기 중에 고른다 (F4) */
   opening?: true;
+  /** 맞선 뒤 지난 턴 수 (동료가 몇 턴에 한 번 거드는 기준, 03 G7) */
+  turns?: number;
+}
+
+/**
+ * 동료 이르사 (03 G7, core/companion.ts). 서리항 사슬 끝(irsa:joined)에 생긴다.
+ * - with: 함께 다닌다 / waiting: 보내서 town 마을에서 기다린다 / left: 신뢰가 바닥나 떠나 town 마을에 남았다
+ */
+export interface Companion {
+  mode: "with" | "waiting" | "left";
+  /** 기다리거나 남아 있는 마을 (with 면 마지막으로 함께 머문 마을) */
+  town: RegionId;
+  hp: number;
+  maxHp: number;
+  /** 싸움에서 쓰러졌다. 싸움이 끝나면 일어나 따라오지만, 여관에서 쉬기 전에는 거들지 못한다 */
+  down: boolean;
+  /** 약 주머니에 남은 물약. 마을에서 다시 찬다 */
+  pouch: number;
+  /** 숨은 신뢰 (화면에 보이지 않는다) */
+  trust: number;
+  /** 신뢰가 낮아져 한 경고 수 (0~2). 둘 다 한 뒤 바닥에 닿으면 떠난다 */
+  warned: number;
+  /** 함께 걸은 걸음, 함께 넘긴 싸움 */
+  steps: number;
+  battles: number;
+  /** 떠나 있는 동안 쌓은 좋은 일 (다시 데려올 수 있는지) */
+  amends: number;
 }
 
 /** 의뢰 종류 (F5): 처치 / 배달 / 던전(그 지역 던전 우두머리) */
@@ -186,6 +213,8 @@ export interface GameState {
   journal: string[];
   /** 표식 (03 G1): 세계가 기억하는 내가 한 일. core/flags.ts */
   flags: string[];
+  /** 동료 (03 G7). 아직 만나지 않았으면 null */
+  companion: Companion | null;
   /** 지금까지 끝낸 의뢰 수와 쓰러뜨린 우두머리 수 (일지 밖 집계, 시뮬레이션도 본다) */
   tally: { questsDone: number; chiefs: number };
   /** 지금 고를 수 있는 길 위 선택지 2~3개. 마을이거나 다른 화면 중이면 빈 배열 */

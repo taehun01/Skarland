@@ -16,6 +16,7 @@
 // - 기억 (03 G1): 한 일은 표식(state.flags, flags.ts)으로 남고, 이벤트·소문·실마리·고정 장소가 표식을 본다.
 // - 말 섞기 (03 G2): 마을에서 소문을 듣는다 (talk.ts). 마을 장면(place: "town")은 표식이 맞으면 마을 버튼으로 찾아간다.
 // - 사슬 (03 G3): 고정 장소(data/places.ts)는 정해진 방을 지나 우두머리, 끝 장면까지 보고 나온다.
+// - 동료 (03 G7): 사슬 끝부터 이르사가 함께 다닌다 (companion.ts). 싸움에서 거들고, 길 위에서 권하고, 숨은 신뢰가 쌓인다.
 // 화면과 분리된 순수 로직이라 테스트와 밸런스 시뮬레이션에서 그대로 돌릴 수 있다.
 
 import {
@@ -42,6 +43,25 @@ import { placeById, placeChief } from "../data/places";
 import { activeClues } from "./clues";
 import { mark } from "./flags";
 import { hasTalk, talk } from "./talk";
+import {
+  afterBattle,
+  allyOf,
+  bringBack,
+  campScene,
+  irsaSays,
+  onArrive,
+  onCampfire,
+  onDeed,
+  onFollow,
+  onIgnore,
+  onInn,
+  onSceneTrust,
+  onStep,
+  seek,
+  sendAway,
+  syncCompanion,
+  townAction,
+} from "./companion";
 import { battleTurn, makeEnemy, startBattle, startBattleWith } from "./battle";
 import { rollChoices } from "./choices";
 import { EMPTY_ROOM_GOLD, newDungeon, newPlace, placeChoices, rollReward, rollRoomChoices } from "./dungeon";
@@ -93,6 +113,8 @@ export interface Game {
   talk(): void;
   /** 마을 장면(data/events/ 의 place: "town")을 찾아간다. 지금 표식으로 갈 수 없으면 아무 일도 없다. */
   visit(eventId: string): void;
+  /** 동료 (03 G7): 함께면 이 마을에 두고 가고, 이 마을에서 기다리면 데려가고, 이 마을에 남아 있으면 찾아간다. */
+  companion(): void;
   /** 마을 상점에 들어간다. */
   openShop(): void;
   /** 마을 룬새김이에게 간다. */
@@ -178,6 +200,7 @@ function initialState(seed: number, race: RaceId | null): GameState {
     questSeq: 1,
     journal: [],
     flags: [],
+    companion: null,
     tally: { questsDone: 0, chiefs: 0 },
     event: null,
     dungeon: null,
@@ -223,6 +246,12 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
     if (rose.length) state.story.push(rose.join(" "));
   }
 
+  /** 배달 물건을 버리거나 팔았으면 의뢰가 끝난다. 맡은 약속을 어긴 것으로 이르사가 본다 */
+  function broken(): string[] {
+    const lines = checkDeliveries(state);
+    return lines.length ? [...lines, ...onDeed(state, "cruel", rng)] : lines;
+  }
+
   /** 마을에서 아무 화면도 열지 않은 상태인가 */
   const inTown = () => !state.dead && state.travel === null && !busy();
 
@@ -263,7 +292,11 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
     state.choices = [];
     state.townStock = rollStock(rng, true, tier());
     state.story.push(...REGIONS[region].arrive);
+    state.story.push(...onArrive(state, region, rng));
+    // 고유 의뢰를 마치면 약속을 지킨 것으로 이르사가 본다
+    const kept = state.uniqueDone.length;
     state.story.push(...turnIn(state, region));
+    for (let i = kept; i < state.uniqueDone.length; i++) state.story.push(...onDeed(state, "kind", rng));
     postBoard(state, rng, region);
     hooks.onSave?.(state);
   }
@@ -292,6 +325,8 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
     const clues = activeClues(state.flags);
     state.event = { id: ev.id };
     state.story = [...prefix, ...introOf(ev, state.flags)];
+    const say = irsaSays(state, ev);
+    if (say) state.story.push(say);
     if (ev.marks) mark(state.flags, ...ev.marks);
     noteClue(clues);
   }
@@ -452,7 +487,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
       const id = p.bag[index];
       if (!id) return;
       p.bag.splice(index, 1);
-      state.story = [BAG_TEXT.dropped(itemDef(id).name), ...checkDeliveries(state)];
+      state.story = [BAG_TEXT.dropped(itemDef(id).name), ...broken()];
     },
 
     sell(index) {
@@ -462,7 +497,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
       const gold = sellPrice(id, sellRate(p));
       p.bag.splice(index, 1);
       p.gold += gold;
-      state.story = [SHOP_TEXT.sold(itemDef(id).name, gold), ...checkDeliveries(state)];
+      state.story = [SHOP_TEXT.sold(itemDef(id).name, gold), ...broken()];
       practice("speech", speechPractice(gold));
     },
 
@@ -476,7 +511,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
       }
       p.gold -= price;
       restoreAll(p);
-      state.story = [TOWN_TEXT.slept(name, price)];
+      state.story = [TOWN_TEXT.slept(name, price), ...onInn(state)];
       hooks.onSave?.(state);
     },
 
@@ -489,6 +524,16 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
       if (!inTown()) return;
       const ev = townEvents(state.at, state.flags).find((e) => e.id === eventId);
       if (ev) openEvent(ev);
+    },
+
+    companion() {
+      if (!inTown()) return;
+      const act = townAction(state);
+      if (act === "send") state.story = sendAway(state);
+      else if (act === "bring") state.story = bringBack(state);
+      else if (act === "seek") state.story = seek(state);
+      else return;
+      hooks.onSave?.(state);
     },
 
     openShop() {
@@ -555,6 +600,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
       if (!choice || blocked()) return;
       state.step++;
       state.travel!.walked++;
+      onStep(state);
       regen(p, STEP_REGEN.st, STEP_REGEN.mp);
       for (const k of Object.keys(state.since) as SceneKind[]) state.since[k]! += 1;
       state.since[choice.kind] = 0;
@@ -600,7 +646,8 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
 
     act(action, index = 0) {
       if (state.dead || !state.battle) return;
-      const { lines, outcome, train: trained } = battleTurn(state.battle, p, action, rng, index);
+      const ally = state.opening ? undefined : allyOf(state);
+      const { lines, outcome, train: trained } = battleTurn(state.battle, p, action, rng, index, ally);
       state.story = lines;
       for (const [skill, n] of Object.entries(trained) as [SkillId, number][]) practice(skill, n);
       if (state.opening) {
@@ -626,6 +673,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
       }
       if (outcome !== "ongoing") {
         const chief = state.battle.chief === true;
+        state.story.push(...afterBattle(state, outcome === "won" || outcome === "fled"));
         state.battle = null;
         // 몰래 지나갔으면 도망친 것처럼 보상 없이 지나간다 (우두머리는 몰래 지나갈 수 없다)
         if (chief) chiefDone(outcome === "won");
@@ -677,10 +725,18 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
     answer(index) {
       if (state.dead || !state.event) return;
       const clues = activeClues(state.flags);
-      const result = resolveOption(eventById(state.event.id), index, p, rng, state.flags);
+      const ev = eventById(state.event.id);
+      const result = resolveOption(ev, index, p, rng, state.flags);
       if (!result) return;
       state.event = null;
       state.story = result.lines;
+      // 이르사가 본다 (03 G7): 권한 것을 따랐나, 약한 자·약속에 걸린 선택인가, 모닥불 장면의 마음
+      // 깎이는 선택이면 그쪽 반응만 (따르지 않은 것까지 겹쳐 반응하지 않게)
+      const deed = ev.options[index].deed;
+      if (deed) state.story.push(...onDeed(state, deed, rng));
+      if (ev.irsa && deed !== "cruel") state.story.push(...(ev.irsa.pick === index ? onFollow(state, rng) : onIgnore(state, rng)));
+      if (result.trust) state.story.push(...onSceneTrust(state, result.trust));
+      syncCompanion(state);
       noteClue(clues);
       if (checkDeath()) return;
       if (state.dungeon?.ending) {
@@ -711,6 +767,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
       if (!room || blocked()) return;
       // 방 하나도 한 걸음으로 친다 (적이 강해지는 기준). 여행 걸음과 필드 since 는 건드리지 않는다
       state.step++;
+      onStep(state);
       regen(p, STEP_REGEN.st, STEP_REGEN.mp);
       d.choices = [];
       switch (room.kind) {
@@ -743,9 +800,13 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
       const heal = Math.min(p.maxHp - p.hp, Math.ceil(p.maxHp * CAMPFIRE_HEAL));
       p.hp += heal;
       regen(p, p.maxSt, p.maxMp);
+      onCampfire(state);
       state.story = [CAMP_TEXT.campfire(heal)];
       state.camp = false;
-      nextStep();
+      // 이르사와 함께면 단계마다 한 번 모닥불 장면이 있다. 장면이 끝나면 다음 걸음
+      const scene = campScene(state);
+      if (scene) openEvent(eventById(scene), state.story);
+      else nextStep();
     },
   };
 }

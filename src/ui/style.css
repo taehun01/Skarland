@@ -65,3 +65,6 @@ body { font-family: "Galmuri11", "DungGeunMo", ui-monospace, monospace; font-siz
 .title-screen p:first-child { color: var(--accent); font-size: 32px; }
 /* 던전 안 표시 (6단계) */
 .stats .dungeon { color: #8fb3d9; }
+/* 동료 이르사 (03 G7) */
+.ally { color: #d9c08f; }
+p.ally { margin: 2px 0; }

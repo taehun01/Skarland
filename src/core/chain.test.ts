@@ -146,6 +146,15 @@ describe("서리항 사슬: 귀한 집 살림 궤짝", () => {
     expect(activeClues(g.state.flags)[0]).toContain("토르발");
   });
 
+  it("사슬을 시작하기 전에는 길 위 밀수꾼 단서가 더 자주 나오고, 만난 뒤에는 원래대로다", async () => {
+    const { hintsFor } = await import("./choices");
+    const share = (flags: string[]) => {
+      const hs = hintsFor("harbor", "event", flags);
+      return hs.filter((h) => eventById("smugglers").hints.includes(h)).length / hs.length;
+    };
+    expect(share([])).toBeGreaterThan(share(["chest:seen"]) * 2);
+  });
+
   it("장물아비는 궤짝을 본 뒤에만 찾아갈 수 있고, 길을 들으면 버튼이 사라진다", () => {
     expect(townEvents("harbor", [])).toEqual([]);
     expect(townEvents("harbor", ["chest:seen"]).map((e) => e.id)).toEqual(["torval"]);

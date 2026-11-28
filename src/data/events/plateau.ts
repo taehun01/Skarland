@@ -9,6 +9,11 @@ export const PLATEAU_EVENTS: readonly EventDef[] = [
     region: "plateau",
     hints: ["눈 속에 손 하나가 삐져나와 있다", "까마귀가 눈밭을 쪼고 있다"],
     intro: ["눈 더미 밖으로 장갑 낀 손이 나와 있다. 파 보니 얼어 죽은 여행자다. 짐을 멘 그대로다."],
+    irsa: {
+      pick: 1,
+      say: "이르사가 얼어붙은 손을 장갑째 쥐어 본다. \"묻어 줘. 누군가는 이 사람을 기다릴 거야.\"",
+      near: "\"묻어 주자. 누군가는 이 사람을 기다릴 거야. 우리 같은 누군가가.\"",
+    },
     options: [
       {
         label: "짐을 뒤진다",
@@ -41,6 +46,11 @@ export const PLATEAU_EVENTS: readonly EventDef[] = [
     region: "plateau",
     hints: ["얼음 사이로 김이 오른다", "눈이 녹은 둥근 자리"],
     intro: ["얼음 바위 사이에 둥근 웅덩이가 있다. 물에서 김이 오르고, 둘레만 눈이 녹아 이끼가 파랗다."],
+    irsa: {
+      pick: 1,
+      say: "이르사가 웅덩이 둘레의 발자국을 가리킨다. 사람 발보다 세 배는 크다. \"물만 떠 가.\"",
+      near: "\"저 발자국 봐. 몸 담그는 건 다음에 하자. 우리, 물만 뜨고 가.\"",
+    },
     options: [
       {
         label: "몸을 담근다",
@@ -72,9 +82,15 @@ export const PLATEAU_EVENTS: readonly EventDef[] = [
       "눈보라 속에서 털가죽을 뒤집어쓴 순찰병 하나가 비틀거리며 나타난다.",
       "\"초소가... 어느 쪽이오? 동료들을 잃었소.\"",
     ],
+    irsa: {
+      pick: 0,
+      say: "\"혼자 두면 이 눈보라에 못 버텨.\" 이르사가 순찰병 쪽으로 턱짓을 한다. \"초소까지 같이 가.\"",
+      near: "\"데려다주자. 우리 셋이면 늑대도 덜 붙어.\"",
+    },
     options: [
       {
         label: "초소까지 같이 걷는다",
+        deed: "kind",
         outcomes: [
           {
             weight: 6,

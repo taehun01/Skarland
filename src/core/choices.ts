@@ -5,7 +5,7 @@
 // 4) 가끔 속임: 낮은 확률로 단서와 다른 일이 벌어진다 (속여도 막힌 종류는 안 벌어진다)
 // 5) 이벤트 단서는 이벤트마다 따로 있어, 고른 단서가 어떤 이벤트인지 정한다 (5단계)
 // 6) 단서와 이벤트는 지금 걸음의 지역 것만 나온다 (F1, data/regions.ts)
-// 7) 이벤트는 표식 조건이 맞는 것만 나온다 (03 G1). 조건이 맞는 고정 장소가 있으면 그 단서가 늘 하나 더 붙고 속이지 않는다 (03 G3)
+// 7) 이벤트는 표식 조건이 맞는 것만 나온다 (03 G1). 사슬의 시작 이벤트는 시작하기 전까지 단서가 더 자주 나온다 (boost). 조건이 맞는 고정 장소가 있으면 그 단서가 늘 하나 더 붙고 속이지 않는다 (03 G3)
 
 import { eventByHint, fieldEvents } from "../data/events";
 import { placesOn } from "../data/places";
@@ -47,7 +47,12 @@ export const EMPTY_CONTEXT: ChoiceContext = { since: {}, lastHints: [], region: 
 
 /** region 지역 길에서 kind 종류의 단서들 */
 export function hintsFor(region: RegionId, kind: SceneKind, flags: readonly string[] = []): readonly string[] {
-  return kind === "event" ? fieldEvents(region, flags).flatMap((e) => e.hints) : REGIONS[region].hints[kind];
+  if (kind !== "event") return REGIONS[region].hints[kind];
+  // boost 가 있으면 그만큼 단서를 겹쳐 넣어 뽑힐 확률을 올린다
+  return fieldEvents(region, flags).flatMap((e) => {
+    const times = e.boost && !flags.includes(e.boost.until) ? e.boost.weight : 1;
+    return Array.from({ length: times }, () => e.hints).flat();
+  });
 }
 
 /** 지금 화면의 종류별 가중치 */

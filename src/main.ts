@@ -59,6 +59,7 @@ const handlers: Handlers = {
   onInn: run(() => game.inn()),
   onTalk: run(() => game.talk()),
   onVisit: (id) => run(() => game.visit(id))(),
+  onCompanion: run(() => game.companion()),
   onOpenShop: run(() => game.openShop()),
   onOpenRunes: run(() => game.openRunes()),
   onLearnRune: (id) => keep(() => game.learnRune(id))(),
