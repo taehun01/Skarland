@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import { RACES } from "../data/races";
 import { itemDef } from "../data/items";
 import { REGIONS } from "../data/regions";
-import { battleTurn, enemyScale } from "./battle";
+import { AMBUSH_COST, AMBUSH_FAIL_MULT, battleTurn, enemyScale, FIGHT_ST_GAIN } from "./battle";
 import { newGame } from "./game";
+import { DAY_STEPS, isDarkUi, isNight } from "./time";
 import { buyPrice, gearTier, sellPrice } from "./items";
 import { newPlayer } from "./player";
 import { createRng } from "./rng";
@@ -146,11 +147,19 @@ describe("은신", () => {
     expect(spotted).toBeGreaterThan(0);
   });
 
-  it("기습에 성공하면 반격 없이 크게 친다", () => {
+  it("기습은 기력을 쓰고 성공하면 반격 없이 크게 치며, 기력이 모자라면 쓸 수 없다", () => {
+    const tired = player({ st: AMBUSH_COST - 1 });
+    const b0 = battle();
+    battleTurn(b0, tired, "ambush", createRng(1));
+    expect(b0.opening).toBe(true);
+    expect(tired.st).toBe(AMBUSH_COST - 1);
+
     for (let seed = 1; seed <= 100; seed++) {
       const p = player();
+      const stBefore = p.st;
       const b = battle();
       battleTurn(b, p, "ambush", createRng(seed));
+      expect(p.st).toBe(stBefore - AMBUSH_COST);
       if (p.hp === p.maxHp && b.enemy.hp < 30) {
         expect(30 - b.enemy.hp).toBeGreaterThan(5);
         return;
@@ -159,8 +168,24 @@ describe("은신", () => {
     throw new Error("기습이 한 번도 성공하지 않음");
   });
 
-  it("맞서면 그냥 싸움이 시작되고, 시작 전에는 공격할 수 없다", () => {
-    const p = player();
+  it("기습에 실패하면 적이 더 세게 반격한다", () => {
+    for (let seed = 1; seed <= 100; seed++) {
+      const p = player({ hp: 50, maxHp: 50, armor: null });
+      const b = battle({ enemy: { id: "wolf", name: "늑대", hp: 30, maxHp: 30, atk: 10, def: 0, gold: [5, 5] } });
+      battleTurn(b, p, "ambush", createRng(seed));
+      if (p.hp < 50) {
+        const dmg = 50 - p.hp;
+        const expected = Math.ceil(10 * AMBUSH_FAIL_MULT);
+        expect(dmg).toBeGreaterThanOrEqual(expected - 1);
+        expect(dmg).toBeLessThanOrEqual(expected + 1);
+        return;
+      }
+    }
+    throw new Error("기습 실패를 보지 못함");
+  });
+
+  it("맞서면 기력을 조금 회복하며 싸움이 시작되고, 시작 전에는 공격할 수 없다", () => {
+    const p = player({ st: 5 });
     const b = battle();
     battleTurn(b, p, "attack", createRng(1));
     expect(b.opening).toBe(true);
@@ -168,6 +193,26 @@ describe("은신", () => {
     battleTurn(b, p, "fight", createRng(1));
     expect(b.opening).toBeUndefined();
     expect(p.hp).toBe(p.maxHp);
+    expect(p.st).toBe(5 + FIGHT_ST_GAIN);
+  });
+
+  it("낮밤: 밤에는 은신 확률이 오르고, 걸음이 쌓이면 낮과 밤이 바뀌며 여관에서 자면 낮이 된다", () => {
+    const p = player();
+    expect(sneakChance(p, true)).toBeGreaterThan(sneakChance(p, false));
+
+    const g = newGame(7);
+    expect(isNight(g.state)).toBe(false);
+    expect(isDarkUi(g.state)).toBe(false);
+    g.state.clock = DAY_STEPS;
+    expect(isNight(g.state)).toBe(true);
+    expect(isDarkUi(g.state)).toBe(true);
+    g.state.player.gold = 99;
+    g.inn();
+    expect(isNight(g.state)).toBe(false);
+    expect(isDarkUi(g.state)).toBe(false);
+    // 던전 안은 낮이어도 다크 UI
+    g.state.dungeon = { region: "harbor", rooms: 3, cleared: 0, choices: [] };
+    expect(isDarkUi(g.state)).toBe(true);
   });
 
   it("우두머리는 몰래 지나갈 수 없다 (기습은 된다)", () => {

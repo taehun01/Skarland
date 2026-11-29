@@ -19,7 +19,8 @@ export const START_KIT: { weapon: ItemId; armor: ItemId; bag: ItemId[] } = {
   bag: ["potion"],
 };
 
-export function newPlayer(race: RaceId): Player {
+/** bare 가 true 면 죄수선 오프닝처럼 빈손·맨몸으로 시작한다 */
+export function newPlayer(race: RaceId, bare = false): Player {
   const r = RACES[race];
   const hp = BASE.hp + r.hp;
   const st = BASE.stamina + r.stamina;
@@ -34,9 +35,9 @@ export function newPlayer(race: RaceId): Player {
     maxMp: mp,
     runes: ["heal", ...r.runes],
     gold: 0,
-    bag: [...START_KIT.bag],
-    weapon: START_KIT.weapon,
-    armor: START_KIT.armor,
+    bag: bare ? [] : [...START_KIT.bag],
+    weapon: bare ? null : START_KIT.weapon,
+    armor: bare ? null : START_KIT.armor,
     atkBonus: 0,
     carry: BASE.carry + r.carry,
     level: 1,
@@ -44,6 +45,15 @@ export function newPlayer(race: RaceId): Player {
     practice: zeroPractice(),
     rises: 0,
   };
+}
+
+/** 시작 장비와 약초 물약을 지급한다 (오프닝 고분 입구에서 주워 들 때, 또는 바로 시작 시) */
+export function grantStartKit(p: Player): void {
+  if (!p.weapon) p.weapon = START_KIT.weapon;
+  if (!p.armor) p.armor = START_KIT.armor;
+  for (const id of START_KIT.bag) {
+    if (!p.bag.includes(id)) p.bag.push(id);
+  }
 }
 
 export function attackOf(p: Player): number {

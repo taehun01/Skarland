@@ -75,17 +75,84 @@ describe("연달아 같은 일 막기", () => {
 });
 
 describe("가끔 속임", () => {
-  it("속임 비율이 DECEIVE_CHANCE 근처이고, 속일 때는 다른 종류", () => {
+  it("일반 단서의 속임 비율이 DECEIVE_CHANCE 근처이고, 속일 때는 다른 종류", () => {
     const rng = createRng(4);
+    const ctx = { ...EMPTY_CONTEXT, flags: ["chest:seen", "found:sunken_light", "found:gull_cave"] };
     let total = 0;
     let deceived = 0;
     for (let i = 0; i < N; i++) {
-      for (const c of rollChoices(rng)) {
+      for (const c of rollChoices(rng, ctx)) {
         total++;
         if (c.kind !== c.hintKind) deceived++;
         expect(Object.keys(SCENE_WEIGHTS)).toContain(c.kind);
       }
     }
     expect(Math.abs(deceived / total - DECEIVE_CHANCE)).toBeLessThan(0.01);
+  });
+
+  it("사슬 시작 이벤트·숨은 장소 샛길·진행 중 의뢰 대상 단서는 속이지 않는다", () => {
+    const rng = createRng(11);
+    const quests = [
+      { id: 1, kind: "clear" as const, giver: "harbor" as const, region: "harbor" as const, progress: 0, reward: { gold: 30 } },
+      { id: 2, kind: "hunt" as const, giver: "harbor" as const, region: "harbor" as const, enemy: "crows", count: 3, progress: 0, reward: { gold: 20 } },
+    ];
+    let chainSeen = 0;
+    let questDungeonSeen = 0;
+    let questBattleSeen = 0;
+    for (let i = 0; i < 4000; i++) {
+      for (const c of rollChoices(rng, { since: {}, lastHints: [], region: "harbor", flags: [], quests })) {
+        if (c.hintKind === "dungeon") {
+          questDungeonSeen++;
+          expect(c.kind).toBe("dungeon");
+        }
+        if (c.hintKind === "battle") {
+          questBattleSeen++;
+          expect(c.kind).toBe("battle");
+        }
+        if (c.hintKind === "event" && (c.hint === "뒤집힌 배 아래 불빛" || c.hint === "누가 낮게 휘파람을 분다")) {
+          chainSeen++;
+          expect(c.kind).toBe("event");
+          expect(c.eventId).toBe("smugglers");
+        }
+      }
+    }
+    expect(chainSeen).toBeGreaterThan(1000);
+    expect(questDungeonSeen).toBeGreaterThan(200);
+    expect(questBattleSeen).toBeGreaterThan(500);
+  });
+
+  it("이르사 사슬(밀수꾼)은 chest:seen 전 서리항 첫 3걸음 안에 거의 마주친다", () => {
+    const rng = createRng(17);
+    let found = 0;
+    const runs = 1000;
+    for (let r = 0; r < runs; r++) {
+      let seen = false;
+      let lastHints: string[] = [];
+      for (let step = 0; step < 3; step++) {
+        const cs = rollChoices(rng, { since: {}, lastHints, region: "harbor", flags: [] });
+        if (cs.some((c) => c.eventId === "smugglers")) seen = true;
+        lastHints = cs.map((c) => c.hint);
+      }
+      if (seen) found++;
+    }
+    expect(found / runs).toBeGreaterThan(0.95);
+  });
+
+  it("밤에는 낮보다 전투 비중이 높고 떠돌이 상인 비중이 낮다", () => {
+    const rng = createRng(23);
+    const flags = ["chest:seen", "found:sunken_light", "found:gull_cave"];
+    let dayBattle = 0, nightBattle = 0, dayShop = 0, nightShop = 0;
+    for (let i = 0; i < 5000; i++) {
+      for (const c of rollChoices(rng, { since: {}, lastHints: [], region: "harbor", flags, night: false })) {
+        if (c.hintKind === "battle") dayBattle++;
+        if (c.hintKind === "shop") dayShop++;
+      }
+      for (const c of rollChoices(rng, { since: {}, lastHints: [], region: "harbor", flags, night: true })) {
+        if (c.hintKind === "battle") nightBattle++;
+        if (c.hintKind === "shop") nightShop++;
+      }
+    }
+    expect(nightBattle).toBeGreaterThan(dayBattle);
+    expect(nightShop).toBeLessThan(dayShop);
   });
 });

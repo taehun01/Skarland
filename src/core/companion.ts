@@ -1,5 +1,5 @@
 // 동료 이르사 (03 G7). 서리항 사슬 끝(irsa:joined)부터 함께 다닌다. 글은 data/irsa/, 길 위 한마디는 data/events/ 의 irsa.
-// - 싸움: 직접 치지 않고 몇 턴에 한 번 거든다 (상처 묶기, 자기 약 주머니의 물약). 적은 가끔 이르사를 친다.
+// - 싸움: 직접 치지 않고 몇 턴에 한 번 뒤에서 거든다 (손등의 치유 룬, 위급할 때 약병 던져 주기). 적은 가끔 이르사를 친다.
 //   쓰러지면 싸움이 끝난 뒤 일어나 따라오지만, 여관에서 쉬기 전에는 거들지 못한다. 약 주머니는 마을에 닿으면 다시 찬다.
 // - 마을: 보내면 그 마을에서 기다리고, 데려오려면 그 마을로 가야 한다. 보내도 신뢰는 그대로다.
 // - 길 위: 이벤트마다 한마디 하며 고를 거리 하나를 권한다. 따르면 숨은 신뢰가 오른다 (안 따르면 그대로).
@@ -24,11 +24,11 @@ export const IRSA = {
   pouch: 1,
   /** 몇 턴에 한 번 거드나 */
   every: 4,
-  /** 상처를 묶으면 차는 체력 */
+  /** 뒤에서 손등의 치유 룬으로 채워 주는 체력 */
   bind: 2,
   /** 이르사가 달인 약이 차게 하는 체력 (상점 물약 POTION_HEAL 보다 약하다: 동료 때문에 너무 쉬워지지 않게) */
   potion: 6,
-  /** 내 체력이 이 비율 아래면 상처를 묶는 대신 물약을 건넨다 */
+  /** 내 체력이 이 비율 아래면 치유 룬 대신 약병을 던져 준다 */
   potionBelow: 0.5,
   /** 적이 나 대신 이르사를 칠 확률 */
   hitChance: 0.1,
@@ -118,8 +118,9 @@ export function stageOf(c: Companion, flags: readonly string[]): Stage {
 /** 이벤트를 열 때 이르사의 한마디. 함께가 아니거나 한마디가 없는 이벤트면 null */
 export function irsaSays(s: GameState, ev: EventDef): string | null {
   const c = withMe(s);
-  if (!c || !ev.irsa) return null;
-  const line = stageOf(c, s.flags) === 2 ? ev.irsa.near : ev.irsa.say;
+  const hint = ev.irsa ?? ev.irsaAside;
+  if (!c || !hint) return null;
+  const line = stageOf(c, s.flags) === 2 ? hint.near : hint.say;
   // 말만 있는 줄은 누가 하는 말인지 붙인다
   return line.includes("이르사") ? line : `${IRSA_TEXT.speaks} ${line}`;
 }
@@ -239,7 +240,9 @@ export function onArrive(s: GameState, region: RegionId, rng: Rng): string[] {
   const c = withMe(s);
   if (!c) return [];
   c.town = region;
-  const lines = [rng.pick(IRSA_TEXT.town[stageOf(c, s.flags)])];
+  // 솔그늘은 이르사의 고향이라 따로 (고르는 방식은 같다)
+  const pool = region === "pines" ? IRSA_TEXT.home : IRSA_TEXT.town;
+  const lines = [rng.pick(pool[stageOf(c, s.flags)])];
   if (c.pouch < IRSA.pouch) {
     c.pouch = IRSA.pouch;
     lines.push(IRSA_TEXT.refill);

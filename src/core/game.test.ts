@@ -212,4 +212,36 @@ describe("한 판", () => {
     g.turnBack();
     expect(g.state).toEqual(before);
   });
+
+  it("마을 도착 직전 전투 승리와 던전 클리어 시 장면 전환 경계(onBeat)를 분리해 알린다", () => {
+    const beats: { count: number; inTown: boolean; inDungeon: boolean }[] = [];
+    const g = newGame(1, "northman", {
+      onBeat(count, view) {
+        beats.push({ count, inTown: view.travel === null && view.dungeon === null, inDungeon: view.dungeon !== null });
+      },
+    });
+    g.depart("pines");
+    // 마지막 걸음 직전으로 세팅하고 전투 승리 → 길 위 전투 결과(Beat 0)와 마을 도착(Beat 1)이 분리되어야 한다
+    g.state.travel!.walked = g.state.travel!.total;
+    g.state.battle = { enemy: { id: "wolf", name: "늑대", hp: 1, maxHp: 10, atk: 1, def: 0, gold: [1, 1] } };
+    beats.length = 0;
+    g.act("attack");
+    expect(g.state.travel).toBeNull();
+    expect(beats.length).toBeGreaterThanOrEqual(1);
+    expect(beats[0].inTown).toBe(false);
+    expect(beats[0].count).toBeGreaterThan(0);
+    expect(beats[0].count).toBeLessThan(g.state.story.length);
+
+    // 던전 우두머리 클리어 → 던전 안 보상(Beat 0)과 밖으로 나온 장면(Beat 1)이 분리되어야 한다
+    g.depart("harbor");
+    g.state.dungeon = { region: "pines", rooms: 3, cleared: 3, choices: [] };
+    g.state.battle = { enemy: { id: "mother_bear", name: "어미 곰", hp: 1, maxHp: 20, atk: 1, def: 0, gold: [5, 5] }, chief: true };
+    beats.length = 0;
+    g.act("attack");
+    expect(g.state.dungeon).toBeNull();
+    expect(beats.length).toBeGreaterThanOrEqual(1);
+    expect(beats[0].inDungeon).toBe(true);
+    expect(beats[0].count).toBeGreaterThan(0);
+    expect(beats[0].count).toBeLessThan(g.state.story.length);
+  });
 });

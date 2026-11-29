@@ -64,7 +64,7 @@ describe("합류", () => {
 });
 
 describe("싸움에서 거들기", () => {
-  it("몇 턴에 한 번 상처를 묶고, 크게 다쳤으면 약 주머니의 물약을 건넨다", () => {
+  it("몇 턴에 한 번 손등의 치유 룬으로 거들고, 크게 다쳤으면 약 주머니의 약병을 던져 준다", () => {
     const g = withIrsa();
     const p = g.state.player;
     p.hp = 100;
@@ -85,7 +85,7 @@ describe("싸움에서 거들기", () => {
     expect(g.state.companion!.pouch).toBe(IRSA.pouch - 1);
   });
 
-  it("약 주머니가 비면 상처만 묶는다", () => {
+  it("약 주머니가 비면 손등의 치유 룬으로 대신 거든다", () => {
     const g = withIrsa();
     const p = g.state.player;
     g.state.companion!.pouch = 0;

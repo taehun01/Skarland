@@ -99,7 +99,7 @@ export const PLATEAU_EVENTS: readonly EventDef[] = [
     hints: ["바람 속에서 뿔피리가 울린다", "눈에 꽂힌 창 하나"],
     intro: [
       "눈보라 속에서 털가죽을 뒤집어쓴 순찰병 하나가 비틀거리며 나타난다.",
-      "\"초소가... 어느 쪽이오? 동료들을 잃었소.\"",
+      "\"초소가… 어느 쪽이오? 동료들을 잃었소.\"",
     ],
     irsa: {
       pick: 0,
@@ -399,7 +399,7 @@ export const PLATEAU_EVENTS: readonly EventDef[] = [
     intro: ["바위 너머로 넓은 호수가 통째로 얼어 있다. 오로라가 얼음에 비쳐 발밑까지 푸르다.", "호수 한가운데 작은 오두막 하나가 눈에 반쯤 묻혀 있다. 거기까지 낚싯줄 하나가 얼음에 박힌 채 이어진다."],
     irsa: {
       pick: 1,
-      say: "\"얼음이 두꺼워 보여도 모르는 일이야.\" 이르사가 호수를 본다. \"자리만 봐 두자.\"",
+      say: "\"얼음이 두꺼워 보여도 모르는 일이야.\" 이르사가 호수를 본다. \"자리만 봐 둬.\"",
       near: "\"예쁘다.\" 이르사가 그렇게 말하고 스스로 놀란 얼굴을 한다. \"…자리 봐 두고, 우리 다음에 와.\"",
     },
     options: [
@@ -478,7 +478,7 @@ export const PLATEAU_EVENTS: readonly EventDef[] = [
       {
         label: "말려 드는 글자를 읽는다",
         when: { needs: ["main:done"], without: ["letter:breath"] },
-        outcomes: [{ weight: 1, text: ["읽는 동안 숨이 멎는다. 다 읽고 나서야 참았던 숨이 한꺼번에 터진다. 숨이다.", "냉기가 돌던 자리를 멈춘다."], effect: { letter: "breath" } }],
+        outcomes: [{ weight: 1, text: ["읽는 동안 숨이 멎는다. 다 읽고 나서야 참았던 숨이 한꺼번에 터진다. 숨이다.", "맴돌던 냉기가 그 자리에 멎는다."], effect: { letter: "breath" } }],
       },
       {
         label: "흠집을 손끝으로 더듬어 본다",
@@ -487,7 +487,7 @@ export const PLATEAU_EVENTS: readonly EventDef[] = [
       },
       {
         label: "냉기가 눈치채기 전에 도끼 쪽으로 다가간다",
-        outcomes: [{ weight: 1, text: ["발소리를 죽이고 다가간다. 냉기가 돌던 자리를 멈춘다."] }],
+        outcomes: [{ weight: 1, text: ["발소리를 죽이고 다가간다. 맴돌던 냉기가 그 자리에 멎는다."] }],
       },
     ],
   },

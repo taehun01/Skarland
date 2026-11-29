@@ -20,6 +20,16 @@ describe("저장 형식", () => {
     expect(file.state).toEqual(g.state);
   });
 
+  it("옛 버전(v5) 저장은 clock 을 0(낮)으로 고쳐 읽는다", () => {
+    const g = newGame(1);
+    const oldState = structuredClone(g.state) as Partial<GameState>;
+    delete oldState.clock;
+    const v5 = JSON.stringify({ version: 5, savedAt: 99, state: oldState });
+    const loaded = deserialize(v5)!;
+    expect(loaded.version).toBe(SAVE_VERSION);
+    expect(loaded.state.clock).toBe(0);
+  });
+
   it("버전이 다르거나 깨진 저장은 읽지 않는다", () => {
     const g = newGame(1);
     const other = JSON.stringify({ version: SAVE_VERSION + 1, savedAt: 0, state: g.state });

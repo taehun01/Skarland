@@ -88,12 +88,12 @@ export const destructionBonus = (p: Player) => Math.floor(above(p, "destruction"
 /** 회복: 2 오를 때마다 치유량 +1 */
 export const restorationBonus = (p: Player) => Math.floor(above(p, "restoration") / 2);
 
-/** [임시값] 은신 성공 확률: 기본 + 은신 1당, 무거운 갑옷이면 크게 깎인다 */
-export const SNEAK = { base: 0.35, perSkill: 0.03, heavy: 0.2, min: 0.05, max: 0.9 };
+/** [임시값] 은신 성공 확률: 기본 + 은신 1당 + 밤 보너스, 무거운 갑옷이면 크게 깎인다 */
+export const SNEAK = { base: 0.35, perSkill: 0.03, heavy: 0.2, night: 0.1, min: 0.05, max: 0.9 };
 
-export function sneakChance(p: Player): number {
+export function sneakChance(p: Player, night = false): number {
   const heavy = p.armor !== null && itemDef(p.armor).heavy === true;
-  const c = SNEAK.base + SNEAK.perSkill * above(p, "sneak") - (heavy ? SNEAK.heavy : 0);
+  const c = SNEAK.base + SNEAK.perSkill * above(p, "sneak") + (night ? SNEAK.night : 0) - (heavy ? SNEAK.heavy : 0);
   return Math.min(SNEAK.max, Math.max(SNEAK.min, c));
 }
 
