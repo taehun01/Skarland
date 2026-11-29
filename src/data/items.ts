@@ -26,6 +26,8 @@ export interface ItemDef {
   heavy?: boolean;
   /** 장비 등급 0 낡은 · 1 철 · 2 강철. 상점과 드롭은 강해질수록 높은 등급이 나온다 */
   tier?: number;
+  /** 이름 있는 물건 (03 G3). 한 판에 하나뿐이고 상점·드롭·보상 궤짝에는 나오지 않는다 */
+  named?: true;
 }
 
 export const ITEMS = {
@@ -47,11 +49,29 @@ export const ITEMS = {
   old_greataxe: { name: "낡은 양손 도끼", desc: "양손", kind: "weapon", price: 20, weight: 10, shop: true, hand: "two", atk: 5, tier: 0 },
   iron_greatsword: { name: "철 대검", desc: "양손", kind: "weapon", price: 70, weight: 14, shop: true, hand: "two", atk: 8, tier: 1 },
   steel_greataxe: { name: "강철 대도끼", desc: "양손", kind: "weapon", price: 150, weight: 18, shop: true, hand: "two", atk: 11, tier: 2 },
+  // ── 이름 있는 무기 (사슬 보상). 철 검과 강철 검 사이: 사슬 끝 보상이 상점 장비를 단번에 넘지 않게 ──
+  saltfang: { name: "소금이빨", desc: "한손 · 크누트가 쓰던 도끼. 날에 소금꽃이 앉아 있다", kind: "weapon", price: 90, weight: 5, hand: "one", atk: 6, named: true },
+  // 사슬 보상 (03 G4)
+  frost_oath: { name: "서리맹세", desc: "양손 · 옛 순찰대장 토르스테인의 대검. 칼집에 순찰대원 열두 이름이 새겨져 있다", kind: "weapon", price: 120, weight: 12, hand: "two", atk: 9, named: true },
+  // 숨은 장소 보상 (03 G5). 상점 장비보다 조금 세고 사연 한 줄이 붙는다
+  captain_blade: { name: "선장의 휜 칼", desc: "한손 · '회색 갈매기'호 선장이 끝까지 쥐고 있던 칼. 소금물에도 녹슬지 않았다", kind: "weapon", price: 85, weight: 4, hand: "one", atk: 6, named: true },
+  thunder_axe: { name: "벼락 그은 도끼", desc: "양손 · 사냥꾼들이 신목에 바친 도끼. 벼락이 신목을 가른 밤에도 날은 그대로였다", kind: "weapon", price: 115, weight: 13, hand: "two", atk: 9, named: true },
+  kiln_hammer: { name: "숯쟁이의 쇠망치", desc: "한손 · 식구를 두고 떠난 숯쟁이가 걸어 두고 간 망치. 손잡이에 아이 이빨 자국이 있다", kind: "weapon", price: 100, weight: 9, hand: "one", atk: 7, named: true },
+  nameless_sword: { name: "이름 없는 왕의 검", desc: "한손 · 이름이 지워진 왕의 무덤에서 나온 검. 칼자루의 이름도 긁혀 있다", kind: "weapon", price: 105, weight: 7, hand: "one", atk: 7, named: true },
+  ice_harpoon: { name: "얼음 낚시꾼의 작살", desc: "한손 · 마지막 고기를 기다리다 언 낚시꾼의 작살. 끝이 아직 물을 향해 있다", kind: "weapon", price: 85, weight: 5, hand: "one", atk: 6, named: true },
+  rift_axe: { name: "서리 먹은 쐐기도끼", desc: "양손 · 빙하 틈에서 거인 두개골에 박혀 있던 도끼. 쥐면 손바닥이 시리다", kind: "weapon", price: 135, weight: 15, hand: "two", atk: 10, named: true },
+  // 형제단 고분지기 자리 (03 G6)
+  bar_blade: { name: "빗장", desc: "한손 · 고분지기 우두머리가 대대로 물려 온 검. 손잡이가 거인 뼈다", kind: "weapon", price: 140, weight: 7, hand: "one", atk: 8, named: true },
   // ── 갑옷 ──
   worn_furs: { name: "해진 털옷", desc: "가벼움", kind: "armor", price: 8, weight: 4, shop: true, def: 1, tier: 0 },
   leather: { name: "가죽 갑옷", desc: "가벼움", kind: "armor", price: 35, weight: 8, shop: true, def: 2, tier: 1 },
   chainmail: { name: "사슬 갑옷", desc: "무거움", kind: "armor", price: 80, weight: 18, shop: true, def: 4, heavy: true, tier: 1 },
   steel_plate: { name: "강철 판금", desc: "무거움", kind: "armor", price: 160, weight: 26, shop: true, def: 6, heavy: true, tier: 2 },
+  // ── 이름 있는 갑옷 (사슬·숨은 장소 보상) ──
+  grey_cloak: { name: "회색발의 털망토", desc: "가벼움 · 늑대혈족 사냥꾼 베른의 망토. 늑대 냄새가 빠지지 않는다", kind: "armor", price: 70, weight: 5, def: 3, named: true },
+  grave_mail: { name: "검은 흙 사슬옷", desc: "무거움 · 군나르가 여러 무덤에서 벗겨 기운 사슬옷. 고리마다 다른 집 솜씨다", kind: "armor", price: 110, weight: 20, def: 5, heavy: true, named: true },
+  keeper_coat: { name: "등대지기 외투", desc: "가벼움 · 마지막 기름까지 불을 지킨 등대지기의 기름 먹인 외투", kind: "armor", price: 65, weight: 6, def: 3, named: true },
+  bone_scale: { name: "뼈 미늘 조끼", desc: "가벼움 · 거인 갈비 굴의 망자가 입고 있던 조끼. 뼛조각을 비늘처럼 엮었다", kind: "armor", price: 95, weight: 10, def: 4, named: true },
 
   // ── 잡동사니 (전투 드롭, 팔기만 한다) ──
   feather: { name: "까마귀 깃털", desc: "팔 물건", kind: "junk", price: 4, weight: 1 },
@@ -71,6 +91,8 @@ export const ITEMS = {
   sealed_letter: { name: "봉인된 편지", desc: "배달할 물건", kind: "quest", price: 2, weight: 1 },
   fish_barrel: { name: "소금 절인 생선 통", desc: "배달할 물건", kind: "quest", price: 4, weight: 6 },
   herb_bundle: { name: "약초 꾸러미", desc: "배달할 물건", kind: "quest", price: 3, weight: 2 },
+  // 사슬에서 이르사의 책을 내가 가지면 (팔 수도 있다)
+  irsa_book: { name: "이르사 집안의 책", desc: "닳은 표지, 여백에 아이 글씨", kind: "junk", price: 30, weight: 1, named: true },
   hild_axe: { name: "천에 싼 도끼", desc: "힐드가 맡긴 물건", kind: "quest", price: 15, weight: 5 },
 } satisfies Record<string, ItemDef>;
 
@@ -101,4 +123,4 @@ export const DROPS: Record<string, { item: ItemId; chance: number }[]> = {
 };
 
 /** 장비를 떨어뜨릴 수 있는 적 (무기를 든 사람·망자) */
-export const ARMED = new Set(["thug", "smuggler", "bandit", "robber", "draugr", "collector", "pirate_chief", "barrow_warrior"]);
+export const ARMED = new Set(["smuggler_boss", "pirate_heir", "pirate_upstart", "thug", "smuggler", "bandit", "robber", "draugr", "collector", "pirate_chief", "barrow_warrior", "bonejoiner", "rope_toralf"]);

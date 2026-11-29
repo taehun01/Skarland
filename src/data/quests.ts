@@ -26,6 +26,10 @@ export interface UniqueQuestDef {
   intro: readonly string[];
   /** 마칠 때 듣는 말 */
   done: readonly string[];
+  /** 이 표식이 있으면 맡지 않았어도 마을에 닿을 때 끝난다 (그 사람이 먼저 알아본다, 03 G3) */
+  doneBy?: string;
+  /** 맡기 전에 끝냈을 때, done 앞에 듣는 말 */
+  doneEarly?: readonly string[];
 }
 
 export const UNIQUE_QUESTS: readonly UniqueQuestDef[] = [
@@ -42,6 +46,9 @@ export const UNIQUE_QUESTS: readonly UniqueQuestDef[] = [
       "\"하랄 그놈이 절벽 소굴에서 내 부두를 쥐고 흔든다. 경비는 겁먹었고 영주는 바쁘시지.\" 그는 잔을 내려놓는다. \"치워 주면 내 칼을 주지. 나한텐 이제 필요 없으니.\"",
     ],
     done: ["브란이 한참 말없이 부두 쪽을 본다.", "\"…그래. 이제 배가 들어오겠군.\" 그는 벽에 걸어 둔 칼을 내려 건넨다."],
+    // 맡기 전에 하랄을 잡아도 브란은 안다 — 한 일이 세계에 남게
+    doneBy: "chief:pirate_chief",
+    doneEarly: ["부두 감독관 브란이 먼저 다가온다. 벌꿀술 냄새가 덜하다.", "\"하랄을 친 게 너라며. 부탁도 안 했는데.\""],
   },
   {
     id: "einar",

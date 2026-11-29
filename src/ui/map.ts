@@ -2,6 +2,7 @@
 // 위치는 그림용일 뿐이고, 실제 거리는 core/map.ts ROADS 가 정한다.
 
 import { REGIONS } from "../data/regions";
+import { PLACES, foundFlag, placeDone } from "../data/places";
 import { ROADS } from "../core/map";
 import type { GameState, RegionId } from "../core/types";
 
@@ -35,7 +36,24 @@ export function mapSvg(s: GameState): string {
       <text x="${x}" y="${y + 24}" class="label${here ? " here" : ""}">${REGIONS[id].name}</text>`;
   }).join("");
 
-  return `<svg viewBox="0 0 640 160" class="map" role="img" aria-label="지도">${roads}${nodes}${traveler(s)}</svg>`;
+  return `<svg viewBox="0 0 640 160" class="map" role="img" aria-label="지도">${roads}${nodes}${spots(s)}${traveler(s)}</svg>`;
+}
+
+/** 찾은 숨은 장소 (03 G5): 지역 곁에 작은 마름모. 다 본 곳은 흐리게. 마우스를 올리면 이름 */
+function spots(s: GameState): string {
+  return (Object.keys(POS) as RegionId[])
+    .map((id) => {
+      const [x, y] = POS[id];
+      return PLACES.filter((p) => p.hidden && p.region === id)
+        .map((p, i) => {
+          if (!s.flags.includes(foundFlag(p.id))) return "";
+          const cx = x + (i === 0 ? -16 : 16);
+          const cy = y - 14;
+          return `<g class="spot${placeDone(p, s.flags) ? " done" : ""}"><title>${p.name}</title><path d="M${cx} ${cy - 5} L${cx + 5} ${cy} L${cx} ${cy + 5} L${cx - 5} ${cy} Z"/></g>`;
+        })
+        .join("");
+    })
+    .join("");
 }
 
 /** 길 위에 있으면 지금 자리에 점을 찍는다 */

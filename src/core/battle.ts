@@ -4,15 +4,16 @@
 // 적은 플레이어 레벨에 맞춰 강해진다 (F4). 한 턴에 쓴 기술은 train 으로 돌려주고, game.ts 가 올린다.
 // 화면과 분리된 순수 로직: 시뮬레이션에서 그대로 돌린다.
 
-import { BATTLE_TEXT, SNEAK_TEXT } from "../content/text";
+import { BATTLE_TEXT, SNEAK_TEXT, WORD_TEXT } from "../content/text";
 import { enemyById, REGIONS, type EnemyDef } from "../data/regions";
 import { itemDef } from "../data/items";
 import { useItem } from "./items";
+import { weave } from "./letters";
 import { castRune, RUNE_PRACTICE } from "./magic";
 import { attackOf, defenseOf } from "./player";
 import { sneakChance } from "./skills";
 import type { Rng } from "./rng";
-import type { Battle, BattleAction, Enemy, Player, RegionId, SkillId } from "./types";
+import type { Battle, BattleAction, Enemy, Player, RegionId, SkillId, WeaveId } from "./types";
 
 /** [임시값] 도망 성공 확률 */
 export const FLEE_CHANCE = 0.5;
@@ -49,21 +50,35 @@ export function startBattle(rng: Rng, region: RegionId, level = 1): Battle {
   return { enemy: makeEnemy(def, level), opening: true };
 }
 
+/**
+ * [임시값] 우두머리(던전·고정 장소의 끝 적)는 레벨 from 위로 한 레벨마다 체력 hp, 공격 atk 배씩 더 세진다 (최대 max 레벨 몫).
+ * 03 G10: 이름 있는 장비·동료·옛 글자가 들어온 뒤 중·후반이 너무 쉬워져서. 초반은 그대로 둔다 (30걸음 안 죽음을 지키려고).
+ * 오프닝 튜토리얼 우두머리는 빼고 (data/opening.ts 는 makeEnemy 를 chief 없이 부른다).
+ */
+export const CHIEF_BOOST = { hp: 0.06, atk: 0.04, from: 5, max: 6 };
+
+/** level 레벨에서 우두머리에게 곱할 [체력, 공격] 배율 */
+export function chiefBoost(level: number): [number, number] {
+  const up = Math.min(CHIEF_BOOST.max, Math.max(0, level - CHIEF_BOOST.from));
+  return [1 + CHIEF_BOOST.hp * up, 1 + CHIEF_BOOST.atk * up];
+}
+
 /** 정해진 적으로 전투를 연다 (이벤트가 고른 적: 이미 마주친 상태라 opening 없음) */
 export function startBattleWith(id: string, level = 1): Battle {
   return { enemy: makeEnemy(enemyById(id), level) };
 }
 
-/** 적 정의 → 이번 전투의 적. 플레이어 레벨에 맞춰 강해진다 */
-export function makeEnemy(def: EnemyDef, level: number): Enemy {
+/** 적 정의 → 이번 전투의 적. 플레이어 레벨에 맞춰 강해진다. chief 면 우두머리 몫만큼 더 세다 */
+export function makeEnemy(def: EnemyDef, level: number, chief = false): Enemy {
   const m = enemyScale(level);
-  const maxHp = Math.ceil(def.maxHp * m);
+  const [bh, ba] = chief ? chiefBoost(level) : [1, 1];
+  const maxHp = Math.ceil(def.maxHp * m * bh);
   return {
     id: def.id,
     name: def.name,
     hp: maxHp,
     maxHp,
-    atk: Math.ceil(def.atk * m),
+    atk: Math.ceil(def.atk * m * ba),
     def: def.def + Math.floor(Math.max(0, level - 1) / ENEMY_LEVEL.defEvery),
     // 골드는 레벨을 따라 오르지 않는다 (F8: 골드가 너무 남아서)
     gold: def.gold,
@@ -80,6 +95,15 @@ export function guardRate(p: Player): number {
 /** 공격력 - 방어력 ±1, 최소 1 */
 export function damage(atk: number, def: number, rng: Rng): number {
   return Math.max(1, atk - def + rng.int(-1, 1));
+}
+
+/**
+ * 곁에서 거드는 동료 (03 G7, core/companion.ts 가 만든다). 직접 치지는 않는다.
+ * help: 내 행동 뒤, 적의 차례 전에 거든다 (몇 턴에 한 번). takeHit: 적이 나 대신 동료를 치면 그 문장, 아니면 null.
+ */
+export interface Ally {
+  help(b: Battle, p: Player, rng: Rng): string[];
+  takeHit(e: Enemy, rng: Rng): string[] | null;
 }
 
 /** sneaked = 몰래 지나감 (싸움 없이 끝남, 보상 없음) */
@@ -100,8 +124,9 @@ export const PRACTICE = { hit: 1, powerHit: 2, struck: 1, guarded: 2, sneakOk: 3
  * action 이 "item" 이면 index 번 짐을, "spell" 이면 index 번 룬을 쓴다.
  * 쓸 수 없거나 기력·마력이 모자라면 턴을 쓰지 않는다 (적도 움직이지 않는다).
  * opening 중에는 sneak / ambush / fight 만 받는다. 우두머리(chief)는 몰래 지나갈 수 없다.
+ * "word" 는 word 능력을 엮는다 (싸움마다 한 번, 03 G9). 엮을 수 있는지는 부르는 쪽이 본다.
  */
-export function battleTurn(b: Battle, p: Player, action: BattleAction, rng: Rng, index = 0): TurnResult {
+export function battleTurn(b: Battle, p: Player, action: BattleAction, rng: Rng, index = 0, ally?: Ally, word?: WeaveId): TurnResult {
   const e = b.enemy;
   const lines: string[] = [];
   const train: Partial<Record<SkillId, number>> = {};
@@ -122,6 +147,25 @@ export function battleTurn(b: Battle, p: Player, action: BattleAction, rng: Rng,
     if (b.frozen) {
       b.frozen--;
       lines.push(BATTLE_TEXT.frozen(e.name));
+      return { lines, outcome: "ongoing", train };
+    }
+    // 불타는 족쇄: 묶인 동안 움직이지 못하고 탄다
+    if (b.bound) {
+      b.bound--;
+      const burn = Math.min(e.hp, b.burn ?? 0);
+      e.hp -= burn;
+      lines.push(WORD_TEXT.bound(e.name, burn));
+      return e.hp <= 0 ? win() : { lines, outcome: "ongoing", train };
+    }
+    const atAlly = ally?.takeHit(e, rng);
+    if (atAlly) {
+      lines.push(...atAlly);
+      return { lines, outcome: "ongoing", train };
+    }
+    // 멎은 숨: 나를 노린 공격이 비껴간다
+    if (b.still) {
+      b.still--;
+      lines.push(WORD_TEXT.slipped(e.name));
       return { lines, outcome: "ongoing", train };
     }
     let dmg = damage(e.atk, defenseOf(p), rng);
@@ -196,6 +240,12 @@ export function battleTurn(b: Battle, p: Player, action: BattleAction, rng: Rng,
       if (used.fled) return { lines, outcome: "fled", train };
       break;
     }
+    case "word":
+      if (!word) return noTurn(BATTLE_TEXT.noItem);
+      if (b.word) return noTurn(WORD_TEXT.used);
+      b.word = true;
+      lines.push(...weave(b, p, word, rng));
+      break;
     case "flee":
       if (p.st < FLEE_COST) return noTurn(BATTLE_TEXT.fleeNoStamina);
       p.st -= FLEE_COST;
@@ -209,7 +259,10 @@ export function battleTurn(b: Battle, p: Player, action: BattleAction, rng: Rng,
       return noTurn(BATTLE_TEXT.noItem);
   }
 
-  // 공격이나 룬·기름 단지로 쓰러뜨렸으면 반격 없이 승리
+  // 공격이나 룬·기름 단지·옛 글자로 쓰러뜨렸으면 반격 없이 승리
   if (e.hp <= 0) return win();
+  // 동료는 내 행동과 적의 차례 사이에 거든다
+  b.turns = (b.turns ?? 0) + 1;
+  if (ally) lines.push(...ally.help(b, p, rng));
   return enemyTurn();
 }

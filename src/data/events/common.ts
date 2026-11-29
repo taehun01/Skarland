@@ -11,9 +11,15 @@ export const COMMON_EVENTS: readonly EventDef[] = [
       "바퀴가 빠진 수레 곁에 여행자 하나가 주저앉아 있다.",
       "다리에 감은 천이 검붉게 젖었다. 당신을 보자 손을 내민다.",
     ],
+    irsa: {
+      pick: 0,
+      say: "이르사가 여행자의 다리를 본다. \"천이 젖은 건 진짜야. 약이 있으면 건네.\"",
+      near: "\"피는 진짜야. 약 하나쯤은 우리한테 괜찮아. 건네자.\"",
+    },
     options: [
       {
         label: "회복약을 건넨다",
+        deed: "kind",
         require: { item: "potion" },
         outcomes: [
           {
@@ -25,6 +31,7 @@ export const COMMON_EVENTS: readonly EventDef[] = [
       },
       {
         label: "수레 짐을 뒤진다",
+        deed: "cruel",
         outcomes: [
           {
             weight: 6,
@@ -52,6 +59,11 @@ export const COMMON_EVENTS: readonly EventDef[] = [
       "덩굴에 덮인 오래된 우물이 있다.",
       "노랫소리는 그 밑바닥에서 올라온다. 가사는 알아들을 수 없다.",
     ],
+    irsa: {
+      pick: 0,
+      say: "이르사가 우물 가에 귀를 댄다. \"옛말 노래야. 값을 치르면 갚는다는. 물은 마시지 마. 동전이면 돼.\"",
+      near: "\"옛말 노래야. 값을 치르면 갚는대. 우리, 동전 하나 던지고 가자. 물은 말고.\"",
+    },
     options: [
       {
         label: "동전을 던진다",
@@ -90,6 +102,11 @@ export const COMMON_EVENTS: readonly EventDef[] = [
       "외눈 사내가 그루터기 위에 주사위를 굴리고 있다.",
       "\"한 판 어때? 높은 수가 이기는 거야. 아주 공정하지.\"",
     ],
+    irsa: {
+      pick: 2,
+      say: "이르사가 주사위 구르는 쪽을 한참 본다. \"한쪽으로만 기울어. 깎은 주사위야. 상대할 거 없어.\"",
+      near: "\"깎은 주사위야. 우리 돈 줄 데는 아니야. 그냥 가.\"",
+    },
     options: [
       {
         label: "10골드를 건다",

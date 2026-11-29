@@ -2,6 +2,8 @@
 // 결과의 숫자 변화(체력 +8 등)는 처리하는 쪽(core/events.ts)이 문장 끝에 붙이므로, 문장에는 숫자를 쓰지 않는다.
 import type { RegionId } from "../../core/types";
 import type { ItemId } from "../items";
+import type { LetterId } from "../letters";
+import type { FlagCond } from "../../core/flags";
 
 /** 고정값 또는 [최소, 최대] 범위 */
 export type Amount = number | [number, number];
@@ -18,7 +20,42 @@ export interface EventEffect {
   /** 결과 문장 뒤에 전투가 시작된다. 적은 지금 지역 적 가운데 무작위, enemy 가 있으면 그 적 (data/regions.ts id) */
   battle?: true;
   enemy?: string;
+  /** 표식을 남긴다 (core/flags.ts) */
+  mark?: readonly string[];
+  /** 이르사가 곁에 있으면 숨은 신뢰가 이만큼 바뀐다 (모닥불 장면, core/companion.ts) */
+  trust?: number;
+  /** 결과 뒤에 이 고정 장소로 바로 들어간다 (숨은 장소의 샛길, 03 G5) */
+  enter?: string;
+  /** 형제단 자리를 이 단으로 올린다 (03 G6, core/brotherhood.ts). 아직 안 들었으면 들인다 */
+  rank?: number;
+  /** 쫓겨났던 형제단에 다시 든다 */
+  rejoin?: true;
+  /** 옛 글자를 익힌다 (03 G9, core/letters.ts) */
+  letter?: LetterId;
 }
+
+/**
+ * 이르사가 곁에 있을 때의 한마디 (03 G7). 고를 거리 하나를 권한다. 따르면 숨은 신뢰가 오른다.
+ * say 는 아직 "너는 너, 나는 나"인 사이, near 는 "우리"라고 말하게 된 사이의 말 (core/companion.ts 단계).
+ */
+export interface IrsaHint {
+  /** 권하는 고를 거리 번호 */
+  pick: number;
+  say: string;
+  near: string;
+}
+
+/**
+ * 이르사가 보는 선택 (03 G7). kind: 약속·빚을 지키거나 약한 자를 돕는 선택, cruel: 약한 자를 해치거나 약속·빚을 어기는 선택.
+ * 표시가 없는 선택은 신뢰를 바꾸지 않는다.
+ */
+export type Deed = "kind" | "cruel";
+
+/**
+ * 형제단이 보는 선택 (03 G6). rob: 고분을 털거나 거인 뼈를 떼어 감, keep: 무덤을 지킴.
+ * 형제단에 든 뒤에만 자리 점수를 바꾼다 (core/brotherhood.ts).
+ */
+export type BarrowDeed = "rob" | "keep";
 
 export interface EventOutcome {
   /** 같은 고를 거리 안에서 이 결과가 나올 가중치 */
@@ -29,19 +66,36 @@ export interface EventOutcome {
 
 export interface EventOption {
   label: string;
+  /** 표식 조건이 안 맞으면 이 고를 거리는 아예 안 보인다 */
+  when?: FlagCond;
   /** 이 조건이 안 되면 버튼이 꺼진다 */
   require?: { gold?: number; item?: ItemId };
+  /** 이르사가 보는 선택인가 (./types.ts Deed) */
+  deed?: Deed;
+  /** 형제단이 보는 선택인가 (./types.ts BarrowDeed) */
+  barrow?: BarrowDeed;
   outcomes: EventOutcome[];
 }
 
-export interface EventDef {
+export interface EventDef extends FlagCond {
   id: string;
-  /** 어디서 벌어지나 */
-  place: "field" | "dungeon";
+  /** 어디서 벌어지나. town 은 마을 버튼으로 찾아가는 장면, scene 은 고정 장소(data/places.ts)의 방과 끝 장면,
+   *  camp 는 이르사와 함께 피운 모닥불 장면 (data/irsa/camp.ts) */
+  place: "field" | "dungeon" | "town" | "scene" | "camp";
+  /** 마을 장면 가운데 형제단 회관 안에서만 찾아가는 것 (03 G6) */
+  hall?: true;
   /** 필드 이벤트가 나오는 지역. 없으면 어느 지역에서나 */
   region?: RegionId;
   /** 선택지에 보이는 단서. 이 단서를 고르면 이 이벤트가 벌어진다 */
   hints: string[];
   intro: string[];
+  /** 표식에 따라 처음 문장 뒤에 붙는 문장 */
+  extra?: readonly (FlagCond & { text: readonly string[] })[];
+  /** 이 이벤트를 만나기만 해도 남는 표식 (무엇을 고르든) */
+  marks?: readonly string[];
+  /** 사슬의 시작처럼 꼭 만나야 하는 이벤트: until 표식이 생기기 전에는 단서가 weight 배로 자주 나온다 */
+  boost?: { weight: number; until: string };
+  /** 이르사가 곁에 있으면 하는 한마디와 권하는 고를 거리 (길·던전 이벤트) */
+  irsa?: IrsaHint;
   options: EventOption[];
 }

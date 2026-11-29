@@ -1,11 +1,25 @@
 // 이벤트 처리 (5단계). 데이터는 data/events/.
 // 이벤트 화면: 처음 문장 + 고를 거리 → 고르면 결과 하나가 가중치로 뽑혀 효과가 적용된다.
 // 결과가 전투로 이어지면 game.ts 가 전투를 연다 (enemy 가 있으면 그 적).
+// 표식 (03 G1): 이벤트는 만나기만 해도(marks), 결과로(effect.mark) 표식을 남긴다. 고를 거리는 표식에 따라 숨는다(when).
 
 import type { Amount, EventDef, EventEffect, EventOption } from "../data/events";
 import { itemDef } from "../data/items";
+import { mark, meets } from "./flags";
 import type { Rng } from "./rng";
 import type { Player } from "./types";
+
+/** 처음 문장: 기본 문장 + 표식에 맞는 덧붙임 */
+export function introOf(ev: EventDef, flags: readonly string[]): string[] {
+  const lines = [...ev.intro];
+  for (const x of ev.extra ?? []) if (meets(x, flags)) lines.push(...x.text);
+  return lines;
+}
+
+/** 화면에 보이는 고를 거리의 원래 번호들 (표식 조건이 안 맞는 것은 빠진다) */
+export function shownOptions(ev: EventDef, flags: readonly string[]): number[] {
+  return ev.options.map((_, i) => i).filter((i) => meets(ev.options[i].when, flags));
+}
 
 /** 이 고를 거리를 지금 고를 수 있나 */
 export function canChoose(opt: EventOption, p: Player): boolean {
@@ -25,16 +39,18 @@ export function resolveOption(
   index: number,
   p: Player,
   rng: Rng,
-): { lines: string[]; battle: boolean; enemy?: string } | null {
+  flags: string[] = [],
+): { lines: string[]; battle: boolean; enemy?: string; trust?: number; effect: EventEffect } | null {
   const opt = ev.options[index];
-  if (!opt || !canChoose(opt, p)) return null;
+  if (!opt || !canChoose(opt, p) || !meets(opt.when, flags)) return null;
   const total = opt.outcomes.reduce((s, o) => s + o.weight, 0);
   let roll = rng.next() * total;
   const outcome = opt.outcomes.find((o) => (roll -= o.weight) < 0) ?? opt.outcomes[opt.outcomes.length - 1];
   const lines = [...outcome.text];
   const summary = applyEffect(outcome.effect ?? {}, p, rng);
   if (summary) lines.push(summary);
-  return { lines, battle: outcome.effect?.battle === true, enemy: outcome.effect?.enemy };
+  if (outcome.effect?.mark) mark(flags, ...outcome.effect.mark);
+  return { lines, battle: outcome.effect?.battle === true, enemy: outcome.effect?.enemy, trust: outcome.effect?.trust, effect: outcome.effect ?? {} };
 }
 
 /** 효과를 적용하고 "체력 +8 · 골드 -5" 같은 요약 문장을 돌려준다. 바뀐 게 없으면 빈 문자열 */

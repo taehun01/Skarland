@@ -3,6 +3,7 @@
 // 이 파일만 고치면 지역의 글과 적을 바꿀 수 있다. 숫자는 모두 [임시값].
 
 import type { RegionId } from "../core/types";
+import { meets, type FlagCond } from "../core/flags";
 
 /** 적 하나의 기본 능력치 (레벨 1 기준). 실제 능력치는 core/battle.ts 가 레벨에 맞춰 키운다 */
 export interface EnemyDef {
@@ -41,9 +42,13 @@ export interface RegionDef {
   dungeon: {
     name: string;
     enter: readonly string[];
-    chief: EnemyDef & { intro: readonly string[]; won: string };
+    chief: ChiefDef;
+    /** 우두머리를 쓰러뜨린 뒤 자리를 잇는 자들 (03 G3). 표식이 맞는 마지막 것이 지금 우두머리다 */
+    heirs?: readonly (FlagCond & { chief: ChiefDef })[];
   };
 }
+
+export type ChiefDef = EnemyDef & { intro: readonly string[]; won: string };
 
 // 적 세 갈래 (MVP의 약함·단단함·사나움): 흔하고 약한 것 / 오래 버티는 것 / 아프게 때리는 것
 export const REGIONS: Record<RegionId, RegionDef> = {
@@ -85,6 +90,44 @@ export const REGIONS: Record<RegionId, RegionDef> = {
         ],
         won: "하랄이 궤짝 위로 무너진다. 소굴이 조용해졌다.",
       },
+      // 하랄이 쓰러지면 부하가 자리를 잇는다. 그 뒤로는 늘 누군가 들어앉는다. — 우두머리를 잡은 일이 세계에 남게
+      // 세기는 하랄과 같다 (02 밸런스를 흔들지 않게)
+      heirs: [
+        {
+          needs: ["chief:pirate_chief"],
+          chief: {
+            id: "pirate_heir",
+            name: "갈고리 에길",
+            maxHp: 18,
+            atk: 5,
+            def: 1,
+            gold: [6, 12],
+            weight: 0,
+            intro: [
+              "하랄이 앉던 궤짝 더미 위에 젊은 사내가 앉아 있다. 허리에 하랄의 갈고리 칼을 찼다. 칼이 아직 몸에 안 맞는다.",
+              "\"하랄 영감을 친 게 너냐. 덕분에 내 차례가 빨리 왔지. 고맙다는 말은 칼로 하마.\"",
+            ],
+            won: "에길이 갈고리 칼을 떨어뜨린다. 소굴의 주인 자리가 또 비었다.",
+          },
+        },
+        {
+          needs: ["chief:pirate_heir"],
+          chief: {
+            id: "pirate_upstart",
+            name: "소굴의 새 두목",
+            maxHp: 18,
+            atk: 5,
+            def: 1,
+            gold: [6, 12],
+            weight: 0,
+            intro: [
+              "궤짝 더미 위에 또 낯선 얼굴이 앉아 있다. 이름을 물을 새도 없이 일어선다.",
+              "\"하랄도, 에길도 너한테 갔다더군. 이 자리는 원래 오래 앉는 자리가 아니야.\"",
+            ],
+            won: "새 두목이 쓰러진다. 절벽 소굴은 잠깐 조용해진다. 잠깐일 것이다.",
+          },
+        },
+      ],
     },
   },
 
@@ -214,12 +257,28 @@ export const REGIONS: Record<RegionId, RegionDef> = {
 
 export const REGION_IDS = Object.keys(REGIONS) as RegionId[];
 
-/** 적 id 로 찾는다 (일반 적과 우두머리 모두) */
+/**
+ * 이야기 장면에서만 나오는 적 (길·던전에서 무작위로 나오지 않는다). 지역 적 목록에 넣으면 의뢰 뽑기가 달라져서 따로 둔다.
+ * - 뼈잇는 자: 메인 첫 장의 무리 (03 G8, 무릎뼈 고분)
+ */
+export const STORY_ENEMIES: readonly EnemyDef[] = [{ id: "bonejoiner", name: "뼈잇는 자", maxHp: 12, atk: 6, def: 1, gold: [5, 9], weight: 0 }];
+
+/** 적 id 로 찾는다 (일반 적과 우두머리, 이야기 적 모두) */
 export function enemyById(id: string): EnemyDef {
+  const story = STORY_ENEMIES.find((x) => x.id === id);
+  if (story) return story;
   for (const r of REGION_IDS) {
     const reg = REGIONS[r];
-    const e = reg.enemies.find((x) => x.id === id) ?? (reg.dungeon.chief.id === id ? reg.dungeon.chief : undefined);
+    const chiefs = [reg.dungeon.chief, ...(reg.dungeon.heirs ?? []).map((h) => h.chief)];
+    const e = reg.enemies.find((x) => x.id === id) ?? chiefs.find((c) => c.id === id);
     if (e) return e;
   }
   throw new Error(`없는 적: ${id}`);
+}
+
+/** 지금 region 던전의 우두머리: 자리를 이은 자가 있으면 그 사람 */
+export function chiefOf(region: RegionId, flags: readonly string[] = []): ChiefDef {
+  const d = REGIONS[region].dungeon;
+  const heirs = (d.heirs ?? []).filter((h) => meets(h, flags));
+  return heirs.length ? heirs[heirs.length - 1].chief : d.chief;
 }

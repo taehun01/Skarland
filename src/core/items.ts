@@ -30,7 +30,7 @@ export const SHOP_ITEM_IDS = ITEM_IDS.filter((id) => itemDef(id).kind === "use" 
 /** 마을 상인이 파는 장비 */
 export const GEAR_IDS = ITEM_IDS.filter((id) => {
   const k = itemDef(id).kind;
-  return k === "weapon" || k === "armor";
+  return (k === "weapon" || k === "armor") && !itemDef(id).named;
 });
 
 /** 이 물건을 팔면 받는 값 */
@@ -41,6 +41,11 @@ export function sellPrice(id: ItemId, rate = SELL_RATE): number {
 /** 값 price 짜리를 살 때 내는 값 (흥정이 오르면 싸진다) */
 export function buyPrice(p: Player, price: number): number {
   return Math.max(1, Math.ceil(price * buyRate(p)));
+}
+
+/** 상점에서 id 를 살 때 내는 값. discount 는 형제단 무기고 할인 (03 G6) */
+export function shopPrice(p: Player, id: ItemId, discount = 0): number {
+  return Math.max(1, Math.ceil(buyPrice(p, itemDef(id).price) * (1 - discount)));
 }
 
 /**
@@ -101,6 +106,11 @@ export function rollStock(rng: Rng, town: boolean, tier: number): ItemId[] {
     out.push(...pickDistinct(GEAR_IDS.filter((id) => itemDef(id).tier! <= top), TOWN_GEAR_STOCK, rng));
   }
   return out;
+}
+
+/** 형제단 무기고 진열 (03 G6): 물약 하나와, 지금 등급과 한 등급 위까지의 장비 */
+export function rollArmory(rng: Rng, tier: number): ItemId[] {
+  return ["potion", ...pickDistinct(GEAR_IDS.filter((id) => itemDef(id).tier! <= tier + 1), 4, rng)];
 }
 
 /** 적을 쓰러뜨리고 얻는 전리품: 잡동사니와, 무기를 든 적이면 가끔 장비 */

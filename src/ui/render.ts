@@ -4,7 +4,9 @@
 
 import {
   BAG_TEXT,
+  BROTHER_TEXT,
   CAMP_TEXT,
+  PLACE_TEXT,
   ENEMY_STATUS,
   OPENING_TEXT,
   QUEST_TEXT,
@@ -16,17 +18,29 @@ import {
   SNEAK_TEXT,
   TOWN_TEXT,
   TRAVEL_TEXT,
+  MAIN_TEXT,
+  WORD_TEXT,
 } from "../content/text";
-import { eventById } from "../data/events";
+import { CHAPTER_LINES, SAGA_ENTRIES, sagaScene } from "../data/main";
+import { LETTERS, WEAVES } from "../data/letters";
+import { knownLetters, wovenOf } from "../core/letters";
+import { meets } from "../core/flags";
+import { eventById, townEvents } from "../data/events";
+import { knownPlaces, placeById, placeDone } from "../data/places";
+import { canUse, factionLine, hallEvents, nextRankNeed, RANK_ARMORY, RANK_FREE_REST } from "../core/brotherhood";
 import { itemDef, type ItemId } from "../data/items";
 import { OPENING_START, openingScene } from "../data/opening";
 import { RACES } from "../data/races";
 import { REGIONS } from "../data/regions";
 import { RUNE_IDS, RUNES } from "../data/runes";
 import { FLEE_COST, POWER_COST } from "../core/battle";
-import { canChoose } from "../core/events";
+import { activeClues } from "../core/clues";
+import { canChoose, shownOptions } from "../core/events";
+import { hasTalk } from "../core/talk";
+import { needsRest, townAction } from "../core/companion";
+import { IRSA_TEXT } from "../data/irsa/lines";
 import { innPrice } from "../core/game";
-import { buyPrice, sellPrice } from "../core/items";
+import { buyPrice, sellPrice, shopPrice } from "../core/items";
 import { neighbors } from "../core/map";
 import { MAX_QUESTS, questProgress, questTitle } from "../core/quests";
 import { attackOf, defenseOf, loadOf, overloaded } from "../core/player";
@@ -39,10 +53,29 @@ export interface Handlers {
   /** 마지막 저장에서 이어 한다 (처음 화면, 죽은 뒤) */
   onContinue(): void;
   onOpeningChoose(index: number): void;
+  /** 메인 이야기 고정 장면에서 고른다 (03 G8) */
+  onSagaChoose(index: number): void;
+  /** 마을에서 메인 이야기 장면을 찾아간다 */
+  onBeginSaga(entryId: string): void;
+  /** 전투 중 옛 글자 목록 열기/닫기 (03 G9) */
+  onWordMenu(open: boolean): void;
   /** 개발용 바로 시작 */
   onSkipOpening(): void;
   onLevelUp(stat: LevelStat): void;
   onInn(): void;
+  /** 마을 사람들과 말을 섞는다 (03 G2) */
+  onTalk(): void;
+  /** 마을 장면을 찾아간다 (03 G3) */
+  onVisit(eventId: string): void;
+  /** 이르사를 두고 가거나 데려가거나 찾아간다 (03 G7) */
+  onCompanion(): void;
+  /** 알려진 숨은 장소로 곁길을 간다 (03 G5) */
+  onSidetrip(placeId: string): void;
+  /** 형제단 회관 (03 G6) */
+  onOpenHall(): void;
+  onLeaveHall(): void;
+  onHallRest(): void;
+  onHallArmory(): void;
   onOpenShop(): void;
   onOpenRunes(): void;
   onLearnRune(id: RuneId): void;
@@ -84,6 +117,7 @@ export interface Handlers {
 export interface UiState {
   itemMenu: boolean;
   runeMenu: boolean;
+  wordMenu: boolean;
   mapMenu: boolean;
   sellMenu: boolean;
   boardMenu: boolean;
@@ -121,14 +155,18 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
       <span>방어 ${defenseOf(p)}</span>
       <span class="gold">골드 ${p.gold}</span>
       <span class="${overloaded(p) ? "heavy" : ""}">무게 ${loadOf(p)}/${p.carry}</span>
+      ${s.companion?.mode === "with" ? `<span class="ally">이르사 ${s.companion.hp}/${s.companion.maxHp}${s.companion.down ? " (지침)" : ""}</span>` : ""}
       <span class="where">${where(s)}</span>
     </header>
     <div class="art"${s.opening ? " hidden" : ""}>${s.opening ? "" : mapSvg(s)}</div>
     ${s.battle ? enemyLine(s.battle.enemy) : ""}
+    ${s.battle && s.companion?.mode === "with" && !s.opening ? allyLine(s) : ""}
     <section class="story">${s.story.map((line) => `<p>${line}</p>`).join("")}</section>
     <section class="choices"></section>
     <section class="bag"></section>
-    <footer class="dim seed">시드 ${s.seed} · ${s.step}걸음</footer>
+    <footer class="dim seed">시드 ${s.seed} · ${s.step}걸음${
+      import.meta.env.DEV ? `<div class="debug flags">표식 ${s.flags.length ? s.flags.join(" · ") : "없음"}</div>` : ""
+    }</footer>
   `;
 
   const box = root.querySelector<HTMLElement>(".choices")!;
@@ -176,6 +214,15 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
     return;
   }
 
+  // 메인 이야기 고정 장면 (03 G8): 오프닝처럼 글과 고를 거리만
+  if (s.saga) {
+    const sc = sagaScene(s.saga.scene);
+    sc.options.forEach((o, i) => {
+      if (meets(o.when, s.flags)) add(o.label, () => h.onSagaChoose(i));
+    });
+    return;
+  }
+
   // 적이 아직 나를 못 봤다: 몰래 지나가기(우두머리는 안 됨) / 기습 / 맞서기
   if (s.battle?.opening) {
     const e = s.battle.enemy;
@@ -204,10 +251,21 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
       add("돌아가기", () => h.onRuneMenu(false));
       return;
     }
+    if (ui.wordMenu) {
+      wovenOf(s.flags).forEach((id, i) => {
+        const w = WEAVES[id];
+        add(`${w.name} <span class="dim">${w.desc}</span>`, () => h.onAct("word", i), s.battle!.word === true);
+      });
+      add(WORD_TEXT.back, () => h.onWordMenu(false));
+      return;
+    }
     add("공격", () => h.onAct("attack"));
     add(`강타 <span class="st">기력 ${POWER_COST}</span>`, () => h.onAct("power"), p.st < POWER_COST);
     add("방어", () => h.onAct("guard"));
     add("룬", () => h.onRuneMenu(true), !p.runes.some((id) => p.mp >= RUNES[id].cost));
+    // 옛 글자 (03 G9): 엮을 수 있는 능력이 생긴 뒤에만 보인다. 싸움마다 한 번
+    if (wovenOf(s.flags).length && !s.opening)
+      add(`${WORD_TEXT.button} <span class="dim">${s.battle.word ? WORD_TEXT.usedTag : WORD_TEXT.once}</span>`, () => h.onWordMenu(true), s.battle.word === true);
     add("아이템", () => h.onItemMenu(true), !p.bag.some((id) => itemDef(id).kind === "use" && itemDef(id).battle));
     add(`도망 <span class="st">기력 ${FLEE_COST}</span>`, () => h.onAct("flee"), p.st < FLEE_COST);
     return;
@@ -221,7 +279,7 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
       return;
     }
     s.shop.stock.forEach((id, i) => {
-      const price = buyPrice(p, itemDef(id).price);
+      const price = shopPrice(p, id, s.shop!.discount);
       add(`${itemLabel(id)} <span class="gold">${price}골드</span>`, () => h.onBuy(i), p.gold < price);
     });
     add(SHOP_TEXT.sellMenu, () => h.onSellMenu(true));
@@ -246,8 +304,19 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
     return;
   }
 
+  // 형제단 회관 (03 G6): 아슬라크와의 장면, 숙소, 무기고, 나가기
+  if (s.hall && !s.event) {
+    for (const ev of hallEvents(s)) add(`<span class="quest">${ev.hints[0]}</span>`, () => h.onVisit(ev.id));
+    if (canUse(s, RANK_FREE_REST)) add(BROTHER_TEXT.rest, h.onHallRest, p.hp >= p.maxHp && p.st >= p.maxSt && p.mp >= p.maxMp && !needsRest(s));
+    if (canUse(s, RANK_ARMORY)) add(BROTHER_TEXT.armory, h.onHallArmory);
+    add(BROTHER_TEXT.leave, h.onLeaveHall);
+    return;
+  }
+
   if (s.event) {
-    eventById(s.event.id).options.forEach((opt, i) => {
+    const ev = eventById(s.event.id);
+    shownOptions(ev, s.flags).forEach((i) => {
+      const opt = ev.options[i];
       const r = opt.require;
       const tag = r?.gold ? ` <span class="gold">${r.gold}골드</span>` : r?.item ? ` <span class="dim">(${itemDef(r.item).name} 필요)</span>` : "";
       add(opt.label + tag, () => h.onAnswer(i), !canChoose(opt, p));
@@ -280,7 +349,7 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
     if (s.quests.length >= MAX_QUESTS) note(QUEST_TEXT.full(MAX_QUESTS));
     s.board.forEach((q, i) => {
       const reward = QUEST_TEXT.reward(q.reward.gold, q.reward.item ? itemDef(q.reward.item).name : null);
-      add(`${q.unique ? `<span class="quest">★</span> ` : ""}${questTitle(q)} ${reward}`, () => h.onTakeQuest(i), s.quests.length >= MAX_QUESTS);
+      add(`${q.unique ? `<span class="quest">★</span> ` : ""}${questTitle(q, s.flags)} ${reward}`, () => h.onTakeQuest(i), s.quests.length >= MAX_QUESTS);
     });
     add(QUEST_TEXT.boardBack, () => h.onBoardMenu(false));
     return;
@@ -288,22 +357,42 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
   if (ui.mapMenu) {
     note(TOWN_TEXT.mapTitle);
     for (const n of neighbors(s.at)) add(TRAVEL_TEXT.go(REGIONS[n.to].name, n.steps), () => h.onDepart(n.to), heavy);
+    // 알려진 곳 (03 G5): 이 지역에서 찾은 숨은 장소로 곁길
+    const known = knownPlaces(s.at, s.flags);
+    if (known.length) {
+      note(PLACE_TEXT.knownTitle);
+      for (const pl of known) add((placeDone(pl, s.flags) ? PLACE_TEXT.goEmpty : PLACE_TEXT.go)(pl.name), () => h.onSidetrip(pl.id), heavy);
+    }
     add(TOWN_TEXT.mapBack, () => h.onMapMenu(false));
     return;
   }
   const town = REGIONS[s.at];
   const inn = innPrice(p.level);
-  add(TOWN_TEXT.inn(town.inn, inn), h.onInn, p.gold < inn || (p.hp >= p.maxHp && p.st >= p.maxSt && p.mp >= p.maxMp));
+  add(TOWN_TEXT.inn(town.inn, inn), h.onInn, p.gold < inn || (p.hp >= p.maxHp && p.st >= p.maxSt && p.mp >= p.maxMp && !needsRest(s)));
   add(TOWN_TEXT.shop, h.onOpenShop);
   add(RUNE_TEXT.shop, h.onOpenRunes);
   add(QUEST_TEXT.boardButton, () => h.onBoardMenu(true));
+  if (hasTalk(s.at)) add(TOWN_TEXT.talk, h.onTalk);
+  // 형제단 회관 (03 G6, 뼈울타리)
+  if (s.at === "bones") add(BROTHER_TEXT.hallButton, h.onOpenHall);
+  // 메인 이야기의 다음 장면 (03 G8)
+  for (const e of SAGA_ENTRIES) if (e.town === s.at && meets(e, s.flags)) add(`<span class="quest">${e.label}</span>`, () => h.onBeginSaga(e.id));
+  // 표식이 맞으면 찾아갈 사람이 생긴다 (사슬의 마을 장면)
+  for (const ev of townEvents(s.at, s.flags)) add(`<span class="quest">${ev.hints[0]}</span>`, () => h.onVisit(ev.id));
+  // 동료 (03 G7): 두고 간다 / 데려간다 / 찾아간다
+  const act = townAction(s);
+  if (act) add(`<span class="ally">${{ send: IRSA_TEXT.sendLabel, bring: IRSA_TEXT.bringLabel, seek: IRSA_TEXT.seekLabel }[act]}</span>`, h.onCompanion);
   add(TOWN_TEXT.map, () => h.onMapMenu(true));
 }
 
 /** 머리줄의 지금 위치: 마을 이름, 또는 길 위 남은 걸음 (던전 안이면 던전 이름) */
 function where(s: GameState): string {
   if (s.opening) return openingScene(s.opening.scene).place;
-  if (s.dungeon) return `<span class="dungeon">${REGIONS[s.dungeon.region].dungeon.name}</span>`;
+  if (s.saga) {
+    const place = sagaScene(s.saga.scene).place;
+    if (place) return `<span class="dungeon">${place}</span>`;
+  }
+  if (s.dungeon) return `<span class="dungeon">${s.dungeon.place ? placeById(s.dungeon.place).name : REGIONS[s.dungeon.region].dungeon.name}</span>`;
   if (s.travel) return TRAVEL_TEXT.left(REGIONS[s.travel.to].town, s.travel.total - s.travel.walked);
   return REGIONS[s.at].town;
 }
@@ -311,7 +400,7 @@ function where(s: GameState): string {
 /** 짐 칸: 장착한 장비와 짐. 전투·이벤트 중이 아니면 쓰기·장착·버리기를 할 수 있다 (번호 키 없음) */
 function renderBag(el: HTMLElement, s: GameState, ui: UiState, h: Handlers) {
   const p = s.player;
-  const free = !s.dead && !s.battle && !s.event && !s.opening; // 짐을 만질 수 있나
+  const free = !s.dead && !s.battle && !s.event && !s.opening && !s.saga; // 짐을 만질 수 있나
   const field = free && !s.shop && !s.camp && !s.runeShop; // 쓰는 물건은 마을·길·던전 갈림길에서만
   const slot = (label: string, id: ItemId | null, which: "weapon" | "armor") => {
     const row = document.createElement("div");
@@ -338,23 +427,70 @@ function renderBag(el: HTMLElement, s: GameState, ui: UiState, h: Handlers) {
   });
   el.append(runes);
 
+  // 옛 글자 (03 G9): 익힌 글자와 엮은 능력. 읽은 글자가 생긴 뒤에만 보인다
+  const letters = knownLetters(s.flags);
+  if (letters.length) {
+    const row = document.createElement("div");
+    row.className = "slot";
+    const woven = wovenOf(s.flags)
+      .map((id) => `<span class="item" title="${WEAVES[id].pair.map((l) => LETTERS[l].name).join(" + ")} · ${WEAVES[id].desc}">${WEAVES[id].name}</span>`)
+      .join("");
+    row.innerHTML = `<span class="dim">${WORD_TEXT.slot}</span> ${letters.map((l) => LETTERS[l].name).join(" · ")}${woven ? ` <span class="dim">${WORD_TEXT.woveTitle}</span> ${woven}` : ""}`;
+    el.append(row);
+  }
+
   // 기술 (F4)
   const skills = document.createElement("div");
   skills.className = "slot skills";
   skills.innerHTML = `<span class="dim">기술</span> ${SKILL_IDS.map((id) => `${SKILL_NAMES[id]} <b>${p.skills[id]}</b>`).join(" · ")}`;
   el.append(skills);
 
+  // 동료 (03 G7): 어디 있는지. 신뢰·호감은 보이지 않는다
+  const c = s.companion;
+  if (c) {
+    const row = document.createElement("div");
+    row.className = "slot";
+    const town = REGIONS[c.town].town;
+    const text =
+      c.mode === "with" ? (c.down ? IRSA_TEXT.slotDown : IRSA_TEXT.slotWith) : c.mode === "waiting" ? IRSA_TEXT.slotWaiting(town) : IRSA_TEXT.slotLeft(town);
+    row.innerHTML = `<span class="dim">동료</span> <span class="ally">${IRSA_TEXT.name}</span> <span class="dim">${text}</span>`;
+    el.append(row);
+  }
+
   // 일지 (F5): 맡은 의뢰와 지난 일. 접어 둘 수 있다
   const jr = document.createElement("div");
   jr.className = "journal";
-  const toggle = small(`${QUEST_TEXT.journal} (${s.quests.length}/${MAX_QUESTS})`, () => h.onJournal(!ui.journal));
+  const clueTag = activeClues(s.flags).length ? ` · ${QUEST_TEXT.clues}` : "";
+  const toggle = small(`${QUEST_TEXT.journal} (${s.quests.length}/${MAX_QUESTS})${clueTag}`, () => h.onJournal(!ui.journal));
   jr.append(toggle);
   if (ui.journal) {
+    // 큰 줄기 (03 G8): 메인 이야기의 지금까지
+    const chapter = CHAPTER_LINES.filter((c) => meets(c, s.flags));
+    if (chapter.length) {
+      const box = document.createElement("div");
+      box.innerHTML = `<p class="dim">${MAIN_TEXT.title}</p>${chapter.map((c) => `<p class="clue main">${c.text}</p>`).join("")}`;
+      jr.append(box);
+    }
+    // 실마리 (03 G3): 따라가는 이야기의 다음 갈 곳
+    const clues = activeClues(s.flags);
+    if (clues.length) {
+      const box = document.createElement("div");
+      box.innerHTML = `<p class="dim">${QUEST_TEXT.clues}</p>${clues.map((c) => `<p class="clue">${c}</p>`).join("")}`;
+      jr.append(box);
+    }
+    // 세력 (03 G6): 자리와 형제단이 나를 보는 눈
+    const faction = factionLine(s);
+    if (faction) {
+      const box = document.createElement("div");
+      const need = nextRankNeed(s);
+      box.innerHTML = `<p class="dim">${BROTHER_TEXT.title}</p><p class="faction">${faction}</p>${need ? `<p class="dim">${need}</p>` : ""}`;
+      jr.append(box);
+    }
     const active = document.createElement("div");
     active.innerHTML = `<p class="dim">${QUEST_TEXT.journalActive}</p>${s.quests.length ? "" : `<p class="dim">${QUEST_TEXT.journalNone}</p>`}`;
     for (const q of s.quests) {
       const row = document.createElement("p");
-      row.innerHTML = `${q.unique ? `<span class="quest">★</span> ` : ""}${questTitle(q)} <span class="dim">— ${questProgress(q)}</span> `;
+      row.innerHTML = `${q.unique ? `<span class="quest">★</span> ` : ""}${questTitle(q, s.flags)} <span class="dim">— ${questProgress(q)}</span> `;
       if (free) row.append(small(QUEST_TEXT.abandon, () => h.onAbandonQuest(q.id)));
       active.append(row);
     }
@@ -414,6 +550,12 @@ function small(label: string, onClick: () => void): HTMLButtonElement {
   b.textContent = label;
   b.addEventListener("click", onClick);
   return b;
+}
+
+/** 전투 화면의 이르사 줄: 체력과 약 주머니 */
+function allyLine(s: GameState): string {
+  const c = s.companion!;
+  return `<p class="ally">${IRSA_TEXT.battleLine(c.hp, c.maxHp, c.pouch, c.down)}</p>`;
 }
 
 /** 적 이름과 상태 묘사. 개발 모드(npm run dev)에서는 밸런스·디버깅용 숫자도 같이 보인다 */

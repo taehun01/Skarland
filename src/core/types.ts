@@ -16,6 +16,9 @@ export type RaceId = "northman" | "halfgiant" | "snowelf" | "wolfblood";
 /** 룬 3개 (F3) */
 export type RuneId = "fire" | "heal" | "frost";
 
+/** 옛 글자 4개와 엮은 능력 4개 (03 G9, data/letters.ts) */
+export type { LetterId, WeaveId } from "../data/letters";
+
 /** 기술 6개 (F4): 무기술, 방어, 파괴, 회복, 은신, 흥정 */
 export type SkillId = "weapon" | "block" | "destruction" | "restoration" | "sneak" | "speech";
 
@@ -58,6 +61,8 @@ export interface Choice {
   kind: SceneKind;
   /** kind 가 "event" 면 벌어질 이벤트 id (data/events/) */
   eventId?: string;
+  /** kind 가 "dungeon" 이고 이 값이 있으면 그 고정 장소에 들어간다 (data/places.ts). 고정 장소 단서는 속이지 않는다 */
+  placeId?: string;
 }
 
 export interface Enemy {
@@ -93,10 +98,16 @@ export interface Dungeon {
   cleared: number;
   /** 지금 고를 갈림길. 방 안에서 일이 벌어지는 중이면 빈 배열 */
   choices: RoomChoice[];
+  /** 고정 장소(data/places.ts)면 그 id. 방과 우두머리가 정해져 있다 */
+  place?: string;
+  /** 고정 장소의 우두머리를 쓰러뜨린 뒤 끝 장면 중이다. 끝 장면이 끝나면 밖으로 나온다 */
+  ending?: true;
+  /** 다 본 숨은 장소에 다시 왔다 (03 G5): 사연도 보상도 없고 평범한 적이 조금 있다 */
+  hollow?: true;
 }
 
-/** 공격 / 강타(기력) / 방어 / 룬(마력) / 아이템 / 도망(기력). 전투 시작 전에는 몰래 지나가기 / 기습 / 맞서기 (F4) */
-export type BattleAction = "attack" | "power" | "guard" | "spell" | "item" | "flee" | "sneak" | "ambush" | "fight";
+/** 공격 / 강타(기력) / 방어 / 룬(마력) / 아이템 / 도망(기력) / 옛 글자(싸움마다 한 번, 03 G9). 전투 시작 전에는 몰래 지나가기 / 기습 / 맞서기 (F4) */
+export type BattleAction = "attack" | "power" | "guard" | "spell" | "item" | "flee" | "word" | "sneak" | "ambush" | "fight";
 
 /** 진행 중인 전투. 전투 중에는 선택지 대신 전투 행동을 고른다 */
 export interface Battle {
@@ -107,6 +118,55 @@ export interface Battle {
   frozen?: number;
   /** 적이 아직 나를 못 봤다: 몰래 지나가기 / 기습 / 맞서기 중에 고른다 (F4) */
   opening?: true;
+  /** 맞선 뒤 지난 턴 수 (동료가 몇 턴에 한 번 거드는 기준, 03 G7) */
+  turns?: number;
+  /** 이번 싸움에서 옛 글자를 이미 엮었다 (싸움마다 한 번, 03 G9) */
+  word?: true;
+  /** 불타는 족쇄에 묶여 적이 움직이지 못하는 남은 턴과, 그동안 매 턴 타는 피해 */
+  bound?: number;
+  burn?: number;
+  /** 멎은 숨: 적의 공격이 비껴가는 남은 횟수 */
+  still?: number;
+}
+
+/**
+ * 동료 이르사 (03 G7, core/companion.ts). 서리항 사슬 끝(irsa:joined)에 생긴다.
+ * - with: 함께 다닌다 / waiting: 보내서 town 마을에서 기다린다 / left: 신뢰가 바닥나 떠나 town 마을에 남았다
+ */
+export interface Companion {
+  mode: "with" | "waiting" | "left";
+  /** 기다리거나 남아 있는 마을 (with 면 마지막으로 함께 머문 마을) */
+  town: RegionId;
+  hp: number;
+  maxHp: number;
+  /** 싸움에서 쓰러졌다. 싸움이 끝나면 일어나 따라오지만, 여관에서 쉬기 전에는 거들지 못한다 */
+  down: boolean;
+  /** 약 주머니에 남은 물약. 마을에서 다시 찬다 */
+  pouch: number;
+  /** 숨은 신뢰 (화면에 보이지 않는다) */
+  trust: number;
+  /** 신뢰가 낮아져 한 경고 수 (0~2). 둘 다 한 뒤 바닥에 닿으면 떠난다 */
+  warned: number;
+  /** 함께 걸은 걸음, 함께 넘긴 싸움 */
+  steps: number;
+  battles: number;
+  /** 떠나 있는 동안 쌓은 좋은 일 (다시 데려올 수 있는지) */
+  amends: number;
+}
+
+/**
+ * 고분지기 형제단 (03 G6, core/brotherhood.ts). 시험을 마치고 들어가면 생긴다.
+ * standing 은 숨은 자리 점수: 고분을 털면 깎이고 무덤을 지키면 오른다. 바닥에 닿으면 쫓겨난다(out).
+ */
+export interface Brotherhood {
+  /** 1 문지기 · 2 봉분지기 · 3 고분지기 */
+  rank: number;
+  standing: number;
+  out: boolean;
+  /** 쫓겨난 뒤 쌓은 좋은 일 (다시 받아 줄지) */
+  amends: number;
+  /** 든 뒤 무덤을 지킨 일 수 (다음 자리 의뢰의 조건, 03 G10) */
+  kept: number;
 }
 
 /** 의뢰 종류 (F5): 처치 / 배달 / 던전(그 지역 던전 우두머리) */
@@ -145,6 +205,8 @@ export interface GameState {
   seed: number;
   /** 고정 오프닝 중이면 지금 장면 (F7, data/opening.ts). 끝나면 null */
   opening: { scene: string } | null;
+  /** 메인 이야기의 고정 장면 중이면 지금 장면 (03 G8, data/main.ts). 아니면 null */
+  saga: { scene: string } | null;
   /** 지금까지 걸은 걸음 수 (길 위 선택 + 던전 방) */
   step: number;
   player: Player;
@@ -157,7 +219,7 @@ export interface GameState {
   /** 진행 중인 전투. 없으면 null */
   battle: Battle | null;
   /** 상점에 들어와 있으면 진열된 물건 (산 것은 빠진다). town 이면 마을 상점. 아니면 null */
-  shop: { stock: ItemId[]; town: boolean } | null;
+  shop: { stock: ItemId[]; town: boolean; discount?: number } | null;
   /** 이 마을에 머무는 동안의 상점 진열 (나갔다 들어와도 그대로). 길 위면 빈 배열 */
   townStock: ItemId[];
   /** 이벤트 중이면 그 이벤트 id. 아니면 null */
@@ -178,6 +240,14 @@ export interface GameState {
   questSeq: number;
   /** 일지의 지난 일 (새것이 앞, 개수 제한 있음) */
   journal: string[];
+  /** 표식 (03 G1): 세계가 기억하는 내가 한 일. core/flags.ts */
+  flags: string[];
+  /** 동료 (03 G7). 아직 만나지 않았으면 null */
+  companion: Companion | null;
+  /** 고분지기 형제단 (03 G6). 아직 들지 않았으면 null */
+  brotherhood: Brotherhood | null;
+  /** 뼈울타리 형제단 회관 안에 있다 (03 G6) */
+  hall: boolean;
   /** 지금까지 끝낸 의뢰 수와 쓰러뜨린 우두머리 수 (일지 밖 집계, 시뮬레이션도 본다) */
   tally: { questsDone: number; chiefs: number };
   /** 지금 고를 수 있는 길 위 선택지 2~3개. 마을이거나 다른 화면 중이면 빈 배열 */

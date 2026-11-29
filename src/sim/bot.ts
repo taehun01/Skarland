@@ -1,12 +1,24 @@
 // 밸런스 시뮬레이션용 봇 (F8). 화면 없이 게임 로직만 돌린다.
 // "무난하게 하는 플레이어"를 흉내 낸다: 다치면 쉬고, 의뢰를 맡아 그쪽으로 가고, 잡동사니는 팔고, 더 좋은 장비는 낀다.
 // 봇의 판단은 일부러 단순하다. 숫자를 맞출 기준선이지 최선의 플레이가 아니다.
+// 동료 (03 G7): 이르사가 합류하면 늘 데리고 다니고, 권한 것을 가끔(FOLLOW) 따른다. 떠나면 그 마을에 들를 때 찾아간다.
+//   noAlly 면 합류하자마자 마을에 두고 다닌다 (동료 없는 판과 비교하려고).
+// 숨은 장소 (03 G5): 찾은 곳 가운데 아직 다 안 본 곳이 있으면 몸이 성할 때 곁길로 다녀온다.
+// 세력 (03 G6): 뼈울타리에 들르면 회관에 들어가 할 일을 묻고, 다쳤으면 숙소(공짜)에서 쉬고, 봉분지기면 무기고도 본다.
+// 메인 첫 장 (03 G8): 마을에 이야기 장면 버튼이 있으면 찾아가고, 장면에서는 아무거나 고른다 (이르사가 권하면 가끔 따른다).
+// 옛 글자 (03 G9): 우두머리전이면 첫 턴에, 아니면 다쳤을 때 엮는다. 능력은 아무거나.
 
-import { eventById } from "../data/events";
+import { eventById, townEvents } from "../data/events";
+import { SAGA_ENTRIES, sagaScene } from "../data/main";
+import { meets } from "../core/flags";
+import { wovenOf } from "../core/letters";
+import { knownPlaces, placeDone } from "../data/places";
+import { canUse, hallEvents, RANK_ARMORY, RANK_FREE_REST } from "../core/brotherhood";
 import { itemDef, type ItemId } from "../data/items";
 import { RUNES } from "../data/runes";
 import { FLEE_COST, POWER_COST } from "../core/battle";
-import { canChoose } from "../core/events";
+import { canChoose, shownOptions } from "../core/events";
+import { needsRest, townAction } from "../core/companion";
 import { innPrice, type Game } from "../core/game";
 import { buyPrice } from "../core/items";
 import { distance, neighbors } from "../core/map";
@@ -16,8 +28,16 @@ import { pendingLevels, sneakChance } from "../core/skills";
 import type { Rng } from "../core/rng";
 import type { RegionId } from "../core/types";
 
+/** [임시값] 봇이 이르사가 권한 것을 따를 확률 */
+export const FOLLOW = 0.4;
+
+export interface BotOptions {
+  /** 이르사를 데리고 다니지 않는다 */
+  noAlly?: boolean;
+}
+
 /** 지금 화면에서 한 번 움직인다 */
-export function botStep(g: Game, rng: Rng) {
+export function botStep(g: Game, rng: Rng, opts: BotOptions = {}) {
   const s = g.state;
   const p = s.player;
   const hpRate = p.hp / p.maxHp;
@@ -38,6 +58,9 @@ export function botStep(g: Game, rng: Rng) {
       else g.act("fight");
       return;
     }
+    // 옛 글자: 우두머리면 바로, 아니면 다쳤을 때 (싸움마다 한 번)
+    const woven = wovenOf(s.flags);
+    if (woven.length && !b.word && (b.chief || hpRate < 0.5)) return g.act("word", rng.int(0, woven.length - 1));
     const heal = p.runes.indexOf("heal");
     const fire = p.runes.findIndex((r) => r === "fire" || r === "frost");
     const potion = p.bag.indexOf("potion");
@@ -62,14 +85,26 @@ export function botStep(g: Game, rng: Rng) {
   }
 
   if (s.event) {
-    const opts = eventById(s.event.id).options;
-    const ok = opts.map((_, i) => i).filter((i) => canChoose(opts[i], p));
+    const ev = eventById(s.event.id);
+    const options = ev.options;
+    const ok = shownOptions(ev, s.flags).filter((i) => canChoose(options[i], p));
+    // 이르사가 권하면 가끔 따른다
+    const pick = ev.irsa?.pick;
+    if (s.companion?.mode === "with" && pick !== undefined && ok.includes(pick) && rng.next() < FOLLOW) return g.answer(pick);
     // 다쳤으면 마지막(지나가기), 아니면 아무거나
     g.answer(hpRate < 0.35 ? ok[ok.length - 1] : rng.pick(ok));
     return;
   }
+  if (s.saga) {
+    const sc = sagaScene(s.saga.scene);
+    const ok = sc.options.map((_, i) => i).filter((i) => meets(sc.options[i].when, s.flags));
+    const pick = sc.irsa?.pick;
+    if (s.companion?.mode === "with" && pick !== undefined && ok.includes(pick) && rng.next() < FOLLOW) return g.sagaChoose(pick);
+    return g.sagaChoose(rng.pick(ok));
+  }
   if (s.camp) return g.rest();
   if (s.shop) return shop(g);
+  if (s.hall) return hall(g);
   if (s.runeShop) {
     const want = (["fire", "frost"] as const).find((r) => !p.runes.includes(r) && p.gold >= buyPrice(p, RUNES[r].price) + 30);
     if (want) g.learnRune(want);
@@ -91,15 +126,21 @@ export function botStep(g: Game, rng: Rng) {
     const pool = cs.map((_, i) => i).filter((i) => cs[i].hintKind !== "dungeon" || hpRate > 0.75);
     return g.choose(rng.pick(pool.length ? pool : [0]));
   }
-  town(g, rng);
+  town(g, rng, opts);
 }
 
 /** 마을: 여관 → 장비 정리 → 상점 → 룬 → 의뢰 → 떠나기. 한 번에 한 가지씩 한다 */
-function town(g: Game, rng: Rng) {
+function town(g: Game, rng: Rng, opts: BotOptions) {
   const s = g.state;
   const p = s.player;
   const flags = visit(s);
-  if (p.hp < p.maxHp * 0.8 && p.gold >= innPrice(p.level) && !flags.slept) {
+  // 동료: 데리고 다닌다 (noAlly 면 두고 다닌다)
+  const act = townAction(s);
+  if (act && !flags.ally && (opts.noAlly ? act === "send" : act !== "send")) {
+    flags.ally = true;
+    return g.companion();
+  }
+  if ((p.hp < p.maxHp * 0.8 || needsRest(s)) && p.gold >= innPrice(p.level) && !flags.slept) {
     flags.slept = true;
     return g.inn();
   }
@@ -119,12 +160,53 @@ function town(g: Game, rng: Rng) {
     flags.runes = true;
     return g.openRunes();
   }
+  // 사슬의 마을 장면이 있으면 찾아간다 (03 G3)
+  const scene = townEvents(s.at, s.flags)[0];
+  if (scene && !flags.visited) {
+    flags.visited = true;
+    return g.visit(scene.id);
+  }
+  // 메인 이야기의 다음 장면 (03 G8)
+  const saga = SAGA_ENTRIES.find((e) => e.town === s.at && meets(e, s.flags));
+  if (saga) return g.beginSaga(saga.id);
+  // 형제단 회관 (뼈울타리): 한 번 들른다
+  if (s.at === "bones" && !flags.hall) {
+    flags.hall = true;
+    return g.openHall();
+  }
+  // 찾은 숨은 장소 가운데 아직 다 안 본 곳이 있으면 곁길로 (몸이 성할 때)
+  const spot = knownPlaces(s.at, s.flags).find((pl) => !placeDone(pl, s.flags));
+  if (spot && !flags.side && p.hp >= p.maxHp * 0.8) {
+    flags.side = true;
+    return g.sidetrip(spot.id);
+  }
   if (s.quests.length < MAX_QUESTS && s.board.length > 0) {
     // 배달은 가까운 곳, 처치·던전은 아무거나
     const i = s.board.findIndex((q) => q.kind !== "deliver" || distance(s.at, q.region) <= 9);
     if (i >= 0) return g.takeQuest(i);
   }
   g.depart(nextTown(s.at, s, rng));
+}
+
+/** 형제단 회관: 할 일(장면)을 묻고, 다쳤으면 숙소에서 쉬고, 봉분지기면 무기고를 본 뒤 나선다 */
+function hall(g: Game) {
+  const s = g.state;
+  const p = s.player;
+  const v = visit(s);
+  const scene = hallEvents(s).find((e) => !v.halls.includes(e.id));
+  if (scene) {
+    v.halls.push(scene.id);
+    return g.visit(scene.id);
+  }
+  if (canUse(s, RANK_FREE_REST) && (p.hp < p.maxHp || needsRest(s)) && !v.hallRest) {
+    v.hallRest = true;
+    return g.hallRest();
+  }
+  if (canUse(s, RANK_ARMORY) && !v.armory) {
+    v.armory = true;
+    return g.hallArmory();
+  }
+  g.leaveHall();
 }
 
 /** 의뢰가 가리키는 곳 쪽으로, 없으면 아무 이웃으로 */
@@ -172,12 +254,25 @@ function shop(g: Game) {
 }
 
 /** 마을에 머무는 동안 한 일 (같은 마을 방문 안에서만 기억) */
-const visits = new WeakMap<object, { key: string; slept: boolean; shopped: boolean; runes: boolean }>();
+interface Visit {
+  key: string;
+  slept: boolean;
+  shopped: boolean;
+  runes: boolean;
+  visited: boolean;
+  ally: boolean;
+  hall: boolean;
+  side: boolean;
+  halls: string[];
+  hallRest: boolean;
+  armory: boolean;
+}
+const visits = new WeakMap<object, Visit>();
 function visit(s: Game["state"]) {
   const key = `${s.at}:${s.questSeq}`; // 마을에 닿을 때마다 게시판이 새로 붙어 questSeq 가 바뀐다
   let v = visits.get(s);
   if (!v || v.key !== key) {
-    v = { key, slept: false, shopped: false, runes: false };
+    v = { key, slept: false, shopped: false, runes: false, visited: false, ally: false, hall: false, side: false, halls: [], hallRest: false, armory: false };
     visits.set(s, v);
   }
   return v;
