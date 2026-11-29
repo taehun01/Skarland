@@ -38,6 +38,7 @@ import {
   DUNGEON_TEXT,
   ITEM_TEXT,
   SHOP_TEXT,
+  TIME_TEXT,
   TOWN_TEXT,
   TRAVEL_TEXT,
 } from "../content/text";
@@ -82,10 +83,11 @@ import { introOf, resolveOption } from "./events";
 import { buyPrice, CHARM_REVIVE, gearTier, rollArmory, rollDrops, rollStock, sellPrice, shopPrice, useItem } from "./items";
 import { castRune, RUNE_PRACTICE } from "./magic";
 import { levelUp, sellRate, speechPractice, train, type LevelStat } from "./skills";
-import { equip, newPlayer, overloaded, regen, restoreAll, unequip } from "./player";
+import { equip, grantStartKit, newPlayer, overloaded, regen, restoreAll, unequip } from "./player";
 import { abandonQuest, checkDeliveries, logPast, MAX_QUESTS, onChief, onKill, onPlaceChief, postBoard, takeQuest, turnIn } from "./quests";
 import { regionAt, reverse, roadBetween, START_REGION } from "./map";
 import { createRng } from "./rng";
+import { advanceClock, CAMP_STEPS, isNight } from "./time";
 import type { BattleAction, GameState, RaceId, RegionId, RuneId, SceneKind, SkillId } from "./types";
 import { innPoorAt, RESUME_TEXT, runeShopEnterAt, shopEnterAt } from "../content/text";
 
@@ -189,6 +191,8 @@ export interface Game {
 export interface GameHooks {
   /** 자동 저장할 때 (마을에 닿을 때, 여관에서 잘 때). 상태를 그대로 넘긴다 */
   onSave?(state: GameState): void;
+  /** 한 행동 안에서 장면(위치·전투·던전·오프닝)이 바뀔 때, 직전 장면까지의 문장 수와 화면 상태를 알린다 */
+  onBeat?(lineCount: number, view: GameState): void;
 }
 
 /**
@@ -218,7 +222,8 @@ function initialState(seed: number, race: RaceId | null): GameState {
     opening: race === null ? { scene: OPENING_START } : null,
     saga: null,
     step: 0,
-    player: newPlayer(race ?? "northman"),
+    clock: 0,
+    player: newPlayer(race ?? "northman", race === null),
     at: START_REGION,
     travel: null,
     here: START_REGION,
@@ -325,6 +330,12 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
     return true;
   }
 
+  /** 한 행동 안에서 장면이 바뀔 때 직전 장면의 문장 경계와 화면 스냅샷을 알린다 */
+  function markBeat() {
+    if (!hooks.onBeat || state.story.length === 0) return;
+    hooks.onBeat(state.story.length, structuredClone(state));
+  }
+
   /** 마을에 닿았다 (처음 시작, 도착, 되돌아와 도착) */
   function arrive(region: RegionId) {
     state.at = region;
@@ -341,7 +352,10 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
     postBoard(state, rng, region);
     hooks.onSave?.(state);
     // 메인 첫 장의 계기 (03 G8): 레벨이 차면 어느 마을에 닿든 소문이 붙는다
-    if (p.level >= MAIN_LEVEL && !state.flags.includes("main:rumor")) enterSaga(SAGA_TRIGGER, [...state.story]);
+    if (p.level >= MAIN_LEVEL && !state.flags.includes("main:rumor")) {
+      markBeat();
+      enterSaga(SAGA_TRIGGER, [...state.story]);
+    }
   }
 
   /** 다음 걸음. 길을 다 걸었으면 도착, 아니면 그 걸음 지역의 선택지 */
@@ -349,12 +363,20 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
     const t = state.travel;
     if (!t) return;
     if (t.walked >= t.total) {
+      markBeat();
       state.story.push(TRAVEL_TEXT.arriving(REGIONS[t.to].town));
       arrive(t.to);
       return;
     }
     state.here = regionAt(t, t.walked);
-    state.choices = rollChoices(rng, { since: state.since, lastHints: state.lastHints, region: state.here, flags: state.flags });
+    state.choices = rollChoices(rng, {
+      since: state.since,
+      lastHints: state.lastHints,
+      region: state.here,
+      flags: state.flags,
+      quests: state.quests,
+      night: isNight(state),
+    });
   }
 
   /** 장면(전투·이벤트)이 끝났다. 던전 안이면 방 하나를 지난 것이고, 아니면 다음 걸음 */
@@ -401,6 +423,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
     d.choices = [];
     if (d.hollow) {
       // 다 본 숨은 장소: 우두머리도 보상도 없이 나온다
+      markBeat();
       state.story.push(PLACE_TEXT.hollowOut);
       state.dungeon = null;
       nextStep();
@@ -410,12 +433,14 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
       const c = placeChief(placeById(d.place), state.flags);
       // 지키는 것이 없는 장소는 마지막 방 뒤에 바로 끝
       if (!c) return placeChiefDone(true);
+      markBeat();
       state.battle = { enemy: makeEnemy(c.enemy, p.level, true), chief: true };
       if (c.sneak) state.battle.opening = true;
       state.story.push(...c.intro);
       return;
     }
     const chief = chiefOf(d.region, state.flags);
+    markBeat();
     // 우두머리는 몰래 지나갈 수 없지만, 아직 나를 못 봤으니 기습은 할 수 있다
     state.battle = { enemy: makeEnemy(chief, p.level, true), chief: true, opening: true };
     state.story.push(...chief.intro);
@@ -427,6 +452,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
     const place = placeById(d.place!);
     if (!won) {
       state.story.push(DUNGEON_TEXT.fledChief);
+      markBeat();
       state.dungeon = null;
       nextStep();
       return;
@@ -444,16 +470,19 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
     logPast(state, place.log);
     if (place.saga) {
       // 메인 이야기의 끝 장면은 고정 장면 틀로 (03 G8)
+      markBeat();
       d.ending = true;
       enterSaga(place.saga, state.story, clues);
       return;
     }
     if (place.ending) {
+      markBeat();
       d.ending = true;
       openEvent(eventById(place.ending), state.story);
       return;
     }
     noteClue(clues);
+    markBeat();
     state.story.push(PLACE_TEXT.out);
     state.dungeon = null;
     nextStep();
@@ -473,10 +502,12 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
         DUNGEON_TEXT.treasure,
         DUNGEON_TEXT.reward(gold, itemDef(item).name),
         ...onChief(state, d.region, chief),
-        DUNGEON_TEXT.out,
       );
+      markBeat();
+      state.story.push(DUNGEON_TEXT.out);
     } else {
       state.story.push(DUNGEON_TEXT.fledChief);
+      markBeat();
     }
     state.dungeon = null;
     nextStep();
@@ -486,6 +517,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
   function enterScene(id: string, prefix: string[] = []) {
     if (id === "end") {
       state.opening = null;
+      state.clock = 0;
       state.story = [...prefix];
       arrive(START_REGION);
       return;
@@ -560,7 +592,8 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
       if (!opt) return;
       const prefix: string[] = [...(opt.say ?? [])];
       if (opt.mark) mark(state.flags, ...opt.mark);
-      if (opt.race) Object.assign(p, newPlayer(opt.race));
+      if (opt.race) Object.assign(p, newPlayer(opt.race, true));
+      if (opt.lootKit) grantStartKit(p);
       if (opt.castHeal) {
         const cast = castRune(p, "heal", null);
         prefix.push(...cast.lines);
@@ -571,6 +604,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
 
     skipOpening() {
       if (!state.opening) return;
+      grantStartKit(p);
       state.battle = null;
       enterScene("end");
     },
@@ -648,6 +682,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
       }
       p.gold -= price;
       restoreAll(p);
+      state.clock = 0;
       state.story = [TOWN_TEXT.slept(name, price), ...onInn(state)];
       hooks.onSave?.(state);
     },
@@ -671,6 +706,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
       state.travel = { from: state.at, to: state.at, total: 1, walked: 1 };
       state.townStock = [];
       state.step++;
+      state.clock = advanceClock(state.clock, 1);
       onStep(state);
       regen(p, STEP_REGEN.st, STEP_REGEN.mp);
       state.dungeon = newPlace(placeId, state.flags, rng);
@@ -692,6 +728,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
     hallRest() {
       if (!inHall() || !canUse(state, RANK_FREE_REST)) return;
       restoreAll(p);
+      state.clock = 0;
       state.story = [BROTHER_TEXT.slept, ...onInn(state)];
       hooks.onSave?.(state);
     },
@@ -774,7 +811,10 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
       if (!onRoad()) return;
       const choice = state.choices[index];
       if (!choice || blocked()) return;
+      const wasNight = isNight(state);
       state.step++;
+      state.clock = advanceClock(state.clock, 1);
+      const nowNight = isNight(state);
       state.travel!.walked++;
       onStep(state);
       regen(p, STEP_REGEN.st, STEP_REGEN.mp);
@@ -811,6 +851,9 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
         }
       }
       if (choice.kind !== choice.hintKind) noteDeceived();
+      if (wasNight !== nowNight && choice.kind !== "dungeon") {
+        state.story.unshift(nowNight ? TIME_TEXT.toNight : TIME_TEXT.toDay);
+      }
     },
 
     turnBack() {
@@ -826,7 +869,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
       // 옛 글자 (03 G9): index 번째 엮은 능력. 오프닝에서는 아직 글자가 없다
       const word = action === "word" ? wovenOf(state.flags)[index] : undefined;
       if (action === "word" && !word) return;
-      const { lines, outcome, train: trained } = battleTurn(state.battle, p, action, rng, index, ally, word);
+      const { lines, outcome, train: trained } = battleTurn(state.battle, p, action, rng, index, ally, word, isNight(state));
       state.story = lines;
       for (const [skill, n] of Object.entries(trained) as [SkillId, number][]) practice(skill, n);
       if (state.opening) {
@@ -835,9 +878,12 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
         if (p.hp <= 0) {
           p.hp = Math.max(1, Math.ceil(p.maxHp * 0.3));
           state.battle = null;
-          enterScene(next, [...state.story, ...OPENING_RESCUE]);
+          state.story.push(...OPENING_RESCUE);
+          markBeat();
+          enterScene(next, [...state.story]);
         } else if (outcome !== "ongoing") {
           state.battle = null;
+          markBeat();
           enterScene(next, [...state.story]);
         }
         return;
@@ -958,6 +1004,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
       if (!room || blocked()) return;
       // 방 하나도 한 걸음으로 친다 (적이 강해지는 기준). 여행 걸음과 필드 since 는 건드리지 않는다
       state.step++;
+      state.clock = advanceClock(state.clock, 1);
       onStep(state);
       regen(p, STEP_REGEN.st, STEP_REGEN.mp);
       d.choices = [];
@@ -991,8 +1038,12 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
       const heal = Math.min(p.maxHp - p.hp, Math.ceil(p.maxHp * CAMPFIRE_HEAL));
       p.hp += heal;
       regen(p, p.maxSt, p.maxMp);
+      const wasNight = isNight(state);
+      state.clock = advanceClock(state.clock, CAMP_STEPS);
+      const nowNight = isNight(state);
       onCampfire(state);
       state.story = [CAMP_TEXT.campfire(heal)];
+      if (wasNight !== nowNight) state.story.push(nowNight ? TIME_TEXT.campToNight : TIME_TEXT.campToDay);
       state.camp = false;
       // 이르사와 함께면 단계마다 한 번 모닥불 장면이 있다. 장면이 끝나면 다음 걸음
       const scene = campScene(state);

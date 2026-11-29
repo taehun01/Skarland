@@ -16,7 +16,8 @@ import { knownPlaces, placeDone } from "../data/places";
 import { canUse, hallEvents, RANK_ARMORY, RANK_FREE_REST } from "../core/brotherhood";
 import { itemDef, type ItemId } from "../data/items";
 import { RUNES } from "../data/runes";
-import { FLEE_COST, POWER_COST } from "../core/battle";
+import { AMBUSH_COST, FLEE_COST, POWER_COST } from "../core/battle";
+import { isNight } from "../core/time";
 import { canChoose, shownOptions } from "../core/events";
 import { needsRest, townAction } from "../core/companion";
 import { innPrice, type Game } from "../core/game";
@@ -52,9 +53,9 @@ export function botStep(g: Game, rng: Rng, opts: BotOptions = {}) {
   if (s.battle) {
     const b = s.battle;
     if (b.opening) {
-      const c = sneakChance(p);
+      const c = sneakChance(p, isNight(s));
       if (!b.chief && hpRate < 0.5 && c > 0.5) g.act("sneak");
-      else if (c >= 0.5) g.act("ambush");
+      else if (c >= 0.5 && p.st >= AMBUSH_COST) g.act("ambush");
       else g.act("fight");
       return;
     }

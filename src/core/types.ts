@@ -3,6 +3,9 @@
 /** 길 위에서 선택지를 고르면 벌어지는 일의 종류 */
 export type SceneKind = "battle" | "event" | "rest" | "shop" | "dungeon";
 
+/** 낮밤 시간대 */
+export type TimeOfDay = "day" | "night";
+
 /** 지역 4곳 (docs/world/regions.md, data/regions.ts) */
 export type RegionId = "harbor" | "pines" | "bones" | "plateau";
 
@@ -209,6 +212,8 @@ export interface GameState {
   saga: { scene: string } | null;
   /** 지금까지 걸은 걸음 수 (길 위 선택 + 던전 방) */
   step: number;
+  /** 낮밤 시계 (core/time.ts: DAY_STEPS 걸음마다 낮↔밤, 여관 취침 시 0(낮)) */
+  clock: number;
   player: Player;
   /** 마지막으로 머문 마을. 길 위에 있어도 떠난 곳을 기억한다 */
   at: RegionId;

@@ -146,7 +146,7 @@ describe("메인 첫 장 (03 G8)", () => {
     pickSaga(g, "놓아준다");
     expect(g.state.flags).toContain("main:released");
     expect(g.state.companion!.trust).toBeGreaterThan(trust);
-    expect(g.state.story.join("")).toContain("그런 사람은 다시 와");
+    expect(g.state.story.join("")).toContain("언젠가 다시 와");
   });
 
   it("끝낸 뒤 아슬라크에게 알리면 맺음 장면이 있다", () => {

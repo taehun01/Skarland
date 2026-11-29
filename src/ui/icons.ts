@@ -44,7 +44,9 @@ export type IconId =
   | "compass"
   | "trail"
   | "cursor"
-  | "next";
+  | "next"
+  | "sun"
+  | "moon";
 
 const PATHS: Record<IconId, string> = {
   // 여관 (지붕 + 따뜻한 창문)
@@ -129,6 +131,10 @@ const PATHS: Record<IconId, string> = {
   cursor: `<polygon points="3,2 11,7 3,12" fill="#e3af49"/>`,
   // 다음 화살표
   next: `<polygon points="3,4 11,4 7,10" fill="#e3af49"/>`,
+  // 낮 (해)
+  sun: `<rect x="5" y="5" width="4" height="4" fill="#e3a634"/><rect x="6" y="1" width="2" height="2" fill="#e3a634"/><rect x="6" y="11" width="2" height="2" fill="#e3a634"/><rect x="1" y="6" width="2" height="2" fill="#e3a634"/><rect x="11" y="6" width="2" height="2" fill="#e3a634"/><rect x="3" y="3" width="2" height="2" fill="#f0c862"/><rect x="9" y="3" width="2" height="2" fill="#f0c862"/><rect x="3" y="9" width="2" height="2" fill="#f0c862"/><rect x="9" y="9" width="2" height="2" fill="#f0c862"/>`,
+  // 밤 (초승달과 별)
+  moon: `<path d="M9 2 A5 5 0 1 0 12 9 A4 4 0 1 1 9 2 Z" fill="#9fd0f5"/><rect x="10" y="3" width="2" height="2" fill="#ffe89c"/>`,
 };
 
 export function iconSvg(id: IconId, extraClass = ""): string {

@@ -4,6 +4,7 @@
 import { REGIONS } from "../data/regions";
 import { PLACES, foundFlag, knownPlaces, placeDone } from "../data/places";
 import { neighbors, ROADS } from "../core/map";
+import { isDarkUi } from "../core/time";
 import type { GameState, RegionId } from "../core/types";
 
 /** 그림 위 자리 (viewBox 640×210) */
@@ -15,7 +16,8 @@ const POS: Record<RegionId, [number, number]> = {
 };
 
 export function mapSvg(s: GameState, canDepart = false): string {
-  const terrain = drawTerrain();
+  const dark = isDarkUi(s);
+  const terrain = drawTerrain(dark);
   const reachable = new Set<RegionId>(canDepart ? neighbors(s.at).map((n) => n.to) : []);
 
   const roads = ROADS.map((r) => {
@@ -68,10 +70,10 @@ export function mapSvg(s: GameState, canDepart = false): string {
       ${spots(s, canDepart)}
       ${traveler(s)}
       <g class="compass" transform="translate(596, 168)">
-        <rect x="-14" y="-14" width="28" height="28" fill="#121622" stroke="#363d54" stroke-width="2"/>
-        <path d="M0 -10 L3 0 L0 10 L-3 0 Z" fill="#6f7a99"/>
-        <path d="M0 -10 L3 0 L-3 0 Z" fill="#e0ad48"/>
-        <text x="0" y="-17" text-anchor="middle" fill="#928da3" font-size="10">N</text>
+        <rect x="-14" y="-14" width="28" height="28" fill="${dark ? "#121622" : "#f2eee4"}" stroke="${dark ? "#363d54" : "#8c8577"}" stroke-width="2"/>
+        <path d="M0 -10 L3 0 L0 10 L-3 0 Z" fill="${dark ? "#6f7a99" : "#6c768a"}"/>
+        <path d="M0 -10 L3 0 L-3 0 Z" fill="${dark ? "#e0ad48" : "#9c6610"}"/>
+        <text x="0" y="-17" text-anchor="middle" fill="${dark ? "#928da3" : "#4a4e5c"}" font-size="10">N</text>
       </g>
       <text x="16" y="22" class="map-title">스카르란드</text>
     </svg>
@@ -104,17 +106,17 @@ export function mapLegendHtml(s: GameState, canDepart: boolean): string {
 }
 
 /** 북방 지형 도트 배경: 찬 바다, 침엽수림, 거인 뼈 골짜기, 빙하 설산과 오로라 */
-function drawTerrain(): string {
+function drawTerrain(dark: boolean): string {
   const trees = [
     [164, 48], [182, 42], [198, 54], [214, 38], [268, 44], [286, 52],
     [176, 86], [194, 98], [264, 94], [292, 82], [312, 62],
   ]
     .map(
       ([x, y]) =>
-        `<rect x="${x}" y="${y - 8}" width="4" height="4" fill="#233730"/>` +
-        `<rect x="${x - 2}" y="${y - 4}" width="8" height="4" fill="#1d2f2a"/>` +
-        `<rect x="${x - 4}" y="${y}" width="12" height="4" fill="#182723"/>` +
-        `<rect x="${x}" y="${y + 4}" width="4" height="3" fill="#2a221d"/>`
+        `<rect x="${x}" y="${y - 8}" width="4" height="4" fill="${dark ? "#233730" : "#436e5c"}"/>` +
+        `<rect x="${x - 2}" y="${y - 4}" width="8" height="4" fill="${dark ? "#1d2f2a" : "#355c4c"}"/>` +
+        `<rect x="${x - 4}" y="${y}" width="12" height="4" fill="${dark ? "#182723" : "#294a3d"}"/>` +
+        `<rect x="${x}" y="${y + 4}" width="4" height="3" fill="${dark ? "#2a221d" : "#5e4636"}"/>`
     )
     .join("");
 
@@ -123,8 +125,8 @@ function drawTerrain(): string {
   ]
     .map(
       ([x, y, h]) =>
-        `<polygon points="${x},${y} ${x - h / 2},${y + h} ${x + h / 2},${y + h}" fill="#232c3f"/>` +
-        `<polygon points="${x},${y} ${x - h / 5},${y + h * 0.42} ${x + h / 5},${y + h * 0.42}" fill="#8fb3d9" opacity="0.5"/>`
+        `<polygon points="${x},${y} ${x - h / 2},${y + h} ${x + h / 2},${y + h}" fill="${dark ? "#232c3f" : "#6c7f99"}"/>` +
+        `<polygon points="${x},${y} ${x - h / 5},${y + h * 0.42} ${x + h / 5},${y + h * 0.42}" fill="${dark ? "#8fb3d9" : "#f5f9fc"}" opacity="${dark ? "0.5" : "0.9"}"/>`
     )
     .join("");
 
@@ -133,34 +135,39 @@ function drawTerrain(): string {
   ]
     .map(
       ([x, y]) =>
-        `<rect x="${x}" y="${y}" width="4" height="14" fill="#5d584e"/>` +
-        `<rect x="${x + 4}" y="${y - 4}" width="8" height="4" fill="#736c5f"/>` +
-        `<rect x="${x + 12}" y="${y}" width="4" height="10" fill="#5d584e"/>`
+        `<rect x="${x}" y="${y}" width="4" height="14" fill="${dark ? "#5d584e" : "#877f72"}"/>` +
+        `<rect x="${x + 4}" y="${y - 4}" width="8" height="4" fill="${dark ? "#736c5f" : "#a39a8b"}"/>` +
+        `<rect x="${x + 12}" y="${y}" width="4" height="10" fill="${dark ? "#5d584e" : "#877f72"}"/>`
     )
     .join("");
 
   const waves = [
     [18, 174], [52, 188], [94, 192], [140, 184], [190, 196], [244, 194], [296, 188],
   ]
-    .map(([x, y]) => `<rect x="${x}" y="${y}" width="16" height="2" fill="#2b4560"/>`)
+    .map(([x, y]) => `<rect x="${x}" y="${y}" width="16" height="2" fill="${dark ? "#2b4560" : "#b8d4e8"}"/>`)
     .join("");
+
+  const aurora = dark
+    ? `
+      <rect x="464" y="8" width="140" height="6" fill="#3a8a7a" opacity="0.28"/>
+      <rect x="488" y="14" width="120" height="5" fill="#5bc0b8" opacity="0.22"/>
+      <rect x="518" y="19" width="90" height="4" fill="#7eb4e0" opacity="0.18"/>
+    `
+    : "";
 
   return `
     <!-- 대지 베이스 -->
-    <rect x="0" y="0" width="640" height="210" fill="#151924"/>
+    <rect x="0" y="0" width="640" height="210" fill="${dark ? "#151924" : "#dfd9cc"}"/>
     <!-- 북동부 고원 설원 지대 -->
-    <polygon points="410,0 640,0 640,124 470,108 424,62" fill="#1c2435"/>
-    <!-- 오로라 띠 -->
-    <rect x="464" y="8" width="140" height="6" fill="#3a8a7a" opacity="0.28"/>
-    <rect x="488" y="14" width="120" height="5" fill="#5bc0b8" opacity="0.22"/>
-    <rect x="518" y="19" width="90" height="4" fill="#7eb4e0" opacity="0.18"/>
+    <polygon points="410,0 640,0 640,124 470,108 424,62" fill="${dark ? "#1c2435" : "#e6eef5"}"/>
+    ${aurora}
     <!-- 솔그늘 숲 지대 -->
-    <rect x="138" y="24" width="194" height="92" fill="#152122" opacity="0.7"/>
+    <rect x="138" y="24" width="194" height="92" fill="${dark ? "#152122" : "#c6d6c8"}" opacity="${dark ? "0.7" : "0.75"}"/>
     <!-- 뼈의 골짜기 분지 -->
-    <rect x="338" y="102" width="176" height="84" fill="#1c1b22" opacity="0.75"/>
+    <rect x="338" y="102" width="176" height="84" fill="${dark ? "#1c1b22" : "#d1cabd"}" opacity="0.75"/>
     <!-- 남서쪽 찬 바다 (도트 계단 해안선) -->
-    <path d="M0 120 L48 120 L48 136 L72 136 L72 162 L134 162 L134 176 L286 176 L286 188 L356 188 L356 210 L0 210 Z" fill="#111e2e"/>
-    <path d="M0 120 L48 120 L48 136 L72 136 L72 162 L134 162 L134 176 L286 176 L286 188 L356 188" fill="none" stroke="#2c435a" stroke-width="3"/>
+    <path d="M0 120 L48 120 L48 136 L72 136 L72 162 L134 162 L134 176 L286 176 L286 188 L356 188 L356 210 L0 210 Z" fill="${dark ? "#111e2e" : "#7fa5c4"}"/>
+    <path d="M0 120 L48 120 L48 136 L72 136 L72 162 L134 162 L134 176 L286 176 L286 188 L356 188" fill="none" stroke="${dark ? "#2c435a" : "#557d9e"}" stroke-width="3"/>
     ${waves}
     ${peaks}
     ${trees}

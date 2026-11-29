@@ -1,28 +1,69 @@
+import { RESUME_TEXT } from "./content/text";
 import { newCompanion } from "./core/companion";
 import { newGame, resumeGame, type Game, type GameHooks } from "./core/game";
 import { randomSeed } from "./core/rng";
+import { isDarkUi } from "./core/time";
+import type { GameState } from "./core/types";
 import { diffFx, EMPTY_FX, fxForLine, storyKeyOf, takeSnapshot, type FxEvent, type StateSnapshot } from "./ui/fx";
-import { render, renderTitle, type Handlers, type UiState } from "./ui/render";
+import { render, renderPrologue, renderTitle, type Handlers, type StoryBeat, type UiState } from "./ui/render";
 import { readSave, writeSave } from "./ui/storage";
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
 
-/** 자동 저장 (F6): 게임이 마을에 닿거나 여관에서 자면 부른다 */
-const hooks: GameHooks = { onSave: (s) => writeSave(s) };
+const DEV_MODE_KEY = "text-skyrim:dev";
+const readDevMode = () => {
+  try {
+    return localStorage.getItem(DEV_MODE_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+const writeDevMode = (on: boolean) => {
+  try {
+    localStorage.setItem(DEV_MODE_KEY, on ? "1" : "0");
+  } catch {
+    // 무시
+  }
+};
+
+let capturedBeats: { count: number; view: GameState }[] = [];
+
+/** 자동 저장 (F6)과 장면 전환 경계 수집 */
+const hooks: GameHooks = {
+  onSave: (s) => writeSave(s),
+  onBeat: (count, view) => capturedBeats.push({ count, view }),
+};
 
 // 주소에 ?seed=123 을 붙이면 같은 판을 다시 볼 수 있다 (버그 재현용, 저장은 무시하고 새 판)
 const urlSeed = Number(new URLSearchParams(location.search).get("seed"));
 const fixedSeed = Number.isInteger(urlSeed) && urlSeed > 0 ? urlSeed : null;
 
 /** 새 판은 오프닝(죄수선에서 종족 고르기)부터 시작한다 */
-const fresh = (seed = randomSeed()) => newGame(seed, null, hooks);
+const fresh = (seed = randomSeed()) => {
+  capturedBeats = [];
+  return newGame(seed, null, hooks);
+};
 
 let game: Game = fresh(fixedSeed ?? undefined);
 let prevSnap: StateSnapshot | null = takeSnapshot(game.state);
 let turnFx: FxEvent = EMPTY_FX;
 let fxSeq = 1;
+let pendingChoice: string | null = null;
 
 const MAX_HISTORY = 14;
+
+function buildBeats(story: readonly string[], captured: { count: number; view: GameState }[]): StoryBeat[] {
+  const beats: StoryBeat[] = [];
+  let start = 0;
+  for (const b of captured) {
+    if (b.count > start && b.count < story.length) {
+      beats.push({ lines: story.slice(start, b.count), view: b.view });
+      start = b.count;
+    }
+  }
+  beats.push({ lines: story.slice(start), view: null });
+  return beats;
+}
 
 const ui: UiState = {
   itemMenu: false,
@@ -34,61 +75,103 @@ const ui: UiState = {
   sideTab: "gear",
   artView: "scene",
   logOpen: false,
+  beats: buildBeats(game.state.story, capturedBeats),
+  beatIndex: 0,
   storyIndex: 0,
   cursor: 0,
   history: [],
   badges: { powers: false, journal: false },
   fx: { ...EMPTY_FX, storyChanged: true, seq: fxSeq },
-  // 저장이 있으면 처음 화면에서 이어 할지 묻는다
-  title: fixedSeed === null && readSave() !== null,
+  devMode: readDevMode(),
+  // 시드 직접 지정(?seed=)이 아니면 항상 처음 화면부터 보여 준다
+  title: fixedSeed === null,
+  prologueStep: null,
   /** 게임 도중 메인화면으로 나왔는지 (돌아가기 버튼 표시용) */
   pausedInGame: false,
   hasSave: readSave() !== null,
 };
+capturedBeats = [];
+
+function currentBeat(): StoryBeat {
+  return ui.beats[ui.beatIndex] ?? { lines: game.state.story, view: null };
+}
+
+function currentViewState(): GameState {
+  return currentBeat().view ?? game.state;
+}
+
+function hasMoreStory(): boolean {
+  const beat = currentBeat();
+  return ui.storyIndex < Math.max(0, beat.lines.length - 1) || ui.beatIndex < ui.beats.length - 1;
+}
+
+function fxForBeatLine(beatIdx: number, lines: readonly string[], lineIdx: number, seq: number): FxEvent {
+  // 첫 구간 이후(다음 지역 도착 등)에는 앞선 전투의 타격/피격 수치를 재발동하지 않는다
+  const baseFx =
+    beatIdx === 0
+      ? turnFx
+      : { ...EMPTY_FX, levelUp: turnFx.levelUp, wordBurst: turnFx.wordBurst, skillUp: turnFx.skillUp, powersChanged: turnFx.powersChanged, journalChanged: turnFx.journalChanged, storyChanged: true, seq };
+  return fxForLine(baseFx, lines, lineIdx, seq);
+}
 
 function resetUiMemory() {
   prevSnap = null;
   turnFx = EMPTY_FX;
+  pendingChoice = null;
+  capturedBeats = [];
   ui.history = [];
   ui.logOpen = false;
   ui.artView = "scene";
+  ui.beats = [];
+  ui.beatIndex = 0;
   ui.storyIndex = 0;
   ui.cursor = 0;
   ui.badges = { powers: false, journal: false };
 }
 
-/** 게임 상태를 바꾼 뒤 직전 스냅샷과 비교해 히스토리·연출·탭 알림을 갱신하고 다시 그린다 */
+/** 게임 상태를 바꾼 뒤 직전 스냅샷과 비교해 히스토리·구간·연출·탭 알림을 갱신하고 다시 그린다 */
 function commitGameChange() {
   const next = game.state;
   const fx = diffFx(prevSnap, next, ++fxSeq);
   const nextKey = storyKeyOf(next.story);
   if (prevSnap && prevSnap.seed === next.seed && prevSnap.storyKey && prevSnap.storyKey !== nextKey) {
-    const prevLines = prevSnap.storyKey.split("\n").filter(Boolean);
+    // 아직 최근 기록에 넣지 않은 마지막 구간 문장만 선택지와 함께 기록한다 (앞 구간은 넘길 때 이미 기록됨)
+    const remainingLines = ui.beats.slice(ui.beatIndex).flatMap((b) => b.lines).filter(Boolean);
+    const prevLines = remainingLines.length ? remainingLines : prevSnap.storyKey.split("\n").filter(Boolean);
     if (prevLines.length) {
-      ui.history = [prevLines, ...ui.history].slice(0, MAX_HISTORY);
+      ui.history = [{ lines: prevLines, choice: pendingChoice ?? undefined }, ...ui.history].slice(0, MAX_HISTORY);
     }
+    ui.beats = buildBeats(next.story, capturedBeats);
+    ui.beatIndex = 0;
     ui.storyIndex = 0;
     ui.cursor = 0;
   } else if (!prevSnap || prevSnap.seed !== next.seed) {
+    ui.beats = buildBeats(next.story, capturedBeats);
+    ui.beatIndex = 0;
     ui.storyIndex = 0;
     ui.cursor = 0;
   }
+  capturedBeats = [];
+  pendingChoice = null;
   if (fx.powersChanged && ui.sideTab !== "powers") ui.badges.powers = true;
   if (fx.journalChanged && ui.sideTab !== "journal") ui.badges.journal = true;
   turnFx = fx;
-  ui.fx = fxForLine(turnFx, next.story, ui.storyIndex, fxSeq);
+  const beat = currentBeat();
+  ui.fx = fxForBeatLine(ui.beatIndex, beat.lines, ui.storyIndex, fxSeq);
   prevSnap = takeSnapshot(next);
   draw();
 }
 
 /** 게임 상태는 그대로이고 UI 보기 상태만 바꿀 때 (애니메이션 재실행 방지) */
 function drawUiOnly(storyAnim = false) {
+  pendingChoice = null;
   ui.fx = storyAnim ? { ...EMPTY_FX, storyChanged: true, seq: ++fxSeq } : EMPTY_FX;
   draw();
 }
 
 /** 게임을 움직이는 일을 하고 다시 그린다. 행동을 하면 아이템 목록·지도 목록은 닫힌다 */
 const run = (f: () => void) => () => {
+  capturedBeats = [];
   f();
   ui.itemMenu = false;
   ui.runeMenu = false;
@@ -101,6 +184,7 @@ const run = (f: () => void) => () => {
 
 /** 메뉴를 닫지 않고 움직인다 (팔기 목록에서 여러 개를 연달아 팔 때, 짐 칸에서 버리고 장착할 때) */
 const keep = (f: () => void) => () => {
+  capturedBeats = [];
   f();
   commitGameChange();
 };
@@ -111,37 +195,85 @@ function continueSaved(afterDeath: boolean) {
   resetUiMemory();
   game = save ? resumeGame(save.state, randomSeed(), hooks, afterDeath) : fresh();
   ui.title = false;
+  ui.prologueStep = null;
   ui.pausedInGame = false;
 }
 
 const handlers: Handlers = {
+  onRecordChoice(label) {
+    pendingChoice = label;
+  },
+  onToggleDevMode() {
+    ui.devMode = !ui.devMode;
+    writeDevMode(ui.devMode);
+    drawUiOnly();
+  },
   onOpenTitle() {
     ui.title = true;
-    ui.pausedInGame = true;
+    ui.prologueStep = null;
+    ui.pausedInGame = !game.state.dead;
     ui.cursor = 0;
     drawUiOnly();
   },
   onResumeCurrent() {
     ui.title = false;
+    ui.prologueStep = null;
     ui.pausedInGame = false;
     ui.cursor = 0;
     drawUiOnly();
   },
+  onStartPrologue() {
+    ui.title = false;
+    ui.prologueStep = 0;
+    if (game.state.dead) ui.pausedInGame = false;
+    ui.cursor = 0;
+    drawUiOnly();
+  },
+  onPrologueNext() {
+    if (ui.prologueStep === null) return;
+    if (ui.prologueStep < RESUME_TEXT.prologue.length - 1) {
+      ui.prologueStep += 1;
+      ui.cursor = 0;
+      drawUiOnly();
+    } else {
+      handlers.onRestart();
+    }
+  },
+  onPrologueBack() {
+    ui.prologueStep = null;
+    ui.title = true;
+    ui.cursor = 0;
+    drawUiOnly();
+  },
   onNextLine() {
-    const last = Math.max(0, game.state.story.length - 1);
+    const beat = currentBeat();
+    const last = Math.max(0, beat.lines.length - 1);
     if (ui.storyIndex < last) {
       ui.storyIndex += 1;
       ui.cursor = 0;
-      ui.fx = fxForLine(turnFx, game.state.story, ui.storyIndex, ++fxSeq);
+      ui.fx = fxForBeatLine(ui.beatIndex, beat.lines, ui.storyIndex, ++fxSeq);
+      draw();
+      return;
+    }
+    if (ui.beatIndex < ui.beats.length - 1) {
+      if (beat.lines.length) {
+        ui.history = [{ lines: beat.lines }, ...ui.history].slice(0, MAX_HISTORY);
+      }
+      ui.beatIndex += 1;
+      ui.storyIndex = 0;
+      ui.cursor = 0;
+      const nextBeat = currentBeat();
+      ui.fx = fxForBeatLine(ui.beatIndex, nextBeat.lines, 0, ++fxSeq);
       draw();
     }
   },
   onSkipLines() {
-    const last = Math.max(0, game.state.story.length - 1);
+    const beat = currentBeat();
+    const last = Math.max(0, beat.lines.length - 1);
     if (ui.storyIndex < last) {
       ui.storyIndex = last;
       ui.cursor = 0;
-      ui.fx = fxForLine(turnFx, game.state.story, ui.storyIndex, ++fxSeq);
+      ui.fx = fxForBeatLine(ui.beatIndex, beat.lines, ui.storyIndex, ++fxSeq);
       draw();
     }
   },
@@ -252,6 +384,7 @@ const handlers: Handlers = {
     resetUiMemory();
     game = fresh();
     ui.title = false;
+    ui.prologueStep = null;
     ui.pausedInGame = false;
   }),
 };
@@ -291,27 +424,28 @@ function moveCursor(dir: -1 | 1) {
   buttons[nextIdx]?.scrollIntoView({ block: "nearest" });
 }
 
+let lastDark: boolean | null = null;
+
 function draw() {
   const save = readSave();
   ui.hasSave = save !== null;
-  if (ui.title) renderTitle(app, save, ui.pausedInGame, handlers);
+  const inPrologue = ui.prologueStep !== null;
+  const viewState = currentViewState();
+  const dark = inPrologue || (ui.title && !ui.pausedInGame) ? true : isDarkUi(viewState);
+  const themeChanged = lastDark !== null && lastDark !== dark;
+  lastDark = dark;
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  if (inPrologue) renderPrologue(app, ui.prologueStep!, handlers);
+  else if (ui.title) renderTitle(app, save, ui.pausedInGame, viewState, handlers);
   else render(app, game.state, ui, handlers);
+  if (themeChanged) {
+    const art = app.querySelector<HTMLElement>(".art");
+    art?.classList.add("theme-fade");
+  }
   syncCursor();
 }
 
-// 대사가 남아 있을 때는 버튼·오른쪽 패널·상단 바를 제외한 화면 아무 곳이나 클릭하면 다음 문장으로 넘어간다
-window.addEventListener("click", (e) => {
-  if (ui.title) return;
-  const last = Math.max(0, game.state.story.length - 1);
-  if (ui.storyIndex >= last) return;
-  if (window.getSelection()?.toString()) return;
-  const target = e.target as HTMLElement | null;
-  if (!target) return;
-  if (target.closest("button, a, .side-col, .stage-bar, .story-context, [data-depart], [data-sidetrip]")) return;
-  handlers.onNextLine();
-});
-
-// 키보드 조작: W/S(↑/↓) 이동 · A/D(←/→) 추후 확장 예약 · E/Enter/Space 선택·넘기기 · M 지도 · Esc 메인
+// 키보드 조작: W/S(↑/↓) 이동 · A/D(←/→) 추후 확장 예약 · E 넘기기/선택 · M 지도 · Esc 메인
 window.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const tag = (e.target as HTMLElement | null)?.tagName;
@@ -321,7 +455,9 @@ window.addEventListener("keydown", (e) => {
 
   if (e.key === "Escape") {
     e.preventDefault();
-    if (ui.title) {
+    if (ui.prologueStep !== null) {
+      handlers.onPrologueBack();
+    } else if (ui.title) {
       if (ui.pausedInGame) handlers.onResumeCurrent();
     } else {
       handlers.onOpenTitle();
@@ -329,7 +465,7 @@ window.addEventListener("keydown", (e) => {
     return;
   }
 
-  if (k === "m" && !ui.title && !game.state.opening) {
+  if (k === "m" && !ui.title && ui.prologueStep === null && !game.state.opening) {
     e.preventDefault();
     if (ui.mapMenu) {
       ui.mapMenu = false;
@@ -361,12 +497,17 @@ window.addEventListener("keydown", (e) => {
   if (k === "e" || e.key === "Enter" || e.key === " ") {
     // 버튼에 포커스가 있을 때 Enter/Space 이중 클릭 방지
     e.preventDefault();
-    if (!ui.title) {
-      const last = Math.max(0, game.state.story.length - 1);
-      if (ui.storyIndex < last) {
-        handlers.onNextLine();
-        return;
+    if (ui.prologueStep !== null) {
+      if (k === "e") {
+        const selected = app.querySelector<HTMLButtonElement>(".choices .choice.selected");
+        if (selected && !selected.disabled) selected.click();
       }
+      return;
+    }
+    if (!ui.title && hasMoreStory()) {
+      // 문장·장면 넘기기는 E 키로만 동작한다
+      if (k === "e") handlers.onNextLine();
+      return;
     }
     const selected = app.querySelector<HTMLButtonElement>(".choices .choice.selected");
     if (selected && !selected.disabled) selected.click();

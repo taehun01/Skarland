@@ -23,8 +23,13 @@ export const POWER_COST = 4;
 export const POWER_MULT = 1.8;
 export const FLEE_COST = 3;
 
-/** [임시값] 기습 성공 때 공격력 배율 (방어 무시는 아님) */
+/** [임시값] 기습: 기력 소모, 성공 때 공격력 배율 (방어 무시는 아님), 들켰을 때 적 반격 배율 */
+export const AMBUSH_COST = 3;
 export const AMBUSH_MULT = 2;
+export const AMBUSH_FAIL_MULT = 1.5;
+
+/** [임시값] 맞선다: 정면으로 자세를 잡으며 회복하는 기력 */
+export const FIGHT_ST_GAIN = 2;
 
 /**
  * [임시값] 적은 플레이어 레벨에 맞춰 강해진다 (지역과는 상관없다, docs/game.md 전투).
@@ -126,7 +131,16 @@ export const PRACTICE = { hit: 1, powerHit: 2, struck: 1, guarded: 2, sneakOk: 3
  * opening 중에는 sneak / ambush / fight 만 받는다. 우두머리(chief)는 몰래 지나갈 수 없다.
  * "word" 는 word 능력을 엮는다 (싸움마다 한 번, 03 G9). 엮을 수 있는지는 부르는 쪽이 본다.
  */
-export function battleTurn(b: Battle, p: Player, action: BattleAction, rng: Rng, index = 0, ally?: Ally, word?: WeaveId): TurnResult {
+export function battleTurn(
+  b: Battle,
+  p: Player,
+  action: BattleAction,
+  rng: Rng,
+  index = 0,
+  ally?: Ally,
+  word?: WeaveId,
+  night = false,
+): TurnResult {
   const e = b.enemy;
   const lines: string[] = [];
   const train: Partial<Record<SkillId, number>> = {};
@@ -142,8 +156,8 @@ export function battleTurn(b: Battle, p: Player, action: BattleAction, rng: Rng,
     return { lines, outcome: "won", train };
   };
 
-  /** 적의 차례. 얼어 있으면 건너뛴다. 맞으면 방어 기술이 오른다 */
-  const enemyTurn = (): TurnResult => {
+  /** 적의 차례. 얼어 있으면 건너뛴다. 맞으면 방어 기술이 오른다. atkMult 는 기습 실패 반격 배율 */
+  const enemyTurn = (atkMult = 1): TurnResult => {
     if (b.frozen) {
       b.frozen--;
       lines.push(BATTLE_TEXT.frozen(e.name));
@@ -168,7 +182,8 @@ export function battleTurn(b: Battle, p: Player, action: BattleAction, rng: Rng,
       lines.push(WORD_TEXT.slipped(e.name));
       return { lines, outcome: "ongoing", train };
     }
-    let dmg = damage(e.atk, defenseOf(p), rng);
+    const atk = atkMult === 1 ? e.atk : Math.ceil(e.atk * atkMult);
+    let dmg = damage(atk, defenseOf(p), rng);
     if (guarding) dmg = Math.ceil(dmg * guardRate(p));
     p.hp -= dmg;
     add("block", guarding ? PRACTICE.guarded : PRACTICE.struck);
@@ -179,12 +194,16 @@ export function battleTurn(b: Battle, p: Player, action: BattleAction, rng: Rng,
   if (b.opening) {
     if (action !== "sneak" && action !== "ambush" && action !== "fight") return noTurn(BATTLE_TEXT.noItem);
     if (action === "sneak" && b.chief) return noTurn(BATTLE_TEXT.noItem);
+    if (action === "ambush" && p.st < AMBUSH_COST) return noTurn(SNEAK_TEXT.ambushNoStamina);
     delete b.opening;
     if (action === "fight") {
-      lines.push(SNEAK_TEXT.fight(e.name));
+      const gain = Math.min(FIGHT_ST_GAIN, p.maxSt - p.st);
+      p.st += gain;
+      lines.push(SNEAK_TEXT.fight(e.name, gain));
       return { lines, outcome: "ongoing", train };
     }
-    const ok = rng.next() < sneakChance(p);
+    if (action === "ambush") p.st -= AMBUSH_COST;
+    const ok = rng.next() < sneakChance(p, night);
     add("sneak", ok ? PRACTICE.sneakOk : PRACTICE.sneakFail);
     if (ok && action === "sneak") {
       lines.push(SNEAK_TEXT.sneaked(e.name));
@@ -198,7 +217,11 @@ export function battleTurn(b: Battle, p: Player, action: BattleAction, rng: Rng,
       lines.push(SNEAK_TEXT.ambushed(e.name, dmg));
       return e.hp <= 0 ? win() : { lines, outcome: "ongoing", train };
     }
-    // 들켰다: 적이 먼저 한 번 친다
+    // 들켰다: 기습 실패는 빈틈이 커서 적이 더 세게 친다
+    if (action === "ambush") {
+      lines.push(SNEAK_TEXT.ambushSpotted(e.name));
+      return enemyTurn(AMBUSH_FAIL_MULT);
+    }
     lines.push(SNEAK_TEXT.spotted(e.name));
     return enemyTurn();
   }

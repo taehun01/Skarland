@@ -3,7 +3,7 @@ import { OPENING_RESCUE, OPENING_SCENES, OPENING_START, openingScene } from "../
 import { REGIONS } from "../data/regions";
 import { RACES } from "../data/races";
 import { newGame, type Game } from "./game";
-import { BASE } from "./player";
+import { BASE, START_KIT } from "./player";
 import type { GameState } from "./types";
 
 /** 오프닝을 끝까지: 장면은 첫 고를 거리(종족은 race), 싸움은 기습(못 쓰면 공격) */
@@ -124,11 +124,32 @@ describe("오프닝 진행", () => {
     expect(g.state.opening).toBeNull();
   });
 
+  it("죄수선에서는 빈손으로 시작해 고분 입구에서 낡은 손도끼·털옷·약초 물약을 챙긴다", () => {
+    const g = newGame(1, null);
+    expect(g.state.player.weapon).toBeNull();
+    expect(g.state.player.armor).toBeNull();
+    expect(g.state.player.bag).toEqual([]);
+    g.openingChoose(0); // 종족 (hold → wreck)
+    expect(g.state.player.weapon).toBeNull();
+    g.openingChoose(0); // 유빙 탈출 (wreck → ice)
+    g.openingChoose(0); // 고분 진입 (ice → entry)
+    expect(g.state.opening!.scene).toBe("entry");
+    expect(g.state.player.weapon).toBeNull();
+    g.openingChoose(0); // 장비 챙김 (entry → sleeper)
+    expect(g.state.opening!.scene).toBe("sleeper");
+    expect(g.state.player.weapon).toBe(START_KIT.weapon);
+    expect(g.state.player.armor).toBe(START_KIT.armor);
+    expect(g.state.player.bag).toEqual(START_KIT.bag);
+  });
+
   it("바로 시작(개발)은 오프닝을 건너뛰고 서리항에 닿는다", () => {
     const g = newGame(6, null);
     g.skipOpening();
     expect(g.state.opening).toBeNull();
     expect(g.state.at).toBe("harbor");
     expect(g.state.player.race).toBe("northman");
+    expect(g.state.player.weapon).toBe(START_KIT.weapon);
+    expect(g.state.player.armor).toBe(START_KIT.armor);
+    expect(g.state.player.bag).toEqual(START_KIT.bag);
   });
 });
