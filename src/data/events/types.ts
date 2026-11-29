@@ -93,8 +93,9 @@ export interface EventDef extends FlagCond {
   extra?: readonly (FlagCond & { text: readonly string[] })[];
   /** 이 이벤트를 만나기만 해도 남는 표식 (무엇을 고르든) */
   marks?: readonly string[];
-  /** 사슬의 시작처럼 꼭 만나야 하는 이벤트: until 표식이 생기기 전에는 단서가 weight 배로 자주 나온다 */
-  boost?: { weight: number; until: string };
+  /** 사슬의 시작처럼 꼭 만나야 하는 이벤트: until 표식이 생기기 전에는 단서가 weight 배로 자주 나온다.
+   *  priority 가 있으면 아직 until 표식이 없을 때 그 확률로 선택지에 우선 등장한다 */
+  boost?: { weight: number; until: string; priority?: number };
   /** 이르사가 곁에 있으면 하는 한마디와 권하는 고를 거리 (길·던전 이벤트) */
   irsa?: IrsaHint;
   /** 권하는 것 없이 이르사가 곁에 있으면 하는 말만 (irsa 가 없을 때). 신뢰는 바뀌지 않는다 */

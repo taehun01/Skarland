@@ -11,15 +11,24 @@ import { eventByHint, fieldEvents } from "../data/events";
 import { placesOn } from "../data/places";
 import { REGIONS } from "../data/regions";
 import type { Rng } from "./rng";
-import type { Choice, RegionId, SceneKind } from "./types";
+import type { Choice, Quest, RegionId, SceneKind } from "./types";
 
-/** [임시값] 장면 종류가 선택지로 나올 가중치. 플레이해 보고 조정한다. */
+/** [임시값] 낮 기준 장면 종류가 선택지로 나올 가중치. 플레이해 보고 조정한다. */
 export const SCENE_WEIGHTS: Record<SceneKind, number> = {
-  battle: 35,
-  event: 25,
+  battle: 32,
+  event: 27,
   rest: 15,
-  shop: 10,
-  dungeon: 15,
+  shop: 12,
+  dungeon: 14,
+};
+
+/** [임시값] 밤 기준 장면 종류 가중치: 전투가 소폭 늘고 떠돌이 상인·이벤트가 소폭 준다 */
+export const NIGHT_WEIGHTS: Record<SceneKind, number> = {
+  battle: 42,
+  event: 22,
+  rest: 16,
+  shop: 6,
+  dungeon: 14,
 };
 
 /**
@@ -41,6 +50,10 @@ export interface ChoiceContext {
   region: RegionId;
   /** 지금 표식 */
   flags?: readonly string[];
+  /** 지금 진행 중인 의뢰 (해당 지역 의뢰 대상 단서는 속이지 않는다) */
+  quests?: readonly Quest[];
+  /** 밤 시간대인가 */
+  night?: boolean;
 }
 
 export const EMPTY_CONTEXT: ChoiceContext = { since: {}, lastHints: [], region: "harbor" };
@@ -57,7 +70,7 @@ export function hintsFor(region: RegionId, kind: SceneKind, flags: readonly stri
 
 /** 지금 화면의 종류별 가중치 */
 export function currentWeights(ctx: ChoiceContext): Record<SceneKind, number> {
-  const w = { ...SCENE_WEIGHTS };
+  const w = { ...(ctx.night ? NIGHT_WEIGHTS : SCENE_WEIGHTS) };
   for (const k of Object.keys(w) as SceneKind[]) {
     const s = ctx.since[k];
     if (s !== undefined && s < RECOVERY.length) w[k] *= RECOVERY[s];
@@ -65,23 +78,59 @@ export function currentWeights(ctx: ChoiceContext): Record<SceneKind, number> {
   return w;
 }
 
+/** 사슬 시작·숨은 장소 샛길·진행 중 의뢰와 맞는 단서는 속이지 않는다 */
+function shouldNeverDeceive(hintKind: SceneKind, hint: string, ctx: ChoiceContext): boolean {
+  if (hintKind === "event") {
+    const ev = eventByHint(hint);
+    if (ev && (ev.boost !== undefined || (ev.marks !== undefined && ev.marks.length > 0))) return true;
+  }
+  if (ctx.quests?.length) {
+    if (hintKind === "dungeon" && ctx.quests.some((q) => q.kind === "clear" && q.region === ctx.region && q.progress < 1)) {
+      return true;
+    }
+    if (hintKind === "battle" && ctx.quests.some((q) => q.kind === "hunt" && q.region === ctx.region && q.progress < q.count!)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function rollChoices(rng: Rng, ctx: ChoiceContext = EMPTY_CONTEXT): Choice[] {
   const count = rng.int(2, 3);
+  const flags = ctx.flags ?? [];
   const weights = currentWeights(ctx);
   // 막힌(가중치 0) 종류는 아예 뺀다. 막혀도 3종 이상 남으므로 개수는 항상 채워진다
   const pool = (Object.keys(weights) as SceneKind[]).filter((k) => weights[k] > 0);
   const out: Choice[] = [];
-  while (out.length < count) {
+
+  // priority 가 있는 사슬 시작 이벤트(예: 서리항 이르사 사슬)는 아직 안 봤을 때 높은 확률로 우선 등장한다
+  const priorityEv =
+    weights.event > 0
+      ? fieldEvents(ctx.region, flags).find((e) => e.boost?.priority && !flags.includes(e.boost.until))
+      : undefined;
+  let priorityChoice: Choice | null = null;
+  if (priorityEv && rng.next() < priorityEv.boost!.priority!) {
+    pool.splice(pool.indexOf("event"), 1);
+    const hint = pickHint(priorityEv.hints, ctx.lastHints, rng);
+    priorityChoice = { hintKind: "event", hint, kind: "event", eventId: priorityEv.id };
+  }
+
+  const target = priorityChoice ? count - 1 : count;
+  while (out.length < target) {
     const hintKind = weightedPick(pool, weights, rng);
     pool.splice(pool.indexOf(hintKind), 1);
-    const hint = pickHint(hintsFor(ctx.region, hintKind, ctx.flags), ctx.lastHints, rng);
-    const kind = rng.next() < DECEIVE_CHANCE ? otherKind(hintKind, weights, rng) : hintKind;
+    const hint = pickHint(hintsFor(ctx.region, hintKind, flags), ctx.lastHints, rng);
+    const noDeceive = shouldNeverDeceive(hintKind, hint, ctx);
+    const kind = !noDeceive && rng.next() < DECEIVE_CHANCE ? otherKind(hintKind, weights, rng) : hintKind;
     const choice: Choice = { hintKind, hint, kind };
     // 이벤트 단서면 그 이벤트가, 다른 단서에 속아 이벤트가 벌어지면 아무 이벤트나 벌어진다
-    if (kind === "event") choice.eventId = hintKind === "event" ? eventByHint(hint)!.id : rng.pick(fieldEvents(ctx.region, ctx.flags)).id;
+    if (kind === "event") choice.eventId = hintKind === "event" ? eventByHint(hint)!.id : rng.pick(fieldEvents(ctx.region, flags)).id;
     out.push(choice);
   }
-  for (const place of placesOn(ctx.region, ctx.flags ?? [])) {
+  if (priorityChoice) {
+    out.splice(rng.int(0, out.length), 0, priorityChoice);
+  }
+  for (const place of placesOn(ctx.region, flags)) {
     out.push({ hintKind: "dungeon", hint: place.hint, kind: "dungeon", placeId: place.id });
   }
   return out;

@@ -324,11 +324,22 @@ export const SKILL_TEXT = {
   grew: (what: string, level: number) => `${josa(what, "이/가")} 늘었다. 이제 레벨 ${level}이다.`,
 };
 
+/** 낮밤 시간대 안내 */
+export const TIME_TEXT = {
+  day: "낮",
+  night: "밤",
+  toNight: "해가 기울고 북쪽 하늘이 어두워진다. 밤이 내렸다.",
+  toDay: "차가운 빛이 능선 너머로 번진다. 날이 밝았다.",
+  campToDay: "불씨가 사그라들 무렵 동이 텄다.",
+  campToNight: "불 곁에서 쉬는 사이 해가 져 밤이 내렸다.",
+};
+
 /** 전투 시작 전 은신 (F4). 길과 던전에서 적을 만나면 먼저 고른다 */
 export const SNEAK_TEXT = {
   sneakLabel: (pct: number) => `몰래 지나간다 <span class="dim">(${pct}%)</span>`,
-  ambushLabel: (pct: number) => `기습한다 <span class="dim">(${pct}%)</span>`,
-  fightLabel: "맞선다",
+  ambushLabel: (pct: number, cost: number) => `기습한다 <span class="dim">(${pct}%)</span> <span class="st">기력 ${cost}</span>`,
+  ambushNoStamina: "숨이 차서 기습할 수 없다. 기력이 모자란다.",
+  fightLabel: (gain: number) => `맞선다 <span class="st">기력 +${gain}</span>`,
   notice: (name: string) => `${josa(name, "은/는")} 아직 당신을 보지 못했다.`,
   /** 우두머리는 몰래 지나갈 수 없다 */
   chiefNotice: (name: string) => `${josa(name, "은/는")} 아직 당신을 보지 못했다. 비켜 갈 길은 없다.`,
@@ -344,7 +355,13 @@ export const SNEAK_TEXT = {
       [`발밑에서 무언가 바스락거렸다. ${josa(name, "이/가")} 고개를 돌린다.`, `발끝에 채인 돌이 데구루루 굴렀다. ${josa(name, "이/가")} 이쪽을 본다.`],
       name,
     ),
-  fight: (name: string) => `${josa(name, "을/를")} 마주 본다.`,
+  ambushSpotted: (name: string) =>
+    vary(
+      [`기습하려다 발이 미끄러졌다. ${josa(name, "이/가")} 빈틈을 놓치지 않고 덮친다.`, `다가서던 찰나 들켰다. ${josa(name, "이/가")} 매섭게 반격한다.`],
+      name,
+    ),
+  fight: (name: string, gain = 0) =>
+    gain > 0 ? `숨을 고르고 ${josa(name, "을/를")} 정면으로 마주 본다. 기력 +${gain}` : `${josa(name, "을/를")} 마주 본다.`,
 };
 
 /** 저장과 이어 하기 (F6) */
@@ -359,6 +376,32 @@ export const RESUME_TEXT = {
   titleLines: ["스카르란드.", "거인의 뼈가 산이 된 북쪽 땅."],
   savedAt: (town: string, level: number, when: string) => `<span class="dim">${town} · 레벨 ${level} · ${when}</span>`,
   deathAsk: "다시 일어설 것인가.",
+  /** 새로 시작할 때 거치는 짧은 세계 도입 (프롤로그) 카드 */
+  prologue: [
+    {
+      caption: "서막 · 스카르란드",
+      lines: [
+        "겨울이 길고 바람이 매운 북쪽 땅, 스카르란드.",
+        "대왕이 죽은 뒤 왕좌는 비어 있고, 영주들은 저마다 칼자루에 손을 올렸다. 사방이 흉흉한 이 겨울, 북쪽 바다는 얼어붙고 있다.",
+      ],
+    },
+    {
+      caption: "서막 · 서리 바다",
+      lines: [
+        "한겨울 바다는 유빙으로 막혀 가는데, 죄수들을 실은 배 한 척이 서리항을 향해 북쪽으로 거슬러 오른다.",
+        "배 밑창엔 쇠사슬에 묶인 자들이 웅크려 있다. 당신도 그중 하나다.",
+      ],
+    },
+    {
+      caption: "서막 · 출항",
+      lines: [
+        "갑판 위에서 닻줄 끄는 소리가 울린다. 찬 바닷바람과 함께 사다리 쪽으로 등불 하나가 다가온다.",
+        "이제 배 밑창으로 내려갈 차례다.",
+      ],
+    },
+  ] as readonly { caption: string; lines: readonly string[] }[],
+  prologueNext: "다음",
+  prologueBegin: "배 밑창으로 내려간다",
 };
 
 /** 게시판과 의뢰, 일지 (F5) */
@@ -375,7 +418,7 @@ export const QUEST_TEXT = {
   clear: (region: string, dungeon: string, chief: string) => `${region} ${dungeon}의 ${josa(chief, "을/를")} 처치`,
   // 진행
   taken: (title: string) => `의뢰를 맡았다: ${title}`,
-  gotParcel: (item: string) => `${josa(item, "을/를")} 짐에 넣었다. 버리거나 팔면 의뢰는 끝이다.`,
+  gotParcel: (item: string) => `${josa(item, "을/를")} 짐에 넣었다.`,
   huntProgress: (n: number, total: number) => `<span class="quest">의뢰 ${n}/${total}</span>`,
   huntDone: (title: string, town: string) => `<span class="quest">의뢰를 해냈다: ${title}. ${town}에 알리러 가자.</span>`,
   clearDone: (title: string, town: string) => `<span class="quest">의뢰를 해냈다: ${title}. ${town}에 알리러 가자.</span>`,
@@ -429,7 +472,7 @@ export const CAMP_TEXT = {
 export const DECEIVED: readonly string[] = [
   "멀리서 본 것과는 다르다.",
   "보이던 것이 전부가 아니었다.",
-  "가까이 오니 모양이 달라진다.",
+  "가까이 가니 모양이 달라진다.",
   "본 것과 있는 것이 다르다.",
   "보이는 대로 있는게 아니었다.",
 ];

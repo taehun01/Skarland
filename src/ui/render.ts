@@ -15,6 +15,7 @@ import {
   SKILL_NAMES,
   SKILL_TEXT,
   SNEAK_TEXT,
+  TIME_TEXT,
   TOWN_TEXT,
   TRAVEL_TEXT,
   MAIN_TEXT,
@@ -32,7 +33,8 @@ import { OPENING_START, openingScene } from "../data/opening";
 import { RACES } from "../data/races";
 import { REGIONS } from "../data/regions";
 import { RUNE_IDS, RUNES } from "../data/runes";
-import { FLEE_COST, POWER_COST } from "../core/battle";
+import { AMBUSH_COST, FIGHT_ST_GAIN, FLEE_COST, POWER_COST } from "../core/battle";
+import { isNight } from "../core/time";
 import { activeClues } from "../core/clues";
 import { canChoose, shownOptions } from "../core/events";
 import { hasTalk } from "../core/talk";
@@ -49,16 +51,38 @@ import type { SaveFile } from "../core/save";
 import type { FxEvent } from "./fx";
 import { iconSvg, itemIcon, runeIcon, type IconId } from "./icons";
 import { mapLegendHtml, mapSvg } from "./map";
-import { sceneCaption, sceneSvg, titleArtSvg } from "./scenes";
+import { prologueArtSvg, sceneCaption, sceneSvg, titleArtSvg } from "./scenes";
 
 export type SideTab = "gear" | "powers" | "journal";
 export type ArtView = "scene" | "map";
 
+export interface HistoryEntry {
+  lines: string[];
+  /** 이 장면에서 내가 고른 선택지 (아직 고르기 전이면 없음) */
+  choice?: string;
+}
+
+export interface StoryBeat {
+  lines: string[];
+  /** 장면 전환 전 구간이면 그 시점의 화면 스냅샷, 마지막 구간이면 null (현재 상태 사용) */
+  view: GameState | null;
+}
+
 export interface Handlers {
+  /** 최근 기록에 남길 직전 선택지 기록 */
+  onRecordChoice(label: string): void;
+  /** 개발 모드 토글 */
+  onToggleDevMode(): void;
   /** 메인 화면으로 나가기 */
   onOpenTitle(): void;
   /** 메인 화면에서 진행 중인 판으로 돌아가기 */
   onResumeCurrent(): void;
+  /** 새로 시작하기 전 짧은 세계 도입(프롤로그)으로 들어간다 */
+  onStartPrologue(): void;
+  /** 프롤로그 다음 장으로 넘긴다 */
+  onPrologueNext(): void;
+  /** 프롤로그에서 메인 화면으로 돌아간다 */
+  onPrologueBack(): void;
   /** 한 문장씩 넘기기 */
   onNextLine(): void;
   /** 현재 장면의 남은 문장 모두 넘기기 */
@@ -143,18 +167,26 @@ export interface UiState {
   sideTab: SideTab;
   artView: ArtView;
   logOpen: boolean;
-  /** 현재 story 배열에서 보여 주는 문장 위치 (한 문장씩 넘기기) */
+  /** 현재 턴을 장면 전환 단위로 나눈 구간들 */
+  beats: StoryBeat[];
+  /** 현재 보고 있는 구간 인덱스 */
+  beatIndex: number;
+  /** 현재 구간의 lines 에서 보여 주는 문장 위치 (한 문장씩 넘기기) */
   storyIndex: number;
   /** W/S 키로 가리키고 있는 현재 선택지 인덱스 */
   cursor: number;
   /** 직전 턴들의 이야기 기록 (최신이 0번) */
-  history: string[][];
+  history: HistoryEntry[];
   /** 우측 탭 새 변화 알림 점 */
   badges: { powers: boolean; journal: boolean };
   /** 직전 상태와 비교한 짧은 비차단 연출 이벤트 */
   fx: FxEvent;
+  /** 개발 디버그 모드 표시 여부 */
+  devMode: boolean;
   /** 처음 화면 */
   title: boolean;
+  /** 새로 시작 전 세계 도입 카드 인덱스 (null 이면 아님) */
+  prologueStep: number | null;
   /** 플레이 도중 메인 화면으로 나왔는지 */
   pausedInGame: boolean;
   /** 저장이 있나 (죽은 뒤 이어 하기 버튼) */
@@ -162,11 +194,18 @@ export interface UiState {
 }
 
 /** 처음 화면: 진행 중인 판 돌아가기 / 저장 이어 하기 / 새로 시작 */
-export function renderTitle(root: HTMLElement, save: SaveFile | null, pausedInGame: boolean, h: Handlers): void {
+export function renderTitle(
+  root: HTMLElement,
+  save: SaveFile | null,
+  pausedInGame: boolean,
+  currentState: GameState | null,
+  h: Handlers
+): void {
+  const art = pausedInGame && currentState ? sceneSvg(currentState) : titleArtSvg();
   root.innerHTML = `
     <div class="title-wrap">
       <div class="stage title-stage">
-        <div class="art">${titleArtSvg()}</div>
+        <div class="art">${art}</div>
       </div>
       <section class="story title-screen">${RESUME_TEXT.titleLines.map((l) => `<p>${l}</p>`).join("")}</section>
       <section class="choices"></section>
@@ -190,24 +229,74 @@ export function renderTitle(root: HTMLElement, save: SaveFile | null, pausedInGa
     const when = new Date(save.savedAt).toLocaleString("ko-KR", { dateStyle: "short", timeStyle: "short" });
     addTitle(`${RESUME_TEXT.continue} ${RESUME_TEXT.savedAt(REGIONS[s.at].town, s.player.level, when)}`, "camp", h.onContinue);
   }
-  addTitle(RESUME_TEXT.newGame, "road", h.onRestart);
+  addTitle(RESUME_TEXT.newGame, "road", h.onStartPrologue);
+}
+
+/** 새로 시작 전 짧은 세계 도입(프롤로그) 카드 화면 */
+export function renderPrologue(root: HTMLElement, step: number, h: Handlers): void {
+  const cards = RESUME_TEXT.prologue;
+  const idx = Math.max(0, Math.min(step, cards.length - 1));
+  const card = cards[idx];
+  const isLast = idx >= cards.length - 1;
+  const dots = cards
+    .map((_, i) => `<span class="prologue-dot${i < idx ? " done" : i === idx ? " now" : ""}"></span>`)
+    .join("");
+
+  root.innerHTML = `
+    <div class="title-wrap prologue-wrap">
+      <div class="stage title-stage">
+        <div class="stage-bar">
+          <span class="stage-caption">${card.caption}</span>
+          <div class="prologue-progress" aria-label="${idx + 1} / ${cards.length}">
+            ${dots}
+            <span class="dim">${idx + 1} / ${cards.length}</span>
+          </div>
+        </div>
+        <div class="art">${prologueArtSvg(idx)}</div>
+      </div>
+      <section class="story prologue-screen fx-new">
+        ${card.lines.map((l) => `<p>${l}</p>`).join("")}
+      </section>
+      <section class="choices"></section>
+      <div class="key-guide dim">E 다음</div>
+    </div>
+  `;
+  const box = root.querySelector<HTMLElement>(".choices")!;
+  const addBtn = (label: string, onClick: () => void, icon?: IconId) => {
+    box.append(
+      button(
+        `<span class="cursor-slot">${iconSvg("cursor", "cursor-icon")}</span>${icon ? iconSvg(icon, "choice-icon") : ""}<span class="choice-text">${label}</span>`,
+        onClick
+      )
+    );
+  };
+  if (isLast) {
+    addBtn(RESUME_TEXT.prologueBegin, h.onRestart, "road");
+  } else {
+    addBtn(`${RESUME_TEXT.prologueNext} <span class="dim">(${idx + 1}/${cards.length})</span>`, h.onPrologueNext);
+  }
 }
 
 export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers): void {
-  const p = s.player;
+  const activeBeat = ui.beats[ui.beatIndex] ?? { lines: s.story, view: null };
+  const vs = activeBeat.view ?? s;
+  const p = vs.player;
   /** 오프닝 첫 장면(종족을 고르기 전)에는 수치를 숨긴다 */
-  const beforeRace = s.opening?.scene === OPENING_START;
+  const beforeRace = vs.opening?.scene === OPENING_START;
   const hpPct = pct(p.hp, p.maxHp);
   const stPct = pct(p.st, p.maxSt);
   const mpPct = pct(p.mp, p.maxMp);
-  const canMap = !s.opening;
+  const canMap = !vs.opening;
   const showMap = canMap && (ui.mapMenu || ui.artView === "map");
   const fx = ui.fx;
 
-  const totalLines = s.story.length;
+  const lines = activeBeat.lines;
+  const totalLines = lines.length;
   const curIdx = Math.min(ui.storyIndex, Math.max(0, totalLines - 1));
-  const hasMoreLines = curIdx < totalLines - 1;
-  const currentLine = totalLines > 0 ? s.story[curIdx] : "";
+  const hasMoreInBeat = curIdx < totalLines - 1;
+  const hasMoreBeats = ui.beatIndex < ui.beats.length - 1;
+  const hasMoreLines = hasMoreInBeat || hasMoreBeats;
+  const currentLine = totalLines > 0 ? lines[curIdx] : "";
 
   const canMapDepart =
     !s.travel &&
@@ -221,11 +310,11 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
     !s.opening &&
     !s.saga &&
     !s.dead &&
-    !overloaded(p) &&
+    !overloaded(s.player) &&
     !hasMoreLines;
 
   // 저체력 경고 비네팅 (체력 30% 이하)
-  const lowHp = !beforeRace && !s.dead && p.hp > 0 && p.hp / p.maxHp <= 0.3;
+  const lowHp = !beforeRace && !vs.dead && p.hp > 0 && p.hp / p.maxHp <= 0.3;
 
   const stageFxClass = [
     fx.hpDelta < 0 ? "fx-hurt" : "",
@@ -251,8 +340,8 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
     .join("");
 
   // 최근 기록: 닫혀 있을 때는 직전 대화를 숨기고 버튼만 표시, 눌렀을 때만 시간순(아래가 최신)으로 펼친다
-  const logTurnsNewestFirst: string[][] =
-    curIdx > 0 ? [s.story.slice(0, curIdx), ...ui.history] : ui.history;
+  const logTurnsNewestFirst: HistoryEntry[] =
+    curIdx > 0 ? [{ lines: lines.slice(0, curIdx) }, ...ui.history] : ui.history;
   const logTurnsChrono = logTurnsNewestFirst.slice().reverse();
 
   const logHtml =
@@ -266,11 +355,15 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
         ${
           ui.logOpen
             ? `<div class="story-log">${logTurnsChrono
-                .map((turn, idx) => {
+                .map((entry, idx) => {
                   const isLast = idx === logTurnsChrono.length - 1;
-                  return `<div class="log-entry${isLast ? " latest" : ""}"><span class="log-idx">${isLast ? "직전" : `#${idx + 1}`}</span><div>${turn
+                  return `<div class="log-entry${isLast ? " latest" : ""}"><span class="log-idx">${isLast ? "직전" : `#${idx + 1}`}</span><div class="log-body">${entry.lines
                     .map((l) => `<p>${l}</p>`)
-                    .join("")}</div></div>`;
+                    .join("")}${
+                    entry.choice
+                      ? `<p class="log-choice"><span class="log-choice-mark" aria-hidden="true">▸</span>${escapeHtml(entry.choice)}</p>`
+                      : ""
+                  }</div></div>`;
                 })
                 .join("")}</div>`
             : ""
@@ -278,6 +371,10 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
       </div>
     `
       : "";
+
+  const devEnemyInfo = vs.battle
+    ? ` · 적 [${vs.battle.enemy.name} 체력 ${vs.battle.enemy.hp}/${vs.battle.enemy.maxHp} 공 ${vs.battle.enemy.atk} 방 ${vs.battle.enemy.def}]`
+    : "";
 
   root.innerHTML = `
     <header class="stats"${beforeRace ? " hidden" : ""}>
@@ -291,18 +388,26 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
         <span class="stat-chip gold">골드 ${p.gold}</span>
         <span class="stat-chip ${overloaded(p) ? "heavy" : ""}">무게 ${loadOf(p)}/${p.carry}</span>
         ${
-          s.companion?.mode === "with"
-            ? `<span class="stat-chip ally">이르사 ${s.companion.hp}/${s.companion.maxHp}${s.companion.down ? " (지침)" : ""}</span>`
+          vs.companion?.mode === "with"
+            ? `<span class="stat-chip ally">이르사 ${vs.companion.hp}/${vs.companion.maxHp}${vs.companion.down ? " (지침)" : ""}</span>`
             : ""
         }
-        <span class="where">${where(s)}</span>
+        ${
+          !vs.opening
+            ? `<span class="badge time-badge ${isNight(vs) ? "night" : "day"}" title="낮밤 (6걸음마다 전환 · 여관 취침 시 아침)">${iconSvg(
+                isNight(vs) ? "moon" : "sun",
+                "tab-icon"
+              )}<span>${isNight(vs) ? TIME_TEXT.night : TIME_TEXT.day}</span></span>`
+            : ""
+        }
+        <span class="where">${where(vs)}</span>
       </div>
     </header>
-    <div class="layout${beforeRace ? " solo" : ""}${hasMoreLines ? " paging-active" : ""}">
+    <div class="layout${beforeRace ? " solo" : ""}">
       <main class="main-col">
         <section class="stage ${stageFxClass}" data-fx="${fx.seq}">
           <div class="stage-bar">
-            <span class="stage-caption">${showMap ? "지도 · 스카르란드" : sceneCaption(s)}</span>
+            <span class="stage-caption">${showMap ? "지도 · 스카르란드" : sceneCaption(vs)}</span>
             <div class="stage-tabs">
               ${
                 canMap
@@ -314,23 +419,23 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
             </div>
           </div>
           <div class="art${showMap ? " is-map" : ""}">
-            ${showMap ? mapSvg(s, canMapDepart) : sceneSvg(s)}
+            ${showMap ? mapSvg(vs, canMapDepart) : sceneSvg(vs)}
             ${lowHp ? `<div class="low-hp-vignette" aria-hidden="true"></div>` : ""}
             ${fxOverlays ? `<div class="fx-layer" aria-hidden="true">${fxOverlays}</div>` : ""}
           </div>
-          ${showMap ? mapLegendHtml(s, canMapDepart) : ""}
-          ${s.travel && !s.dungeon ? travelBarHtml(s.travel) : ""}
+          ${showMap ? mapLegendHtml(vs, canMapDepart) : ""}
+          ${vs.travel && !vs.dungeon ? travelBarHtml(vs.travel) : ""}
         </section>
-        ${s.battle ? `<div class="battle-hud">${enemyHud(s.battle)}${s.companion?.mode === "with" && !s.opening ? allyLine(s) : ""}</div>` : ""}
+        ${vs.battle ? `<div class="battle-hud">${enemyHud(vs.battle, ui.devMode)}${vs.companion?.mode === "with" && !vs.opening ? allyLine(vs) : ""}</div>` : ""}
         <div class="story-wrap">
           ${logHtml}
-          <section class="story${fx.storyChanged ? " fx-new" : ""}${hasMoreLines ? " clickable" : ""}">
+          <section class="story${fx.storyChanged ? " fx-new" : ""}">
             <p class="story-line">${currentLine}</p>
             ${
-              totalLines > 1
+              totalLines > 1 || hasMoreBeats
                 ? `<div class="story-footer">
                     <span class="story-count dim">${curIdx + 1} / ${totalLines}</span>
-                    ${hasMoreLines ? `<span class="story-next-cue">넘기기 ${iconSvg("next", "cue-icon")}</span>` : ""}
+                    ${hasMoreLines ? `<span class="story-next-cue">E 넘기기 ${iconSvg("next", "cue-icon")}</span>` : ""}
                   </div>`
                 : ""
             }
@@ -338,10 +443,21 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
         </div>
         <section class="choices"></section>
         <footer class="dim seed">
-          <span>W/S 이동 · E 선택${canMap ? " · M 지도" : ""} · Esc 메인</span>
-          <span>시드 ${s.seed} · ${s.step}걸음</span>
-          ${import.meta.env.DEV ? `<div class="debug flags">표식 ${s.flags.length ? s.flags.join(" · ") : "없음"}</div>` : ""}
+          <span>W/S 이동 · E 선택·넘기기${canMap ? " · M 지도" : ""} · Esc 메인</span>
+          <button type="button" class="mini dev-toggle${ui.devMode ? " active" : ""}">개발 모드: ${ui.devMode ? "켜짐" : "꺼짐"}</button>
         </footer>
+        ${
+          ui.devMode
+            ? `<section class="dev-panel" aria-label="개발 디버그">
+                <div class="dev-panel-head">
+                  <span class="dev-panel-title">개발 디버그</span>
+                  <span class="dim">시드 ${s.seed} · ${s.step}걸음 · 시각 ${s.clock}${devEnemyInfo}</span>
+                </div>
+                <div class="debug flags">표식: ${s.flags.length ? s.flags.join(" · ") : "없음"}</div>
+                <div class="dev-panel-actions"></div>
+              </section>`
+            : ""
+        }
       </main>
       <aside class="side-col"${beforeRace ? " hidden" : ""}></aside>
     </div>
@@ -363,7 +479,11 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
 
   // 인터랙티브 지도 클릭 출발 & 곁길 클릭
   root.querySelectorAll<HTMLElement>("[data-depart]").forEach((node) => {
-    const go = () => h.onDepart(node.dataset.depart as RegionId);
+    const to = node.dataset.depart as RegionId;
+    const go = () => {
+      h.onRecordChoice(choiceTextOf(TRAVEL_TEXT.go(REGIONS[to].name, 0)));
+      h.onDepart(to);
+    };
     node.addEventListener("click", go);
     node.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
@@ -373,7 +493,11 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
     });
   });
   root.querySelectorAll<HTMLElement>("[data-sidetrip]").forEach((node) => {
-    const go = () => h.onSidetrip(node.dataset.sidetrip!);
+    const id = node.dataset.sidetrip!;
+    const go = () => {
+      h.onRecordChoice(choiceTextOf(PLACE_TEXT.go(placeById(id).name)));
+      h.onSidetrip(id);
+    };
     node.addEventListener("click", go);
     node.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
@@ -385,12 +509,17 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
 
   root.querySelector<HTMLButtonElement>(".title-btn")?.addEventListener("click", () => h.onOpenTitle());
   root.querySelector<HTMLButtonElement>(".log-toggle")?.addEventListener("click", () => h.onLogOpen(!ui.logOpen));
+  root.querySelector<HTMLButtonElement>(".dev-toggle")?.addEventListener("click", () => h.onToggleDevMode());
 
   const box = root.querySelector<HTMLElement>(".choices")!;
   const addTo = (container: HTMLElement, label: string, onClick: () => void, disabled = false, icon: IconId = "event") => {
+    const chosen = choiceTextOf(label);
     const b = button(
       `<span class="cursor-slot">${iconSvg("cursor", "cursor-icon")}</span>${iconSvg(icon, "choice-icon")}<span class="choice-text">${label}</span>`,
-      onClick
+      () => {
+        h.onRecordChoice(chosen);
+        onClick();
+      }
     );
     b.disabled = disabled;
     container.append(b);
@@ -399,28 +528,37 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
     addTo(box, label, onClick, disabled, icon);
   const note = (html: string) => box.insertAdjacentHTML("beforeend", `<p class="dim choice-note">${html}</p>`);
 
-  if (!beforeRace) renderSidePanel(root.querySelector<HTMLElement>(".side-col")!, s, ui, h);
+  if (!beforeRace) renderSidePanel(root.querySelector<HTMLElement>(".side-col")!, vs, ui, h);
 
-  // 개발용 바로 시작 버튼은 오프닝 동안 항상 푸터에 둔다
-  if (s.opening && !s.dead && import.meta.env.DEV) {
-    const skip = small(OPENING_TEXT.skip, h.onSkipOpening);
-    skip.classList.add("dev");
-    const withIrsa = small("이르사 동행 (개발)", h.onSkipWithIrsa);
-    withIrsa.classList.add("dev");
-    root.querySelector(".seed")!.append(" ", skip, " ", withIrsa);
+  // 개발용 단축 버튼은 개발 모드 하단 패널 한 곳에 모아 둔다
+  if (ui.devMode) {
+    const devActs = root.querySelector<HTMLElement>(".dev-panel-actions");
+    if (devActs && s.opening && !s.dead) {
+      const skip = small(OPENING_TEXT.skip, h.onSkipOpening);
+      skip.classList.add("dev");
+      const withIrsa = small("이르사 동행 (개발)", h.onSkipWithIrsa);
+      withIrsa.classList.add("dev");
+      devActs.append(skip, withIrsa);
+    }
   }
 
-  // 아직 읽을 문장이 남아 있으면 넘기기 진행 바를 보여 준다
+  // 아직 읽을 문장이나 다음 장면 구간이 남아 있으면 넘기기 진행 바를 보여 준다
   if (hasMoreLines) {
     const row = document.createElement("div");
     row.className = "story-advance";
+    const advanceLabel = hasMoreInBeat
+      ? `넘기기 <span class="dim">(${curIdx + 1}/${totalLines})</span>`
+      : `계속`;
     const nextBtn = button(
-      `<span class="cursor-slot">${iconSvg("cursor", "cursor-icon")}</span>${iconSvg("next", "choice-icon")}<span class="choice-text">넘기기 <span class="dim">(${curIdx + 1}/${totalLines})</span></span>`,
+      `<span class="cursor-slot">${iconSvg("cursor", "cursor-icon")}</span><span class="choice-text">${advanceLabel}</span>`,
       h.onNextLine
     );
-    const skipBtn = small("모두 보기", h.onSkipLines);
-    skipBtn.classList.add("skip-lines");
-    row.append(nextBtn, skipBtn);
+    row.append(nextBtn);
+    if (hasMoreInBeat) {
+      const skipBtn = small("모두 보기", h.onSkipLines);
+      skipBtn.classList.add("skip-lines");
+      row.append(skipBtn);
+    }
     box.append(row);
     return;
   }
@@ -432,7 +570,7 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
     if (!s.battle) {
       sc.options.forEach((o, i) => {
         const desc = o.race ? ` <span class="dim">${RACES[o.race].desc}</span>` : "";
-        const ic: IconId = o.race ? "ally" : o.castHeal ? "heal" : "road";
+        const ic: IconId = o.race ? "ally" : o.castHeal ? "heal" : o.lootKit ? "weapon" : "road";
         add(o.label + desc, () => h.onOpeningChoose(i), false, ic);
       });
       return;
@@ -442,7 +580,7 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
   if (s.dead) {
     note(RESUME_TEXT.deathAsk);
     if (ui.hasSave) add(RESUME_TEXT.continue, h.onContinue, false, "camp");
-    add(RESUME_TEXT.newGame, h.onRestart, false, "skull");
+    add(RESUME_TEXT.newGame, h.onStartPrologue, false, "skull");
     return;
   }
 
@@ -467,11 +605,11 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
   // 적이 아직 나를 못 봤다
   if (s.battle?.opening) {
     const e = s.battle.enemy;
-    const pctVal = Math.round(sneakChance(p) * 100);
+    const pctVal = Math.round(sneakChance(p, isNight(s)) * 100);
     note(s.battle.chief ? SNEAK_TEXT.chiefNotice(e.name) : SNEAK_TEXT.notice(e.name));
     if (!s.battle.chief) add(SNEAK_TEXT.sneakLabel(pctVal), () => h.onAct("sneak"), false, "sneak");
-    add(SNEAK_TEXT.ambushLabel(pctVal), () => h.onAct("ambush"), false, "ambush");
-    add(SNEAK_TEXT.fightLabel, () => h.onAct("fight"), false, "sword");
+    add(SNEAK_TEXT.ambushLabel(pctVal, AMBUSH_COST), () => h.onAct("ambush"), p.st < AMBUSH_COST, "ambush");
+    add(SNEAK_TEXT.fightLabel(FIGHT_ST_GAIN), () => h.onAct("fight"), false, "sword");
     return;
   }
 
@@ -785,7 +923,13 @@ function renderGearTab(body: HTMLElement, s: GameState, ui: UiState, h: Handlers
       ${def ? `<div class="item-desc">${def.desc} · 무게 ${def.weight}</div>` : ""}
     `;
     row.append(info);
-    if (id && free) row.append(small("해제", () => h.onUnequip(which)));
+    if (id && free && def)
+      row.append(
+        small("해제", () => {
+          h.onRecordChoice(`${def.name} 해제`);
+          h.onUnequip(which);
+        })
+      );
     gearSec.append(row);
   };
   slot("무기", p.weapon, "weapon");
@@ -814,9 +958,27 @@ function renderGearTab(body: HTMLElement, s: GameState, ui: UiState, h: Handlers
     `;
     const acts = document.createElement("div");
     acts.className = "item-actions";
-    if (d.kind === "use" && d.field && field) acts.append(small("쓰기", () => h.onUse(i)));
-    if ((d.kind === "weapon" || d.kind === "armor") && free) acts.append(small("장착", () => h.onEquip(i)));
-    if (free && !(s.shop && ui.sellMenu)) acts.append(small("버리기", () => h.onDrop(i)));
+    if (d.kind === "use" && d.field && field)
+      acts.append(
+        small("쓰기", () => {
+          h.onRecordChoice(`${d.name} 사용`);
+          h.onUse(i);
+        })
+      );
+    if ((d.kind === "weapon" || d.kind === "armor") && free)
+      acts.append(
+        small("장착", () => {
+          h.onRecordChoice(`${d.name} 장착`);
+          h.onEquip(i);
+        })
+      );
+    if (free && !(s.shop && ui.sellMenu))
+      acts.append(
+        small("버리기", () => {
+          h.onRecordChoice(`${d.name} 버리기`);
+          h.onDrop(i);
+        })
+      );
     row.append(main, acts);
     list.append(row);
   });
@@ -859,7 +1021,13 @@ function renderPowersTab(body: HTMLElement, s: GameState, h: Handlers, field: bo
     `;
     const acts = document.createElement("div");
     acts.className = "item-actions";
-    if (r.field && field) acts.append(small("쓰기", () => h.onCast(i)));
+    if (r.field && field)
+      acts.append(
+        small("쓰기", () => {
+          h.onRecordChoice(`${r.name} 사용`);
+          h.onCast(i);
+        })
+      );
     row.append(main, acts);
     rlist.append(row);
   });
@@ -968,7 +1136,13 @@ function renderJournalTab(body: HTMLElement, s: GameState, h: Handlers, free: bo
     const row = document.createElement("p");
     row.className = "quest-row";
     row.innerHTML = `<span>${q.unique ? `<span class="quest">★</span> ` : ""}${questTitle(q, s.flags)} <span class="dim">— ${questProgress(q)}</span></span>`;
-    if (free) row.append(small(QUEST_TEXT.abandon, () => h.onAbandonQuest(q.id)));
+    if (free)
+      row.append(
+        small(QUEST_TEXT.abandon, () => {
+          h.onRecordChoice(`${questTitle(q, s.flags)} 포기`);
+          h.onAbandonQuest(q.id);
+        })
+      );
     active.append(row);
   }
   jr.append(active);
@@ -1026,6 +1200,20 @@ function button(html: string, onClick: () => void): HTMLButtonElement {
   return b;
 }
 
+/** 선택지 HTML 에서 긴 부가 설명(.dim, .equip-diff)을 빼고 기록용 핵심 텍스트만 뽑는다 */
+function choiceTextOf(html: string): string {
+  const el = document.createElement("div");
+  el.innerHTML = html;
+  const full = (el.textContent ?? "").replace(/\s+/g, " ").trim();
+  el.querySelectorAll(".dim, .equip-diff").forEach((n) => n.remove());
+  const core = (el.textContent ?? "").replace(/\s+/g, " ").trim();
+  return core || full;
+}
+
+function escapeHtml(text: string): string {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
 /** 짐 칸의 작은 버튼 */
 function small(label: string, onClick: () => void): HTMLButtonElement {
   const b = document.createElement("button");
@@ -1043,7 +1231,7 @@ function allyLine(s: GameState): string {
 }
 
 /** 전투 HUD: 적 이름·상태 묘사·상태이상 배지 */
-function enemyHud(b: Battle): string {
+function enemyHud(b: Battle, devMode: boolean): string {
   const e = b.enemy;
   const ratio = e.hp / e.maxHp;
   const status = enemyStatus(e.id, ratio);
@@ -1054,7 +1242,7 @@ function enemyHud(b: Battle): string {
   if (b.bound && b.bound > 0) tags.push(`<span class="status-tag burn">${iconSvg("fire", "tab-icon")} 불타는 족쇄 ${b.bound}턴</span>`);
   if (b.still && b.still > 0) tags.push(`<span class="status-tag still">${iconSvg("word", "tab-icon")} 멎은 숨 ${b.still}회</span>`);
 
-  const debug = import.meta.env.DEV
+  const debug = devMode
     ? ` <span class="dim debug">[체력 ${e.hp}/${e.maxHp} 공 ${e.atk} 방 ${e.def}]</span>`
     : "";
 

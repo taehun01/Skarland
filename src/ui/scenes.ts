@@ -5,6 +5,7 @@ import { eventById } from "../data/events";
 import { placeById } from "../data/places";
 import { openingScene } from "../data/opening";
 import { sagaScene } from "../data/main";
+import { isNight } from "../core/time";
 import type { GameState, RegionId } from "../core/types";
 import { enemySpriteSvg } from "./sprites";
 
@@ -56,41 +57,117 @@ export function titleArtSvg(): string {
   `, "스카르란드 전경");
 }
 
+/** 새로 시작 프롤로그 도입 카드별 도트 일러스트 (0: 스카르란드, 1: 서리 바다와 죄수선, 2: 선창 사다리와 등불) */
+export function prologueArtSvg(step: number): string {
+  if (step === 0) {
+    return wrapSvg(`
+      ${nightSky(true)}
+      ${mountains("#151c2c", "#2c3d59")}
+      ${giantRibs(110, 54)}
+      ${giantRibs(236, 60)}
+      <rect x="0" y="76" width="320" height="34" fill="#131926"/>
+      <rect x="0" y="76" width="320" height="3" fill="#2b3a54"/>
+      <!-- 멀리 능선 위 봉화 불빛 -->
+      <rect x="262" y="48" width="4" height="6" fill="#2c241d"/>
+      <rect x="262" y="44" width="4" height="4" fill="#e69a3c"/>
+      <ellipse cx="264" cy="46" rx="12" ry="7" fill="#e69a3c" opacity="0.22"/>
+      ${pineTree(26, 76, 1.1)}
+      ${pineTree(52, 79, 0.85)}
+      ${pineTree(292, 77, 1.0)}
+      ${snowDots()}
+    `, "겨울의 스카르란드");
+  }
+  if (step === 1) {
+    return wrapSvg(`
+      ${nightSky(false)}
+      <!-- 검은 북방 바다와 물결 -->
+      <rect x="0" y="64" width="320" height="46" fill="#0b1524"/>
+      <rect x="0" y="64" width="320" height="3" fill="#1d334f"/>
+      <rect x="18" y="82" width="34" height="2" fill="#182c45"/>
+      <rect x="196" y="90" width="46" height="2" fill="#182c45"/>
+      <rect x="108" y="98" width="28" height="2" fill="#182c45"/>
+      <!-- 떠다니는 유빙 -->
+      <polygon points="14,76 42,72 56,80 10,82" fill="#6d92b5"/>
+      <polygon points="14,76 42,72 36,77 10,79" fill="#a8c9e6"/>
+      <polygon points="244,74 282,70 296,80 238,80" fill="#5c82a6"/>
+      <polygon points="244,74 282,70 274,75 240,77" fill="#9bc0e0"/>
+      <polygon points="186,86 212,84 220,90 182,90" fill="#4f7396"/>
+      <!-- 죄수선 실루엣 -->
+      <polygon points="104,70 212,70 198,82 118,82" fill="#211917"/>
+      <rect x="116" y="66" width="84" height="4" fill="#2e231e"/>
+      <!-- 돛대와 찢긴 돛 -->
+      <rect x="156" y="24" width="4" height="44" fill="#3a2c24"/>
+      <rect x="132" y="34" width="52" height="3" fill="#3a2c24"/>
+      <polygon points="136,37 180,37 174,60 140,58" fill="#292c38"/>
+      <polygon points="136,37 158,37 156,59 140,58" fill="#353a4a"/>
+      <!-- 선미 작은 등불 -->
+      <rect x="200" y="60" width="4" height="6" fill="#473c32"/>
+      <rect x="201" y="61" width="2" height="4" fill="#f0b84b"/>
+      <ellipse cx="202" cy="63" rx="14" ry="8" fill="#f0b84b" opacity="0.22"/>
+      ${snowDots()}
+    `, "유빙 사이를 가는 죄수선");
+  }
+  return wrapSvg(`
+    <rect x="0" y="0" width="320" height="110" fill="#0d0b10"/>
+    <!-- 어두운 갑판 천장과 나무 기둥 -->
+    <rect x="0" y="0" width="320" height="18" fill="#201713"/>
+    <rect x="0" y="88" width="320" height="22" fill="#1c1411"/>
+    <rect x="36" y="18" width="12" height="70" fill="#281d18"/>
+    <rect x="272" y="18" width="12" height="70" fill="#281d18"/>
+    <!-- 열린 선창 입구와 내려오는 빛줄기 -->
+    <rect x="128" y="0" width="64" height="18" fill="#162233"/>
+    <polygon points="132,18 188,18 228,88 92,88" fill="#e0ad48" opacity="0.1"/>
+    <!-- 나무 사다리 -->
+    <rect x="144" y="16" width="4" height="72" fill="#473528"/>
+    <rect x="172" y="16" width="4" height="72" fill="#473528"/>
+    <rect x="148" y="28" width="24" height="3" fill="#594333"/>
+    <rect x="148" y="42" width="24" height="3" fill="#594333"/>
+    <rect x="148" y="56" width="24" height="3" fill="#594333"/>
+    <rect x="148" y="70" width="24" height="3" fill="#594333"/>
+    <!-- 위에서 다가오는 등불 -->
+    <rect x="157" y="10" width="6" height="9" fill="#f2bd52"/>
+    <ellipse cx="160" cy="16" rx="26" ry="12" fill="#f2bd52" opacity="0.24"/>
+    <!-- 바닥의 쇠사슬 -->
+    <rect x="108" y="84" width="34" height="3" fill="#5c6273" stroke-dasharray="4 2"/>
+    <rect x="178" y="84" width="36" height="3" fill="#5c6273" stroke-dasharray="4 2"/>
+  `, "배 밑창으로 내려가는 사다리");
+}
+
 /** 현재 게임 상태에 맞는 도트 장면 SVG */
 export function sceneSvg(s: GameState): string {
   let bg = "";
   const label = sceneCaption(s);
-  const withIrsa = s.companion?.mode === "with" && !s.opening;
+  const withIrsa = s.companion?.mode === "with" && !s.opening && !s.battle;
   const irsaDown = Boolean(s.companion?.down);
+  const night = isNight(s);
 
   if (s.opening) {
     bg = openingBg(s.opening.scene);
   } else if (s.saga) {
     bg = sagaBg(s.saga.scene);
   } else if (isCampScene(s)) {
-    bg = campBg(s.here, withIrsa, irsaDown);
+    bg = campBg(s.here, withIrsa, irsaDown, night);
   } else if (s.hall) {
     bg = hallBg();
   } else if (s.runeShop) {
     bg = runeShopBg();
   } else if (s.shop) {
-    bg = s.shop.town ? townShopBg() : roadShopBg(s.here);
+    bg = s.shop.town ? townShopBg() : roadShopBg(s.here, night);
   } else if (s.dungeon) {
     bg = dungeonBg(s.dungeon.region, s.dungeon.place);
   } else if (s.travel) {
-    bg = roadBg(s.here, !s.battle, withIrsa, irsaDown);
+    bg = roadBg(s.here, !s.battle, withIrsa, irsaDown, night);
   } else {
-    bg = townBg(s.at);
+    bg = townBg(s.at, night);
   }
 
   const battleLayer = s.battle ? enemySpriteSvg(s.battle) : "";
-  const battleAllyLayer = s.battle && withIrsa ? irsaSilhouette(62, 92, irsaDown) : "";
   const stillLayer =
     s.battle?.still && s.battle.still > 0
       ? `<rect x="4" y="4" width="312" height="102" fill="none" stroke="#8fd4ff" stroke-width="2" stroke-dasharray="8 6" opacity="0.7"/>`
       : "";
 
-  return wrapSvg(`${bg}${battleAllyLayer}${battleLayer}${stillLayer}`, label);
+  return wrapSvg(`${bg}${battleLayer}${stillLayer}`, label);
 }
 
 function wrapSvg(inner: string, label: string): string {
@@ -98,6 +175,28 @@ function wrapSvg(inner: string, label: string): string {
 }
 
 // ── 공통 배경 조각 ──
+
+function sky(night: boolean, aurora = false): string {
+  return night ? nightSky(aurora) : daySky();
+}
+
+function daySky(): string {
+  return `
+    <rect x="0" y="0" width="320" height="110" fill="#b8cfe2"/>
+    <rect x="0" y="0" width="320" height="34" fill="#7fa8cc"/>
+    <rect x="0" y="34" width="320" height="28" fill="#a2c2dd"/>
+    <!-- 북방 겨울 해 -->
+    <ellipse cx="264" cy="20" rx="22" ry="14" fill="#fff3c9" opacity="0.32"/>
+    <rect x="258" y="14" width="12" height="12" fill="#fff7dc"/>
+    <rect x="260" y="16" width="8" height="8" fill="#ffffff"/>
+    <!-- 낮은 겨울 구름 -->
+    <rect x="34" y="16" width="34" height="6" fill="#e8f1f8" opacity="0.82"/>
+    <rect x="42" y="12" width="18" height="4" fill="#f4f8fc" opacity="0.88"/>
+    <rect x="132" y="24" width="44" height="6" fill="#e8f1f8" opacity="0.72"/>
+    <rect x="144" y="20" width="22" height="4" fill="#f4f8fc" opacity="0.8"/>
+    <rect x="206" y="14" width="28" height="5" fill="#e8f1f8" opacity="0.65"/>
+  `;
+}
 
 function nightSky(aurora = false): string {
   const stars = [
@@ -139,25 +238,34 @@ function mountains(fill: string, cap: string): string {
   `;
 }
 
-function pineTree(x: number, y: number, s = 1): string {
+function pineTree(x: number, y: number, s = 1, night = true): string {
   const w = (n: number) => Math.round(n * s);
+  const c1 = night ? "#233c34" : "#3a6656";
+  const c2 = night ? "#1d332d" : "#2f5749";
+  const c3 = night ? "#172a25" : "#26473c";
+  const c4 = night ? "#13221f" : "#1e3a31";
+  const tr = night ? "#30241d" : "#543d2e";
   return `
-    <rect x="${x - w(2)}" y="${y - w(22)}" width="${w(4)}" height="${w(5)}" fill="#233c34"/>
-    <rect x="${x - w(6)}" y="${y - w(17)}" width="${w(12)}" height="${w(5)}" fill="#1d332d"/>
-    <rect x="${x - w(9)}" y="${y - w(12)}" width="${w(18)}" height="${w(6)}" fill="#172a25"/>
-    <rect x="${x - w(11)}" y="${y - w(6)}" width="${w(22)}" height="${w(6)}" fill="#13221f"/>
-    <rect x="${x - w(2)}" y="${y}" width="${w(4)}" height="${w(5)}" fill="#30241d"/>
+    <rect x="${x - w(2)}" y="${y - w(22)}" width="${w(4)}" height="${w(5)}" fill="${c1}"/>
+    <rect x="${x - w(6)}" y="${y - w(17)}" width="${w(12)}" height="${w(5)}" fill="${c2}"/>
+    <rect x="${x - w(9)}" y="${y - w(12)}" width="${w(18)}" height="${w(6)}" fill="${c3}"/>
+    <rect x="${x - w(11)}" y="${y - w(6)}" width="${w(22)}" height="${w(6)}" fill="${c4}"/>
+    <rect x="${x - w(2)}" y="${y}" width="${w(4)}" height="${w(5)}" fill="${tr}"/>
   `;
 }
 
-function giantRibs(x: number, y: number): string {
+function giantRibs(x: number, y: number, night = true): string {
+  const b1 = night ? "#70695d" : "#9c9384";
+  const b2 = night ? "#8c8373" : "#b8afa0";
+  const b3 = night ? "#635d52" : "#8a8274";
+  const b4 = night ? "#7d7567" : "#a89f90";
   return `
-    <rect x="${x}" y="${y}" width="6" height="28" fill="#70695d"/>
-    <rect x="${x + 6}" y="${y - 6}" width="18" height="6" fill="#8c8373"/>
-    <rect x="${x + 24}" y="${y}" width="6" height="24" fill="#70695d"/>
-    <rect x="${x + 40}" y="${y + 4}" width="6" height="24" fill="#635d52"/>
-    <rect x="${x + 46}" y="${y - 2}" width="16" height="6" fill="#7d7567"/>
-    <rect x="${x + 62}" y="${y + 4}" width="6" height="20" fill="#635d52"/>
+    <rect x="${x}" y="${y}" width="6" height="28" fill="${b1}"/>
+    <rect x="${x + 6}" y="${y - 6}" width="18" height="6" fill="${b2}"/>
+    <rect x="${x + 24}" y="${y}" width="6" height="24" fill="${b1}"/>
+    <rect x="${x + 40}" y="${y + 4}" width="6" height="24" fill="${b3}"/>
+    <rect x="${x + 46}" y="${y - 2}" width="16" height="6" fill="${b4}"/>
+    <rect x="${x + 62}" y="${y + 4}" width="6" height="20" fill="${b3}"/>
   `;
 }
 
@@ -221,11 +329,12 @@ function irsaSilhouette(x: number, y: number, down: boolean): string {
       <rect x="${x - 5}" y="${y - 11}" width="10" height="10" fill="#53637d"/>
       <rect x="${x - 4}" y="${y - 1}" width="3" height="6" fill="#222633"/>
       <rect x="${x + 1}" y="${y - 1}" width="3" height="6" fill="#222633"/>
-      <!-- 은빛 긴 생머리 -->
+      <!-- 은빛 땋은 머리와 은 머리핀 -->
       <rect x="${x - 5}" y="${y - 18}" width="8" height="3" fill="#e6eef8"/>
       <rect x="${x - 6}" y="${y - 16}" width="3" height="12" fill="#dce5f0"/>
       <rect x="${x - 7}" y="${y - 14}" width="1" height="9" fill="#c2cedf"/>
       <rect x="${x - 4}" y="${y - 15}" width="1" height="10" fill="#eef4ff"/>
+      <rect x="${x - 6}" y="${y - 5}" width="2" height="2" fill="#ffffff"/>
     </g>
   `;
 }
@@ -274,15 +383,15 @@ function openingBg(scene: string): string {
   }
   if (scene === "out") {
     return `
-      ${nightSky(false)}
-      <rect x="0" y="68" width="320" height="42" fill="#102033"/>
-      <polygon points="0,42 110,64 140,110 0,110" fill="#232c3d"/>
+      ${daySky()}
+      <rect x="0" y="68" width="320" height="42" fill="#3a658a"/>
+      <polygon points="0,42 110,64 140,110 0,110" fill="#59687d"/>
       <!-- 멀리 서리항 연기 -->
-      <rect x="236" y="58" width="14" height="10" fill="#2c3345"/>
-      <rect x="254" y="54" width="18" height="14" fill="#32394d"/>
-      <rect x="242" y="42" width="4" height="14" fill="#70798c" opacity="0.5"/>
-      <rect x="262" y="36" width="5" height="16" fill="#70798c" opacity="0.5"/>
-      <rect x="259" y="62" width="4" height="4" fill="#e0ad48"/>
+      <rect x="236" y="58" width="14" height="10" fill="#5a6070"/>
+      <rect x="254" y="54" width="18" height="14" fill="#686e80"/>
+      <rect x="242" y="42" width="4" height="14" fill="#d8e0eb" opacity="0.7"/>
+      <rect x="262" y="36" width="5" height="16" fill="#d8e0eb" opacity="0.7"/>
+      <rect x="259" y="62" width="4" height="4" fill="#d69c38"/>
       ${snowDots()}
     `;
   }
@@ -320,148 +429,156 @@ function sagaBg(scene: string): string {
 
 // ── 마을 4곳 ──
 
-function townBg(region: RegionId): string {
+function townBg(region: RegionId, night = true): string {
   if (region === "harbor") {
+    const sea = night ? "#102236" : "#3a6b94";
+    const wave = night ? "#244261" : "#6ea0c7";
+    const plank = night ? "#382a22" : "#6e513e";
+    const post = night ? "#291e18" : "#4d382a";
+    const wall = night ? "#2a2836" : "#565366";
+    const roof = night ? "#3c374a" : "#6c647d";
+    const win = night ? "#e0ad48" : "#d9c282";
+    const sideWall = night ? "#23222e" : "#474659";
     return `
-      ${nightSky(false)}
+      ${sky(night, false)}
       <!-- 바다와 부두 -->
-      <rect x="0" y="70" width="320" height="40" fill="#102236"/>
-      <rect x="14" y="88" width="28" height="3" fill="#244261"/>
-      <rect x="128" y="94" width="36" height="3" fill="#244261"/>
+      <rect x="0" y="70" width="320" height="40" fill="${sea}"/>
+      <rect x="14" y="88" width="28" height="3" fill="${wave}"/>
+      <rect x="128" y="94" width="36" height="3" fill="${wave}"/>
       <!-- 묶인 배 -->
-      <polygon points="36,74 106,74 96,86 44,86" fill="#3d2c22"/>
-      <rect x="68" y="34" width="4" height="40" fill="#4f3a2c"/>
-      <polygon points="72,38 96,62 72,62" fill="#9ea8b8" opacity="0.7"/>
+      <polygon points="36,74 106,74 96,86 44,86" fill="${night ? "#3d2c22" : "#694a36"}"/>
+      <rect x="68" y="34" width="4" height="40" fill="${night ? "#4f3a2c" : "#785741"}"/>
+      <polygon points="72,38 96,62 72,62" fill="${night ? "#9ea8b8" : "#eef2f7"}" opacity="${night ? "0.7" : "0.92"}"/>
       <!-- 부두 판자와 여관 '젖은 닻' -->
-      <rect x="136" y="70" width="184" height="14" fill="#382a22"/>
-      <rect x="150" y="84" width="8" height="26" fill="#291e18"/>
-      <rect x="220" y="84" width="8" height="26" fill="#291e18"/>
-      <rect x="290" y="84" width="8" height="26" fill="#291e18"/>
-      <rect x="172" y="38" width="74" height="32" fill="#2a2836"/>
-      <polygon points="164,38 209,18 254,38" fill="#3c374a"/>
-      <rect x="228" y="16" width="10" height="16" fill="#3a3742"/>
-      <rect x="230" y="4" width="6" height="10" fill="#7a8499" opacity="0.45"/>
-      <rect x="188" y="48" width="12" height="12" fill="#e0ad48"/>
-      <rect x="216" y="48" width="12" height="12" fill="#e0ad48"/>
-      <rect x="256" y="48" width="48" height="22" fill="#23222e"/>
-      <rect x="268" y="54" width="8" height="8" fill="#c9933a"/>
+      <rect x="136" y="70" width="184" height="14" fill="${plank}"/>
+      <rect x="150" y="84" width="8" height="26" fill="${post}"/>
+      <rect x="220" y="84" width="8" height="26" fill="${post}"/>
+      <rect x="290" y="84" width="8" height="26" fill="${post}"/>
+      <rect x="172" y="38" width="74" height="32" fill="${wall}"/>
+      <polygon points="164,38 209,18 254,38" fill="${roof}"/>
+      <rect x="228" y="16" width="10" height="16" fill="${night ? "#3a3742" : "#635f6e"}"/>
+      <rect x="230" y="4" width="6" height="10" fill="${night ? "#7a8499" : "#e3e9f2"}" opacity="${night ? "0.45" : "0.75"}"/>
+      <rect x="188" y="48" width="12" height="12" fill="${win}"/>
+      <rect x="216" y="48" width="12" height="12" fill="${win}"/>
+      <rect x="256" y="48" width="48" height="22" fill="${sideWall}"/>
+      <rect x="268" y="54" width="8" height="8" fill="${night ? "#c9933a" : "#c7b278"}"/>
       ${snowDots()}
     `;
   }
   if (region === "pines") {
     return `
-      ${nightSky(false)}
-      ${mountains("#172426", "#2c4242")}
-      ${pineTree(24, 78, 1.2)}
-      ${pineTree(58, 76, 1.0)}
-      ${pineTree(268, 76, 1.1)}
-      ${pineTree(298, 78, 1.25)}
+      ${sky(night, false)}
+      ${mountains(night ? "#172426" : "#567078", night ? "#2c4242" : "#dce8f2")}
+      ${pineTree(24, 78, 1.2, night)}
+      ${pineTree(58, 76, 1.0, night)}
+      ${pineTree(268, 76, 1.1, night)}
+      ${pineTree(298, 78, 1.25, night)}
       <!-- 눈밭 -->
-      <rect x="0" y="76" width="320" height="34" fill="#1d262b"/>
-      <rect x="0" y="76" width="320" height="5" fill="#4b606e"/>
+      <rect x="0" y="76" width="320" height="34" fill="${night ? "#1d262b" : "#b9cad6"}"/>
+      <rect x="0" y="76" width="320" height="5" fill="${night ? "#4b606e" : "#e6eff7"}"/>
       <!-- 통나무 여관 '송진 단지' -->
-      <rect x="108" y="42" width="96" height="36" fill="#453023"/>
-      <polygon points="98,42 156,18 214,42" fill="#5e4a3c"/>
-      <polygon points="104,42 156,22 208,42" fill="#9fb5c9" opacity="0.35"/>
-      <rect x="126" y="52" width="14" height="12" fill="#e0ad48"/>
-      <rect x="172" y="52" width="14" height="12" fill="#e0ad48"/>
-      <rect x="148" y="56" width="16" height="22" fill="#2c1d14"/>
+      <rect x="108" y="42" width="96" height="36" fill="${night ? "#453023" : "#78533b"}"/>
+      <polygon points="98,42 156,18 214,42" fill="${night ? "#5e4a3c" : "#8c705c"}"/>
+      <polygon points="104,42 156,22 208,42" fill="${night ? "#9fb5c9" : "#eef4fa"}" opacity="${night ? "0.35" : "0.75"}"/>
+      <rect x="126" y="52" width="14" height="12" fill="${night ? "#e0ad48" : "#d9c282"}"/>
+      <rect x="172" y="52" width="14" height="12" fill="${night ? "#e0ad48" : "#d9c282"}"/>
+      <rect x="148" y="56" width="16" height="22" fill="${night ? "#2c1d14" : "#4a3122"}"/>
       <!-- 통나무 더미 -->
-      <rect x="216" y="68" width="24" height="10" fill="#573d2b"/>
+      <rect x="216" y="68" width="24" height="10" fill="${night ? "#573d2b" : "#855e43"}"/>
       ${snowDots()}
     `;
   }
   if (region === "bones") {
     return `
-      ${nightSky(false)}
+      ${sky(night, false)}
       <!-- 봉분 언덕 -->
-      <ellipse cx="64" cy="78" rx="56" ry="24" fill="#201e26"/>
-      <ellipse cx="268" cy="78" rx="58" ry="26" fill="#1c1a22"/>
+      <ellipse cx="64" cy="78" rx="56" ry="24" fill="${night ? "#201e26" : "#78736d"}"/>
+      <ellipse cx="268" cy="78" rx="58" ry="26" fill="${night ? "#1c1a22" : "#6c6762"}"/>
       <!-- 대지 -->
-      <rect x="0" y="76" width="320" height="34" fill="#1b1a21"/>
-      <rect x="0" y="76" width="320" height="4" fill="#3f3b47"/>
+      <rect x="0" y="76" width="320" height="34" fill="${night ? "#1b1a21" : "#8f8a82"}"/>
+      <rect x="0" y="76" width="320" height="4" fill="${night ? "#3f3b47" : "#b8b2a6"}"/>
       <!-- 거인 뼈 기둥과 '갈비뼈 지붕' -->
-      ${giantRibs(24, 52)}
-      <rect x="116" y="42" width="88" height="34" fill="#292630"/>
-      <path d="M108 44 Q160 12 212 44" fill="none" stroke="#c9bfa8" stroke-width="6"/>
-      <path d="M124 44 Q160 22 196 44" fill="none" stroke="#a69c86" stroke-width="4"/>
-      <rect x="132" y="52" width="12" height="12" fill="#e0ad48"/>
-      <rect x="176" y="52" width="12" height="12" fill="#e0ad48"/>
-      <rect x="153" y="56" width="14" height="20" fill="#191720"/>
-      ${giantRibs(228, 52)}
+      ${giantRibs(24, 52, night)}
+      <rect x="116" y="42" width="88" height="34" fill="${night ? "#292630" : "#5e5854"}"/>
+      <path d="M108 44 Q160 12 212 44" fill="none" stroke="${night ? "#c9bfa8" : "#ede6d6"}" stroke-width="6"/>
+      <path d="M124 44 Q160 22 196 44" fill="none" stroke="${night ? "#a69c86" : "#d6cebc"}" stroke-width="4"/>
+      <rect x="132" y="52" width="12" height="12" fill="${night ? "#e0ad48" : "#d9c282"}"/>
+      <rect x="176" y="52" width="12" height="12" fill="${night ? "#e0ad48" : "#d9c282"}"/>
+      <rect x="153" y="56" width="14" height="20" fill="${night ? "#191720" : "#3a3635"}"/>
+      ${giantRibs(228, 52, night)}
     `;
   }
-  // plateau: 바람막이 초소 + 오로라
+  // plateau: 바람막이 초소 + (밤엔 오로라)
   return `
-    ${nightSky(true)}
-    ${mountains("#1b263b", "#8fb3d9")}
-    <rect x="0" y="76" width="320" height="34" fill="#222d40"/>
-    <rect x="0" y="76" width="320" height="6" fill="#6f89a8"/>
+    ${sky(night, true)}
+    ${mountains(night ? "#1b263b" : "#5e7491", night ? "#8fb3d9" : "#f0f6fc")}
+    <rect x="0" y="76" width="320" height="34" fill="${night ? "#222d40" : "#c7d8e8"}"/>
+    <rect x="0" y="76" width="320" height="6" fill="${night ? "#6f89a8" : "#eef5fc"}"/>
     <!-- 겹겹이 돌벽과 움막 '푸른 불' -->
-    <rect x="40" y="54" width="240" height="24" fill="#2f3a4f"/>
-    <rect x="40" y="48" width="24" height="6" fill="#3c4963"/>
-    <rect x="92" y="48" width="24" height="6" fill="#3c4963"/>
-    <rect x="204" y="48" width="24" height="6" fill="#3c4963"/>
-    <rect x="256" y="48" width="24" height="6" fill="#3c4963"/>
-    <rect x="128" y="42" width="64" height="36" fill="#232c3d"/>
-    <polygon points="122,42 160,26 198,42" fill="#465978"/>
-    <rect x="150" y="54" width="20" height="16" fill="#5bc0ff" opacity="0.85"/>
-    <ellipse cx="160" cy="62" rx="22" ry="12" fill="#5bc0ff" opacity="0.2"/>
+    <rect x="40" y="54" width="240" height="24" fill="${night ? "#2f3a4f" : "#6c7b91"}"/>
+    <rect x="40" y="48" width="24" height="6" fill="${night ? "#3c4963" : "#7e8fa6"}"/>
+    <rect x="92" y="48" width="24" height="6" fill="${night ? "#3c4963" : "#7e8fa6"}"/>
+    <rect x="204" y="48" width="24" height="6" fill="${night ? "#3c4963" : "#7e8fa6"}"/>
+    <rect x="256" y="48" width="24" height="6" fill="${night ? "#3c4963" : "#7e8fa6"}"/>
+    <rect x="128" y="42" width="64" height="36" fill="${night ? "#232c3d" : "#55647a"}"/>
+    <polygon points="122,42 160,26 198,42" fill="${night ? "#465978" : "#8ba0bd"}"/>
+    <rect x="150" y="54" width="20" height="16" fill="#5bc0ff" opacity="${night ? "0.85" : "0.75"}"/>
+    <ellipse cx="160" cy="62" rx="22" ry="12" fill="#5bc0ff" opacity="${night ? "0.2" : "0.12"}"/>
     ${snowDots()}
   `;
 }
 
 // ── 길 위 4개 지역 ──
 
-function roadBg(region: RegionId, showTraveler: boolean, withIrsa = false, irsaDown = false): string {
+function roadBg(region: RegionId, showTraveler: boolean, withIrsa = false, irsaDown = false, night = true): string {
   const walker = showTraveler
     ? `${travelerSilhouette(84, 86)}${withIrsa ? irsaSilhouette(64, 88, irsaDown) : ""}`
     : "";
   if (region === "harbor") {
     return `
-      ${nightSky(false)}
-      <rect x="0" y="66" width="320" height="44" fill="#102133"/>
-      <polygon points="0,56 150,72 320,78 320,110 0,110" fill="#222a38"/>
-      <polygon points="0,78 320,86 320,110 0,110" fill="#2d3647"/>
-      <rect x="230" y="72" width="28" height="4" fill="#8fb3d9" opacity="0.5"/>
+      ${sky(night, false)}
+      <rect x="0" y="66" width="320" height="44" fill="${night ? "#102133" : "#3a6b94"}"/>
+      <polygon points="0,56 150,72 320,78 320,110 0,110" fill="${night ? "#222a38" : "#6c7685"}"/>
+      <polygon points="0,78 320,86 320,110 0,110" fill="${night ? "#2d3647" : "#8d96a3"}"/>
+      <rect x="230" y="72" width="28" height="4" fill="${night ? "#8fb3d9" : "#eef5fc"}" opacity="${night ? "0.5" : "0.75"}"/>
       ${walker}
       ${snowDots()}
     `;
   }
   if (region === "pines") {
     return `
-      ${nightSky(false)}
-      ${mountains("#162326", "#2a4042")}
-      ${pineTree(24, 78, 1.3)}
-      ${pineTree(60, 74, 1.0)}
-      ${pineTree(120, 72, 0.85)}
-      ${pineTree(210, 74, 0.95)}
-      ${pineTree(258, 76, 1.2)}
-      ${pineTree(296, 78, 1.35)}
-      <rect x="0" y="76" width="320" height="34" fill="#1b2429"/>
-      <polygon points="116,76 204,76 250,110 70,110" fill="#2c3740"/>
+      ${sky(night, false)}
+      ${mountains(night ? "#162326" : "#567078", night ? "#2a4042" : "#dce8f2")}
+      ${pineTree(24, 78, 1.3, night)}
+      ${pineTree(60, 74, 1.0, night)}
+      ${pineTree(120, 72, 0.85, night)}
+      ${pineTree(210, 74, 0.95, night)}
+      ${pineTree(258, 76, 1.2, night)}
+      ${pineTree(296, 78, 1.35, night)}
+      <rect x="0" y="76" width="320" height="34" fill="${night ? "#1b2429" : "#b8cad6"}"/>
+      <polygon points="116,76 204,76 250,110 70,110" fill="${night ? "#2c3740" : "#8f9ca6"}"/>
       ${walker}
       ${snowDots()}
     `;
   }
   if (region === "bones") {
     return `
-      ${nightSky(false)}
-      <ellipse cx="76" cy="76" rx="68" ry="22" fill="#1f1d26"/>
-      <ellipse cx="250" cy="76" rx="74" ry="24" fill="#1b1921"/>
-      ${giantRibs(18, 48)}
-      ${giantRibs(216, 46)}
-      <rect x="0" y="76" width="320" height="34" fill="#191820"/>
-      <polygon points="124,76 196,76 238,110 82,110" fill="#292630"/>
+      ${sky(night, false)}
+      <ellipse cx="76" cy="76" rx="68" ry="22" fill="${night ? "#1f1d26" : "#78736d"}"/>
+      <ellipse cx="250" cy="76" rx="74" ry="24" fill="${night ? "#1b1921" : "#6c6762"}"/>
+      ${giantRibs(18, 48, night)}
+      ${giantRibs(216, 46, night)}
+      <rect x="0" y="76" width="320" height="34" fill="${night ? "#191820" : "#8f8a82"}"/>
+      <polygon points="124,76 196,76 238,110 82,110" fill="${night ? "#292630" : "#aba498"}"/>
       ${walker}
     `;
   }
   return `
-    ${nightSky(true)}
-    ${mountains("#1c273d", "#9ec3e6")}
-    <rect x="0" y="74" width="320" height="36" fill="#243045"/>
-    <rect x="0" y="74" width="320" height="6" fill="#7c98b8"/>
-    <polygon points="128,76 192,76 236,110 84,110" fill="#32425e"/>
+    ${sky(night, true)}
+    ${mountains(night ? "#1c273d" : "#5e7491", night ? "#9ec3e6" : "#f0f6fc")}
+    <rect x="0" y="74" width="320" height="36" fill="${night ? "#243045" : "#c7d8e8"}"/>
+    <rect x="0" y="74" width="320" height="6" fill="${night ? "#7c98b8" : "#eef5fc"}"/>
+    <polygon points="128,76 192,76 236,110 84,110" fill="${night ? "#32425e" : "#9db3c9"}"/>
     ${walker}
     ${snowDots()}
   `;
@@ -566,15 +683,15 @@ function dungeonBg(region: RegionId, place?: string): string {
 
 // ── 야영 / 상점 / 룬새김이 / 형제단 회관 ──
 
-function campBg(region: RegionId, withIrsa = false, irsaDown = false): string {
+function campBg(region: RegionId, withIrsa = false, irsaDown = false, night = true): string {
   return `
-    ${nightSky(region === "plateau")}
-    ${region === "pines" ? pineTree(42, 76, 1.1) + pineTree(278, 76, 1.1) : ""}
-    ${region === "bones" ? giantRibs(220, 48) : ""}
-    <rect x="0" y="76" width="320" height="34" fill="#171b24"/>
+    ${sky(night, region === "plateau")}
+    ${region === "pines" ? pineTree(42, 76, 1.1, night) + pineTree(278, 76, 1.1, night) : ""}
+    ${region === "bones" ? giantRibs(220, 48, night) : ""}
+    <rect x="0" y="76" width="320" height="34" fill="${night ? "#171b24" : "#9baab8"}"/>
     <!-- 작은 천막 -->
-    <polygon points="32,80 72,48 112,80" fill="#3a3342"/>
-    <polygon points="58,80 72,58 86,80" fill="#18151f"/>
+    <polygon points="32,80 72,48 112,80" fill="${night ? "#3a3342" : "#786c70"}"/>
+    <polygon points="58,80 72,58 86,80" fill="${night ? "#18151f" : "#3a343b"}"/>
     <!-- 모닥불 옆 쉬는 플레이어 (동료 동행 시 반대편에 이르사도 함께) -->
     ${seatedTraveler(136, 86)}
     ${campfire(176, 80)}
@@ -615,18 +732,18 @@ function townShopBg(): string {
   `;
 }
 
-function roadShopBg(region: RegionId): string {
+function roadShopBg(region: RegionId, night = true): string {
   const backdrop =
     region === "harbor"
-      ? `<rect x="0" y="68" width="320" height="42" fill="#102133"/><polygon points="0,70 320,76 320,110 0,110" fill="#232c3b"/>`
+      ? `<rect x="0" y="68" width="320" height="42" fill="${night ? "#102133" : "#3a6b94"}"/><polygon points="0,70 320,76 320,110 0,110" fill="${night ? "#232c3b" : "#7e8896"}"/>`
       : region === "pines"
-      ? `${pineTree(28, 78, 1.15)}${pineTree(60, 76, 0.95)}${pineTree(286, 78, 1.2)}<rect x="0" y="76" width="320" height="34" fill="#1b2429"/>`
+      ? `${pineTree(28, 78, 1.15, night)}${pineTree(60, 76, 0.95, night)}${pineTree(286, 78, 1.2, night)}<rect x="0" y="76" width="320" height="34" fill="${night ? "#1b2429" : "#b8cad6"}"/>`
       : region === "bones"
-      ? `${giantRibs(22, 48)}${giantRibs(236, 52)}<rect x="0" y="76" width="320" height="34" fill="#1a1921"/>`
-      : `${mountains("#1c273d", "#9ec3e6")}<rect x="0" y="76" width="320" height="34" fill="#243045"/><rect x="0" y="76" width="320" height="5" fill="#7c98b8"/>`;
+      ? `${giantRibs(22, 48, night)}${giantRibs(236, 52, night)}<rect x="0" y="76" width="320" height="34" fill="${night ? "#1a1921" : "#8f8a82"}"/>`
+      : `${mountains(night ? "#1c273d" : "#5e7491", night ? "#9ec3e6" : "#f0f6fc")}<rect x="0" y="76" width="320" height="34" fill="${night ? "#243045" : "#c7d8e8"}"/><rect x="0" y="76" width="320" height="5" fill="${night ? "#7c98b8" : "#eef5fc"}"/>`;
 
   return `
-    ${nightSky(region === "plateau")}
+    ${sky(night, region === "plateau")}
     ${backdrop}
     <!-- 길가 짐수레와 천막 -->
     <rect x="96" y="42" width="112" height="38" fill="#2a242c"/>
