@@ -44,7 +44,7 @@ import {
 import { itemDef } from "../data/items";
 import { OPENING_RESCUE, OPENING_START, openingScene } from "../data/opening";
 import { RUNE_IDS, RUNES } from "../data/runes";
-import { chiefOf, REGIONS } from "../data/regions";
+import { arriveLines, chiefOf, REGIONS } from "../data/regions";
 import { eventById, townEvents, type EventDef } from "../data/events";
 import { foundFlag, PLACES, placeById, placeChief } from "../data/places";
 import { MAIN_LEVEL, SAGA_ENTRIES, SAGA_TRIGGER, sagaScene } from "../data/main";
@@ -87,7 +87,10 @@ import { abandonQuest, checkDeliveries, logPast, MAX_QUESTS, onChief, onKill, on
 import { regionAt, reverse, roadBetween, START_REGION } from "./map";
 import { createRng } from "./rng";
 import type { BattleAction, GameState, RaceId, RegionId, RuneId, SceneKind, SkillId } from "./types";
-import { RESUME_TEXT } from "../content/text";
+import { innPoorAt, RESUME_TEXT, runeShopEnterAt, shopEnterAt } from "../content/text";
+
+/** [임시값] 단서가 속였을 때 그렇다고 알려 주는 확률 */
+const DECEIVED_SHOW = 0.3;
 
 /** [임시값] 모닥불 회복 비율 (최대 체력 기준) */
 export const CAMPFIRE_HEAL = 0.2;
@@ -329,7 +332,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
     state.travel = null;
     state.choices = [];
     state.townStock = rollStock(rng, true, tier());
-    state.story.push(...REGIONS[region].arrive);
+    state.story.push(...arriveLines(region, state.flags));
     state.story.push(...onArrive(state, region, rng));
     // 고유 의뢰를 마치면 약속을 지킨 것으로 이르사가 본다
     const kept = state.uniqueDone.length;
@@ -377,6 +380,11 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
   }
 
   /** 실마리가 새로 생겼으면 이야기 칸 끝에 알린다 */
+  /** 단서가 속였을 때, 가끔만 그렇다고 한 줄 붙인다. 늘 붙이면 같은 말이 반복되고, 안 붙이면 속은 줄 모른다 */
+  function noteDeceived() {
+    if (rng.next() < DECEIVED_SHOW) state.story.unshift(rng.pick(DECEIVED));
+  }
+
   function noteClue(before: string[]) {
     if (activeClues(state.flags).some((c) => !before.includes(c))) state.story.push(QUEST_TEXT.clueNew);
   }
@@ -635,7 +643,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
       const name = REGIONS[state.at].inn;
       const price = innPrice(p.level);
       if (p.gold < price) {
-        state.story = [TOWN_TEXT.innPoor];
+        state.story = [innPoorAt(state.at)];
         return;
       }
       p.gold -= price;
@@ -707,7 +715,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
     openShop() {
       if (!inTown()) return;
       state.shop = { stock: state.townStock, town: true };
-      state.story = [TOWN_TEXT.shopEnter];
+      state.story = [shopEnterAt(state.at)];
     },
 
     takeQuest(index) {
@@ -729,7 +737,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
     openRunes() {
       if (!inTown()) return;
       state.runeShop = true;
-      state.story = [RUNE_TEXT.shopEnter];
+      state.story = [runeShopEnterAt(state.at)];
     },
 
     learnRune(id) {
@@ -802,7 +810,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
           state.story = [...dg.enter];
         }
       }
-      if (choice.kind !== choice.hintKind) state.story.unshift(DECEIVED);
+      if (choice.kind !== choice.hintKind) noteDeceived();
     },
 
     turnBack() {
@@ -968,7 +976,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
           roomDone();
         }
       }
-      if (room.kind !== room.hintKind) state.story.unshift(DECEIVED);
+      if (room.kind !== room.hintKind) noteDeceived();
     },
 
     leaveDungeon() {

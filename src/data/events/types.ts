@@ -97,5 +97,7 @@ export interface EventDef extends FlagCond {
   boost?: { weight: number; until: string };
   /** 이르사가 곁에 있으면 하는 한마디와 권하는 고를 거리 (길·던전 이벤트) */
   irsa?: IrsaHint;
+  /** 권하는 것 없이 이르사가 곁에 있으면 하는 말만 (irsa 가 없을 때). 신뢰는 바뀌지 않는다 */
+  irsaAside?: { say: string; near: string };
   options: EventOption[];
 }
