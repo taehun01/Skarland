@@ -7,7 +7,7 @@ import {
   BROTHER_TEXT,
   CAMP_TEXT,
   PLACE_TEXT,
-  ENEMY_STATUS,
+  enemyStatus,
   OPENING_TEXT,
   QUEST_TEXT,
   RESUME_TEXT,
@@ -561,7 +561,7 @@ function allyLine(s: GameState): string {
 /** 적 이름과 상태 묘사. 개발 모드(npm run dev)에서는 밸런스·디버깅용 숫자도 같이 보인다 */
 function enemyLine(e: Enemy): string {
   const ratio = e.hp / e.maxHp;
-  const status = ENEMY_STATUS.find((st) => ratio >= st.min)!.text;
+  const status = enemyStatus(e.id, ratio);
   const debug = import.meta.env.DEV
     ? ` <span class="dim debug">[체력 ${e.hp}/${e.maxHp} 공 ${e.atk} 방 ${e.def}]</span>`
     : "";

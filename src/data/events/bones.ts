@@ -53,7 +53,7 @@ export const BONES_EVENTS: readonly EventDef[] = [
             effect: { gold: [4, 8] },
           },
           { weight: 5, text: ["사내가 삽을 고쳐 쥔다. \"내가 먼저 찾은 무덤이다.\""], effect: { battle: true, enemy: "robber" } },
-          { weight: 2, text: ["사내가 달아나며 흘린 흙을 봉분에 다시 덮었다. 나무패의 이름이 흙 속에서 다시 드러난다."], effect: { hp: 2 } },
+          { weight: 2, text: ["사내가 달아난 뒤, 파헤친 흙을 봉분에 다시 덮었다. 쓰러졌던 나무패를 세우자 이름이 다시 보인다."], effect: { hp: 2 } },
         ],
       },
       {
@@ -80,16 +80,16 @@ export const BONES_EVENTS: readonly EventDef[] = [
     },
     options: [
       {
-        label: "흠집을 따라 소리 내 읽어 본다",
+        label: "흠집을 손끝으로 따라 그어 본다",
         outcomes: [
           {
             weight: 4,
-            text: ["뜻은 모르지만 입이 저절로 움직인다.", "마지막 글자를 읽자 뼛속까지 무언가가 울린다. 몸이 단단해졌다."],
+            text: ["뜻은 모른다. 그런데 손끝이 다음 흠집을 먼저 안다는 듯 저절로 움직인다.", "마지막 흠집 끝에서 뼛속까지 무언가가 울린다. 몸이 단단해졌다."],
             effect: { maxHp: 3, hp: 3 },
           },
           {
             weight: 6,
-            text: ["세 번째 글자에서 혀가 얼어붙었다.", "코피가 흐르고 한참 동안 귀가 울린다."],
+            text: ["세 번째 흠집에서 손끝이 얼어붙었다.", "코피가 흐르고 한참 동안 귀가 울린다."],
             effect: { hp: -4 },
           },
         ],
@@ -294,7 +294,7 @@ export const BONES_EVENTS: readonly EventDef[] = [
         label: "흙더미를 걷어차 눈을 가리고 뛰어든다",
         outcomes: [
           { weight: 1, text: ["흙이 사내들 얼굴로 쏟아진다. 그 틈에 문을 밀고 들어갔다. 삽 자루에 옆구리를 맞았다."], effect: { hp: -4 } },
-          { weight: 1, text: ["흙이 바람에 되날려 내 눈에 들어갔다. 눈을 비비는 사이 삽이 날아온다."], effect: { battle: true, enemy: "robber" } },
+          { weight: 1, text: ["흙이 바람에 되날려 도리어 눈에 들어갔다. 눈을 비비는 사이 삽이 날아온다."], effect: { battle: true, enemy: "robber" } },
         ],
       },
     ],

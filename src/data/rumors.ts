@@ -362,13 +362,13 @@ export const RUMORS: readonly RumorDef[] = [
     town: "plateau",
     person: "hogni",
     needs: ["patrol:kept"],
-    text: "회그니가 불을 지피며 말한다. \"대장은 잠들었다더군. 그거면 됐어. 돈은… 산 사람이 쓰는 거지.\"",
+    text: "회그니가 불을 지피며 말한다. \"대장은 잠들었다더군. 열둘 다. 그거면 됐어. 돈은… 산 사람이 쓰는 거지.\"",
   },
   {
     town: "plateau",
     person: "hogni",
     needs: ["patrol:hogni"],
-    text: "회그니가 북쪽을 가리킨다. \"울음 빙벽이다. 바람이 사람 소리처럼 들리면 다 온 거야.\"",
+    text: "회그니가 북쪽을 가리킨다. \"울음 빙벽이다. 열둘이 거기 있어. 바람이 사람 소리처럼 들리면 다 온 거야.\"",
   },
   // ── 내가 한 일에 대한 소문 ──
   {

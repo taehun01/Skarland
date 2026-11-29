@@ -29,7 +29,7 @@ export const SCENE_WEIGHTS: Record<SceneKind, number> = {
 export const RECOVERY = [0, 0.33, 0.67] as const;
 
 /** [임시값] 단서와 다른 일이 벌어질 확률 */
-export const DECEIVE_CHANCE = 0.2;
+export const DECEIVE_CHANCE = 0.15;
 
 /** 선택지를 뽑을 때 참고하는 직전 상황 */
 export interface ChoiceContext {

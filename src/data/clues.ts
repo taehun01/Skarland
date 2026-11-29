@@ -43,7 +43,7 @@ export const CLUES: readonly ClueDef[] = [
   {
     needs: ["patrol:letter"],
     without: ["patrol:hogni"],
-    text: "얼어 죽은 여행자가 옛 순찰대장의 편지를 품고 있었다. 겉봉에 바람막이 초소 봉화지기에게라고 적혀 있다. 봉화지기 회그니를 찾아가 보자.",
+    text: "얼어 죽은 여행자가 옛 순찰대장의 편지를 품고 있었다. 겉봉에 '바람막이 초소 봉화지기에게'라고 적혀 있다. 봉화지기 회그니를 찾아가 보자.",
   },
   {
     needs: ["patrol:hogni"],
