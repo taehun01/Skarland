@@ -27,6 +27,16 @@ export interface RunResult {
   chainDone: number | null;
   /** 길 위 밀수꾼을 처음 만나 사슬이 시작된 걸음 */
   chainSeen: number | null;
+  /** 세 지역 사슬(03 G4)을 끝낸 걸음 (솔그늘·하얀 고원·뼈의 골짜기) */
+  chains: Record<"biter" | "patrol" | "grave", number | null>;
+  /** 숨은 장소 (03 G5): 찾은 곳 수, 다 본 곳 수 */
+  found: number;
+  cleared: number;
+  /** 형제단 (03 G6): 끝날 때 자리(0~3), 쫓겨난 적이 있나, 끝날 때 쫓겨나 있나, 문지기가 된 걸음 */
+  rank: number;
+  expelled: boolean;
+  outAtEnd: boolean;
+  joinedAt: number | null;
   /** 걸은 걸음 가운데 짐이 들 수 있는 무게의 80%를 넘었던 걸음 비율 */
   heavySteps: number;
   steps: number;
@@ -64,6 +74,13 @@ export function runOne(seed: number, maxSteps = 600, race: RaceId = RACE_IDS[see
     chiefs: 0,
     chainDone: null,
     chainSeen: null,
+    chains: { biter: null, patrol: null, grave: null },
+    found: 0,
+    cleared: 0,
+    rank: 0,
+    expelled: false,
+    outAtEnd: false,
+    joinedAt: null,
     heavySteps: 0,
     steps: 0,
     joinedSteps: 0,
@@ -93,6 +110,9 @@ export function runOne(seed: number, maxSteps = 600, race: RaceId = RACE_IDS[see
     r.chiefs = s.tally.chiefs;
     if (r.chainDone === null && s.flags.includes("chest:done")) r.chainDone = s.step;
     if (r.chainSeen === null && s.flags.includes("chest:seen")) r.chainSeen = s.step;
+    for (const k of ["biter", "patrol", "grave"] as const) if (r.chains[k] === null && s.flags.includes(`${k}:done`)) r.chains[k] = s.step;
+    if (r.joinedAt === null && s.brotherhood) r.joinedAt = s.step;
+    if (s.brotherhood?.out) r.expelled = true;
     if (s.step > lastStep) {
       const band = levelBand(s.player.level);
       const b = r.byLevel.get(band) ?? { steps: 0, deaths: 0 };
@@ -124,6 +144,11 @@ export function runOne(seed: number, maxSteps = 600, race: RaceId = RACE_IDS[see
     }
   }
   r.steps = lastStep;
+  const fl = g.state.flags;
+  r.found = fl.filter((f) => f.startsWith("found:")).length;
+  r.cleared = fl.filter((f) => f.startsWith("place:")).length;
+  r.rank = g.state.brotherhood?.rank ?? 0;
+  r.outAtEnd = g.state.brotherhood?.out ?? false;
   const c = g.state.companion;
   r.irsaWith = c?.mode === "with";
   r.irsaStage = c ? stageOf(c, g.state.flags) : null;
@@ -157,6 +182,15 @@ export function report(runs: RunResult[]): string {
   const seen = runs.map((r) => r.chainSeen).filter((x): x is number => x !== null);
   out.push(`| 길 위 밀수꾼을 만난 판 / 만난 걸음 (중간값) | ${pct(seen.length, n)} / ${median(seen)} |`);
   out.push(`| 서리항 사슬을 끝낸 판 / 끝낸 걸음 (중간값) | ${pct(chains.length, n)} / ${median(chains)} |`);
+  for (const [k, name] of [["biter", "솔그늘"], ["patrol", "하얀 고원"], ["grave", "뼈의 골짜기"]] as const) {
+    const done = runs.map((r) => r.chains[k]).filter((x): x is number => x !== null);
+    out.push(`| ${name} 사슬을 끝낸 판 / 끝낸 걸음 (중간값) | ${pct(done.length, n)} / ${median(done)} |`);
+  }
+  out.push(`| 판당 찾은 숨은 장소 / 다 본 곳 (평균, 8곳 중) | ${avg(runs.map((r) => r.found)).toFixed(1)} / ${avg(runs.map((r) => r.cleared)).toFixed(1)} |`);
+  const joinedB = runs.map((r) => r.joinedAt).filter((x): x is number => x !== null);
+  out.push(`| 형제단에 든 판 / 든 걸음 (중간값) | ${pct(joinedB.length, n)} / ${median(joinedB)} |`);
+  out.push(`| 끝날 때 형제단 자리 0 / 1 / 2 / 3 | ${[0, 1, 2, 3].map((k) => pct(runs.filter((r) => r.rank === k).length, n)).join(" / ")} |`);
+  out.push(`| 형제단에서 쫓겨난 적이 있는 판 / 끝날 때 쫓겨나 있는 판 | ${pct(runs.filter((r) => r.expelled).length, n)} / ${pct(runs.filter((r) => r.outAtEnd).length, n)} |`);
   const joined = runs.reduce((a, r) => a + r.joinedSteps, 0);
   const joinedDeaths = runs.reduce((a, r) => a + r.joinedDeaths, 0);
   out.push(`| 이르사 합류 뒤 100걸음당 죽음 | ${joined ? ((joinedDeaths / joined) * 100).toFixed(3) : "-"} |`);

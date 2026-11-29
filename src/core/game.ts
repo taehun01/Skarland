@@ -17,11 +17,15 @@
 // - 말 섞기 (03 G2): 마을에서 소문을 듣는다 (talk.ts). 마을 장면(place: "town")은 표식이 맞으면 마을 버튼으로 찾아간다.
 // - 사슬 (03 G3): 고정 장소(data/places.ts)는 정해진 방을 지나 우두머리, 끝 장면까지 보고 나온다.
 // - 동료 (03 G7): 사슬 끝부터 이르사가 함께 다닌다 (companion.ts). 싸움에서 거들고, 길 위에서 권하고, 숨은 신뢰가 쌓인다.
+// - 숨은 장소 (03 G5): 길 위 샛길로 찾고, 마을에서 곁길로 다녀온다 (sidetrip). 다 본 곳은 빈 곳이 된다.
+// - 세력 (03 G6): 뼈울타리 형제단 회관(hall). 자리에 따라 공짜 숙소·무기고 할인. 고분을 털면 자리 점수가 깎인다 (brotherhood.ts).
 // 화면과 분리된 순수 로직이라 테스트와 밸런스 시뮬레이션에서 그대로 돌릴 수 있다.
 
 import {
   BAG_TEXT,
   BATTLE_TEXT,
+  BROTHER_TEXT,
+  PLACE_TEXT,
   CAMP_TEXT,
   QUEST_TEXT,
   RUNE_TEXT,
@@ -39,7 +43,8 @@ import { OPENING_RESCUE, OPENING_START, openingScene } from "../data/opening";
 import { RUNE_IDS, RUNES } from "../data/runes";
 import { chiefOf, REGIONS } from "../data/regions";
 import { eventById, townEvents, type EventDef } from "../data/events";
-import { placeById, placeChief } from "../data/places";
+import { foundFlag, PLACES, placeById, placeChief } from "../data/places";
+import { ARMORY, canUse, hallEvents, hallIntro, onBarrow, RANK_ARMORY, RANK_FREE_REST, rejoin, setRank } from "./brotherhood";
 import { activeClues } from "./clues";
 import { mark } from "./flags";
 import { hasTalk, talk } from "./talk";
@@ -64,9 +69,9 @@ import {
 } from "./companion";
 import { battleTurn, makeEnemy, startBattle, startBattleWith } from "./battle";
 import { rollChoices } from "./choices";
-import { EMPTY_ROOM_GOLD, newDungeon, newPlace, placeChoices, rollReward, rollRoomChoices } from "./dungeon";
+import { EMPTY_ROOM_GOLD, hollowChoices, newDungeon, newPlace, placeChoices, rollReward, rollRoomChoices } from "./dungeon";
 import { introOf, resolveOption } from "./events";
-import { buyPrice, CHARM_REVIVE, gearTier, rollDrops, rollStock, sellPrice, useItem } from "./items";
+import { buyPrice, CHARM_REVIVE, gearTier, rollArmory, rollDrops, rollStock, sellPrice, shopPrice, useItem } from "./items";
 import { castRune, RUNE_PRACTICE } from "./magic";
 import { levelUp, sellRate, speechPractice, train, type LevelStat } from "./skills";
 import { equip, newPlayer, overloaded, regen, restoreAll, unequip } from "./player";
@@ -117,6 +122,15 @@ export interface Game {
   companion(): void;
   /** 마을 상점에 들어간다. */
   openShop(): void;
+  /** 알려진 숨은 장소로 곁길을 간다 (03 G5). 이 마을 지역의 찾은 곳만. 나오면 이 마을로 돌아온다. */
+  sidetrip(placeId: string): void;
+  // ── 형제단 회관 (03 G6, 뼈울타리) ──
+  openHall(): void;
+  leaveHall(): void;
+  /** 문지기부터: 회관 숙소에서 공짜로 쉰다 */
+  hallRest(): void;
+  /** 봉분지기부터: 형제단 무기고 (싸게 산다) */
+  hallArmory(): void;
   /** 마을 룬새김이에게 간다. */
   openRunes(): void;
   /** 마을 게시판 index 번 의뢰를 맡는다 (최대 MAX_QUESTS 개). */
@@ -176,6 +190,8 @@ export function resumeGame(saved: GameState, seed: number, hooks: GameHooks = {}
   const state = structuredClone(saved);
   state.seed = seed;
   state.dead = false;
+  // 회관 안에서 저장됐어도 마을 화면에서 다시 시작한다
+  state.hall = false;
   state.story = [...(afterDeath ? RESUME_TEXT.woke : RESUME_TEXT.back)];
   return runGame(state, seed, hooks, false);
 }
@@ -201,6 +217,8 @@ function initialState(seed: number, race: RaceId | null): GameState {
     journal: [],
     flags: [],
     companion: null,
+    brotherhood: null,
+    hall: false,
     tally: { questsDone: 0, chiefs: 0 },
     event: null,
     dungeon: null,
@@ -223,6 +241,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
     state.battle !== null ||
     state.shop !== null ||
     state.runeShop ||
+    state.hall ||
     state.camp ||
     state.event !== null ||
     state.dungeon !== null;
@@ -255,6 +274,9 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
   /** 마을에서 아무 화면도 열지 않은 상태인가 */
   const inTown = () => !state.dead && state.travel === null && !busy();
 
+  /** 형제단 회관 안에서 아무 장면도 열지 않은 상태인가 */
+  const inHall = () => !state.dead && state.hall && state.event === null && state.shop === null;
+
   /** 길 위 선택지 화면인가 */
   const onRoad = () => !state.dead && state.travel !== null && !busy();
 
@@ -276,6 +298,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
     state.battle = null;
     state.shop = null;
     state.runeShop = false;
+    state.hall = false;
     state.camp = false;
     state.event = null;
     state.dungeon = null;
@@ -327,7 +350,12 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
     state.story = [...prefix, ...introOf(ev, state.flags)];
     const say = irsaSays(state, ev);
     if (say) state.story.push(say);
-    if (ev.marks) mark(state.flags, ...ev.marks);
+    if (ev.marks) {
+      const fresh = ev.marks.filter((f) => !state.flags.includes(f));
+      mark(state.flags, ...ev.marks);
+      // 숨은 장소를 찾았다 (03 G5): 지도에 적는다
+      for (const f of fresh) if (f.startsWith("found:")) state.story.push(PLACE_TEXT.found(placeById(f.slice(6)).name));
+    }
     noteClue(clues);
   }
 
@@ -341,13 +369,22 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
     const d = state.dungeon!;
     d.cleared++;
     if (d.cleared < d.rooms) {
-      d.choices = d.place ? placeChoices(d.place, d.cleared, state.flags) : rollRoomChoices(rng, state.flags);
+      d.choices = d.hollow ? hollowChoices(rng) : d.place ? placeChoices(d.place, d.cleared, state.flags) : rollRoomChoices(rng, state.flags);
       state.story.push(DUNGEON_TEXT.next(d.cleared));
       return;
     }
     d.choices = [];
+    if (d.hollow) {
+      // 다 본 숨은 장소: 우두머리도 보상도 없이 나온다
+      state.story.push(PLACE_TEXT.hollowOut);
+      state.dungeon = null;
+      nextStep();
+      return;
+    }
     if (d.place) {
       const c = placeChief(placeById(d.place), state.flags);
+      // 지키는 것이 없는 장소는 마지막 방 뒤에 바로 끝
+      if (!c) return placeChiefDone(true);
       state.battle = { enemy: makeEnemy(c.enemy, p.level), chief: true };
       if (c.sneak) state.battle.opening = true;
       state.story.push(...c.intro);
@@ -371,10 +408,13 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
     }
     const c = placeChief(place, state.flags);
     const clues = activeClues(state.flags);
+    const item = place.reward.item;
     p.gold += place.reward.gold;
-    p.bag.push(place.reward.item);
-    state.story.push(c.won, DUNGEON_TEXT.reward(place.reward.gold, itemDef(place.reward.item).name));
-    onPlaceChief(state, c.enemy);
+    if (item) p.bag.push(item);
+    const name = item ? itemDef(item).name : null;
+    if (c) state.story.push(c.won);
+    state.story.push(place.chest && name ? DUNGEON_TEXT.reward(place.reward.gold, name) : PLACE_TEXT.got(place.reward.gold, name));
+    if (c) onPlaceChief(state, c.enemy);
     mark(state.flags, ...place.done);
     logPast(state, place.log);
     if (place.ending) {
@@ -383,7 +423,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
       return;
     }
     noteClue(clues);
-    state.story.push(DUNGEON_TEXT.out);
+    state.story.push(PLACE_TEXT.out);
     state.dungeon = null;
     nextStep();
   }
@@ -521,9 +561,48 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
     },
 
     visit(eventId) {
-      if (!inTown()) return;
-      const ev = townEvents(state.at, state.flags).find((e) => e.id === eventId);
+      const pool = inTown() ? townEvents(state.at, state.flags) : inHall() ? hallEvents(state) : [];
+      const ev = pool.find((e) => e.id === eventId);
       if (ev) openEvent(ev);
+    },
+
+    sidetrip(placeId) {
+      if (!inTown() || blocked()) return;
+      const place = PLACES.find((x) => x.id === placeId);
+      if (!place || !place.hidden || place.region !== state.at || !state.flags.includes(foundFlag(placeId))) return;
+      // 곁길: 들어가면 한 걸음, 나오면 떠난 마을에 닿는다 (같은 마을로 가는 짧은 길)
+      state.travel = { from: state.at, to: state.at, total: 1, walked: 1 };
+      state.townStock = [];
+      state.step++;
+      onStep(state);
+      regen(p, STEP_REGEN.st, STEP_REGEN.mp);
+      state.dungeon = newPlace(placeId, state.flags, rng);
+      state.story = [PLACE_TEXT.left(REGIONS[state.at].town), ...(state.dungeon.hollow ? [PLACE_TEXT.hollowEnter(place.name)] : place.enter)];
+    },
+
+    openHall() {
+      if (!inTown() || state.at !== "bones") return;
+      state.hall = true;
+      state.story = [hallIntro(state)];
+    },
+
+    leaveHall() {
+      if (!inHall()) return;
+      state.hall = false;
+      state.story = [BROTHER_TEXT.left];
+    },
+
+    hallRest() {
+      if (!inHall() || !canUse(state, RANK_FREE_REST)) return;
+      restoreAll(p);
+      state.story = [BROTHER_TEXT.slept, ...onInn(state)];
+      hooks.onSave?.(state);
+    },
+
+    hallArmory() {
+      if (!inHall() || !canUse(state, RANK_ARMORY)) return;
+      state.shop = { stock: rollArmory(rng, tier()), town: true, discount: ARMORY.discount };
+      state.story = [BROTHER_TEXT.armoryEnter];
     },
 
     companion() {
@@ -702,7 +781,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
       if (state.dead || !state.shop) return;
       const id = state.shop.stock[index];
       if (!id) return;
-      const price = buyPrice(p, itemDef(id).price);
+      const price = shopPrice(p, id, state.shop.discount);
       if (p.gold < price) {
         state.story = [SHOP_TEXT.poor];
         return;
@@ -734,11 +813,22 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
       // 깎이는 선택이면 그쪽 반응만 (따르지 않은 것까지 겹쳐 반응하지 않게)
       const deed = ev.options[index].deed;
       if (deed) state.story.push(...onDeed(state, deed, rng));
+      // 형제단이 본다 (03 G6), 형제단 자리 (회관 장면의 결과)
+      const barrow = ev.options[index].barrow;
+      if (barrow) state.story.push(...onBarrow(state, barrow));
+      if (result.effect.rank) state.story.push(...setRank(state, result.effect.rank));
+      if (result.effect.rejoin) state.story.push(...rejoin(state));
       if (ev.irsa && deed !== "cruel") state.story.push(...(ev.irsa.pick === index ? onFollow(state, rng) : onIgnore(state, rng)));
       if (result.trust) state.story.push(...onSceneTrust(state, result.trust));
       syncCompanion(state);
       noteClue(clues);
       if (checkDeath()) return;
+      if (result.effect.enter && state.travel && !state.dungeon) {
+        // 숨은 장소의 샛길로 바로 들어간다 (03 G5)
+        state.dungeon = newPlace(result.effect.enter, state.flags, rng);
+        state.story.push(...placeById(result.effect.enter).enter);
+        return;
+      }
       if (state.dungeon?.ending) {
         // 고정 장소의 끝 장면이 끝났다: 밖으로 나온다 (나오는 모습은 끝 장면 글에 있다)
         state.dungeon = null;

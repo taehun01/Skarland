@@ -3,12 +3,16 @@
 // 봇의 판단은 일부러 단순하다. 숫자를 맞출 기준선이지 최선의 플레이가 아니다.
 // 동료 (03 G7): 이르사가 합류하면 늘 데리고 다니고, 권한 것을 가끔(FOLLOW) 따른다. 떠나면 그 마을에 들를 때 찾아간다.
 //   noAlly 면 합류하자마자 마을에 두고 다닌다 (동료 없는 판과 비교하려고).
+// 숨은 장소 (03 G5): 찾은 곳 가운데 아직 다 안 본 곳이 있으면 몸이 성할 때 곁길로 다녀온다.
+// 세력 (03 G6): 뼈울타리에 들르면 회관에 들어가 할 일을 묻고, 다쳤으면 숙소(공짜)에서 쉬고, 봉분지기면 무기고도 본다.
 
 import { eventById, townEvents } from "../data/events";
+import { knownPlaces, placeDone } from "../data/places";
+import { canUse, hallEvents, RANK_ARMORY, RANK_FREE_REST } from "../core/brotherhood";
 import { itemDef, type ItemId } from "../data/items";
 import { RUNES } from "../data/runes";
 import { FLEE_COST, POWER_COST } from "../core/battle";
-import { canChoose } from "../core/events";
+import { canChoose, shownOptions } from "../core/events";
 import { needsRest, townAction } from "../core/companion";
 import { innPrice, type Game } from "../core/game";
 import { buyPrice } from "../core/items";
@@ -75,7 +79,7 @@ export function botStep(g: Game, rng: Rng, opts: BotOptions = {}) {
   if (s.event) {
     const ev = eventById(s.event.id);
     const options = ev.options;
-    const ok = options.map((_, i) => i).filter((i) => canChoose(options[i], p));
+    const ok = shownOptions(ev, s.flags).filter((i) => canChoose(options[i], p));
     // 이르사가 권하면 가끔 따른다
     const pick = ev.irsa?.pick;
     if (s.companion?.mode === "with" && pick !== undefined && ok.includes(pick) && rng.next() < FOLLOW) return g.answer(pick);
@@ -85,6 +89,7 @@ export function botStep(g: Game, rng: Rng, opts: BotOptions = {}) {
   }
   if (s.camp) return g.rest();
   if (s.shop) return shop(g);
+  if (s.hall) return hall(g);
   if (s.runeShop) {
     const want = (["fire", "frost"] as const).find((r) => !p.runes.includes(r) && p.gold >= buyPrice(p, RUNES[r].price) + 30);
     if (want) g.learnRune(want);
@@ -146,12 +151,44 @@ function town(g: Game, rng: Rng, opts: BotOptions) {
     flags.visited = true;
     return g.visit(scene.id);
   }
+  // 형제단 회관 (뼈울타리): 한 번 들른다
+  if (s.at === "bones" && !flags.hall) {
+    flags.hall = true;
+    return g.openHall();
+  }
+  // 찾은 숨은 장소 가운데 아직 다 안 본 곳이 있으면 곁길로 (몸이 성할 때)
+  const spot = knownPlaces(s.at, s.flags).find((pl) => !placeDone(pl, s.flags));
+  if (spot && !flags.side && p.hp >= p.maxHp * 0.8) {
+    flags.side = true;
+    return g.sidetrip(spot.id);
+  }
   if (s.quests.length < MAX_QUESTS && s.board.length > 0) {
     // 배달은 가까운 곳, 처치·던전은 아무거나
     const i = s.board.findIndex((q) => q.kind !== "deliver" || distance(s.at, q.region) <= 9);
     if (i >= 0) return g.takeQuest(i);
   }
   g.depart(nextTown(s.at, s, rng));
+}
+
+/** 형제단 회관: 할 일(장면)을 묻고, 다쳤으면 숙소에서 쉬고, 봉분지기면 무기고를 본 뒤 나선다 */
+function hall(g: Game) {
+  const s = g.state;
+  const p = s.player;
+  const v = visit(s);
+  const scene = hallEvents(s).find((e) => !v.halls.includes(e.id));
+  if (scene) {
+    v.halls.push(scene.id);
+    return g.visit(scene.id);
+  }
+  if (canUse(s, RANK_FREE_REST) && (p.hp < p.maxHp || needsRest(s)) && !v.hallRest) {
+    v.hallRest = true;
+    return g.hallRest();
+  }
+  if (canUse(s, RANK_ARMORY) && !v.armory) {
+    v.armory = true;
+    return g.hallArmory();
+  }
+  g.leaveHall();
 }
 
 /** 의뢰가 가리키는 곳 쪽으로, 없으면 아무 이웃으로 */
@@ -199,12 +236,25 @@ function shop(g: Game) {
 }
 
 /** 마을에 머무는 동안 한 일 (같은 마을 방문 안에서만 기억) */
-const visits = new WeakMap<object, { key: string; slept: boolean; shopped: boolean; runes: boolean; visited: boolean; ally: boolean }>();
+interface Visit {
+  key: string;
+  slept: boolean;
+  shopped: boolean;
+  runes: boolean;
+  visited: boolean;
+  ally: boolean;
+  hall: boolean;
+  side: boolean;
+  halls: string[];
+  hallRest: boolean;
+  armory: boolean;
+}
+const visits = new WeakMap<object, Visit>();
 function visit(s: Game["state"]) {
   const key = `${s.at}:${s.questSeq}`; // 마을에 닿을 때마다 게시판이 새로 붙어 questSeq 가 바뀐다
   let v = visits.get(s);
   if (!v || v.key !== key) {
-    v = { key, slept: false, shopped: false, runes: false, visited: false, ally: false };
+    v = { key, slept: false, shopped: false, runes: false, visited: false, ally: false, hall: false, side: false, halls: [], hallRest: false, armory: false };
     visits.set(s, v);
   }
   return v;

@@ -2,14 +2,18 @@
 // 화면마다 무난한 행동 하나를 골라 한 번 움직인다. 규칙이 바뀌면 여기만 고치면 된다.
 
 import { eventById } from "../data/events";
+import { shownOptions } from "./events";
 import { newGame, type Game } from "./game";
 import { neighbors } from "./map";
 import { overloaded } from "./player";
 import { pendingLevels } from "./skills";
 import type { SceneKind } from "./types";
 
-/** 이벤트의 마지막 고를 거리 (늘 "지나간다", 조건 없음) */
-export const lastOption = (g: Game) => eventById(g.state.event!.id).options.length - 1;
+/** 이벤트에서 지금 보이는 마지막 고를 거리 (길 이벤트는 늘 "지나간다", 조건 없음) */
+export const lastOption = (g: Game) => {
+  const shown = shownOptions(eventById(g.state.event!.id), g.state.flags);
+  return shown[shown.length - 1];
+};
 
 /** 전투 한 번 진행: 적이 아직 못 봤으면 맞서고, 아니면 공격 */
 export function fightOnce(g: Game) {

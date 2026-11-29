@@ -23,6 +23,12 @@ export interface EventEffect {
   mark?: readonly string[];
   /** 이르사가 곁에 있으면 숨은 신뢰가 이만큼 바뀐다 (모닥불 장면, core/companion.ts) */
   trust?: number;
+  /** 결과 뒤에 이 고정 장소로 바로 들어간다 (숨은 장소의 샛길, 03 G5) */
+  enter?: string;
+  /** 형제단 자리를 이 단으로 올린다 (03 G6, core/brotherhood.ts). 아직 안 들었으면 들인다 */
+  rank?: number;
+  /** 쫓겨났던 형제단에 다시 든다 */
+  rejoin?: true;
 }
 
 /**
@@ -42,6 +48,12 @@ export interface IrsaHint {
  */
 export type Deed = "kind" | "cruel";
 
+/**
+ * 형제단이 보는 선택 (03 G6). rob: 고분을 털거나 거인 뼈를 떼어 감, keep: 무덤을 지킴.
+ * 형제단에 든 뒤에만 자리 점수를 바꾼다 (core/brotherhood.ts).
+ */
+export type BarrowDeed = "rob" | "keep";
+
 export interface EventOutcome {
   /** 같은 고를 거리 안에서 이 결과가 나올 가중치 */
   weight: number;
@@ -57,6 +69,8 @@ export interface EventOption {
   require?: { gold?: number; item?: ItemId };
   /** 이르사가 보는 선택인가 (./types.ts Deed) */
   deed?: Deed;
+  /** 형제단이 보는 선택인가 (./types.ts BarrowDeed) */
+  barrow?: BarrowDeed;
   outcomes: EventOutcome[];
 }
 
@@ -65,6 +79,8 @@ export interface EventDef extends FlagCond {
   /** 어디서 벌어지나. town 은 마을 버튼으로 찾아가는 장면, scene 은 고정 장소(data/places.ts)의 방과 끝 장면,
    *  camp 는 이르사와 함께 피운 모닥불 장면 (data/irsa/camp.ts) */
   place: "field" | "dungeon" | "town" | "scene" | "camp";
+  /** 마을 장면 가운데 형제단 회관 안에서만 찾아가는 것 (03 G6) */
+  hall?: true;
   /** 필드 이벤트가 나오는 지역. 없으면 어느 지역에서나 */
   region?: RegionId;
   /** 선택지에 보이는 단서. 이 단서를 고르면 이 이벤트가 벌어진다 */

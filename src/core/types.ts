@@ -99,6 +99,8 @@ export interface Dungeon {
   place?: string;
   /** 고정 장소의 우두머리를 쓰러뜨린 뒤 끝 장면 중이다. 끝 장면이 끝나면 밖으로 나온다 */
   ending?: true;
+  /** 다 본 숨은 장소에 다시 왔다 (03 G5): 사연도 보상도 없고 평범한 적이 조금 있다 */
+  hollow?: true;
 }
 
 /** 공격 / 강타(기력) / 방어 / 룬(마력) / 아이템 / 도망(기력). 전투 시작 전에는 몰래 지나가기 / 기습 / 맞서기 (F4) */
@@ -139,6 +141,19 @@ export interface Companion {
   steps: number;
   battles: number;
   /** 떠나 있는 동안 쌓은 좋은 일 (다시 데려올 수 있는지) */
+  amends: number;
+}
+
+/**
+ * 고분지기 형제단 (03 G6, core/brotherhood.ts). 시험을 마치고 들어가면 생긴다.
+ * standing 은 숨은 자리 점수: 고분을 털면 깎이고 무덤을 지키면 오른다. 바닥에 닿으면 쫓겨난다(out).
+ */
+export interface Brotherhood {
+  /** 1 문지기 · 2 봉분지기 · 3 고분지기 */
+  rank: number;
+  standing: number;
+  out: boolean;
+  /** 쫓겨난 뒤 쌓은 좋은 일 (다시 받아 줄지) */
   amends: number;
 }
 
@@ -190,7 +205,7 @@ export interface GameState {
   /** 진행 중인 전투. 없으면 null */
   battle: Battle | null;
   /** 상점에 들어와 있으면 진열된 물건 (산 것은 빠진다). town 이면 마을 상점. 아니면 null */
-  shop: { stock: ItemId[]; town: boolean } | null;
+  shop: { stock: ItemId[]; town: boolean; discount?: number } | null;
   /** 이 마을에 머무는 동안의 상점 진열 (나갔다 들어와도 그대로). 길 위면 빈 배열 */
   townStock: ItemId[];
   /** 이벤트 중이면 그 이벤트 id. 아니면 null */
@@ -215,6 +230,10 @@ export interface GameState {
   flags: string[];
   /** 동료 (03 G7). 아직 만나지 않았으면 null */
   companion: Companion | null;
+  /** 고분지기 형제단 (03 G6). 아직 들지 않았으면 null */
+  brotherhood: Brotherhood | null;
+  /** 뼈울타리 형제단 회관 안에 있다 (03 G6) */
+  hall: boolean;
   /** 지금까지 끝낸 의뢰 수와 쓰러뜨린 우두머리 수 (일지 밖 집계, 시뮬레이션도 본다) */
   tally: { questsDone: number; chiefs: number };
   /** 지금 고를 수 있는 길 위 선택지 2~3개. 마을이거나 다른 화면 중이면 빈 배열 */

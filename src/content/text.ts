@@ -241,3 +241,53 @@ export const CAMP_TEXT = {
 export const DECEIVED = "생각했던 것과 다르다.";
 
 export const DEATH = "쓰러졌다. 눈이 천천히 몸을 덮는다. 여행은 여기서 끝난다.";
+
+/** 숨은 장소와 곁길 (03 G5) */
+export const PLACE_TEXT = {
+  /** 마을 지도의 알려진 곳 */
+  knownTitle: "알려진 곳 (곁길로 다녀온다)",
+  go: (name: string) => `${josa(name, "으로/로")} 곁길을 간다`,
+  goEmpty: (name: string) => `${josa(name, "으로/로")} 곁길을 간다 <span class="dim">(다 둘러본 곳)</span>`,
+  left: (town: string) => `${josa(town, "을/를")} 나서 곁길로 빠진다.`,
+  /** 지키는 것 없는 숨은 장소를 끝까지 봤을 때 */
+  got: (gold: number, item: string | null) => (item ? `챙겼다. 골드 +${gold}, ${item} +1` : `골드 +${gold}`),
+  /** 다 본 숨은 장소에 다시 왔을 때 */
+  hollowEnter: (name: string) => `${name}. 전에 다 둘러본 곳이다. 사연은 끝났고, 이제는 짐승과 떠돌이만 드나든다.`,
+  hollowHint: "텅 빈 안쪽으로 더 들어간다",
+  hollowOut: "더 볼 것이 없다. 왔던 길로 나온다.",
+  /** 끝 장면 없는 고정 장소를 마치고 나올 때 */
+  out: "왔던 길을 되짚어 밖으로 나온다.",
+  /** 찾은 숨은 장소를 지도에 적었을 때 */
+  found: (name: string) => `<span class="quest">지도에 적었다: ${name}. 그 지역 마을에서 곁길로 다녀올 수 있다.</span>`,
+};
+
+/** 고분지기 형제단 (03 G6) */
+export const BROTHER_TEXT = {
+  hallButton: "고분지기 형제단 회관에 들른다",
+  hallFirst: "갈비뼈 대들보 아래 화로 하나. 벽에 형제들의 이름패가 빼곡하다. 낯선 얼굴을 보고 몇이 고개를 든다.",
+  hallTrial: "형제 하나가 턱으로 남쪽을 가리킨다. 일곱 돌 봉분은 아직 지켜지지 않았다.",
+  hallTrialDone: "화로 앞의 아슬라크가 고개를 든다. 능선 일을 들었다는 얼굴이다.",
+  hallMember: (rank: string) => `형제들이 고개를 끄덕여 맞는다. ${rank}의 자리가 화로 가에 있다.`,
+  hallOut: "문지기가 문을 막아선다. \"형제단은 무덤을 턴 사람을 들이지 않는다.\" 안쪽에서 아무도 고개를 들지 않는다.",
+  hallOutOpen: "문지기가 잠깐 망설이다 옆으로 비켜선다. 골짜기에서 들리는 얘기가 있다는 얼굴이다.",
+  rest: "형제단 숙소에서 쉰다 <span class=\"dim\">(공짜 · 체력·기력·마력 전부 회복)</span>",
+  slept: "형제단 숙소의 거친 모포 아래에서 잤다. 무덤을 지키는 사람들의 코 고는 소리가 이상하게 든든하다.",
+  armory: "형제단 무기고를 연다 <span class=\"dim\">(싸게 산다)</span>",
+  armoryEnter: "무기고 형제가 열쇠를 돌린다. \"무덤 앞에서만 뽑아라. 값은 그 약속이다.\"",
+  leave: "회관을 나선다",
+  left: "회관 문을 나섰다. 골짜기 바람에 흙냄새가 섞여 있다.",
+  ranked: (rank: string) => `<span class="quest">형제단 자리: ${rank}</span>`,
+  back: (rank: string) => `<span class="quest">형제단에 다시 들었다. 자리는 그대로 ${rank}다.</span>`,
+  warn: "<span class=\"quest\">이 일은 형제단 귀에 들어갈 것이다.</span>",
+  lastWarn: "<span class=\"quest\">형제단 귀에 또 들어갈 것이다. 다음은 없을지 모른다.</span>",
+  expelled: "<span class=\"quest\">형제단이 이 일을 알았다. 회관 문은 이제 닫혔다.</span>",
+  // 일지의 세력 칸
+  title: "세력",
+  lineTrial: "고분지기 형제단: 시험 중 (뼈의 골짜기 남쪽 능선의 일곱 돌 봉분)",
+  lineTrialDone: "고분지기 형제단: 시험을 마쳤다. 뼈울타리 회관에 알리러 가자.",
+  line: (rank: string, eye: string) => `고분지기 형제단: ${rank} · ${eye}`,
+  lineOut: (rank: string) => `고분지기 형제단: 쫓겨났다 (자리는 ${rank}로 남아 있다). 무덤을 지키는 일을 쌓으면 다시 받아 줄지 모른다.`,
+  eyeGood: "형제들이 믿는다",
+  eyeFair: "형제들이 지켜본다",
+  eyeBad: "형제들이 미심쩍어한다",
+};

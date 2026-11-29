@@ -43,6 +43,11 @@ export function buyPrice(p: Player, price: number): number {
   return Math.max(1, Math.ceil(price * buyRate(p)));
 }
 
+/** 상점에서 id 를 살 때 내는 값. discount 는 형제단 무기고 할인 (03 G6) */
+export function shopPrice(p: Player, id: ItemId, discount = 0): number {
+  return Math.max(1, Math.ceil(buyPrice(p, itemDef(id).price) * (1 - discount)));
+}
+
 /**
  * 짐 index 번 물건을 쓴다. 쓸 수 없는 곳이거나 쓰는 물건이 아니면 null (아무 일도 없음).
  * 쓰면 짐에서 빠지고 player·enemy 를 직접 바꾼다. fled 는 연기 주머니.
@@ -101,6 +106,11 @@ export function rollStock(rng: Rng, town: boolean, tier: number): ItemId[] {
     out.push(...pickDistinct(GEAR_IDS.filter((id) => itemDef(id).tier! <= top), TOWN_GEAR_STOCK, rng));
   }
   return out;
+}
+
+/** 형제단 무기고 진열 (03 G6): 물약 하나와, 지금 등급과 한 등급 위까지의 장비 */
+export function rollArmory(rng: Rng, tier: number): ItemId[] {
+  return ["potion", ...pickDistinct(GEAR_IDS.filter((id) => itemDef(id).tier! <= tier + 1), 4, rng)];
 }
 
 /** 적을 쓰러뜨리고 얻는 전리품: 잡동사니와, 무기를 든 적이면 가끔 장비 */

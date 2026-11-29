@@ -4,7 +4,9 @@
 
 import {
   BAG_TEXT,
+  BROTHER_TEXT,
   CAMP_TEXT,
+  PLACE_TEXT,
   ENEMY_STATUS,
   OPENING_TEXT,
   QUEST_TEXT,
@@ -18,7 +20,8 @@ import {
   TRAVEL_TEXT,
 } from "../content/text";
 import { eventById, townEvents } from "../data/events";
-import { placeById } from "../data/places";
+import { knownPlaces, placeById, placeDone } from "../data/places";
+import { canUse, factionLine, hallEvents, RANK_ARMORY, RANK_FREE_REST } from "../core/brotherhood";
 import { itemDef, type ItemId } from "../data/items";
 import { OPENING_START, openingScene } from "../data/opening";
 import { RACES } from "../data/races";
@@ -31,7 +34,7 @@ import { hasTalk } from "../core/talk";
 import { needsRest, townAction } from "../core/companion";
 import { IRSA_TEXT } from "../data/irsa/lines";
 import { innPrice } from "../core/game";
-import { buyPrice, sellPrice } from "../core/items";
+import { buyPrice, sellPrice, shopPrice } from "../core/items";
 import { neighbors } from "../core/map";
 import { MAX_QUESTS, questProgress, questTitle } from "../core/quests";
 import { attackOf, defenseOf, loadOf, overloaded } from "../core/player";
@@ -54,6 +57,13 @@ export interface Handlers {
   onVisit(eventId: string): void;
   /** 이르사를 두고 가거나 데려가거나 찾아간다 (03 G7) */
   onCompanion(): void;
+  /** 알려진 숨은 장소로 곁길을 간다 (03 G5) */
+  onSidetrip(placeId: string): void;
+  /** 형제단 회관 (03 G6) */
+  onOpenHall(): void;
+  onLeaveHall(): void;
+  onHallRest(): void;
+  onHallArmory(): void;
   onOpenShop(): void;
   onOpenRunes(): void;
   onLearnRune(id: RuneId): void;
@@ -236,7 +246,7 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
       return;
     }
     s.shop.stock.forEach((id, i) => {
-      const price = buyPrice(p, itemDef(id).price);
+      const price = shopPrice(p, id, s.shop!.discount);
       add(`${itemLabel(id)} <span class="gold">${price}골드</span>`, () => h.onBuy(i), p.gold < price);
     });
     add(SHOP_TEXT.sellMenu, () => h.onSellMenu(true));
@@ -258,6 +268,15 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
       add(`${RUNE_TEXT.learn(r.name, price)} <span class="dim">${r.desc} · 마력 ${r.cost}</span>`, () => h.onLearnRune(id), p.gold < price);
     }
     add(RUNE_TEXT.back, h.onLeaveRunes);
+    return;
+  }
+
+  // 형제단 회관 (03 G6): 아슬라크와의 장면, 숙소, 무기고, 나가기
+  if (s.hall && !s.event) {
+    for (const ev of hallEvents(s)) add(`<span class="quest">${ev.hints[0]}</span>`, () => h.onVisit(ev.id));
+    if (canUse(s, RANK_FREE_REST)) add(BROTHER_TEXT.rest, h.onHallRest, p.hp >= p.maxHp && p.st >= p.maxSt && p.mp >= p.maxMp && !needsRest(s));
+    if (canUse(s, RANK_ARMORY)) add(BROTHER_TEXT.armory, h.onHallArmory);
+    add(BROTHER_TEXT.leave, h.onLeaveHall);
     return;
   }
 
@@ -305,6 +324,12 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
   if (ui.mapMenu) {
     note(TOWN_TEXT.mapTitle);
     for (const n of neighbors(s.at)) add(TRAVEL_TEXT.go(REGIONS[n.to].name, n.steps), () => h.onDepart(n.to), heavy);
+    // 알려진 곳 (03 G5): 이 지역에서 찾은 숨은 장소로 곁길
+    const known = knownPlaces(s.at, s.flags);
+    if (known.length) {
+      note(PLACE_TEXT.knownTitle);
+      for (const pl of known) add((placeDone(pl, s.flags) ? PLACE_TEXT.goEmpty : PLACE_TEXT.go)(pl.name), () => h.onSidetrip(pl.id), heavy);
+    }
     add(TOWN_TEXT.mapBack, () => h.onMapMenu(false));
     return;
   }
@@ -315,6 +340,8 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
   add(RUNE_TEXT.shop, h.onOpenRunes);
   add(QUEST_TEXT.boardButton, () => h.onBoardMenu(true));
   if (hasTalk(s.at)) add(TOWN_TEXT.talk, h.onTalk);
+  // 형제단 회관 (03 G6, 뼈울타리)
+  if (s.at === "bones") add(BROTHER_TEXT.hallButton, h.onOpenHall);
   // 표식이 맞으면 찾아갈 사람이 생긴다 (사슬의 마을 장면)
   for (const ev of townEvents(s.at, s.flags)) add(`<span class="quest">${ev.hints[0]}</span>`, () => h.onVisit(ev.id));
   // 동료 (03 G7): 두고 간다 / 데려간다 / 찾아간다
@@ -391,6 +418,13 @@ function renderBag(el: HTMLElement, s: GameState, ui: UiState, h: Handlers) {
     if (clues.length) {
       const box = document.createElement("div");
       box.innerHTML = `<p class="dim">${QUEST_TEXT.clues}</p>${clues.map((c) => `<p class="clue">${c}</p>`).join("")}`;
+      jr.append(box);
+    }
+    // 세력 (03 G6): 자리와 형제단이 나를 보는 눈
+    const faction = factionLine(s);
+    if (faction) {
+      const box = document.createElement("div");
+      box.innerHTML = `<p class="dim">${BROTHER_TEXT.title}</p><p class="faction">${faction}</p>`;
       jr.append(box);
     }
     const active = document.createElement("div");

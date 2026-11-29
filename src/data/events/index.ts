@@ -11,8 +11,9 @@ import { BONES_EVENTS } from "./bones";
 import { PLATEAU_EVENTS } from "./plateau";
 import { DUNGEON_ONLY_EVENTS } from "./dungeon";
 import { IRSA_CAMP_EVENTS } from "../irsa/camp";
+import { BROTHERHOOD_EVENTS } from "./brotherhood";
 
-export type { Amount, Deed, EventDef, EventEffect, EventOption, EventOutcome, IrsaHint } from "./types";
+export type { Amount, BarrowDeed, Deed, EventDef, EventEffect, EventOption, EventOutcome, IrsaHint } from "./types";
 
 /** 순서가 바뀌면 시드 결과가 달라지니, 새 이벤트는 그 파일 끝에 더한다 */
 export const EVENTS: readonly EventDef[] = [
@@ -23,6 +24,7 @@ export const EVENTS: readonly EventDef[] = [
   ...PLATEAU_EVENTS,
   ...DUNGEON_ONLY_EVENTS,
   ...IRSA_CAMP_EVENTS,
+  ...BROTHERHOOD_EVENTS,
 ];
 
 /** 필드 선택지에 나오는 이벤트 */
@@ -40,9 +42,14 @@ export function dungeonEvents(flags: readonly string[] = []): EventDef[] {
   return DUNGEON_EVENTS.filter((e) => meets(e, flags));
 }
 
-/** town 마을에서 찾아갈 수 있는 장면. 버튼 글은 hints[0] */
+/** town 마을에서 찾아갈 수 있는 장면. 버튼 글은 hints[0]. 형제단 회관 안의 장면은 빠진다 */
 export function townEvents(town: RegionId, flags: readonly string[]): EventDef[] {
-  return EVENTS.filter((e) => e.place === "town" && e.region === town && meets(e, flags));
+  return EVENTS.filter((e) => e.place === "town" && e.region === town && !e.hall && meets(e, flags));
+}
+
+/** 형제단 회관 안에서 찾아갈 수 있는 장면 (표식만 본다. 쫓겨났는지는 core/brotherhood.ts 가 본다) */
+export function hallScenes(flags: readonly string[]): EventDef[] {
+  return EVENTS.filter((e) => e.place === "town" && e.hall && meets(e, flags));
 }
 
 /** 단서 문장으로 이벤트를 찾는다. 없으면 undefined */

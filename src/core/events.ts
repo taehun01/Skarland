@@ -40,7 +40,7 @@ export function resolveOption(
   p: Player,
   rng: Rng,
   flags: string[] = [],
-): { lines: string[]; battle: boolean; enemy?: string; trust?: number } | null {
+): { lines: string[]; battle: boolean; enemy?: string; trust?: number; effect: EventEffect } | null {
   const opt = ev.options[index];
   if (!opt || !canChoose(opt, p) || !meets(opt.when, flags)) return null;
   const total = opt.outcomes.reduce((s, o) => s + o.weight, 0);
@@ -50,7 +50,7 @@ export function resolveOption(
   const summary = applyEffect(outcome.effect ?? {}, p, rng);
   if (summary) lines.push(summary);
   if (outcome.effect?.mark) mark(flags, ...outcome.effect.mark);
-  return { lines, battle: outcome.effect?.battle === true, enemy: outcome.effect?.enemy, trust: outcome.effect?.trust };
+  return { lines, battle: outcome.effect?.battle === true, enemy: outcome.effect?.enemy, trust: outcome.effect?.trust, effect: outcome.effect ?? {} };
 }
 
 /** 효과를 적용하고 "체력 +8 · 골드 -5" 같은 요약 문장을 돌려준다. 바뀐 게 없으면 빈 문자열 */

@@ -68,3 +68,7 @@ body { font-family: "Galmuri11", "DungGeunMo", ui-monospace, monospace; font-siz
 /* 동료 이르사 (03 G7) */
 .ally { color: #d9c08f; }
 p.ally { margin: 2px 0; }
+/* 03 G5 찾은 숨은 장소, G6 세력 칸 */
+.map .spot path { fill: #d98fd0; }
+.map .spot.done path { fill: var(--dim); }
+.journal .faction { color: #c9b28a; font-size: 14px; }

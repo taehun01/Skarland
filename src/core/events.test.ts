@@ -28,8 +28,12 @@ function gameAtEvent(seed: number, id?: string): Game | null {
 }
 
 describe("이벤트 데이터", () => {
-  it("지역마다 이벤트 3개 + 어디서나 3개 + 던전 4개, 고를 거리 2~3개", () => {
-    for (const r of REGION_IDS) expect(FIELD_EVENTS.filter((e) => e.region === r).length).toBe(3);
+  it("지역마다 이벤트 5~6개(03 G4·G5) + 어디서나 3개 + 던전 4개, 고를 거리 2~3개", () => {
+    for (const r of REGION_IDS) {
+      const n = FIELD_EVENTS.filter((e) => e.region === r).length;
+      expect(n).toBeGreaterThanOrEqual(5);
+      expect(n).toBeLessThanOrEqual(6);
+    }
     expect(FIELD_EVENTS.filter((e) => e.region === undefined).length).toBe(3);
     expect(DUNGEON_EVENTS.length).toBe(4);
     for (const e of EVENTS) {
