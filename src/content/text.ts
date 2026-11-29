@@ -169,7 +169,7 @@ export const RESUME_TEXT = {
   continue: "마지막 저장에서 이어 한다",
   newGame: "새로 시작한다",
   saved: "저장됨",
-  titleLines: ["흐림마르크.", "거인의 뼈가 산이 된 북쪽 땅."],
+  titleLines: ["스카르란드.", "거인의 뼈가 산이 된 북쪽 땅."],
   savedAt: (town: string, level: number, when: string) => `<span class="dim">${town} · 레벨 ${level} · ${when}</span>`,
   deathAsk: "다시 일어설 것인가.",
 };
