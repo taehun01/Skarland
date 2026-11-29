@@ -118,8 +118,9 @@ export function stageOf(c: Companion, flags: readonly string[]): Stage {
 /** 이벤트를 열 때 이르사의 한마디. 함께가 아니거나 한마디가 없는 이벤트면 null */
 export function irsaSays(s: GameState, ev: EventDef): string | null {
   const c = withMe(s);
-  if (!c || !ev.irsa) return null;
-  const line = stageOf(c, s.flags) === 2 ? ev.irsa.near : ev.irsa.say;
+  const hint = ev.irsa ?? ev.irsaAside;
+  if (!c || !hint) return null;
+  const line = stageOf(c, s.flags) === 2 ? hint.near : hint.say;
   // 말만 있는 줄은 누가 하는 말인지 붙인다
   return line.includes("이르사") ? line : `${IRSA_TEXT.speaks} ${line}`;
 }
@@ -239,7 +240,9 @@ export function onArrive(s: GameState, region: RegionId, rng: Rng): string[] {
   const c = withMe(s);
   if (!c) return [];
   c.town = region;
-  const lines = [rng.pick(IRSA_TEXT.town[stageOf(c, s.flags)])];
+  // 솔그늘은 이르사의 고향이라 따로 (고르는 방식은 같다)
+  const pool = region === "pines" ? IRSA_TEXT.home : IRSA_TEXT.town;
+  const lines = [rng.pick(pool[stageOf(c, s.flags)])];
   if (c.pouch < IRSA.pouch) {
     c.pouch = IRSA.pouch;
     lines.push(IRSA_TEXT.refill);

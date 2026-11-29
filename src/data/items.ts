@@ -74,18 +74,18 @@ export const ITEMS = {
   bone_scale: { name: "뼈 미늘 조끼", desc: "가벼움 · 거인 갈비 굴의 망자가 입고 있던 조끼. 뼛조각을 비늘처럼 엮었다", kind: "armor", price: 95, weight: 10, def: 4, named: true },
 
   // ── 잡동사니 (전투 드롭, 팔기만 한다) ──
-  feather: { name: "까마귀 깃털", desc: "팔 물건", kind: "junk", price: 4, weight: 1 },
-  brass_ring: { name: "싸구려 반지", desc: "팔 물건", kind: "junk", price: 10, weight: 1 },
-  spice: { name: "밀수 향신료", desc: "팔 물건", kind: "junk", price: 20, weight: 2 },
-  wolf_pelt: { name: "늑대 가죽", desc: "팔 물건", kind: "junk", price: 14, weight: 4 },
-  bear_pelt: { name: "곰 가죽", desc: "팔 물건", kind: "junk", price: 30, weight: 8 },
-  silver_cup: { name: "훔친 은잔", desc: "팔 물건", kind: "junk", price: 24, weight: 2 },
-  trinket: { name: "녹슨 장신구", desc: "팔 물건", kind: "junk", price: 10, weight: 1 },
-  bronze_band: { name: "옛 청동 팔찌", desc: "팔 물건", kind: "junk", price: 22, weight: 1 },
-  giant_bone: { name: "거인 뼈 조각", desc: "팔 물건", kind: "junk", price: 26, weight: 5 },
-  white_pelt: { name: "흰 늑대 가죽", desc: "팔 물건", kind: "junk", price: 18, weight: 4 },
-  troll_fat: { name: "트롤 기름", desc: "팔 물건", kind: "junk", price: 24, weight: 3 },
-  frost_core: { name: "얼음 정수", desc: "팔 물건", kind: "junk", price: 28, weight: 1 },
+  feather: { name: "까마귀 깃털", desc: "팔 물건 · 검고 윤이 나는 긴 깃", kind: "junk", price: 4, weight: 1 },
+  brass_ring: { name: "싸구려 반지", desc: "팔 물건 · 놋쇠에 금칠한 반지. 칠이 벗겨진다", kind: "junk", price: 10, weight: 1 },
+  spice: { name: "밀수 향신료", desc: "팔 물건 · 남쪽 배로 들어온 향신료. 세금 도장이 없다", kind: "junk", price: 20, weight: 2 },
+  wolf_pelt: { name: "늑대 가죽", desc: "팔 물건 · 아직 짐승 냄새가 나는 회색 가죽", kind: "junk", price: 14, weight: 4 },
+  bear_pelt: { name: "곰 가죽", desc: "팔 물건 · 무겁고 두꺼운 가죽. 겨울 한 철을 난다", kind: "junk", price: 30, weight: 8 },
+  silver_cup: { name: "훔친 은잔", desc: "팔 물건 · 남의 집 문장이 긁혀 나간 은잔", kind: "junk", price: 24, weight: 2 },
+  trinket: { name: "녹슨 장신구", desc: "팔 물건 · 무덤 흙이 낀 장신구", kind: "junk", price: 10, weight: 1 },
+  bronze_band: { name: "옛 청동 팔찌", desc: "팔 물건 · 고분에서 나온 청동 팔찌. 푸른 녹이 슬었다", kind: "junk", price: 22, weight: 1 },
+  giant_bone: { name: "거인 뼈 조각", desc: "팔 물건 · 누렇고 묵직한 뼛조각. 남쪽 약방이 사들인다", kind: "junk", price: 26, weight: 5 },
+  white_pelt: { name: "흰 늑대 가죽", desc: "팔 물건 · 눈처럼 흰 가죽. 고원 사람들이 값을 쳐 준다", kind: "junk", price: 18, weight: 4 },
+  troll_fat: { name: "트롤 기름", desc: "팔 물건 · 냄새는 고약해도 등잔 기름으로 그만이다", kind: "junk", price: 24, weight: 3 },
+  frost_core: { name: "얼음 정수", desc: "팔 물건 · 쥐고 있으면 손바닥이 얼어붙는 푸른 덩이", kind: "junk", price: 28, weight: 1 },
 
   // ── 배달 물건 (F5 의뢰, 버리거나 팔면 의뢰 실패) ──
   sealed_letter: { name: "봉인된 편지", desc: "배달할 물건", kind: "quest", price: 2, weight: 1 },
@@ -123,4 +123,4 @@ export const DROPS: Record<string, { item: ItemId; chance: number }[]> = {
 };
 
 /** 장비를 떨어뜨릴 수 있는 적 (무기를 든 사람·망자) */
-export const ARMED = new Set(["smuggler_boss", "pirate_heir", "pirate_upstart", "thug", "smuggler", "bandit", "robber", "draugr", "collector", "pirate_chief", "barrow_warrior", "bonejoiner", "rope_toralf"]);
+export const ARMED = new Set(["smuggler_boss", "pirate_heir", "pirate_upstart", "thug", "smuggler", "bandit", "robber", "draugr", "collector", "pirate_chief", "barrow_warrior", "bonejoiner", "rusted_knight", "rope_toralf"]);

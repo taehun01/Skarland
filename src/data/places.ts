@@ -118,7 +118,7 @@ export const PLACES: readonly PlaceDef[] = [
     reward: { gold: 20, item: "saltfang" },
     chest: true,
     done: ["chest:done"],
-    log: "귀한 집 살림 궤짝을 쫓아 버려진 소금 창고를 털었다. 이르사를 다시 만났다.",
+    log: "버려진 소금 창고에서 크누트를 쓰러뜨리고 이르사를 다시 만났다.",
     ending: "salt_end",
   },
 
@@ -166,7 +166,7 @@ export const PLACES: readonly PlaceDef[] = [
     ],
     reward: { gold: 20, item: "grey_cloak" },
     done: ["biter:done"],
-    log: "사람을 무는 늑대를 쫓아 검은 송진 움막에서 늑대혈족 사냥꾼 베른을 쓰러뜨렸다.",
+    log: "검은 송진 움막에서 사람을 무는 늑대, 베른을 쓰러뜨렸다.",
     ending: "biter_end",
   },
 
@@ -214,7 +214,7 @@ export const PLACES: readonly PlaceDef[] = [
     ],
     reward: { gold: 15, item: "frost_oath" },
     done: ["patrol:done"],
-    log: "얼어 죽은 여행자의 편지를 따라 울음 빙벽에서 옛 순찰대장 토르스테인을 잠재웠다.",
+    log: "울음 빙벽에서 옛 순찰대장 토르스테인을 잠재웠다.",
     ending: "ww_end",
   },
 
@@ -262,7 +262,7 @@ export const PLACES: readonly PlaceDef[] = [
     ],
     reward: { gold: 15, item: "grave_mail" },
     done: ["grave:done"],
-    log: "과부의 반지를 쫓아 까마귀 언덕 움막에서 도굴꾼 삽날 군나르를 쓰러뜨렸다.",
+    log: "까마귀 언덕 움막에서 도굴꾼 삽날 군나르를 쓰러뜨렸다.",
     ending: "ch_end",
   },
 
@@ -274,7 +274,7 @@ export const PLACES: readonly PlaceDef[] = [
     needs: ["brother:trial"],
     without: ["brother:trial_done"],
     hint: "남쪽 능선의 일곱 돌 봉분으로 빠지는 샛길",
-    enter: ["능선 위, 선 돌 일곱 개가 봉분 하나를 둘러싸고 있다. 하나는 쓰러져 있다.", "아슬라크가 지켜 내라던 봉분이다. 봉분 흙이 숨 쉬듯 들썩인다."],
+    enter: ["능선 위, 선 돌 일곱 개가 봉분 하나를 둘러싸고 있다. 하나는 쓰러져 있다.", "아슬라크가 지켜 내라던 봉분이다. 바람 한 점 없는데 봉분의 마른풀이 떨린다."],
     rooms: [["ss_ring"], ["ss_rising"]],
     chiefs: [
       {
@@ -285,7 +285,7 @@ export const PLACES: readonly PlaceDef[] = [
     ],
     reward: { gold: 15 },
     done: ["brother:trial_done"],
-    log: "형제단의 시험으로 일곱 돌 봉분을 깨어난 망자에게서 지켜 냈다.",
+    log: "일곱 돌 봉분에서 깨어난 망자를 눕히고 형제단 시험을 마쳤다.",
   },
   {
     id: "robber_camp",
@@ -312,7 +312,7 @@ export const PLACES: readonly PlaceDef[] = [
     ],
     reward: { gold: 25 },
     done: ["brother:t2_done"],
-    log: "형제단의 의뢰로 삽자루 골 도굴꾼 무리를 흩고 흙손 토레를 쓰러뜨렸다.",
+    log: "삽자루 골에서 도굴꾼 무리를 흩고 흙손 토레를 쓰러뜨렸다.",
   },
   {
     id: "bone_market",
@@ -332,7 +332,7 @@ export const PLACES: readonly PlaceDef[] = [
     ],
     reward: { gold: 30 },
     done: ["brother:t3_done"],
-    log: "형제단의 의뢰로 뼈 장수 울릭의 창고를 엎었다.",
+    log: "울릭의 뼈 창고에서 뼈 수집꾼들을 쫓아냈다.",
   },
 
   // ── 숨은 장소 (03 G5). 길 위 샛길 이벤트로 찾고, 마을 지도의 알려진 곳에서 간다 ──
@@ -347,7 +347,7 @@ export const PLACES: readonly PlaceDef[] = [
     chiefs: [],
     reward: { gold: 10, item: "keeper_coat" },
     done: ["place:sunken_light"],
-    log: "가라앉은 등대 꼭대기에서 마지막까지 불을 지킨 등대지기를 보았다.",
+    log: "가라앉은 등대에서 마지막까지 불을 지킨 등대지기를 보았다.",
   },
   {
     id: "gull_cave",
@@ -367,7 +367,7 @@ export const PLACES: readonly PlaceDef[] = [
     ],
     reward: { gold: 12, item: "captain_blade" },
     done: ["place:gull_cave"],
-    log: "갈매기 바위 해식굴에서 난파선 '회색 갈매기'의 선장실을 열었다.",
+    log: "갈매기 바위 해식굴에서 '회색 갈매기'의 선장실을 열었다.",
   },
   {
     id: "struck_pine",
@@ -380,7 +380,7 @@ export const PLACES: readonly PlaceDef[] = [
     chiefs: [],
     reward: { gold: 6, item: "thunder_axe" },
     done: ["place:struck_pine"],
-    log: "벼락 맞은 신목 속에서 사냥꾼들이 바친 도끼를 뽑았다.",
+    log: "벼락 맞은 신목에서 사냥꾼들이 바친 도끼를 뽑았다.",
   },
   {
     id: "kiln",
@@ -393,7 +393,7 @@ export const PLACES: readonly PlaceDef[] = [
     chiefs: [],
     reward: { gold: 8, item: "kiln_hammer" },
     done: ["place:kiln"],
-    log: "숯쟁이 가마터에서 식구를 두고 떠난 숯쟁이의 망치를 찾았다.",
+    log: "숯쟁이 가마터에서 떠난 숯쟁이의 망치를 찾았다.",
   },
   {
     id: "rib_hollow",
@@ -413,7 +413,7 @@ export const PLACES: readonly PlaceDef[] = [
     reward: { gold: 12, item: "bone_scale" },
     done: ["place:rib_hollow"],
     letter: { id: "blood", scene: "rh_letter" },
-    log: "거인 갈비 굴에서 흠집 난 거인 뼈와 그 아래 잠든 망자를 보았다.",
+    log: "거인 갈비 굴에서 흠집 난 거인 뼈 아래 잠든 망자를 눕혔다.",
   },
   {
     id: "nameless_king",
@@ -453,13 +453,13 @@ export const PLACES: readonly PlaceDef[] = [
     region: "plateau",
     hidden: true,
     hint: "빙하 틈의 거인 두개골로 가는 곁길",
-    enter: ["빙하가 갈라진 틈 아래로 내려가자, 얼음 속에 집채만 한 두개골이 박혀 있다. 눈구멍 하나로 사람이 드나들 만하다.", "눈구멍 안쪽에서 푸른 빛이 숨 쉬듯 밝아졌다 어두워진다."],
+    enter: ["빙하가 갈라진 틈 아래로 내려가자, 얼음 속에 집채만 한 두개골이 박혀 있다. 눈구멍 하나로 사람이 드나들 만하다.", "눈구멍 안쪽에서 푸른 빛이 느리게 일렁인다."],
     rooms: [["sr_skull"]],
     chiefs: [
       {
         enemy: RIFT_WISP,
         sneak: true,
-        intro: ["두개골 안쪽, 푸른 냉기가 사람 모양으로 뭉쳐 맴돈다. 박힌 도끼 둘레를 돈다.", "아직 이쪽을 못 봤다."],
+        intro: ["두개골 안쪽, 푸른 냉기가 사람 모양으로 뭉쳐 박힌 도끼 둘레를 맴돈다.", "아직 이쪽을 못 봤다."],
         won: "냉기가 흩어진다. 두개골 안이 한결 따뜻하다.",
       },
     ],
@@ -514,7 +514,7 @@ export const PLACES: readonly PlaceDef[] = [
     ],
     reward: { gold: 25 },
     done: ["main:barrow"],
-    log: "무릎뼈 고분에서 뼈잇는 자들의 부두목 밧줄손 토랄프를 쓰러뜨렸다.",
+    log: "무릎뼈 고분에서 뼈잇는 자들의 부두목 토랄프를 쓰러뜨렸다.",
     saga: "m_fallen",
   },
 ];
