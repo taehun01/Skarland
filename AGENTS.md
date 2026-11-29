@@ -32,7 +32,10 @@
 - 커밋은 매번 Taehun에게 묻고, 답을 받은 뒤에만 커밋·푸시한다. 한 번 승인받으면 그 커밋 하나에만 해당한다. — 묻지 않고 커밋하자 커밋이 너무 잘게 쪼개져 기록과 GitHub 잔디가 어지러워졌다.
 - 커밋을 제안하는 때는 목표 단계 하나가 끝났을 때(코드·문서·완료 정리를 한 커밋에), 플레이 후 지시받은 수정 묶음을 다 반영했을 때, 문서만 고친 세션이 끝날 때뿐이다. 작은 수정이나 완료 표시만 따로 커밋하지 않는다.
 - 커밋 제목은 `종류: 짧은 요약` 꼴로 쓰고, 요약은 20자 안팎의 명사형으로 한다. 종류는 `feat`(코드)·`docs`(문서)·`chore`(설정·정리)·`merge`(병합)다. 예: `feat: G7 동료 이르사`. 괄호 설명이나 나열은 붙이지 않고, 필요하면 본문에 몇 줄로 쓴다.
-- 커밋 작성자는 Taehun이고, 메시지 끝에 작업한 AI의 `Co-Authored-By:` 줄을 넣는다. Gemini는 `Co-Authored-By: Gemini <176961590+gemini-code-assist[bot]@users.noreply.github.com>`을 쓴다.
+- 커밋 주 작성자는 Taehun으로 유지하고, 커밋할 때 메시지 끝에 작업한 AI의 co-author 줄을 항상 붙인다. 
+  - Claude Code: `Co-authored-by: Claude <noreply@anthropic.com>`
+  - OpenAI Codex: `Co-authored-by: Codex <noreply@openai.com>`
+  - Gemini Antigravity: `Co-Authored-By: Gemini <176961590+gemini-code-assist[bot]@users.noreply.github.com>`
 - 브랜치는 자동으로 만들지 않는다. main에서 바로 작업하고, 브랜치는 Taehun이 만들라고 할 때만 만든다. — 단계마다 브랜치를 만드는 방식은 번거로웠다.
 - force push, 히스토리 재작성, 브랜치 삭제처럼 되돌리기 어려운 작업은 Taehun이 직접 요청한 경우가 아니면 먼저 묻는다. 비밀 정보(.env 등)는 커밋하지 않는다.
 
