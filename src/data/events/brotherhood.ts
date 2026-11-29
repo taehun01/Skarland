@@ -26,14 +26,14 @@ export const BROTHERHOOD_EVENTS: readonly EventDef[] = [
         outcomes: [
           {
             weight: 1,
-            text: ["아슬라크가 고개를 한 번 끄덕인다. \"남쪽 능선, 일곱 돌. 하나가 쓰러져 있으면 거기다.\"", "더 말하지 않는다. 한 번 한 말은 두 번 하지 않는 사람이다."],
+            text: ["아슬라크가 고개를 한 번 끄덕인다. \"남쪽 능선, 일곱 돌. 하나가 쓰러져 있으면 거기다.\"", "더 말하지 않는다. 한 번 한 말은 바꾸지 않는 사람이다."],
             effect: { mark: ["brother:trial"] },
           },
         ],
       },
       {
         label: "아직은 아니다",
-        outcomes: [{ weight: 1, text: ["\"무덤은 기다린다. 늘 기다리지.\" 아슬라크가 다시 화로를 본다."] }],
+        outcomes: [{ weight: 1, text: ["\"무덤은 기다린다. 늘 기다린다.\" 아슬라크가 다시 화로를 본다."] }],
       },
     ],
   },
@@ -47,8 +47,8 @@ export const BROTHERHOOD_EVENTS: readonly EventDef[] = [
     hints: ["아슬라크에게 일곱 돌 봉분 일을 알린다"],
     intro: ["아슬라크가 당신 신발에 묻은 능선 흙을 본다. 말을 듣기도 전에 안다는 얼굴이다."],
     extra: [
-      { needs: ["brother:trial_robbed"], text: ["\"껴묻거리 냄새가 나는군.\" 아슬라크가 코를 한 번 킁 한다. \"시험 때 한 일은 시험 때 일로 친다. 다음은 없다.\""] },
-      { without: ["brother:trial_robbed"], text: ["\"봉분이 다시 조용해졌다고 능선 목동이 그러더군. 껴묻거리에 손댄 자국도 없다고.\""] },
+      { needs: ["brother:trial_robbed"], text: ["\"껴묻거리 냄새가 난다.\" 아슬라크가 코로 짧게 숨을 들이켠다. \"시험 때 한 일은 시험 때 일로 친다. 다음은 없다.\""] },
+      { without: ["brother:trial_robbed"], text: ["\"능선 목동에게 들었다. 봉분이 다시 조용해졌다. 껴묻거리에 손댄 자국도 없다.\""] },
     ],
     options: [
       {
@@ -72,7 +72,7 @@ export const BROTHERHOOD_EVENTS: readonly EventDef[] = [
     without: ["brother:t2"],
     hints: ["아슬라크에게 문지기가 할 일을 묻는다"],
     intro: [
-      "\"삽자루 골에 도굴꾼 무리가 천막을 쳤다. 흙손 토레가 우두머리다.\" 아슬라크가 손톱 밑을 가리킨다. \"손톱 밑이 검은 놈이다. 무덤 흙은 안 빠지지.\"",
+      "\"삽자루 골에 도굴꾼 무리가 천막을 쳤다. 흙손 토레가 우두머리다.\" 아슬라크가 손톱 밑을 가리킨다. \"손톱 밑이 검은 놈이다. 무덤 흙은 안 빠진다.\"",
       "\"흩어 놓고 와라. 토레는 쓰러뜨리고.\"",
     ],
     options: [
@@ -109,7 +109,7 @@ export const BROTHERHOOD_EVENTS: readonly EventDef[] = [
     needs: ["brother:t2_done"],
     without: ["brother:rank2"],
     hints: ["아슬라크에게 삽자루 골 일을 알린다"],
-    intro: ["아슬라크가 회관 벽에 꽂힌 이름패 가운데 빈 자리를 하나 가리킨다.", "\"삽자루 골이 조용해졌다더군. 무덤 셋이 다시 덮였다.\""],
+    intro: ["아슬라크가 회관 벽에 꽂힌 이름패 가운데 빈 자리를 하나 가리킨다.", "\"삽자루 골이 조용해졌다고 들었다. 무덤 셋이 다시 덮였다.\""],
     options: [
       {
         label: "봉분지기 자리를 받는다",
@@ -155,7 +155,7 @@ export const BROTHERHOOD_EVENTS: readonly EventDef[] = [
     without: ["brother:t3"],
     hints: ["아슬라크에게 봉분지기의 다음 일을 묻는다"],
     intro: [
-      "\"봉분지기 열쇠를 받은 지 얼마나 됐지.\" 아슬라크가 당신 손을 본다. 손톱 밑을 본다.",
+      "\"봉분지기 열쇠를 받은 지 얼마나 됐나.\" 아슬라크가 당신 손을 본다. 손톱 밑을 본다.",
       "\"다음 일은 형제단 이름을 걸고 하는 일이다. 무덤을 더 지키고, 더 단단해져서 와라.\"",
     ],
     options: [{ label: "고개를 끄덕인다", outcomes: [{ weight: 1, text: ["\"무덤은 기다린다.\" 아슬라크가 그렇게만 말한다."] }] }],
@@ -203,7 +203,7 @@ export const BROTHERHOOD_EVENTS: readonly EventDef[] = [
     options: [
       {
         label: "다시 받아 달라고 한다",
-        outcomes: [{ weight: 1, text: ["아슬라크가 벽에서 당신 이름패를 꺼내 다시 건다. \"이번이 마지막이라고는 안 하겠다. 그런 말은 지키기 어려우니까.\""], effect: { rejoin: true } }],
+        outcomes: [{ weight: 1, text: ["아슬라크가 벽에서 당신 이름패를 꺼내 다시 건다. \"이번이 마지막이라고는 안 하겠다. 그런 말은 지키기 어렵다.\""], effect: { rejoin: true } }],
       },
       {
         label: "그냥 돌아선다",
@@ -322,7 +322,7 @@ export const BROTHERHOOD_EVENTS: readonly EventDef[] = [
     hints: ["저울이 놓인 창고 앞방"],
     intro: [
       "앞방에 저울이 놓여 있고, 장부 든 서기가 앉아 있다. 당신 차림을 훑더니 목소리를 낮춘다.",
-      "\"형제단 사람이지? 우리 다 알아. 아직 안 판 고분 자리 몇 곳만 알려 주면, 울릭 나리가 섭섭잖게 쳐 줄 거야.\"",
+      "\"형제단 사람이지? 우리 다 알아. 아직 안 판 고분 자리 몇 곳만 알려 주면, 울릭 나리가 섭섭지 않게 쳐 줄 거야.\"",
     ],
     options: [
       {

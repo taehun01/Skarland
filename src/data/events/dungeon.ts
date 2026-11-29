@@ -28,7 +28,7 @@ export const DUNGEON_ONLY_EVENTS: readonly EventDef[] = [
           {
             weight: 4,
             text: ["금화에 손이 닿는 순간, 투구가 천천히 이쪽으로 돈다.", "갑옷이 삐걱이며 일어선다."],
-            effect: { battle: true },
+            effect: { battle: true, enemy: "rusted_knight" },
           },
         ],
       },
@@ -60,7 +60,7 @@ export const DUNGEON_ONLY_EVENTS: readonly EventDef[] = [
           {
             weight: 4,
             text: ["뚜껑이 저절로 확 열린다. 안쪽에 이빨이 줄지어 있다.", "상자가 아니었다."],
-            effect: { battle: true },
+            effect: { battle: true, enemy: "mimic" },
           },
         ],
       },
@@ -109,7 +109,7 @@ export const DUNGEON_ONLY_EVENTS: readonly EventDef[] = [
           },
           {
             weight: 3,
-            text: ["피는 돌 속으로 스며들어 사라진다.", "제단은 아무것도 내주지 않는다. 배가 부른 것 같다."],
+            text: ["피는 돌 속으로 스며들어 사라진다.", "제단은 아무것도 내주지 않는다. 돌이 혼자 배를 채운 것 같다."],
             effect: { hp: -6 },
           },
         ],
@@ -126,7 +126,7 @@ export const DUNGEON_ONLY_EVENTS: readonly EventDef[] = [
     hints: ["희미한 푸른 빛이 새어 나온다", "축축한 흙냄새"],
     intro: [
       "무너진 벽 틈에 주먹만 한 버섯이 무리 지어 자란다.",
-      "갓에서 푸른 빛이 숨 쉬듯 밝아졌다 어두워진다.",
+      "갓에서 푸른 빛이 맥박처럼 밝아졌다 사그라든다.",
     ],
     irsa: {
       pick: 1,

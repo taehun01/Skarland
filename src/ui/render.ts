@@ -6,7 +6,7 @@ import {
   BROTHER_TEXT,
   CAMP_TEXT,
   PLACE_TEXT,
-  ENEMY_STATUS,
+  enemyStatus,
   OPENING_TEXT,
   QUEST_TEXT,
   RESUME_TEXT,
@@ -1046,7 +1046,7 @@ function allyLine(s: GameState): string {
 function enemyHud(b: Battle): string {
   const e = b.enemy;
   const ratio = e.hp / e.maxHp;
-  const status = ENEMY_STATUS.find((st) => ratio >= st.min)!.text;
+  const status = enemyStatus(e.id, ratio);
 
   const tags: string[] = [];
   if (b.chief) tags.push(`<span class="status-tag chief">★ 우두머리</span>`);
