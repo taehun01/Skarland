@@ -5,9 +5,11 @@
 // 전투는 그 지역 적을 쓰고, 이벤트는 던전 전용(data/events/ 의 place: "dungeon")만 나온다.
 // 고정 장소 (03 G3, data/places.ts): 방이 정해진 순서로 하나씩 나오고, 갈림길 대신 그 방 단서 하나만 보인다.
 // 다 본 숨은 장소 (03 G5): 방 1~2개에 평범한 적이 조금. 우두머리도 보상도 없다.
+//   읽을 글자가 남은 곳(03 G9)이면 첫 방이 그 글자 장면이다.
 
 import { PLACE_TEXT, ROOM_HINTS } from "../content/text";
-import { dungeonEvents, eventByHint } from "../data/events";
+import { dungeonEvents, eventByHint, eventById } from "../data/events";
+import { meets } from "./flags";
 import { placeById, placeDone, placeRoom } from "../data/places";
 import { DECEIVE_CHANCE } from "./choices";
 import { itemDef } from "../data/items";
@@ -46,7 +48,10 @@ export const HOLLOW_BATTLE = 0.6;
 export function newPlace(id: string, flags: readonly string[], rng?: Rng): Dungeon {
   const place = placeById(id);
   if (place.hidden && rng && placeDone(place, flags)) {
-    return { region: place.region, rooms: rng.int(HOLLOW_ROOMS[0], HOLLOW_ROOMS[1]), cleared: 0, choices: hollowChoices(rng), place: id, hollow: true };
+    // 첫 장을 마친 뒤 아직 못 읽은 글자가 있으면 첫 방은 그 글자 장면 (03 G9)
+    const letter = place.letter && meets(eventById(place.letter.scene), flags) ? eventById(place.letter.scene) : null;
+    const choices: RoomChoice[] = letter ? [{ hintKind: "event", hint: letter.hints[0], kind: "event", eventId: letter.id }] : hollowChoices(rng);
+    return { region: place.region, rooms: rng.int(HOLLOW_ROOMS[0], HOLLOW_ROOMS[1]), cleared: 0, choices, place: id, hollow: true };
   }
   return { region: place.region, rooms: place.rooms.length, cleared: 0, choices: placeChoices(place.id, 0, flags), place: id };
 }

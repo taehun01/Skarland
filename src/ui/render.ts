@@ -18,10 +18,16 @@ import {
   SNEAK_TEXT,
   TOWN_TEXT,
   TRAVEL_TEXT,
+  MAIN_TEXT,
+  WORD_TEXT,
 } from "../content/text";
+import { CHAPTER_LINES, SAGA_ENTRIES, sagaScene } from "../data/main";
+import { LETTERS, WEAVES } from "../data/letters";
+import { knownLetters, wovenOf } from "../core/letters";
+import { meets } from "../core/flags";
 import { eventById, townEvents } from "../data/events";
 import { knownPlaces, placeById, placeDone } from "../data/places";
-import { canUse, factionLine, hallEvents, RANK_ARMORY, RANK_FREE_REST } from "../core/brotherhood";
+import { canUse, factionLine, hallEvents, nextRankNeed, RANK_ARMORY, RANK_FREE_REST } from "../core/brotherhood";
 import { itemDef, type ItemId } from "../data/items";
 import { OPENING_START, openingScene } from "../data/opening";
 import { RACES } from "../data/races";
@@ -47,6 +53,12 @@ export interface Handlers {
   /** 마지막 저장에서 이어 한다 (처음 화면, 죽은 뒤) */
   onContinue(): void;
   onOpeningChoose(index: number): void;
+  /** 메인 이야기 고정 장면에서 고른다 (03 G8) */
+  onSagaChoose(index: number): void;
+  /** 마을에서 메인 이야기 장면을 찾아간다 */
+  onBeginSaga(entryId: string): void;
+  /** 전투 중 옛 글자 목록 열기/닫기 (03 G9) */
+  onWordMenu(open: boolean): void;
   /** 개발용 바로 시작 */
   onSkipOpening(): void;
   onLevelUp(stat: LevelStat): void;
@@ -105,6 +117,7 @@ export interface Handlers {
 export interface UiState {
   itemMenu: boolean;
   runeMenu: boolean;
+  wordMenu: boolean;
   mapMenu: boolean;
   sellMenu: boolean;
   boardMenu: boolean;
@@ -201,6 +214,15 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
     return;
   }
 
+  // 메인 이야기 고정 장면 (03 G8): 오프닝처럼 글과 고를 거리만
+  if (s.saga) {
+    const sc = sagaScene(s.saga.scene);
+    sc.options.forEach((o, i) => {
+      if (meets(o.when, s.flags)) add(o.label, () => h.onSagaChoose(i));
+    });
+    return;
+  }
+
   // 적이 아직 나를 못 봤다: 몰래 지나가기(우두머리는 안 됨) / 기습 / 맞서기
   if (s.battle?.opening) {
     const e = s.battle.enemy;
@@ -229,10 +251,21 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
       add("돌아가기", () => h.onRuneMenu(false));
       return;
     }
+    if (ui.wordMenu) {
+      wovenOf(s.flags).forEach((id, i) => {
+        const w = WEAVES[id];
+        add(`${w.name} <span class="dim">${w.desc}</span>`, () => h.onAct("word", i), s.battle!.word === true);
+      });
+      add(WORD_TEXT.back, () => h.onWordMenu(false));
+      return;
+    }
     add("공격", () => h.onAct("attack"));
     add(`강타 <span class="st">기력 ${POWER_COST}</span>`, () => h.onAct("power"), p.st < POWER_COST);
     add("방어", () => h.onAct("guard"));
     add("룬", () => h.onRuneMenu(true), !p.runes.some((id) => p.mp >= RUNES[id].cost));
+    // 옛 글자 (03 G9): 엮을 수 있는 능력이 생긴 뒤에만 보인다. 싸움마다 한 번
+    if (wovenOf(s.flags).length && !s.opening)
+      add(`${WORD_TEXT.button} <span class="dim">${s.battle.word ? WORD_TEXT.usedTag : WORD_TEXT.once}</span>`, () => h.onWordMenu(true), s.battle.word === true);
     add("아이템", () => h.onItemMenu(true), !p.bag.some((id) => itemDef(id).kind === "use" && itemDef(id).battle));
     add(`도망 <span class="st">기력 ${FLEE_COST}</span>`, () => h.onAct("flee"), p.st < FLEE_COST);
     return;
@@ -342,6 +375,8 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
   if (hasTalk(s.at)) add(TOWN_TEXT.talk, h.onTalk);
   // 형제단 회관 (03 G6, 뼈울타리)
   if (s.at === "bones") add(BROTHER_TEXT.hallButton, h.onOpenHall);
+  // 메인 이야기의 다음 장면 (03 G8)
+  for (const e of SAGA_ENTRIES) if (e.town === s.at && meets(e, s.flags)) add(`<span class="quest">${e.label}</span>`, () => h.onBeginSaga(e.id));
   // 표식이 맞으면 찾아갈 사람이 생긴다 (사슬의 마을 장면)
   for (const ev of townEvents(s.at, s.flags)) add(`<span class="quest">${ev.hints[0]}</span>`, () => h.onVisit(ev.id));
   // 동료 (03 G7): 두고 간다 / 데려간다 / 찾아간다
@@ -353,6 +388,10 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
 /** 머리줄의 지금 위치: 마을 이름, 또는 길 위 남은 걸음 (던전 안이면 던전 이름) */
 function where(s: GameState): string {
   if (s.opening) return openingScene(s.opening.scene).place;
+  if (s.saga) {
+    const place = sagaScene(s.saga.scene).place;
+    if (place) return `<span class="dungeon">${place}</span>`;
+  }
   if (s.dungeon) return `<span class="dungeon">${s.dungeon.place ? placeById(s.dungeon.place).name : REGIONS[s.dungeon.region].dungeon.name}</span>`;
   if (s.travel) return TRAVEL_TEXT.left(REGIONS[s.travel.to].town, s.travel.total - s.travel.walked);
   return REGIONS[s.at].town;
@@ -361,7 +400,7 @@ function where(s: GameState): string {
 /** 짐 칸: 장착한 장비와 짐. 전투·이벤트 중이 아니면 쓰기·장착·버리기를 할 수 있다 (번호 키 없음) */
 function renderBag(el: HTMLElement, s: GameState, ui: UiState, h: Handlers) {
   const p = s.player;
-  const free = !s.dead && !s.battle && !s.event && !s.opening; // 짐을 만질 수 있나
+  const free = !s.dead && !s.battle && !s.event && !s.opening && !s.saga; // 짐을 만질 수 있나
   const field = free && !s.shop && !s.camp && !s.runeShop; // 쓰는 물건은 마을·길·던전 갈림길에서만
   const slot = (label: string, id: ItemId | null, which: "weapon" | "armor") => {
     const row = document.createElement("div");
@@ -388,6 +427,18 @@ function renderBag(el: HTMLElement, s: GameState, ui: UiState, h: Handlers) {
   });
   el.append(runes);
 
+  // 옛 글자 (03 G9): 익힌 글자와 엮은 능력. 읽은 글자가 생긴 뒤에만 보인다
+  const letters = knownLetters(s.flags);
+  if (letters.length) {
+    const row = document.createElement("div");
+    row.className = "slot";
+    const woven = wovenOf(s.flags)
+      .map((id) => `<span class="item" title="${WEAVES[id].pair.map((l) => LETTERS[l].name).join(" + ")} · ${WEAVES[id].desc}">${WEAVES[id].name}</span>`)
+      .join("");
+    row.innerHTML = `<span class="dim">${WORD_TEXT.slot}</span> ${letters.map((l) => LETTERS[l].name).join(" · ")}${woven ? ` <span class="dim">${WORD_TEXT.woveTitle}</span> ${woven}` : ""}`;
+    el.append(row);
+  }
+
   // 기술 (F4)
   const skills = document.createElement("div");
   skills.className = "slot skills";
@@ -413,6 +464,13 @@ function renderBag(el: HTMLElement, s: GameState, ui: UiState, h: Handlers) {
   const toggle = small(`${QUEST_TEXT.journal} (${s.quests.length}/${MAX_QUESTS})${clueTag}`, () => h.onJournal(!ui.journal));
   jr.append(toggle);
   if (ui.journal) {
+    // 큰 줄기 (03 G8): 메인 이야기의 지금까지
+    const chapter = CHAPTER_LINES.filter((c) => meets(c, s.flags));
+    if (chapter.length) {
+      const box = document.createElement("div");
+      box.innerHTML = `<p class="dim">${MAIN_TEXT.title}</p>${chapter.map((c) => `<p class="clue main">${c.text}</p>`).join("")}`;
+      jr.append(box);
+    }
     // 실마리 (03 G3): 따라가는 이야기의 다음 갈 곳
     const clues = activeClues(s.flags);
     if (clues.length) {
@@ -424,7 +482,8 @@ function renderBag(el: HTMLElement, s: GameState, ui: UiState, h: Handlers) {
     const faction = factionLine(s);
     if (faction) {
       const box = document.createElement("div");
-      box.innerHTML = `<p class="dim">${BROTHER_TEXT.title}</p><p class="faction">${faction}</p>`;
+      const need = nextRankNeed(s);
+      box.innerHTML = `<p class="dim">${BROTHER_TEXT.title}</p><p class="faction">${faction}</p>${need ? `<p class="dim">${need}</p>` : ""}`;
       jr.append(box);
     }
     const active = document.createElement("div");

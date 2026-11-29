@@ -59,6 +59,7 @@ body { font-family: "Galmuri11", "DungGeunMo", ui-monospace, monospace; font-siz
 .journal p { margin: 2px 0; }
 .journal .past { color: var(--dim); font-size: 14px; }
 .journal .clue { color: #d98fd0; font-size: 14px; }
+.journal .clue.main { color: #e3c27a; }
 .flags { margin-top: 4px; word-break: break-all; }
 /* 처음 화면 (F6) */
 .title-screen { margin-top: 120px; font-size: 22px; }

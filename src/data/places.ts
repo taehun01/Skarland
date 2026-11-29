@@ -13,6 +13,7 @@ import type { RegionId } from "../core/types";
 import { eventById } from "./events";
 import type { EventDef } from "./events";
 import type { ItemId } from "./items";
+import type { LetterId } from "./letters";
 import type { EnemyDef } from "./regions";
 import { meets } from "../core/flags";
 
@@ -46,6 +47,10 @@ export interface PlaceDef extends FlagCond {
   log: string;
   /** 우두머리 뒤 끝 장면 id */
   ending?: string;
+  /** 우두머리 뒤 고정 장면 틀(data/main.ts)의 첫 장면 id. ending 대신 쓴다 (메인 이야기, 03 G8) */
+  saga?: string;
+  /** 흠집 난 거인 뼈에 읽을 글자가 있다 (03 G9). 첫 장을 마친 뒤 아직 못 읽었으면, 다 본 뒤 다시 와도 scene 장면이 먼저 나온다 */
+  letter?: { id: LetterId; scene: string };
 }
 
 /** 소금 창고 두목 */
@@ -60,6 +65,8 @@ const ULRIK: EnemyDef = { id: "bonemonger", name: "뼈 장수 울릭", maxHp: 23
 const DROWNED: EnemyDef = { id: "drowned_sailor", name: "물에 불은 선원", maxHp: 15, atk: 5, def: 1, gold: [4, 8], weight: 0 };
 const RIB_DEAD: EnemyDef = { id: "rib_draugr", name: "갈비 굴의 망자", maxHp: 16, atk: 5, def: 2, gold: [4, 8], weight: 0 };
 const NAMELESS: EnemyDef = { id: "nameless_king", name: "이름 없는 왕", maxHp: 19, atk: 6, def: 2, gold: [6, 12], weight: 0 };
+// [임시값] 메인 첫 장 스토리 보스 (03 G8): 사슬 우두머리와 같은 힘에 체력만 한 단 많다
+const TORALF: EnemyDef = { id: "rope_toralf", name: "밧줄손 토랄프", maxHp: 28, atk: 6, def: 2, gold: [10, 16], weight: 0 };
 const RIFT_WISP: EnemyDef = { id: "rift_wisp", name: "두개골에 깃든 얼음 정령", maxHp: 12, atk: 8, def: 0, gold: [6, 10], weight: 0 };
 
 export const PLACES: readonly PlaceDef[] = [
@@ -405,6 +412,7 @@ export const PLACES: readonly PlaceDef[] = [
     ],
     reward: { gold: 12, item: "bone_scale" },
     done: ["place:rib_hollow"],
+    letter: { id: "blood", scene: "rh_letter" },
     log: "거인 갈비 굴에서 흠집 난 거인 뼈와 그 아래 잠든 망자를 보았다.",
   },
   {
@@ -457,7 +465,57 @@ export const PLACES: readonly PlaceDef[] = [
     ],
     reward: { gold: 12, item: "rift_axe" },
     done: ["place:skull_rift"],
+    letter: { id: "breath", scene: "sr_letter" },
     log: "빙하 틈의 거인 두개골에서 박혀 있던 도끼를 뽑았다.",
+  },
+
+  // ── 메인 첫 장 (03 G8, data/main.ts). 아슬라크에게 길을 들어야 나온다. 끝 장면은 고정 장면 틀 ──
+  {
+    id: "knee_barrow",
+    name: "무릎뼈 고분",
+    region: "bones",
+    needs: ["main:aslak"],
+    without: ["main:barrow"],
+    hint: "골짜기 비탈의 무릎뼈 고분으로 빠지는 샛길",
+    enter: [
+      "샛길 끝, 둥근 봉분 하나가 골짜기를 내려다본다. 봉분 한쪽이 무릎처럼 불룩 솟았다.",
+      "입구 돌문이 옆으로 밀려나 있다. 땅에 밧줄 끈 자국이 두 줄로 나 있다. 뼈잇는 자들이 먼저 왔다.",
+    ],
+    rooms: [["kb_gate"], ["kb_hall"], ["kb_knee"]],
+    chiefs: [
+      {
+        needs: ["main:quiet"],
+        enemy: TORALF,
+        sneak: true,
+        intro: [
+          "안쪽 방에서 어깨가 넓은 사내가 걸어 나온다. 한 손에 감아쥔 밧줄 끝에 거인 팔뼈가 끌려온다. 뼈마디마다 쇠못과 가죽끈이 박혀 있다. 반쯤 맞춘 팔이다.",
+          "사내는 무릎뼈 쪽만 본다. 아직 이쪽을 못 봤다.",
+        ],
+        won: "토랄프가 무릎을 꿇는다. 밧줄이 손에서 풀리고, 거인 팔뼈가 바닥에 무너지며 쇠못 몇 개가 튀어 나간다.",
+      },
+      {
+        needs: ["main:ambush"],
+        enemy: TORALF,
+        sneak: true,
+        intro: [
+          "긁는 소리가 구덩이 바로 위에서 멈춘다. 어깨가 넓은 사내가 밧줄 끝에 거인 팔뼈를 매달고 서 있다. 뼈마디마다 쇠못과 가죽끈이 박혀 있다. 반쯤 맞춘 팔이다.",
+          "\"누가 지렛대를 건드렸어?\" 사내가 무릎뼈 둘레를 둘러본다. 발밑은 보지 않는다.",
+        ],
+        won: "토랄프가 무릎을 꿇는다. 밧줄이 손에서 풀리고, 거인 팔뼈가 바닥에 무너지며 쇠못 몇 개가 튀어 나간다.",
+      },
+      {
+        enemy: TORALF,
+        intro: [
+          "안쪽 방에서 어깨가 넓은 사내가 걸어 나온다. 밧줄 끝에 거인 팔뼈가 끌려온다. 뼈마디마다 쇠못과 가죽끈이 박혀 있다. 반쯤 맞춘 팔이다.",
+          "\"형제단이 사람을 샀나.\" 사내가 밧줄을 두 손에 감는다. 팔뼈가 바닥에서 들린다. \"뼈잇는 자들의 토랄프다. 이 팔에 맞으면 너도 뼈만 남는다.\"",
+        ],
+        won: "토랄프가 무릎을 꿇는다. 밧줄이 손에서 풀리고, 거인 팔뼈가 바닥에 무너지며 쇠못 몇 개가 튀어 나간다.",
+      },
+    ],
+    reward: { gold: 25 },
+    done: ["main:barrow"],
+    log: "무릎뼈 고분에서 뼈잇는 자들의 부두목 밧줄손 토랄프를 쓰러뜨렸다.",
+    saga: "m_fallen",
   },
 ];
 

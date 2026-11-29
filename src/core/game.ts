@@ -19,6 +19,9 @@
 // - 동료 (03 G7): 사슬 끝부터 이르사가 함께 다닌다 (companion.ts). 싸움에서 거들고, 길 위에서 권하고, 숨은 신뢰가 쌓인다.
 // - 숨은 장소 (03 G5): 길 위 샛길로 찾고, 마을에서 곁길로 다녀온다 (sidetrip). 다 본 곳은 빈 곳이 된다.
 // - 세력 (03 G6): 뼈울타리 형제단 회관(hall). 자리에 따라 공짜 숙소·무기고 할인. 고분을 털면 자리 점수가 깎인다 (brotherhood.ts).
+// - 메인 첫 장 (03 G8): 고정 장면 틀(state.saga, data/main.ts). 레벨이 차면 마을에 닿을 때 계기 장면이 열리고,
+//   마을 버튼으로 다음 장면을 찾아가고, 무릎뼈 고분의 끝 장면도 이 틀로 본다.
+// - 옛 글자 (03 G9): 익힌 글자는 표식, 엮은 능력은 싸움마다 한 번 쓴다 (letters.ts).
 // 화면과 분리된 순수 로직이라 테스트와 밸런스 시뮬레이션에서 그대로 돌릴 수 있다.
 
 import {
@@ -44,9 +47,12 @@ import { RUNE_IDS, RUNES } from "../data/runes";
 import { chiefOf, REGIONS } from "../data/regions";
 import { eventById, townEvents, type EventDef } from "../data/events";
 import { foundFlag, PLACES, placeById, placeChief } from "../data/places";
+import { MAIN_LEVEL, SAGA_ENTRIES, SAGA_TRIGGER, sagaScene } from "../data/main";
+import { IRSA_TEXT } from "../data/irsa/lines";
+import { learnLetters, wovenOf } from "./letters";
 import { ARMORY, canUse, hallEvents, hallIntro, onBarrow, RANK_ARMORY, RANK_FREE_REST, rejoin, setRank } from "./brotherhood";
 import { activeClues } from "./clues";
-import { mark } from "./flags";
+import { mark, meets } from "./flags";
 import { hasTalk, talk } from "./talk";
 import {
   afterBattle,
@@ -64,8 +70,10 @@ import {
   onStep,
   seek,
   sendAway,
+  stageOf,
   syncCompanion,
   townAction,
+  withMe,
 } from "./companion";
 import { battleTurn, makeEnemy, startBattle, startBattleWith } from "./battle";
 import { rollChoices } from "./choices";
@@ -102,6 +110,11 @@ export interface Game {
   openingChoose(index: number): void;
   /** 개발용 바로 시작: 오프닝을 건너뛰고 서리항에 닿는다. 종족을 아직 안 골랐으면 북방인. */
   skipOpening(): void;
+  // ── 메인 이야기 고정 장면 (03 G8) ──
+  /** 지금 장면의 index 번(원래 번호) 고를 거리를 고른다. 표식이 안 맞아 안 보이는 것은 고를 수 없다. */
+  sagaChoose(index: number): void;
+  /** 마을에서 장면을 찾아간다 (data/main.ts SAGA_ENTRIES). 지금 표식으로 갈 수 없으면 아무 일도 없다. */
+  beginSaga(entryId: string): void;
   // ── 짐 (전투·이벤트 중이 아니면 어디서나) ──
   /** 짐 index 번 장비를 장착한다. 원래 끼던 것은 짐으로. */
   equip(index: number): void;
@@ -200,6 +213,7 @@ function initialState(seed: number, race: RaceId | null): GameState {
   return {
     seed,
     opening: race === null ? { scene: OPENING_START } : null,
+    saga: null,
     step: 0,
     player: newPlayer(race ?? "northman"),
     at: START_REGION,
@@ -238,6 +252,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
   /** 마을 화면도 길 위 선택지 화면도 아닌 다른 화면(만들기·전투·상점·휴식·이벤트·던전) 중인가 */
   const busy = () =>
     state.opening !== null ||
+    state.saga !== null ||
     state.battle !== null ||
     state.shop !== null ||
     state.runeShop ||
@@ -247,7 +262,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
     state.dungeon !== null;
 
   /** 짐을 만질 수 있나: 오프닝·전투·이벤트 중이 아니면 어디서나 */
-  const canHandleBag = () => !state.dead && state.opening === null && state.battle === null && state.event === null;
+  const canHandleBag = () => !state.dead && state.opening === null && state.saga === null && state.battle === null && state.event === null;
 
   /** 너무 무거우면 걷지 못한다. 걸으려 할 때 확인하고, 막혔으면 true */
   function blocked(): boolean {
@@ -322,6 +337,8 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
     for (let i = kept; i < state.uniqueDone.length; i++) state.story.push(...onDeed(state, "kind", rng));
     postBoard(state, rng, region);
     hooks.onSave?.(state);
+    // 메인 첫 장의 계기 (03 G8): 레벨이 차면 어느 마을에 닿든 소문이 붙는다
+    if (p.level >= MAIN_LEVEL && !state.flags.includes("main:rumor")) enterSaga(SAGA_TRIGGER, [...state.story]);
   }
 
   /** 다음 걸음. 길을 다 걸었으면 도착, 아니면 그 걸음 지역의 선택지 */
@@ -385,14 +402,14 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
       const c = placeChief(placeById(d.place), state.flags);
       // 지키는 것이 없는 장소는 마지막 방 뒤에 바로 끝
       if (!c) return placeChiefDone(true);
-      state.battle = { enemy: makeEnemy(c.enemy, p.level), chief: true };
+      state.battle = { enemy: makeEnemy(c.enemy, p.level, true), chief: true };
       if (c.sneak) state.battle.opening = true;
       state.story.push(...c.intro);
       return;
     }
     const chief = chiefOf(d.region, state.flags);
     // 우두머리는 몰래 지나갈 수 없지만, 아직 나를 못 봤으니 기습은 할 수 있다
-    state.battle = { enemy: makeEnemy(chief, p.level), chief: true, opening: true };
+    state.battle = { enemy: makeEnemy(chief, p.level, true), chief: true, opening: true };
     state.story.push(...chief.intro);
   }
 
@@ -417,6 +434,12 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
     if (c) onPlaceChief(state, c.enemy);
     mark(state.flags, ...place.done);
     logPast(state, place.log);
+    if (place.saga) {
+      // 메인 이야기의 끝 장면은 고정 장면 틀로 (03 G8)
+      d.ending = true;
+      enterSaga(place.saga, state.story, clues);
+      return;
+    }
     if (place.ending) {
       d.ending = true;
       openEvent(eventById(place.ending), state.story);
@@ -475,6 +498,40 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
     }
   }
 
+  /**
+   * 메인 이야기 고정 장면에 들어선다 (03 G8). "end" 면 틀이 닫힌다. prefix 는 앞에서 이어지는 글,
+   * before 는 장면 틀을 열기 전의 실마리 (새 실마리 알림을 한 번만 붙이려고)
+   */
+  function enterSaga(id: string, prefix: string[] = [], before = activeClues(state.flags)) {
+    if (id === "end") return endSaga(prefix, before);
+    const sc = sagaScene(id);
+    state.saga = { scene: id };
+    state.story = [...prefix, ...sc.lines];
+    for (const x of sc.extra ?? []) if (meets(x, state.flags)) state.story.push(...x.text);
+    const c = withMe(state);
+    if (c && sc.irsa) {
+      const line = stageOf(c, state.flags) === 2 ? sc.irsa.near : sc.irsa.say;
+      state.story.push(line.includes("이르사") ? line : `${IRSA_TEXT.speaks} ${line}`);
+    }
+    if (sc.marks) mark(state.flags, ...sc.marks);
+    if (sc.letters) state.story.push(...learnLetters(state.flags, sc.letters));
+    noteClue(before);
+  }
+
+  /** 고정 장면 틀이 닫혔다. 고분 끝 장면이면 밖으로 나오고, 마을이면 저장한다 */
+  function endSaga(prefix: string[], before: string[]) {
+    state.saga = null;
+    state.story = [...prefix];
+    noteClue(before);
+    if (state.dungeon?.ending) {
+      // 나오는 모습은 마지막 고를 거리의 글에 있다
+      state.dungeon = null;
+      nextStep();
+      return;
+    }
+    if (state.travel === null && state.dungeon === null) hooks.onSave?.(state);
+  }
+
   if (fresh) {
     if (state.opening) enterScene(state.opening.scene);
     else arrive(START_REGION);
@@ -508,6 +565,38 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
       if (!state.opening) return;
       state.battle = null;
       enterScene("end");
+    },
+
+    sagaChoose(index) {
+      if (state.dead || !state.saga) return;
+      const sc = sagaScene(state.saga.scene);
+      const opt = sc.options[index];
+      if (!opt || !meets(opt.when, state.flags)) return;
+      const before = activeClues(state.flags);
+      const lines = [...(opt.say ?? [])];
+      if (opt.irsa && withMe(state)) lines.push(opt.irsa);
+      if (opt.mark) mark(state.flags, ...opt.mark);
+      if (opt.gold) {
+        p.gold += opt.gold;
+        lines.push(`골드 +${opt.gold}`);
+      }
+      if (opt.log) logPast(state, opt.log);
+      // 이르사와 형제단이 본다 (이벤트와 같은 규칙, answer 참고)
+      if (opt.deed) lines.push(...onDeed(state, opt.deed, rng));
+      if (opt.barrow) lines.push(...onBarrow(state, opt.barrow));
+      if (sc.irsa?.pick !== undefined && opt.deed !== "cruel") {
+        const react = sc.irsa.pick === index ? onFollow(state, rng) : onIgnore(state, rng);
+        // 고를 거리에 정해진 이르사의 말이 있으면 무작위 반응은 붙이지 않는다 (신뢰는 그대로 오른다)
+        if (!(opt.irsa && withMe(state))) lines.push(...react);
+      }
+      syncCompanion(state);
+      enterSaga(opt.next, lines, before);
+    },
+
+    beginSaga(entryId) {
+      if (!inTown()) return;
+      const entry = SAGA_ENTRIES.find((e) => e.id === entryId && e.town === state.at && meets(e, state.flags));
+      if (entry) enterSaga(entry.start);
     },
 
     equip(index) {
@@ -726,7 +815,10 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
     act(action, index = 0) {
       if (state.dead || !state.battle) return;
       const ally = state.opening ? undefined : allyOf(state);
-      const { lines, outcome, train: trained } = battleTurn(state.battle, p, action, rng, index, ally);
+      // 옛 글자 (03 G9): index 번째 엮은 능력. 오프닝에서는 아직 글자가 없다
+      const word = action === "word" ? wovenOf(state.flags)[index] : undefined;
+      if (action === "word" && !word) return;
+      const { lines, outcome, train: trained } = battleTurn(state.battle, p, action, rng, index, ally, word);
       state.story = lines;
       for (const [skill, n] of Object.entries(trained) as [SkillId, number][]) practice(skill, n);
       if (state.opening) {
@@ -818,6 +910,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
       if (barrow) state.story.push(...onBarrow(state, barrow));
       if (result.effect.rank) state.story.push(...setRank(state, result.effect.rank));
       if (result.effect.rejoin) state.story.push(...rejoin(state));
+      if (result.effect.letter) state.story.push(...learnLetters(state.flags, [result.effect.letter]));
       if (ev.irsa && deed !== "cruel") state.story.push(...(ev.irsa.pick === index ? onFollow(state, rng) : onIgnore(state, rng)));
       if (result.trust) state.story.push(...onSceneTrust(state, result.trust));
       syncCompanion(state);

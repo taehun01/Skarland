@@ -19,6 +19,7 @@ let game: Game = fresh(fixedSeed ?? undefined);
 const ui: UiState = {
   itemMenu: false,
   runeMenu: false,
+  wordMenu: false,
   mapMenu: false,
   sellMenu: false,
   boardMenu: false,
@@ -33,6 +34,7 @@ const run = (f: () => void) => () => {
   f();
   ui.itemMenu = false;
   ui.runeMenu = false;
+  ui.wordMenu = false;
   ui.mapMenu = false;
   ui.boardMenu = false;
   draw();
@@ -55,6 +57,12 @@ const handlers: Handlers = {
   onContinue: run(() => continueSaved(game.state.dead)),
   onOpeningChoose: (i) => run(() => game.openingChoose(i))(),
   onSkipOpening: run(() => game.skipOpening()),
+  onSagaChoose: (i) => run(() => game.sagaChoose(i))(),
+  onBeginSaga: (id) => run(() => game.beginSaga(id))(),
+  onWordMenu(open) {
+    ui.wordMenu = open;
+    draw();
+  },
   onLevelUp: (stat) => keep(() => game.levelUp(stat))(),
   onInn: run(() => game.inn()),
   onTalk: run(() => game.talk()),

@@ -88,4 +88,9 @@ export const CLUES: readonly ClueDef[] = [
     text: "형제단의 의뢰: 골짜기 어귀 뼈 장수 울릭의 창고를 엎는다. 뼈울타리 근처 골짜기 길에서 샛길로 빠진다.",
   },
   { needs: ["brother:t3_done"], without: ["brother:rank3"], text: "울릭의 창고를 엎었다. 뼈울타리 형제단 회관의 아슬라크에게 알리자." },
+
+  // ── 메인 첫 장 (03 G8, data/main.ts) ──
+  { needs: ["main:rumor"], without: ["main:aslak"], text: "고분에서 거인 뼈만 사라진다는 소문. 뼈울타리 형제단 회관의 아슬라크라면 무언가 알 것이다." },
+  { needs: ["main:aslak"], without: ["main:barrow"], text: "뼈잇는 자들이 다음에 노리는 무릎뼈 고분. 뼈울타리 근처 골짜기 길에서 샛길로 빠진다." },
+  { needs: ["main:done"], without: ["main:reported"], text: "뼈잇는 자들의 장부를 손에 넣었다. 뼈울타리 형제단 회관의 아슬라크에게 알리자." },
 ];

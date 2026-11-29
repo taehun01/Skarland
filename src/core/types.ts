@@ -16,6 +16,9 @@ export type RaceId = "northman" | "halfgiant" | "snowelf" | "wolfblood";
 /** 룬 3개 (F3) */
 export type RuneId = "fire" | "heal" | "frost";
 
+/** 옛 글자 4개와 엮은 능력 4개 (03 G9, data/letters.ts) */
+export type { LetterId, WeaveId } from "../data/letters";
+
 /** 기술 6개 (F4): 무기술, 방어, 파괴, 회복, 은신, 흥정 */
 export type SkillId = "weapon" | "block" | "destruction" | "restoration" | "sneak" | "speech";
 
@@ -103,8 +106,8 @@ export interface Dungeon {
   hollow?: true;
 }
 
-/** 공격 / 강타(기력) / 방어 / 룬(마력) / 아이템 / 도망(기력). 전투 시작 전에는 몰래 지나가기 / 기습 / 맞서기 (F4) */
-export type BattleAction = "attack" | "power" | "guard" | "spell" | "item" | "flee" | "sneak" | "ambush" | "fight";
+/** 공격 / 강타(기력) / 방어 / 룬(마력) / 아이템 / 도망(기력) / 옛 글자(싸움마다 한 번, 03 G9). 전투 시작 전에는 몰래 지나가기 / 기습 / 맞서기 (F4) */
+export type BattleAction = "attack" | "power" | "guard" | "spell" | "item" | "flee" | "word" | "sneak" | "ambush" | "fight";
 
 /** 진행 중인 전투. 전투 중에는 선택지 대신 전투 행동을 고른다 */
 export interface Battle {
@@ -117,6 +120,13 @@ export interface Battle {
   opening?: true;
   /** 맞선 뒤 지난 턴 수 (동료가 몇 턴에 한 번 거드는 기준, 03 G7) */
   turns?: number;
+  /** 이번 싸움에서 옛 글자를 이미 엮었다 (싸움마다 한 번, 03 G9) */
+  word?: true;
+  /** 불타는 족쇄에 묶여 적이 움직이지 못하는 남은 턴과, 그동안 매 턴 타는 피해 */
+  bound?: number;
+  burn?: number;
+  /** 멎은 숨: 적의 공격이 비껴가는 남은 횟수 */
+  still?: number;
 }
 
 /**
@@ -155,6 +165,8 @@ export interface Brotherhood {
   out: boolean;
   /** 쫓겨난 뒤 쌓은 좋은 일 (다시 받아 줄지) */
   amends: number;
+  /** 든 뒤 무덤을 지킨 일 수 (다음 자리 의뢰의 조건, 03 G10) */
+  kept: number;
 }
 
 /** 의뢰 종류 (F5): 처치 / 배달 / 던전(그 지역 던전 우두머리) */
@@ -193,6 +205,8 @@ export interface GameState {
   seed: number;
   /** 고정 오프닝 중이면 지금 장면 (F7, data/opening.ts). 끝나면 null */
   opening: { scene: string } | null;
+  /** 메인 이야기의 고정 장면 중이면 지금 장면 (03 G8, data/main.ts). 아니면 null */
+  saga: { scene: string } | null;
   /** 지금까지 걸은 걸음 수 (길 위 선택 + 던전 방) */
   step: number;
   player: Player;

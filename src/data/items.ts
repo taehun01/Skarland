@@ -123,4 +123,4 @@ export const DROPS: Record<string, { item: ItemId; chance: number }[]> = {
 };
 
 /** 장비를 떨어뜨릴 수 있는 적 (무기를 든 사람·망자) */
-export const ARMED = new Set(["smuggler_boss", "pirate_heir", "pirate_upstart", "thug", "smuggler", "bandit", "robber", "draugr", "collector", "pirate_chief", "barrow_warrior"]);
+export const ARMED = new Set(["smuggler_boss", "pirate_heir", "pirate_upstart", "thug", "smuggler", "bandit", "robber", "draugr", "collector", "pirate_chief", "barrow_warrior", "bonejoiner", "rope_toralf"]);

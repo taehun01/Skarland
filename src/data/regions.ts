@@ -257,8 +257,16 @@ export const REGIONS: Record<RegionId, RegionDef> = {
 
 export const REGION_IDS = Object.keys(REGIONS) as RegionId[];
 
-/** 적 id 로 찾는다 (일반 적과 우두머리 모두) */
+/**
+ * 이야기 장면에서만 나오는 적 (길·던전에서 무작위로 나오지 않는다). 지역 적 목록에 넣으면 의뢰 뽑기가 달라져서 따로 둔다.
+ * - 뼈잇는 자: 메인 첫 장의 무리 (03 G8, 무릎뼈 고분)
+ */
+export const STORY_ENEMIES: readonly EnemyDef[] = [{ id: "bonejoiner", name: "뼈잇는 자", maxHp: 12, atk: 6, def: 1, gold: [5, 9], weight: 0 }];
+
+/** 적 id 로 찾는다 (일반 적과 우두머리, 이야기 적 모두) */
 export function enemyById(id: string): EnemyDef {
+  const story = STORY_ENEMIES.find((x) => x.id === id);
+  if (story) return story;
   for (const r of REGION_IDS) {
     const reg = REGIONS[r];
     const chiefs = [reg.dungeon.chief, ...(reg.dungeon.heirs ?? []).map((h) => h.chief)];

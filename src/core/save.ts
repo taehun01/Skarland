@@ -8,8 +8,9 @@ import type { GameState } from "./types";
 /** 상태 모양이 바뀌면 올린다. 옛 버전은 migrate 로 고쳐 읽고, 모르는 버전은 읽지 않는다.
  *  1 → 2 (03 G1): 표식 칸(flags)이 생겼다. 옛 저장은 빈 표식으로 읽는다
  *  2 → 3 (03 G7): 동료 칸(companion)이 생겼다. 이미 이르사가 합류했으면(irsa:joined) 막 합류한 모습으로 읽는다
- *  3 → 4 (03 G6): 형제단 칸(brotherhood)과 회관 화면(hall)이 생겼다. 옛 저장은 아직 안 든 모습으로 읽는다 */
-export const SAVE_VERSION = 4;
+ *  3 → 4 (03 G6): 형제단 칸(brotherhood)과 회관 화면(hall)이 생겼다. 옛 저장은 아직 안 든 모습으로 읽는다
+ *  4 → 5 (03 G8·G10): 메인 이야기 장면 칸(saga)과 형제단의 지킨 일 수(brotherhood.kept)가 생겼다. 옛 저장은 장면 없이, 지킨 일 0 으로 읽는다 */
+export const SAVE_VERSION = 5;
 
 /** 옛 버전 상태를 지금 모양으로 고친다 */
 function migrate(version: number, s: Partial<GameState>): void {
@@ -21,6 +22,10 @@ function migrate(version: number, s: Partial<GameState>): void {
   if (version < 4) {
     s.brotherhood = null;
     s.hall = false;
+  }
+  if (version < 5) {
+    s.saga = null;
+    if (s.brotherhood) s.brotherhood.kept = 0;
   }
 }
 
@@ -47,7 +52,7 @@ export function deserialize(text: string | null): SaveFile | null {
     migrate(v, s);
     file.version = SAVE_VERSION;
     // 최소한의 모양 확인: 이게 없으면 게임을 이어 갈 수 없다
-    if (!s.player || typeof s.player.hp !== "number" || !s.at || !Array.isArray(s.quests) || !s.tally || !Array.isArray(s.flags) || s.companion === undefined || s.brotherhood === undefined) return null;
+    if (!s.player || typeof s.player.hp !== "number" || !s.at || !Array.isArray(s.quests) || !s.tally || !Array.isArray(s.flags) || s.companion === undefined || s.brotherhood === undefined || s.saga === undefined) return null;
     return file as SaveFile;
   } catch {
     return null;

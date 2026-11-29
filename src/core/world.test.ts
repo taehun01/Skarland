@@ -5,7 +5,7 @@ import { itemDef } from "../data/items";
 import { knownPlaces, PLACES, placeById } from "../data/places";
 import { RUMORS } from "../data/rumors";
 import { activeClues } from "./clues";
-import { hallEvents, onBarrow, STANDING } from "./brotherhood";
+import { hallEvents, onBarrow, RANK_NEEDS, STANDING } from "./brotherhood";
 import { shownOptions } from "./events";
 import { mark } from "./flags";
 import { resumeGame, type Game } from "./game";
@@ -318,8 +318,22 @@ describe("고분지기 형제단 (03 G6)", () => {
     expect(g.state.brotherhood).toBeNull();
   });
 
+  it("자리 의뢰는 레벨과 지킨 일이 차야 받는다 (03 G10)", () => {
+    const g = member();
+    const ids = () => hallEvents(g.state).map((e) => e.id);
+    expect(ids()).toContain("bro_t2_wait");
+    expect(ids()).not.toContain("bro_t2_offer");
+    g.state.player.level = RANK_NEEDS[2].level;
+    for (let i = 0; i < RANK_NEEDS[2].kept; i++) onBarrow(g.state, "keep");
+    expect(ids()).toContain("bro_t2_offer");
+    expect(ids()).not.toContain("bro_t2_wait");
+  });
+
   it("세 의뢰를 마치면 고분지기가 되어 빗장을 받는다", () => {
     const g = member();
+    g.state.player.level = RANK_NEEDS[3].level;
+    g.state.brotherhood!.kept = RANK_NEEDS[3].kept;
+    mark(g.state.flags, "main:rumor"); // 레벨이 올라 메인 계기 장면이 마을 도착을 막지 않게
     g.visit("bro_t2_offer");
     g.answer(0);
     g.leaveHall();

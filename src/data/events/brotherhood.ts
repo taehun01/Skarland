@@ -87,6 +87,21 @@ export const BROTHERHOOD_EVENTS: readonly EventDef[] = [
     ],
   },
   {
+    // 둘째 의뢰의 조건(core/brotherhood.ts RANK_NEEDS)이 모자랄 때 (03 G10)
+    id: "bro_t2_wait",
+    place: "town",
+    region: "bones",
+    hall: true,
+    needs: ["brother:rank1"],
+    without: ["brother:t2"],
+    hints: ["아슬라크에게 다음 일을 묻는다"],
+    intro: [
+      "아슬라크가 화로에서 눈을 떼지 않는다. \"문지기는 문을 지킨다. 그게 일이다.\"",
+      "\"골짜기에 무덤은 많다. 몇 곳 더 지키고 와라. 칼도 조금 더 익히고. 그다음 일은 그다음에 말하겠다.\"",
+    ],
+    options: [{ label: "고개를 끄덕인다", outcomes: [{ weight: 1, text: ["아슬라크가 장작 하나를 더 넣는다. 더 할 말이 없다는 뜻이다."] }] }],
+  },
+  {
     id: "bro_t2_report",
     place: "town",
     region: "bones",
@@ -130,6 +145,20 @@ export const BROTHERHOOD_EVENTS: readonly EventDef[] = [
         outcomes: [{ weight: 1, text: ["\"창고는 하루에 수레 셋씩 비어 간다.\" 아슬라크가 그렇게만 말한다."] }],
       },
     ],
+  },
+  {
+    id: "bro_t3_wait",
+    place: "town",
+    region: "bones",
+    hall: true,
+    needs: ["brother:rank2"],
+    without: ["brother:t3"],
+    hints: ["아슬라크에게 봉분지기의 다음 일을 묻는다"],
+    intro: [
+      "\"봉분지기 열쇠를 받은 지 얼마나 됐지.\" 아슬라크가 당신 손을 본다. 손톱 밑을 본다.",
+      "\"다음 일은 형제단 이름을 걸고 하는 일이다. 무덤을 더 지키고, 더 단단해져서 와라.\"",
+    ],
+    options: [{ label: "고개를 끄덕인다", outcomes: [{ weight: 1, text: ["\"무덤은 기다린다.\" 아슬라크가 그렇게만 말한다."] }] }],
   },
   {
     id: "bro_t3_report",

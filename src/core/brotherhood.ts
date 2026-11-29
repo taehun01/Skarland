@@ -4,8 +4,10 @@
 // - 숨은 자리 점수: 고분을 털거나 거인 뼈를 떼어 가는 선택(barrow: "rob")에 깎이고, 무덤을 지키는 선택(keep)에 조금 오른다.
 //   바닥에 닿으면 쫓겨나 자리의 좋은 점을 잃는다. 쫓겨난 뒤 지키는 일을 쌓으면 회관에서 다시 받아 준다.
 // - 들기 전의 선택은 자리 점수를 바꾸지 않는다 (시험 중에 털면 표식이 남아 처음 점수가 낮다).
+// - 자리 의뢰의 조건 (03 G10): 다음 자리 의뢰는 레벨과 든 뒤 무덤을 지킨 일 수가 차야 받는다. 모자라면 아슬라크가 기다리라고 한다.
+//   — 시뮬레이션에서 봇이 무작위로 골라도 거의 다 고분지기가 되어서.
 
-import { BROTHER_TEXT } from "../content/text";
+import { BROTHER_NEED_TEXT, BROTHER_TEXT } from "../content/text";
 import { hallScenes, type BarrowDeed, type EventDef } from "../data/events";
 import { mark } from "./flags";
 import type { Brotherhood, GameState } from "./types";
@@ -14,6 +16,9 @@ import type { Brotherhood, GameState } from "./types";
 export const STANDING = { start: 3, robbedStart: 2, max: 5, rob: -1, keep: 1, back: 3, backAt: 2 };
 /** [임시값] 형제단 무기고 할인, 진열할 장비 수 */
 export const ARMORY = { discount: 0.25, gear: 4 };
+
+/** [임시값] 자리 의뢰를 받는 조건: 둘째 의뢰(봉분지기로 가는 길)·셋째 의뢰(고분지기로 가는 길) */
+export const RANK_NEEDS: Readonly<Record<2 | 3, { level: number; kept: number }>> = { 2: { level: 6, kept: 2 }, 3: { level: 9, kept: 4 } };
 
 export const RANK_FREE_REST = 1;
 export const RANK_ARMORY = 2;
@@ -31,7 +36,7 @@ export function canUse(s: GameState, rank: number): boolean {
 export function setRank(s: GameState, rank: number): string[] {
   if (!s.brotherhood) {
     const start = s.flags.includes("brother:trial_robbed") ? STANDING.robbedStart : STANDING.start;
-    s.brotherhood = { rank: 0, standing: start, out: false, amends: 0 };
+    s.brotherhood = { rank: 0, standing: start, out: false, amends: 0, kept: 0 };
   }
   const b = s.brotherhood;
   b.rank = Math.max(b.rank, rank);
@@ -61,6 +66,7 @@ export function onBarrow(s: GameState, deed: BarrowDeed): string[] {
   }
   if (deed === "keep") {
     b.standing = Math.min(STANDING.max, b.standing + STANDING.keep);
+    b.kept++;
     return [];
   }
   b.standing += STANDING.rob;
@@ -74,12 +80,38 @@ export function onBarrow(s: GameState, deed: BarrowDeed): string[] {
   return [b.standing === 1 ? BROTHER_TEXT.lastWarn : BROTHER_TEXT.warn];
 }
 
+/** 다음 자리 의뢰(rank 단으로 가는 의뢰)를 받을 만한가 */
+export function rankReady(s: GameState, rank: 2 | 3): boolean {
+  const need = RANK_NEEDS[rank];
+  return !!s.brotherhood && s.player.level >= need.level && s.brotherhood.kept >= need.kept;
+}
+
+/** 자리 의뢰 장면과 그 조건이 모자랄 때의 장면 */
+const OFFERS: readonly { rank: 2 | 3; offer: string; wait: string }[] = [
+  { rank: 2, offer: "bro_t2_offer", wait: "bro_t2_wait" },
+  { rank: 3, offer: "bro_t3_offer", wait: "bro_t3_wait" },
+];
+
 /** 회관 안에서 지금 찾아갈 수 있는 장면. 쫓겨난 동안은 돌아오는 장면만, 좋은 일이 쌓였을 때만 */
 export function hallEvents(s: GameState): EventDef[] {
   const b = s.brotherhood;
   const all = hallScenes(s.flags);
   if (b?.out) return b.amends >= STANDING.back ? all.filter((e) => e.id === "bro_return") : [];
-  return all.filter((e) => e.id !== "bro_return");
+  return all.filter((e) => {
+    if (e.id === "bro_return") return false;
+    const o = OFFERS.find((x) => x.offer === e.id || x.wait === e.id);
+    return !o || (e.id === o.offer) === rankReady(s, o.rank);
+  });
+}
+
+/** 일지 세력 칸에 붙는 다음 자리 의뢰의 조건. 받을 의뢰가 없거나 이미 받을 만하면 null */
+export function nextRankNeed(s: GameState): string | null {
+  const b = s.brotherhood;
+  if (!b || b.out) return null;
+  const o = OFFERS.find((x) => b.rank === x.rank - 1 && !s.flags.includes(`brother:t${x.rank}`));
+  if (!o || rankReady(s, o.rank)) return null;
+  const need = RANK_NEEDS[o.rank];
+  return BROTHER_NEED_TEXT.next(b.kept, need.kept, need.level);
 }
 
 /** 회관에 들어설 때의 한 줄 */

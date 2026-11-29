@@ -402,4 +402,14 @@ export const RUMORS: readonly RumorDef[] = [
   { town: "plateau", text: "초소 주방장이 투덜댄다. 영주들이 다투느라 고원 초소 보급을 잊었다고. 올겨울 소금이 모자라다고." },
   { town: "plateau", text: "누가 말한다. 고원 어딘가 얼어붙은 호수 위에 낚시 오두막이 하나 있다고. 주인이 몇 해째 안 내려온다고." },
   { town: "plateau", text: "여관 '푸른 불'의 화덕은 꺼진 적이 없다고 한다. 꺼지면 초소가 끝난다는 말이 있다." },
+
+  // ── 메인 첫 장 (03 G8): 계기 뒤 어느 마을에서나, 첫 장을 마친 뒤 ──
+  { town: "harbor", needs: ["main:rumor"], without: ["main:done"], text: "부두에서도 고분 얘기가 돈다. 골짜기 고분에서 거인 뼈만 통째로 끌려 나간다고. 금은 두고." },
+  { town: "pines", needs: ["main:rumor"], without: ["main:done"], text: "벌목꾼 하나가 말한다. 골짜기에서 넘어온 썰매가 숲길로 지나갔다고. 짐을 거적으로 덮었는데, 거적 밑이 사람 키보다 길었다고." },
+  { town: "bones", needs: ["main:rumor"], without: ["main:done"], text: "형제단 사람들이 밤에도 능선을 돈다. 털린 고분마다 거인 뼈만 없어졌다는 말에 여관이 조용하다." },
+  { town: "plateau", needs: ["main:rumor"], without: ["main:done"], text: "초소병 하나가 고개를 갸웃한다. 밤에 빙하 쪽으로 가는 수레 바퀴 자국을 봤다고. 아침이면 눈이 덮는다고." },
+  { town: "harbor", needs: ["main:done"], text: "골짜기에서 내려온 짐꾼이 그런다. 무릎뼈 고분을 털러 온 무리를 누가 막았다고. 무리 이름이 뼈잇는 자들이라나." },
+  { town: "pines", needs: ["main:done"], text: "거적 덮은 썰매가 요즘은 안 보인다고 한다. 대신 고원 쪽 길로 짐수레가 늘었다고." },
+  { town: "bones", needs: ["main:done"], text: "여관 사람들이 당신을 힐끔거린다. 무릎뼈 고분 얘기가 벌써 돌았다. 형제단이 누구를 도왔다는 말은 처음 듣는다고들 한다." },
+  { town: "plateau", needs: ["main:done"], text: "봉화지기들 사이에 말이 돈다. 빙하 밑에 얼음 창고를 판 자들이 있다고. 무엇을 쌓는지는 아무도 모른다." },
 ];

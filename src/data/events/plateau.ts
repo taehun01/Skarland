@@ -473,14 +473,42 @@ export const PLATEAU_EVENTS: readonly EventDef[] = [
       "눈구멍으로 들어서자 두개골 안쪽 벽이 사방으로 둥글다. 뼈 표면에 가는 흠집이 줄지어 나 있다. 짐승 발톱 자국은 아니다. 너무 가지런하다.",
       "오래 보고 있으면 눈이 시리다. 흠집 한가운데 쐐기도끼 하나가 박혀 있고, 그 둘레를 푸른 냉기가 돈다.",
     ],
+    extra: [{ needs: ["main:done"], without: ["letter:breath"], text: ["이제는 안다. 흠집이 아니라 글자다. 눈구멍 바로 위, 안으로 말려 드는 둥근 획이 또렷하다."] }],
     options: [
       {
+        label: "말려 드는 글자를 읽는다",
+        when: { needs: ["main:done"], without: ["letter:breath"] },
+        outcomes: [{ weight: 1, text: ["읽는 동안 숨이 멎는다. 다 읽고 나서야 참았던 숨이 한꺼번에 터진다. 숨이다.", "냉기가 돌던 자리를 멈춘다."], effect: { letter: "breath" } }],
+      },
+      {
         label: "흠집을 손끝으로 더듬어 본다",
+        when: { without: ["main:done"] },
         outcomes: [{ weight: 1, text: ["뼈가 차다. 흠집은 손끝에서 끊어졌다 이어진다. 뜻은 모르겠다. 그래도 눈을 뗄 수가 없다."] }],
       },
       {
         label: "냉기가 눈치채기 전에 도끼 쪽으로 다가간다",
         outcomes: [{ weight: 1, text: ["발소리를 죽이고 다가간다. 냉기가 돌던 자리를 멈춘다."] }],
+      },
+    ],
+  },
+
+  // ── 다 본 거인 두개골에 첫 장을 마친 뒤 다시 오면 (03 G9, data/places.ts letter) ──
+  {
+    id: "sr_letter",
+    place: "scene",
+    region: "plateau",
+    needs: ["main:done"],
+    without: ["letter:breath"],
+    hints: ["둥근 획이 또렷한 두개골 벽"],
+    intro: ["전에 왔던 두개골 안이다. 냉기는 흩어졌고, 흠집 난 벽만 남았다.", "이제는 흠집이 아니다. 눈구멍 바로 위, 안으로 말려 드는 둥근 획이 또렷하다. 글자다."],
+    options: [
+      {
+        label: "말려 드는 글자를 읽는다",
+        outcomes: [{ weight: 1, text: ["읽는 동안 숨이 멎는다. 다 읽고 나서야 참았던 숨이 한꺼번에 터진다. 숨이다."], effect: { letter: "breath" } }],
+      },
+      {
+        label: "오늘은 그냥 둔다",
+        outcomes: [{ weight: 1, text: ["두개골 벽에서 눈을 뗀다. 빙하 틈을 오르는 동안에도 둥근 획이 눈앞에서 돈다."] }],
       },
     ],
   },

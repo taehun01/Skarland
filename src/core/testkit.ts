@@ -2,6 +2,8 @@
 // 화면마다 무난한 행동 하나를 골라 한 번 움직인다. 규칙이 바뀌면 여기만 고치면 된다.
 
 import { eventById } from "../data/events";
+import { sagaScene } from "../data/main";
+import { meets } from "./flags";
 import { shownOptions } from "./events";
 import { newGame, type Game } from "./game";
 import { neighbors } from "./map";
@@ -28,11 +30,11 @@ export function engage(g: Game) {
 /** 마을도 길 위 선택지도 아닌 장면 중인가 */
 export const inScene = (g: Game) => {
   const s = g.state;
-  return s.battle !== null || s.shop !== null || s.camp || s.event !== null || s.dungeon !== null;
+  return s.battle !== null || s.shop !== null || s.camp || s.event !== null || s.dungeon !== null || s.saga !== null;
 };
 
 /**
- * 한 번 움직인다. 전투는 공격, 상점은 떠남, 쉴 곳은 모닥불, 이벤트는 지나감,
+ * 한 번 움직인다. 전투는 공격, 상점은 떠남, 쉴 곳은 모닥불, 이벤트는 지나감, 이야기 장면은 첫 고를 거리,
  * 던전 갈림길은 index 번 방, 길 위면 index 번 선택지, 마을이면 index 번 이웃으로 떠난다.
  */
 export function stepOnce(g: Game, index = 0) {
@@ -44,6 +46,7 @@ export function stepOnce(g: Game, index = 0) {
   }
   if (pendingLevels(s.player) > 0 && !s.battle && !s.event) g.levelUp("hp");
   else if (s.battle) fightOnce(g);
+  else if (s.saga) g.sagaChoose(sagaScene(s.saga.scene).options.findIndex((o) => meets(o.when, s.flags)));
   else if (s.shop) g.leaveShop();
   else if (s.camp) g.rest();
   else if (s.event) g.answer(lastOption(g));

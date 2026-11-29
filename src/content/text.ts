@@ -291,3 +291,35 @@ export const BROTHER_TEXT = {
   eyeFair: "형제들이 지켜본다",
   eyeBad: "형제들이 미심쩍어한다",
 };
+
+/** 형제단 자리 의뢰의 조건 (03 G10) */
+export const BROTHER_NEED_TEXT = {
+  next: (kept: number, needKept: number, level: number) => `다음 의뢰까지: 무덤을 지킨 일 ${Math.min(kept, needKept)}/${needKept} · 레벨 ${level}`,
+};
+
+/** 옛 글자 (03 G9) */
+export const WORD_TEXT = {
+  button: "옛 글자",
+  slot: "옛 글자",
+  slotNone: "아직 읽은 글자가 없다",
+  woveTitle: "엮은 것",
+  back: "돌아가기",
+  once: "싸움마다 한 번",
+  usedTag: "이번 싸움에는 이미 엮었다",
+  used: "이번 싸움에서는 이미 글자를 엮었다. 손끝이 아직 저리다.",
+  learned: (names: string) => `<span class="quest">옛 글자를 익혔다: ${names}</span>`,
+  woven: (name: string) => `<span class="quest">두 글자를 엮을 수 있다: ${name} (싸움마다 한 번)</span>`,
+  shackle: (name: string, burn: number) =>
+    `불과 멈춤을 엮는다. 불붙은 빗장이 ${name}의 팔다리를 휘감는다. (${burn})`,
+  bound: (name: string, burn: number) => `${josa(name, "이/가")} 불타는 족쇄에 묶여 몸부림친다. (${burn})`,
+  boil: (name: string, dmg: number) => `불과 피를 엮는다. ${name}의 핏줄이 안에서부터 끓어오른다. (${dmg})`,
+  share: (name: string, dmg: number, heal: number) =>
+    `피와 숨을 엮는다. ${name}의 숨이 끊기듯 짧아지고, 그만큼이 당신 가슴으로 들어온다. (${dmg}) 체력 +${heal}`,
+  still: (n: number) => `멈춤과 숨을 엮는다. 숨을 멈추자 둘레가 느려진다. 적의 공격이 ${n}번 비껴갈 것이다. 기력이 다 찼다.`,
+  slipped: (name: string) => `${name}의 공격이 멎은 숨 앞에서 비껴간다.`,
+};
+
+/** 메인 이야기 (03 G8) */
+export const MAIN_TEXT = {
+  title: "큰 줄기",
+};

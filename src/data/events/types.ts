@@ -2,6 +2,7 @@
 // 결과의 숫자 변화(체력 +8 등)는 처리하는 쪽(core/events.ts)이 문장 끝에 붙이므로, 문장에는 숫자를 쓰지 않는다.
 import type { RegionId } from "../../core/types";
 import type { ItemId } from "../items";
+import type { LetterId } from "../letters";
 import type { FlagCond } from "../../core/flags";
 
 /** 고정값 또는 [최소, 최대] 범위 */
@@ -29,6 +30,8 @@ export interface EventEffect {
   rank?: number;
   /** 쫓겨났던 형제단에 다시 든다 */
   rejoin?: true;
+  /** 옛 글자를 익힌다 (03 G9, core/letters.ts) */
+  letter?: LetterId;
 }
 
 /**

@@ -5,8 +5,13 @@
 //   noAlly 면 합류하자마자 마을에 두고 다닌다 (동료 없는 판과 비교하려고).
 // 숨은 장소 (03 G5): 찾은 곳 가운데 아직 다 안 본 곳이 있으면 몸이 성할 때 곁길로 다녀온다.
 // 세력 (03 G6): 뼈울타리에 들르면 회관에 들어가 할 일을 묻고, 다쳤으면 숙소(공짜)에서 쉬고, 봉분지기면 무기고도 본다.
+// 메인 첫 장 (03 G8): 마을에 이야기 장면 버튼이 있으면 찾아가고, 장면에서는 아무거나 고른다 (이르사가 권하면 가끔 따른다).
+// 옛 글자 (03 G9): 우두머리전이면 첫 턴에, 아니면 다쳤을 때 엮는다. 능력은 아무거나.
 
 import { eventById, townEvents } from "../data/events";
+import { SAGA_ENTRIES, sagaScene } from "../data/main";
+import { meets } from "../core/flags";
+import { wovenOf } from "../core/letters";
 import { knownPlaces, placeDone } from "../data/places";
 import { canUse, hallEvents, RANK_ARMORY, RANK_FREE_REST } from "../core/brotherhood";
 import { itemDef, type ItemId } from "../data/items";
@@ -53,6 +58,9 @@ export function botStep(g: Game, rng: Rng, opts: BotOptions = {}) {
       else g.act("fight");
       return;
     }
+    // 옛 글자: 우두머리면 바로, 아니면 다쳤을 때 (싸움마다 한 번)
+    const woven = wovenOf(s.flags);
+    if (woven.length && !b.word && (b.chief || hpRate < 0.5)) return g.act("word", rng.int(0, woven.length - 1));
     const heal = p.runes.indexOf("heal");
     const fire = p.runes.findIndex((r) => r === "fire" || r === "frost");
     const potion = p.bag.indexOf("potion");
@@ -86,6 +94,13 @@ export function botStep(g: Game, rng: Rng, opts: BotOptions = {}) {
     // 다쳤으면 마지막(지나가기), 아니면 아무거나
     g.answer(hpRate < 0.35 ? ok[ok.length - 1] : rng.pick(ok));
     return;
+  }
+  if (s.saga) {
+    const sc = sagaScene(s.saga.scene);
+    const ok = sc.options.map((_, i) => i).filter((i) => meets(sc.options[i].when, s.flags));
+    const pick = sc.irsa?.pick;
+    if (s.companion?.mode === "with" && pick !== undefined && ok.includes(pick) && rng.next() < FOLLOW) return g.sagaChoose(pick);
+    return g.sagaChoose(rng.pick(ok));
   }
   if (s.camp) return g.rest();
   if (s.shop) return shop(g);
@@ -151,6 +166,9 @@ function town(g: Game, rng: Rng, opts: BotOptions) {
     flags.visited = true;
     return g.visit(scene.id);
   }
+  // 메인 이야기의 다음 장면 (03 G8)
+  const saga = SAGA_ENTRIES.find((e) => e.town === s.at && meets(e, s.flags));
+  if (saga) return g.beginSaga(saga.id);
   // 형제단 회관 (뼈울타리): 한 번 들른다
   if (s.at === "bones" && !flags.hall) {
     flags.hall = true;
