@@ -10,8 +10,9 @@ import type { GameState } from "./state";
  *  2 → 3 (03 G7): 동료 칸(companion)이 생겼다. 이미 이르사가 합류했으면(irsa:joined) 막 합류한 모습으로 읽는다
  *  3 → 4 (03 G6): 형제단 칸(brotherhood)과 회관 화면(hall)이 생겼다. 옛 저장은 아직 안 든 모습으로 읽는다
  *  4 → 5 (03 G8·G10): 메인 이야기 장면 칸(saga)과 형제단의 지킨 일 수(brotherhood.kept)가 생겼다. 옛 저장은 장면 없이, 지킨 일 0 으로 읽는다
- *  5 → 6: 낮밤 시계 칸(clock)이 생겼다. 옛 저장은 낮(0)으로 읽는다 */
-export const SAVE_VERSION = 6;
+ *  5 → 6: 낮밤 시계 칸(clock)이 생겼다. 옛 저장은 낮(0)으로 읽는다
+ *  6 → 7: 던전이 방 트리로 바뀌었다. 옛 던전은 입구 밖에서 이어 간다 */
+export const SAVE_VERSION = 7;
 
 /** 옛 버전 상태를 지금 모양으로 고친다 */
 function migrate(version: number, s: Partial<GameState>): void {
@@ -30,6 +31,13 @@ function migrate(version: number, s: Partial<GameState>): void {
   }
   if (version < 6) {
     s.clock = 0;
+  }
+  if (version < 7 && s.dungeon) {
+    s.dungeon = null;
+    s.battle = null;
+    s.event = null;
+    s.saga = null;
+    s.choices = [];
   }
 }
 

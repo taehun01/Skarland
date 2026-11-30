@@ -10,7 +10,7 @@ import { HARBOR_EVENTS } from "./harbor";
 import { PINES_EVENTS } from "./pines";
 import { BONES_EVENTS } from "./bones";
 import { PLATEAU_EVENTS } from "./plateau";
-import { DUNGEON_ONLY_EVENTS } from "./dungeon";
+import { DUNGEON_FEATURE_EVENTS, DUNGEON_ONLY_EVENTS } from "./dungeon";
 import { IRSA_CAMP_EVENTS } from "../irsa/camp";
 import { BROTHERHOOD_EVENTS } from "./brotherhood";
 
@@ -24,6 +24,7 @@ export const EVENTS: readonly EventDef[] = [
   ...DUNGEON_ONLY_EVENTS,
   ...IRSA_CAMP_EVENTS,
   ...BROTHERHOOD_EVENTS,
+  ...DUNGEON_FEATURE_EVENTS,
 ];
 
 /** 필드 선택지에 나오는 이벤트 */

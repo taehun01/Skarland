@@ -13,7 +13,7 @@ import { questTitle, turnIn } from "./quests";
 import { createRng } from "./rng";
 import { deserialize, serialize } from "./save";
 import { talk } from "./talk";
-import { fightOnce, inScene, stepOnce, sturdy, finishBattle } from "./testkit";
+import { exitDungeonStep, nextDungeonDoor, fightOnce, inScene, stepOnce, sturdy, finishBattle } from "./testkit";
 
 /** 서리항에서 길을 나서 소금 창고 샛길이 보일 때까지 걷고, 그 샛길로 들어간 판 */
 function enterSaltStore(g: Game) {
@@ -196,7 +196,7 @@ describe("서리항 사슬: 귀한 집 살림 궤짝", () => {
   it("겁을 주면 창고에서 패거리가 기다리고, 두목은 이미 나를 본다", () => {
     const g = afterTorval(0);
     enterSaltStore(g);
-    expect(g.state.dungeon!.choices[0].eventId).toBe("salt_gate_threat");
+    expect(nextDungeonDoor(g).eventId).toBe("salt_gate_threat");
     for (let n = 0; n < 100 && !g.state.battle?.chief; n++) {
       const s = g.state;
       if (s.battle) finishBattle(g);
@@ -211,7 +211,7 @@ describe("서리항 사슬: 귀한 집 살림 궤짝", () => {
     const g = afterTorval(1);
     expect(g.state.player.gold).toBe(75);
     enterSaltStore(g);
-    expect(g.state.dungeon!.choices[0].eventId).toBe("salt_gate_paid");
+    expect(nextDungeonDoor(g).eventId).toBe("salt_gate_paid");
     for (let n = 0; n < 100 && !g.state.battle?.chief; n++) {
       if (g.state.event) g.answer(0);
       else g.enterRoom(0);
@@ -222,7 +222,7 @@ describe("서리항 사슬: 귀한 집 살림 궤짝", () => {
   it("속이면 문은 쉽게 열리지만 두목은 알고 있다", () => {
     const g = afterTorval(2);
     enterSaltStore(g);
-    expect(g.state.dungeon!.choices[0].eventId).toBe("salt_gate_lied");
+    expect(nextDungeonDoor(g).eventId).toBe("salt_gate_lied");
     for (let n = 0; n < 100 && !g.state.battle?.chief; n++) {
       if (g.state.event) g.answer(0);
       else g.enterRoom(0);
@@ -279,6 +279,9 @@ describe("서리항 사슬: 귀한 집 살림 궤짝", () => {
     g.act("fight");
     g.state.player.st = g.state.player.maxSt;
     for (let n = 0; n < 50 && g.state.battle; n++) g.act("flee");
+    expect(g.state.battle).toBeNull();
+    expect(g.state.dungeon?.current).toBe(2);
+    while (g.state.dungeon) exitDungeonStep(g);
     expect(g.state.dungeon).toBeNull();
     expect(g.state.flags).not.toContain("chest:done");
   });

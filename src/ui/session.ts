@@ -89,6 +89,7 @@ export function createSession(app: HTMLElement, fixedSeed: number | null): Sessi
     sideTab: "gear",
     artView: "scene",
     logOpen: false,
+    dungeonMapOpen: false,
     beats: buildBeats(game.state.story, captured),
     beatIndex: 0,
     storyIndex: 0,
@@ -130,6 +131,7 @@ export function createSession(app: HTMLElement, fixedSeed: number | null): Sessi
       captured = [];
       ui.history = [];
       ui.logOpen = false;
+      ui.dungeonMapOpen = false;
       ui.artView = "scene";
       ui.beats = [];
       ui.beatIndex = 0;
@@ -212,6 +214,7 @@ export function createSession(app: HTMLElement, fixedSeed: number | null): Sessi
   /** 게임 상태를 바꾼 뒤 직전 스냅샷과 비교해 히스토리·구간·연출·탭 알림을 갱신하고 다시 그린다 */
   function commitGameChange() {
     const next = s.game.state;
+    if (!next.dungeon && !captured.some((beat) => beat.view.dungeon)) ui.dungeonMapOpen = false;
     const fx = diffFx(prevSnap, next, ++fxSeq);
     const nextKey = storyKeyOf(next.story);
     if (prevSnap && prevSnap.seed === next.seed && prevSnap.storyKey && prevSnap.storyKey !== nextKey) {

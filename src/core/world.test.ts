@@ -12,7 +12,7 @@ import { mark } from "./flags";
 import { resumeGame, type Game } from "./game";
 import { GEAR_IDS, shopPrice } from "./items";
 import { deserialize, serialize } from "./save";
-import { inScene, stepOnce, finishBattle, atTown, walkInto } from "./testkit";
+import { nextDungeonDoor, inScene, stepOnce, finishBattle, atTown, walkInto } from "./testkit";
 import type { RegionId } from "../data/regions";
 
 /** region 마을에 있는 판 (사슬 표식을 바로 붙여 시작한다). 골드는 200 */
@@ -151,7 +151,7 @@ describe("뼈의 골짜기 사슬: 과부의 반지", () => {
     g.visit("odd");
     g.answer(2);
     walkInto(g, "crow_hill");
-    expect(g.state.dungeon?.choices[0].eventId).toBe("ch_gate_lied");
+    expect(nextDungeonDoor(g).eventId).toBe("ch_gate_lied");
     clearPlace(g);
     const ev = eventById(g.state.event!.id);
     expect(shownOptions(ev, g.state.flags).map((i) => ev.options[i].label)).toContain("반지를 판다");

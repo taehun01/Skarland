@@ -32,6 +32,8 @@ export interface PlaceDef extends FlagCond {
   enter: readonly string[];
   /** 방마다 후보 장면 id. 표식이 맞는 첫 것 (맞는 게 없으면 마지막 것) */
   rooms: readonly (readonly string[])[];
+  /** 어느 이야기 방 뒤에 곁가지를 붙이나 (0은 입구). */
+  branches?: readonly (readonly [after: number, kind: "empty" | "shelter"])[];
   /** 후보 우두머리. 표식이 맞는 첫 것 (맞는 게 없으면 마지막 것). 비었으면 지키는 것이 없다 */
   chiefs: readonly PlaceChief[];
   reward: { gold: number; item?: ItemId };
@@ -84,6 +86,7 @@ export const PLACES: readonly PlaceDef[] = [
       ["salt_gate_threat", "salt_gate_paid", "salt_gate_lied"],
       ["salt_irsa"],
     ],
+    branches: [[1, "empty"], [2, "shelter"]],
     chiefs: [
       {
         needs: ["chest:lied"],
@@ -133,6 +136,7 @@ export const PLACES: readonly PlaceDef[] = [
       "시그리드가 말한 곳이다. 움막 둘레의 눈에 늑대 발자국과 사람 발자국이 뒤섞여 있다.",
     ],
     rooms: [["resin_gate_mob", "resin_gate_paid", "resin_gate_promised"], ["resin_den"]],
+    branches: [[1, "shelter"]],
     chiefs: [
       {
         needs: ["biter:mob"],
@@ -181,6 +185,7 @@ export const PLACES: readonly PlaceDef[] = [
       "회그니가 말한 곳이다. 벽 밑동에 얼음굴 입구가 검게 벌어져 있다.",
     ],
     rooms: [["ww_gate_greedy", "ww_gate_sold", "ww_gate_promised"], ["ww_hall"]],
+    branches: [[1, "shelter"], [2, "empty"]],
     chiefs: [
       {
         needs: ["patrol:greedy"],
@@ -229,6 +234,7 @@ export const PLACES: readonly PlaceDef[] = [
       "오드가 말한 곳이다.",
     ],
     rooms: [["ch_gate_threat", "ch_gate_lied", "ch_gate_promised"], ["ch_loot"]],
+    branches: [[1, "empty"]],
     chiefs: [
       {
         needs: ["grave:threat"],
@@ -274,6 +280,7 @@ export const PLACES: readonly PlaceDef[] = [
     hint: "남쪽 능선의 일곱 돌 봉분으로 빠지는 샛길",
     enter: ["능선 위, 선 돌 일곱 개가 봉분 하나를 둘러싸고 있다. 하나는 쓰러져 있다.", "아슬라크가 지켜 내라던 봉분이다. 바람 한 점 없는데 봉분의 마른풀이 떨린다."],
     rooms: [["ss_ring"], ["ss_rising"]],
+    branches: [[1, "shelter"]],
     chiefs: [
       {
         enemy: BARROW_LORD,
@@ -294,6 +301,7 @@ export const PLACES: readonly PlaceDef[] = [
     hint: "삽자루 골 도굴꾼 야영지로 빠지는 샛길",
     enter: ["골짜기 바닥에 천막 여남은 채가 모여 있다. 천막마다 삽이 꽂혀 있고, 모닥불 연기에 흙냄새가 섞인다.", "아슬라크가 말한 흙손 토레의 무리다."],
     rooms: [["rc_edge"], ["rc_boy"]],
+    branches: [[1, "shelter"], [2, "empty"]],
     chiefs: [
       {
         needs: ["brother:t2_fire"],
@@ -321,6 +329,7 @@ export const PLACES: readonly PlaceDef[] = [
     hint: "골짜기 어귀 울릭의 뼈 창고로 빠지는 샛길",
     enter: ["골짜기 어귀에 수레 셋이 드나드는 큰 창고가 있다. 문틈으로 누런 뼈가 보인다.", "아슬라크가 말한 뼈 장수 울릭의 창고다. 뼈 수집꾼 몇이 문 앞에서 침을 뱉는다."],
     rooms: [["bm_tent"], ["bm_pile"]],
+    branches: [[1, "empty"]],
     chiefs: [
       {
         enemy: ULRIK,
@@ -480,6 +489,7 @@ export const PLACES: readonly PlaceDef[] = [
       "입구 돌문이 옆으로 밀려나 있다. 땅에 밧줄 끈 자국이 두 줄로 나 있다. 뼈잇는 자들이 먼저 왔다.",
     ],
     rooms: [["kb_gate"], ["kb_hall"], ["kb_knee"]],
+    branches: [[1, "shelter"], [2, "empty"]],
     chiefs: [
       {
         needs: ["main:quiet"],

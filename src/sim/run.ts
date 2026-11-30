@@ -3,7 +3,9 @@
 // npm run sim 으로 돌린다 (src/sim/balance.sim.test.ts). 일반 테스트(npm test)에는 들어가지 않는다.
 
 import { RACE_IDS, type RaceId } from "../data/races";
+import { REGION_IDS, REGIONS, type RegionId } from "../data/regions";
 import { stageOf } from "../core/companion";
+import { newDungeon } from "../core/dungeon";
 import { newGame, resumeGame, type Game } from "../core/game";
 import { loadOf } from "../core/player";
 import { createRng } from "../core/rng";
@@ -186,6 +188,49 @@ const median = (xs: number[]) => {
   const s = [...xs].sort((a, b) => a - b);
   return s.length ? s[s.length >> 1] : 0;
 };
+
+/** 길을 떼고 같은 출발 장비의 레벨 1 봇으로 지역별 던전 한 곳씩 돈다. */
+export function dungeonReport(count: number): string {
+  function sample(region: RegionId, seed: number) {
+    const g = newGame(seed, RACE_IDS[seed % RACE_IDS.length]);
+    const s = g.state;
+    const rng = createRng(seed * 7919 + 1);
+    s.here = region;
+    const dungeon = newDungeon(createRng(seed * 31), region);
+    s.dungeon = dungeon;
+    let actions = 0;
+    let revisits = 0;
+    let gold = 0;
+    let items = 0;
+    while (s.dungeon && actions++ < 200) {
+      const room = dungeon.current;
+      const step = s.step;
+      const beforeGold = s.player.gold;
+      const beforeBag = s.player.bag.length;
+      botStep(g, rng);
+      if (s.dungeon && room !== dungeon.current && step === s.step) revisits++;
+      gold += Math.max(0, s.player.gold - beforeGold);
+      items += Math.max(0, s.player.bag.length - beforeBag);
+    }
+    if (s.dungeon) throw new Error(`던전 봇 진행이 멈췄다: ${region} / ${seed}`);
+    return { steps: s.step, revisits, won: s.tally.chiefs > 0, dead: s.dead, gold, items };
+  }
+
+  const out = [
+    `지역 던전 단독 시뮬레이션 (지역마다 ${count}판, 레벨 1·동료 없음)`,
+    "",
+    "| 지역 | 새 방 걸음 | 되짚은 이동 | 우두머리 승리 | 중도 이탈 | 죽음 | 얻은 골드 | 얻은 물건 |",
+    "|---|---:|---:|---:|---:|---:|---:|---:|",
+  ];
+  for (const region of REGION_IDS) {
+    const runs = Array.from({ length: count }, (_, i) => sample(region, i + 1));
+    const wins = runs.filter((r) => r.won).length;
+    const deaths = runs.filter((r) => r.dead).length;
+    const mean = (key: "steps" | "revisits" | "gold" | "items") => avg(runs.map((r) => r[key])).toFixed(2);
+    out.push(`| ${REGIONS[region].name} | ${mean("steps")} | ${mean("revisits")} | ${pct(wins, count)} | ${pct(count - wins - deaths, count)} | ${pct(deaths, count)} | ${mean("gold")} | ${mean("items")} |`);
+  }
+  return out.join("\n");
+}
 
 /** 여러 판을 돌리고 마크다운 표로 정리한다 */
 export function report(runs: RunResult[]): string {

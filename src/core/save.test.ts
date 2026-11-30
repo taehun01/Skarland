@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { newGame, resumeGame } from "./game";
 import { innPrice } from "./play-town";
 import { deserialize, SAVE_VERSION, serialize } from "./save";
-import { stepOnce } from "./testkit";
+import { reach, stepOnce } from "./testkit";
 import type { GameState } from "./state";
 
 /** 저장될 때마다 상태 사본을 모아 두는 판 */
@@ -40,6 +40,29 @@ describe("저장 형식", () => {
     expect(deserialize("{깨진")).toBeNull();
     expect(deserialize(null)).toBeNull();
     expect(deserialize(JSON.stringify({ version: SAVE_VERSION, savedAt: 0, state: { player: null } }))).toBeNull();
+  });
+
+  it("v6 던전 저장은 진행과 전리품을 유지하고 전투를 닫아 길 위로 돌려보낸다", () => {
+    const { state } = reach("dungeon");
+    const travel = { ...state.travel!, total: state.travel!.walked + 2 };
+    const legacy = {
+      ...state,
+      travel,
+      choices: [],
+      dungeon: { region: state.here, rooms: 4, cleared: 1, choices: [] },
+      battle: { chief: true },
+      event: { id: "knight" },
+    };
+    const saved = deserialize(JSON.stringify({ version: 6, savedAt: 0, state: legacy }))!;
+    const g = resumeGame(saved.state, 17);
+    expect(g.state.dungeon).toBeNull();
+    expect(g.state.battle).toBeNull();
+    expect(g.state.event).toBeNull();
+    expect(g.state.travel).toEqual(travel);
+    expect(g.state.player).toEqual(state.player);
+    expect(g.state.step).toBe(state.step);
+    expect(g.state.flags).toEqual(state.flags);
+    expect(g.state.choices.length).toBeGreaterThan(0);
   });
 });
 

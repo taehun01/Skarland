@@ -9,6 +9,7 @@
 // 옛 글자 (03 G9): 우두머리전이면 첫 턴에, 아니면 다쳤을 때 엮는다. 능력은 아무거나.
 
 import { eventById, townEvents } from "../data/events/registry";
+import { currentRoom, TRAP_DAMAGE, type Dungeon } from "../core/dungeon";
 import { SAGA_ENTRIES, sagaScene } from "../data/main";
 import { meets } from "../core/flags";
 import { wovenOf } from "../core/letters";
@@ -155,9 +156,22 @@ export function botStep(g: Game, rng: Rng, opts: BotOptions = {}) {
     return;
   }
   if (s.dungeon) {
-    if (hpRate < 0.55) g.leaveDungeon();
-    else g.enterRoom(rng.int(0, s.dungeon.choices.length - 1));
-    return;
+    const d = s.dungeon;
+    const room = currentRoom(d);
+    if (room.kind === "shelter" && !room.shelterUsed && (hpRate < 0.9 || p.st < p.maxSt || p.mp < p.maxMp)) return g.restDungeon();
+    if (room.settled && room.chest) {
+      if (room.chest === "trapped" && p.hp <= TRAP_DAMAGE * 2) return g.abandonDungeonChest();
+      return g.openDungeonChest();
+    }
+    if (hpRate >= 0.55) {
+      const doors = room.children.map((id, index) => ({ id, index })).filter(({ id }) => canExplore(d, id));
+      if (doors.length) {
+        // 고정 장소에서는 이야기 방을 나서기 전에 보이는 곁가지를 둘러본다.
+        const side = d.place && doors.find(({ id }) => d.rooms[id].kind === "shelter" || d.rooms[id].chest);
+        return g.enterRoom((side || rng.pick(doors)).index);
+      }
+    }
+    return room.parent === null ? g.leaveDungeon() : g.backRoom();
   }
   if (s.travel) {
     const cs = s.choices;
@@ -173,6 +187,11 @@ export function botStep(g: Game, rng: Rng, opts: BotOptions = {}) {
     return g.choose(rng.pick(pool.length ? pool : [0]));
   }
   town(g, rng, opts);
+}
+
+function canExplore(d: Dungeon, id: number): boolean {
+  const room = d.rooms[id];
+  return !room.visited || (!room.encounter && room.children.some((child) => canExplore(d, child)));
 }
 
 /** 마을: 여관 → 장비 정리 → 상점 → 룬 → 의뢰 → 떠나기. 한 번에 한 가지씩 한다 */

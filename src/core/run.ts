@@ -50,7 +50,7 @@ export const inHall = ({ state }: Run) => !state.dead && state.hall && state.eve
 export const onRoad = (run: Run) => !run.state.dead && run.state.travel !== null && !busy(run);
 
 /** 던전 갈림길 화면인가 (방 안에서 일이 벌어지는 중이 아님) */
-export const atFork = ({ state }: Run) => state.dungeon !== null && state.battle === null && state.event === null;
+export const atFork = ({ state }: Run) => state.dungeon !== null && !state.dungeon.ending && state.battle === null && state.event === null;
 
 /** 지금 나올 수 있는 장비 등급 */
 export const tier = ({ p }: Run) => gearTier(p.level);
