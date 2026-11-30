@@ -1,16 +1,18 @@
+// 일반 싸움 장면 (05 S1·S2, core/scene.ts): 세 단계 판정, 둘째 화면, 적마다 다른 넷째 줄.
+
 import { describe, expect, it } from "vitest";
-import { startBattle, startBattleWith, type Ally } from "./battle";
-import { newPlayer } from "./player";
+import type { Ally, Battle, BattleAction } from "./battle";
+import { startBattle, startBattleWith } from "./enemy";
+import type { Player } from "./player";
 import { createRng, type Rng } from "./rng";
 import { FOES } from "../data/foes";
 import { REGIONS } from "../data/regions";
 import { fightOdds, readFight, sceneOdds, sceneTurn, trickOdds, trickOf } from "./scene";
-import type { Battle, BattleAction, Player } from "./types";
+import { fixedRng, testPlayer } from "./testkit";
 
-const player = (over: Partial<Player> = {}): Player => ({ ...newPlayer("northman"), hp: 30, maxHp: 30, bag: ["potion", "smoke"], ...over });
+const player = (over: Partial<Player> = {}) => testPlayer({ hp: 30, maxHp: 30, bag: ["potion", "smoke"], ...over });
 
-/** next() 가 늘 x 인 rng */
-const fixed = (x: number): Rng => ({ ...createRng(1), next: () => x });
+const fixed = (x: number) => fixedRng(x);
 
 const scene = (over: Partial<Battle["enemy"]> = {}, opening = true): Battle => ({
   enemy: { id: "thug", name: "부두 깡패", hp: 14, maxHp: 14, atk: 4, def: 2, gold: [3, 6], ...over },

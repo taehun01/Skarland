@@ -1,8 +1,11 @@
+// 정예 적 (05 S4): 지역마다 하나, 강한 기척 단서, 나오는 간격, 좋은 전리품.
+
 import { describe, expect, it } from "vitest";
 import { ELITE, ELITES } from "../data/elites";
 import { itemDef } from "../data/items";
 import { REGION_IDS } from "../data/regions";
-import { bossOf, startElite } from "./battle";
+import { bossOf } from "./battle";
+import { startElite } from "./enemy";
 import { eliteReady, rollChoices } from "./choices";
 import { rollElitePrize } from "./dungeon";
 import { createRng } from "./rng";

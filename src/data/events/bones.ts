@@ -4,6 +4,7 @@
 // 사슬 표식: grave:seen(과부에게 들음) → grave:odd + promised/threat/lied → grave:done → grave:ring_returned / grave:ring_sold.
 // 형제단(03 G6) 장면은 ./brotherhood.ts. 여기서는 고분을 털거나 지키는 선택에 barrow 를 붙인다.
 // 숫자는 모두 [임시값]. 형식은 ./types.ts.
+
 import type { EventDef } from "./types";
 
 export const BONES_EVENTS: readonly EventDef[] = [

@@ -1,9 +1,9 @@
 // 저장 형식 (F6). 게임 상태를 그대로 JSON 으로 적고, 형식 버전을 같이 적는다.
-// 저장은 1칸이고 자동으로만 한다 (마을에 닿을 때, 여관에서 잘 때). 어디에 적을지는 화면 쪽(main.ts)이 정한다.
+// 저장은 1칸이고 자동으로만 한다 (마을에 닿을 때, 여관에서 잘 때). 어디에 적을지는 화면 쪽(ui/storage.ts)이 정한다.
 // 불러오면 무작위 결과는 새로 굴린다: 상태만 되살리고 난수는 새 시드로 시작한다 (game.ts resumeGame).
 
 import { syncCompanion } from "./companion";
-import type { GameState } from "./types";
+import type { GameState } from "./state";
 
 /** 상태 모양이 바뀌면 올린다. 옛 버전은 migrate 로 고쳐 읽고, 모르는 버전은 읽지 않는다.
  *  1 → 2 (03 G1): 표식 칸(flags)이 생겼다. 옛 저장은 빈 표식으로 읽는다

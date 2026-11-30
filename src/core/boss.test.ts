@@ -1,15 +1,17 @@
+// 우두머리 턴제 (05 S3): 예고와 고유 행동(내려치기·두 번·부하·굳히기), 약점, 빈틈.
+
 import { describe, expect, it } from "vitest";
 import { BOSSES } from "../data/bosses";
 import { PLACES } from "../data/places";
 import { REGIONS } from "../data/regions";
-import { battleTurn, BOSS, makeEnemy } from "./battle";
-import { newPlayer } from "./player";
-import { createRng, type Rng } from "./rng";
+import { battleTurn, BOSS, type Battle } from "./battle";
+import { makeEnemy } from "./enemy";
+import type { Player } from "./player";
 import { sceneTurn } from "./scene";
-import type { Battle, Player } from "./types";
+import { fixedRng, testPlayer } from "./testkit";
 
-const fixed = (x: number): Rng => ({ ...createRng(1), next: () => x, int: (a: number) => a });
-const player = (over: Partial<Player> = {}): Player => ({ ...newPlayer("northman"), hp: 200, maxHp: 200, mp: 50, maxMp: 50, st: 50, maxSt: 50, ...over });
+const fixed = (x: number) => fixedRng(x, { int: (a: number) => a });
+const player = (over: Partial<Player> = {}) => testPlayer({ hp: 200, maxHp: 200, mp: 50, maxMp: 50, st: 50, maxSt: 50, ...over });
 const chief = (id: string, over: Partial<Battle["enemy"]> = {}): Battle => ({
   enemy: { id, name: "우두머리", hp: 500, maxHp: 500, atk: 6, def: 0, gold: [1, 1], ...over },
   chief: true,
@@ -37,7 +39,8 @@ describe("우두머리 (05 S3)", () => {
       expect(BOSSES[id], id).toBeDefined();
       expect(BOSSES[id].hint.length).toBeGreaterThan(0);
     }
-    expect(Object.keys(BOSSES).length).toBe(18);
+    // 우두머리가 아닌 id 가 끼어 있지 않다 (우두머리를 더할 때 숫자를 고치지 않아도 되게, 수 대신 모두를 본다)
+    for (const id of Object.keys(BOSSES)) expect(ids.has(id), id).toBe(true);
   });
 
   it(`고유 행동은 ${BOSS.every}차례에 한 번, 한 차례 앞서 예고한다`, () => {

@@ -8,13 +8,40 @@
 // - 호감 단계: 숨은 신뢰 + 함께 걸은 걸음·넘긴 싸움 + 장면 선택 표식. 단계에 따라 대사가 갈리고, 단계마다 모닥불 장면이 하나 있다.
 // 수치는 화면에 보이지 않는다 (체력과 약 주머니만 보인다).
 
-import type { Deed, EventDef } from "../data/events";
+import type { Deed, EventDef } from "../data/events/types";
 import { IRSA_TEXT } from "../data/irsa/lines";
 import { IRSA_FROWN, IRSA_IGNORED, IRSA_LIKED } from "../data/irsa/reactions";
-import { REGIONS } from "../data/regions";
-import { damage, type Ally } from "./battle";
+import { REGIONS, type RegionId } from "../data/regions";
+import { damage, type Ally, type Battle } from "./battle";
 import type { Rng } from "./rng";
-import type { Battle, Companion, Enemy, GameState, Player, RegionId } from "./types";
+import type { Enemy } from "./enemy";
+import type { GameState } from "./state";
+import type { Player } from "./player";
+
+/**
+ * 동료 이르사 (03 G7, core/companion.ts). 서리항 사슬 끝(irsa:joined)에 생긴다.
+ * - with: 함께 다닌다 / waiting: 보내서 town 마을에서 기다린다 / left: 신뢰가 바닥나 떠나 town 마을에 남았다
+ */
+export interface Companion {
+  mode: "with" | "waiting" | "left";
+  /** 기다리거나 남아 있는 마을 (with 면 마지막으로 함께 머문 마을) */
+  town: RegionId;
+  hp: number;
+  maxHp: number;
+  /** 싸움에서 쓰러졌다. 싸움이 끝나면 일어나 따라오지만, 여관에서 쉬기 전에는 거들지 못한다 */
+  down: boolean;
+  /** 약 주머니에 남은 물약. 마을에서 다시 찬다 */
+  pouch: number;
+  /** 숨은 신뢰 (화면에 보이지 않는다) */
+  trust: number;
+  /** 신뢰가 낮아져 한 경고 수 (0~2). 둘 다 한 뒤 바닥에 닿으면 떠난다 */
+  warned: number;
+  /** 함께 걸은 걸음, 함께 넘긴 싸움 */
+  steps: number;
+  battles: number;
+  /** 떠나 있는 동안 쌓은 좋은 일 (다시 데려올 수 있는지) */
+  amends: number;
+}
 
 /** [임시값] 이르사의 몸과 싸움에서 거드는 방식 */
 export const IRSA = {
@@ -32,7 +59,7 @@ export const IRSA = {
   potionBelow: 0.5,
   /** 적이 나 대신 이르사를 칠 확률 */
   hitChance: 0.1,
-  /** 모닥불에서 차는 체력 비율 (주인공과 같다, game.ts CAMPFIRE_HEAL) */
+  /** 모닥불에서 차는 체력 비율 (주인공과 같다, play-road.ts CAMPFIRE_HEAL) */
   campHeal: 0.2,
 };
 
@@ -72,9 +99,9 @@ export const SCENE_POINTS: Readonly<Record<string, number>> = {
 };
 
 /** 단계마다 하나씩 있는 모닥불 장면 (data/irsa/camp.ts) */
-export const CAMP_SCENES = ["irsa_fire_0", "irsa_fire_1", "irsa_fire_2"] as const;
+const CAMP_SCENES = ["irsa_fire_0", "irsa_fire_1", "irsa_fire_2"] as const;
 
-export type Stage = 0 | 1 | 2;
+type Stage = 0 | 1 | 2;
 
 export function newCompanion(town: RegionId): Companion {
   return {

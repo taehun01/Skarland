@@ -5,7 +5,7 @@
 import { activeClues } from "../core/clues";
 import { knownLetters } from "../core/letters";
 import { pendingLevels } from "../core/skills";
-import type { GameState } from "../core/types";
+import type { GameState } from "../core/state";
 
 export interface StateSnapshot {
   seed: number;

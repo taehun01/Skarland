@@ -8,9 +8,25 @@
 //   — 시뮬레이션에서 봇이 무작위로 골라도 거의 다 고분지기가 되어서.
 
 import { BROTHER_NEED_TEXT, BROTHER_TEXT } from "../content/text";
-import { hallScenes, type BarrowDeed, type EventDef } from "../data/events";
+import { hallScenes } from "../data/events/registry";
+import type { BarrowDeed, EventDef } from "../data/events/types";
 import { mark } from "./flags";
-import type { Brotherhood, GameState } from "./types";
+import type { GameState } from "./state";
+
+/**
+ * 고분지기 형제단 (03 G6, core/brotherhood.ts). 시험을 마치고 들어가면 생긴다.
+ * standing 은 숨은 자리 점수: 고분을 털면 깎이고 무덤을 지키면 오른다. 바닥에 닿으면 쫓겨난다(out).
+ */
+export interface Brotherhood {
+  /** 1 문지기 · 2 봉분지기 · 3 고분지기 */
+  rank: number;
+  standing: number;
+  out: boolean;
+  /** 쫓겨난 뒤 쌓은 좋은 일 (다시 받아 줄지) */
+  amends: number;
+  /** 든 뒤 무덤을 지킨 일 수 (다음 자리 의뢰의 조건, 03 G10) */
+  kept: number;
+}
 
 /** [임시값] 자리 점수: 처음, 시험 중에 털었으면 처음, 한도, 털면, 지키면. 쫓겨난 뒤 다시 받아 주는 좋은 일 수와 그때 점수 */
 export const STANDING = { start: 3, robbedStart: 2, max: 5, rob: -1, keep: 1, back: 3, backAt: 2 };
@@ -24,7 +40,7 @@ export const RANK_FREE_REST = 1;
 export const RANK_ARMORY = 2;
 
 /** 자리 이름 (0 은 아직 안 듦) */
-export const RANK_NAMES = ["", "문지기", "봉분지기", "고분지기"] as const;
+const RANK_NAMES = ["", "문지기", "봉분지기", "고분지기"] as const;
 
 /** 자리의 좋은 점을 쓸 수 있나 */
 export function canUse(s: GameState, rank: number): boolean {
@@ -81,7 +97,7 @@ export function onBarrow(s: GameState, deed: BarrowDeed): string[] {
 }
 
 /** 다음 자리 의뢰(rank 단으로 가는 의뢰)를 받을 만한가 */
-export function rankReady(s: GameState, rank: 2 | 3): boolean {
+function rankReady(s: GameState, rank: 2 | 3): boolean {
   const need = RANK_NEEDS[rank];
   return !!s.brotherhood && s.player.level >= need.level && s.brotherhood.kept >= need.kept;
 }

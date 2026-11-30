@@ -1,4 +1,5 @@
 // npm run sim: 밸런스 시뮬레이션 (F8). 결과 표를 콘솔에 찍는다. 판 수는 SIM_RUNS 로 바꾼다.
+
 import { it } from "vitest";
 import { report, runOne } from "./run";
 

@@ -1,5 +1,6 @@
 // 어느 지역 길에서나 나오는 필드 이벤트 (region 없음).
 // 숫자는 모두 [임시값]. 형식은 ./types.ts.
+
 import type { EventDef } from "./types";
 
 export const COMMON_EVENTS: readonly EventDef[] = [

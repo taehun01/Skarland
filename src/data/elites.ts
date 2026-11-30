@@ -3,9 +3,8 @@
 // 우두머리처럼 약점 하나와 고유 행동 하나가 있다 (data/bosses.ts 의 틀). 쓰러뜨리면 좋은 전리품 한 점.
 // 숫자는 모두 [임시값].
 
-import type { RegionId } from "../core/types";
+import type { RegionId, EnemyDef } from "./regions";
 import type { Boss } from "./bosses";
-import type { EnemyDef } from "./regions";
 
 export interface EliteDef extends EnemyDef, Boss {
   /** 길 위 단서 (강한 기척) */
@@ -81,4 +80,3 @@ export const ELITES: Record<RegionId, EliteDef> = {
   },
 };
 
-export const ELITE_IDS = new Set(Object.values(ELITES).map((e) => e.id));

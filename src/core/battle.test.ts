@@ -1,13 +1,16 @@
+// 턴제 싸움 한 턴(core/battle.ts)과 적 만들기(core/enemy.ts): 공격·강타·방어·도망·아이템, 레벨에 맞춘 적.
+
 import { describe, expect, it } from "vitest";
 import { REGIONS, REGION_IDS } from "../data/regions";
-import { battleTurn, ENEMY_LEVEL, enemyScale, FLEE_CHANCE, GUARD_RATE, startBattle, startBattleWith } from "./battle";
+import { battleTurn, FLEE_CHANCE, GUARD_RATE, type Battle } from "./battle";
+import { ENEMY_LEVEL, enemyScale, startBattle, startBattleWith } from "./enemy";
 import { POTION_HEAL } from "./items";
-import { newPlayer } from "./player";
+import type { Player } from "./player";
 import { createRng } from "./rng";
-import type { Battle, Player } from "./types";
+import { testPlayer } from "./testkit";
 
 // 낡은 손도끼(공격 3), 해진 털옷(방어 1)
-const player = (over: Partial<Player> = {}): Player => ({ ...newPlayer("northman"), hp: 20, maxHp: 20, bag: ["potion"], ...over });
+const player = (over: Partial<Player> = {}) => testPlayer({ hp: 20, maxHp: 20, bag: ["potion"], ...over });
 
 const battle = (over: Partial<Battle["enemy"]> = {}): Battle => ({
   enemy: { id: "weak", name: "적", hp: 8, maxHp: 8, atk: 4, def: 0, gold: [3, 6], ...over },

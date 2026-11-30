@@ -1,25 +1,15 @@
-// 지도와 길 (F1). 길은 이웃한 지역끼리만 있고, 길마다 걸음 수(거리)가 정해져 있다.
+// 길 걷기 계산 (F1): 이웃·거리·길 위 걸음의 지역·되돌아가기. 길 목록 자체는 data/regions.ts ROADS.
 // 여행 중 길의 앞쪽 절반은 떠난 지역, 뒤쪽 절반은 갈 지역의 조우가 나온다.
 
-import type { RegionId, Travel } from "./types";
+import { ROADS, type Road, type RegionId } from "../data/regions";
 
-export interface Road {
-  a: RegionId;
-  b: RegionId;
-  /** [임시값] 걸음 수 */
-  steps: number;
+/** 지역 사이를 걷는 중. walked 가 total 에 닿으면 도착한다 */
+export interface Travel {
+  from: RegionId;
+  to: RegionId;
+  total: number;
+  walked: number;
 }
-
-/** 서리항–솔그늘–뼈의 골짜기–하얀 고원, 그리고 서리항–뼈의 골짜기 해안 길 (docs/world/regions.md) */
-export const ROADS: readonly Road[] = [
-  { a: "harbor", b: "pines", steps: 6 },
-  { a: "pines", b: "bones", steps: 7 },
-  { a: "bones", b: "plateau", steps: 8 },
-  { a: "harbor", b: "bones", steps: 9 },
-];
-
-/** 한 판이 시작하는 곳 */
-export const START_REGION: RegionId = "harbor";
 
 /** 두 지역 사이 길. 없으면 undefined */
 export function roadBetween(x: RegionId, y: RegionId): Road | undefined {

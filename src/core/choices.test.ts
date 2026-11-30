@@ -1,6 +1,8 @@
+// 길 위 선택지 뽑기 (core/choices.ts): 개수·종류 겹침 없음, 지역 단서, 회복 가중치, 속임, 밤 가중치.
+
 import { describe, expect, it } from "vitest";
 import { REGION_IDS } from "../data/regions";
-import { eventById, fieldEvents } from "../data/events";
+import { eventById, fieldEvents } from "../data/events/registry";
 import { DECEIVE_CHANCE, EMPTY_CONTEXT, hintsFor, RECOVERY, rollChoices, SCENE_WEIGHTS } from "./choices";
 import { createRng } from "./rng";
 

@@ -6,16 +6,14 @@
 // - 우두머리: 후보 중 표식이 맞는 첫 것. sneak 이면 아직 나를 못 봤다 (기습 가능). 없으면 마지막 방 뒤에 바로 보상.
 // - 끝: 우두머리를 쓰러뜨리면 보상과 표식(done), 그리고 끝 장면(ending)이 있으면 그것까지 보고 나온다.
 // - 도중에 나가거나 우두머리에게서 달아나면 아무것도 남지 않고, 다시 올 수 있다.
-// 숫자는 모두 [임시값]. 처리하는 쪽은 core/dungeon.ts, core/game.ts.
+// 숫자는 모두 [임시값]. 처리하는 쪽은 core/dungeon.ts, core/play-dungeon.ts.
 
-import type { FlagCond } from "../core/flags";
-import type { RegionId } from "../core/types";
-import { eventById } from "./events";
-import type { EventDef } from "./events";
+import { meets, type FlagCond } from "../core/flags";
+import type { RegionId, EnemyDef } from "./regions";
+import { eventById } from "./events/registry";
+import type { EventDef } from "./events/types";
 import type { ItemId } from "./items";
 import type { LetterId } from "./letters";
-import type { EnemyDef } from "./regions";
-import { meets } from "../core/flags";
 
 export interface PlaceChief extends FlagCond {
   enemy: EnemyDef;

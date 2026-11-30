@@ -1,15 +1,16 @@
-// 룬 쓰기 (F3). 룬 정의는 data/runes.ts. 전투 안(battle.ts)과 밖(game.ts)에서 같이 쓴다.
+// 룬 쓰기 (F3). 룬 정의는 data/runes.ts. 전투 안(battle.ts)과 밖(play-bag.ts)에서 같이 쓴다.
 
 import { RUNE_TEXT } from "../content/text";
-import { RUNES } from "../data/runes";
-import { destructionBonus, restorationBonus } from "./skills";
-import type { Battle, Player, RuneId, SkillId } from "./types";
+import { RUNES, type RuneId } from "../data/runes";
+import { destructionBonus, restorationBonus, type SkillId } from "./skills";
+import type { Battle } from "./battle";
+import type { Player } from "./player";
 
 /** [임시값] 룬을 한 번 쓸 때 그 룬의 기술(파괴·회복)이 오르는 양 */
 export const RUNE_PRACTICE = 2;
 
 /** 이 룬의 지금 피해·치유량 (기술 보너스 포함) */
-export function runeDamage(p: Player, id: RuneId): number {
+function runeDamage(p: Player, id: RuneId): number {
   return (RUNES[id].damage ?? 0) + destructionBonus(p);
 }
 export function runeHeal(p: Player, id: RuneId): number {

@@ -4,6 +4,7 @@
 //   → brother:t3 → brother:t3_done → brother:rank3. 자리를 올리는 것은 결과의 rank, 쫓겨난 뒤 돌아오는 것은 rejoin.
 // 회관 장면이 쫓겨난 동안 보이는지는 core/brotherhood.ts 가 정한다 (bro_return 만 보인다).
 // 숫자는 모두 [임시값]. 형식은 ./types.ts.
+
 import type { EventDef } from "./types";
 
 export const BROTHERHOOD_EVENTS: readonly EventDef[] = [

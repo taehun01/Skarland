@@ -1,15 +1,17 @@
 // 테스트에서 판을 진행시키는 도우미. 게임 코드는 이 파일을 쓰지 않는다.
 // 화면마다 무난한 행동 하나를 골라 한 번 움직인다. 규칙이 바뀌면 여기만 고치면 된다.
 
-import { eventById } from "../data/events";
+import { eventById } from "../data/events/registry";
 import { sagaScene } from "../data/main";
-import { meets } from "./flags";
+import { meets, mark } from "./flags";
 import { shownOptions } from "./events";
 import { newGame, type Game } from "./game";
-import { neighbors } from "./map";
-import { overloaded } from "./player";
+import { newPlayer, overloaded, type Player } from "./player";
+import { createRng, type Rng } from "./rng";
+import type { RegionId } from "../data/regions";
+import { neighbors } from "./travel";
 import { pendingLevels } from "./skills";
-import type { SceneKind } from "./types";
+import type { SceneKind } from "./choices";
 
 /** 이벤트에서 지금 보이는 마지막 고를 거리 (길 이벤트는 늘 "지나간다", 조건 없음) */
 export const lastOption = (g: Game) => {
@@ -104,4 +106,39 @@ export function onRoad(seed = 1): Game {
   const g = sturdy(seed);
   g.depart(neighbors(g.state.at)[0].to);
   return g;
+}
+
+/** 북방인 플레이어에 over 를 덮은 것 (테스트마다 필요한 수치만 준다) */
+export const testPlayer = (over: Partial<Player> = {}): Player => ({ ...newPlayer("northman"), ...over });
+
+/** next() 가 늘 x 인 난수. int·pick 도 바꿀 수 있고, 안 주면 시드 1 난수의 것을 쓴다 */
+export const fixedRng = (x: number, over: Partial<Rng> = {}): Rng => ({ ...createRng(1), next: () => x, ...over });
+
+/** 싸움이 끝날 때까지 친다 */
+export function finishBattle(g: Game) {
+  for (let n = 0; n < 200 && g.state.battle; n++) fightOnce(g);
+}
+
+/** region 마을에 있는 판 (표식을 바로 붙여 시작한다) */
+export function atTown(region: RegionId, flags: string[] = [], seed = 1): Game {
+  const g = sturdy(seed);
+  g.state.at = region;
+  g.state.here = region;
+  mark(g.state.flags, ...flags);
+  return g;
+}
+
+/** 마을에서 길을 나서 placeId 샛길이 보일 때까지 걷고 들어간다 (반쯤 걸으면 되돌아가 다시 찾는다) */
+export function walkInto(g: Game, placeId: string) {
+  g.depart(neighbors(g.state.at)[0].to);
+  for (let n = 0; n < 300; n++) {
+    const s = g.state;
+    if (s.travel && !inScene(g)) {
+      const i = s.choices.findIndex((c) => c.placeId === placeId);
+      if (i >= 0) return g.choose(i);
+      if (s.travel.walked >= s.travel.total / 2) g.turnBack();
+    }
+    stepOnce(g, n);
+  }
+  throw new Error(`샛길을 못 찾음: ${placeId}`);
 }

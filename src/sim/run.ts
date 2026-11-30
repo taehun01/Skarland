@@ -2,15 +2,15 @@
 // 한 판 = 서리항에서 시작해 STEPS 걸음까지. 죽으면 마지막 저장에서 이어 한다 (실제 게임과 같다).
 // npm run sim 으로 돌린다 (src/sim/balance.sim.test.ts). 일반 테스트(npm test)에는 들어가지 않는다.
 
-import { RACE_IDS } from "../data/races";
+import { RACE_IDS, type RaceId } from "../data/races";
 import { stageOf } from "../core/companion";
 import { newGame, resumeGame, type Game } from "../core/game";
 import { loadOf } from "../core/player";
 import { createRng } from "../core/rng";
-import type { GameState, RaceId } from "../core/types";
+import type { GameState } from "../core/state";
 import { botStep, type BotOptions } from "./bot";
 
-export interface RunResult {
+interface RunResult {
   race: RaceId;
   /** 처음 죽은 걸음 (안 죽었으면 null) */
   firstDeath: number | null;
@@ -59,10 +59,10 @@ export interface RunResult {
   rankAt: [number | null, number | null];
 }
 
-export const CHECKPOINTS = [50, 100, 200, 400, 600];
+const CHECKPOINTS = [50, 100, 200, 400, 600];
 
 /** 레벨 구간: 1~2, 3~4, 5~6, 7~9, 10+ */
-export function levelBand(level: number): number {
+function levelBand(level: number): number {
   return level <= 2 ? 1 : level <= 4 ? 3 : level <= 6 ? 5 : level <= 9 ? 7 : 10;
 }
 

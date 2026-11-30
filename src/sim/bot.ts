@@ -8,7 +8,7 @@
 // 메인 첫 장 (03 G8): 마을에 이야기 장면 버튼이 있으면 찾아가고, 장면에서는 아무거나 고른다 (이르사가 권하면 가끔 따른다).
 // 옛 글자 (03 G9): 우두머리전이면 첫 턴에, 아니면 다쳤을 때 엮는다. 능력은 아무거나.
 
-import { eventById, townEvents } from "../data/events";
+import { eventById, townEvents } from "../data/events/registry";
 import { SAGA_ENTRIES, sagaScene } from "../data/main";
 import { meets } from "../core/flags";
 import { wovenOf } from "../core/letters";
@@ -20,18 +20,19 @@ import { AMBUSH_COST, bossOf, FLEE_COST, POWER_COST } from "../core/battle";
 import { isNight } from "../core/time";
 import { canChoose, shownOptions } from "../core/events";
 import { needsRest, townAction } from "../core/companion";
-import { innPrice, type Game } from "../core/game";
+import type { Game } from "../core/game";
+import { innPrice } from "../core/play-town";
 import { buyPrice } from "../core/items";
-import { distance, neighbors } from "../core/map";
+import { distance, neighbors } from "../core/travel";
 import { loadOf, overloaded } from "../core/player";
 import { MAX_QUESTS } from "../core/quests";
 import { sceneCtx, trickOf } from "../core/scene";
 import { pendingLevels, sneakChance } from "../core/skills";
 import type { Rng } from "../core/rng";
-import type { RegionId } from "../core/types";
+import type { RegionId } from "../data/regions";
 
 /** [임시값] 봇이 이르사가 권한 것을 따를 확률 */
-export const FOLLOW = 0.4;
+const FOLLOW = 0.4;
 
 export interface BotOptions {
   /** 이르사를 데리고 다니지 않는다 */

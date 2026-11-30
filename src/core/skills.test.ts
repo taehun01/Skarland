@@ -1,8 +1,11 @@
+// 기술 성장 (F4, core/skills.ts): 연습과 오름, 레벨업, 은신·흥정 수치, 적 세기.
+
 import { describe, expect, it } from "vitest";
 import { RACES } from "../data/races";
 import { itemDef } from "../data/items";
 import { REGIONS } from "../data/regions";
-import { AMBUSH_COST, AMBUSH_FAIL_MULT, battleTurn, enemyScale, FIGHT_ST_GAIN } from "./battle";
+import { AMBUSH_COST, AMBUSH_FAIL_MULT, battleTurn, FIGHT_ST_GAIN, type Battle } from "./battle";
+import { enemyScale } from "./enemy";
 import { newGame } from "./game";
 import { DAY_STEPS, isDarkUi, isNight } from "./time";
 import { buyPrice, gearTier, sellPrice } from "./items";
@@ -22,10 +25,8 @@ import {
   START_SKILL,
   train,
 } from "./skills";
-import { fightOnce, lastOption, reach } from "./testkit";
-import type { Battle, Player } from "./types";
+import { fightOnce, lastOption, reach, testPlayer as player } from "./testkit";
 
-const player = (over: Partial<Player> = {}): Player => ({ ...newPlayer("northman"), ...over });
 const battle = (over: Partial<Battle> = {}): Battle => ({
   enemy: { id: "wolf", name: "늑대", hp: 30, maxHp: 30, atk: 4, def: 0, gold: [5, 5] },
   opening: true,

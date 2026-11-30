@@ -2,7 +2,10 @@
 // 세계관은 docs/world/ 를 따른다. 글은 Claude가 완성본으로 쓰고 Taehun이 플레이하며 판단한다 (CLAUDE.md).
 // 아직 다듬지 않은 글이 있어도 화면에 [임시]를 붙이지 않는다.
 
-import type { RegionId, RoomKind, SkillId } from "../core/types";
+import { FOE_KINDS, type EnemyKind } from "../data/foes";
+import type { RegionId } from "../data/regions";
+import type { RoomKind } from "../core/dungeon";
+import type { SkillId } from "../core/skills";
 
 /** 받침을 보고 조사를 붙인다. josa("늑대", "이/가") → "늑대가", josa("서리항", "으로/로") → "서리항으로" */
 export function josa(word: string, pair: "이/가" | "을/를" | "은/는" | "과/와" | "으로/로"): string {
@@ -142,40 +145,12 @@ export const innPoorAt = (region: RegionId) => TOWN_VOICE[region]?.innPoor ?? TO
 export const runeShopEnterAt = (region: RegionId) => TOWN_VOICE[region]?.rune ?? RUNE_TEXT.shopEnter;
 
 /** 적의 남은 체력 비율에 따른 묘사. 위에서부터 보고 비율이 min 이상인 첫 줄을 쓴다. 사람 기준이고, 종류별은 enemyStatus() */
-export const ENEMY_STATUS: readonly { min: number; text: string }[] = [
+const ENEMY_STATUS: readonly { min: number; text: string }[] = [
   { min: 1, text: "멀쩡하다" },
   { min: 0.6, text: "상처를 입었다" },
   { min: 0.3, text: "비틀거린다" },
   { min: 0, text: "곧 쓰러질 것 같다" },
 ];
-
-/** 적 종류: 짐승 / 사람 / 망자 / 정령·트롤. 상태 묘사만 가른다 */
-export type EnemyKind = "beast" | "human" | "undead" | "frost";
-
-/** 적 id → 종류 (data/regions.ts, data/places.ts, data/opening.ts 의 id). 없는 id 는 사람으로 본다 */
-const ENEMY_KINDS: Record<string, EnemyKind> = {
-  crows: "beast",
-  wolf: "beast",
-  bear: "beast",
-  snow_wolf: "beast",
-  mother_bear: "beast",
-  draugr: "undead",
-  rusted_knight: "undead",
-  mimic: "beast",
-  barrow_warrior: "undead",
-  barrow_lord: "undead",
-  drowned_sailor: "undead",
-  frost_captain: "undead",
-  nameless_king: "undead",
-  rib_draugr: "undead",
-  tut_sleeper: "undead",
-  tut_doorward: "undead",
-  tut_keeper: "undead",
-  wisp: "frost",
-  rift_wisp: "frost",
-  troll: "frost",
-  old_troll: "frost",
-};
 
 const STATUS_BY_KIND: Record<EnemyKind, readonly { min: number; text: string }[]> = {
   human: ENEMY_STATUS,
@@ -199,13 +174,9 @@ const STATUS_BY_KIND: Record<EnemyKind, readonly { min: number; text: string }[]
   ],
 };
 
-export function enemyKind(id: string): EnemyKind {
-  return ENEMY_KINDS[id] ?? "human";
-}
-
 /** 적 id 와 남은 체력 비율에 맞는 상태 묘사 */
 export function enemyStatus(id: string, ratio: number): string {
-  return STATUS_BY_KIND[enemyKind(id)].find((st) => ratio >= st.min)!.text;
+  return STATUS_BY_KIND[FOE_KINDS[id] ?? "human"].find((st) => ratio >= st.min)!.text;
 }
 
 export const BATTLE_TEXT = {
@@ -580,7 +551,7 @@ export const CAMP_TEXT = {
   campfire: (heal: number) => `모닥불 곁에서 잠깐 눈을 붙였다. 숨이 고르게 돌아온다. 체력 +${heal}`,
 };
 
-/** 단서와 다른 일이 벌어졌을 때 가끔 맨 앞에 붙는 문장 (core/game.ts DECEIVED_SHOW) */
+/** 단서와 다른 일이 벌어졌을 때 가끔 맨 앞에 붙는 문장 (core/run.ts DECEIVED_SHOW) */
 export const DECEIVED: readonly string[] = [
   "멀리서 본 것과는 다르다.",
   "보이던 것이 전부가 아니었다.",

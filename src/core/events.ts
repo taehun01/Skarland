@@ -1,13 +1,13 @@
 // 이벤트 처리 (5단계). 데이터는 data/events/.
 // 이벤트 화면: 처음 문장 + 고를 거리 → 고르면 결과 하나가 가중치로 뽑혀 효과가 적용된다.
-// 결과가 전투로 이어지면 game.ts 가 전투를 연다 (enemy 가 있으면 그 적).
+// 결과가 전투로 이어지면 play-event.ts 가 전투를 연다 (enemy 가 있으면 그 적).
 // 표식 (03 G1): 이벤트는 만나기만 해도(marks), 결과로(effect.mark) 표식을 남긴다. 고를 거리는 표식에 따라 숨는다(when).
 
-import type { Amount, EventDef, EventEffect, EventOption } from "../data/events";
+import type { Amount, EventDef, EventEffect, EventOption } from "../data/events/types";
 import { itemDef } from "../data/items";
 import { mark, meets } from "./flags";
 import type { Rng } from "./rng";
-import type { Player } from "./types";
+import type { Player } from "./player";
 
 /** 처음 문장: 기본 문장 + 표식에 맞는 덧붙임 */
 export function introOf(ev: EventDef, flags: readonly string[]): string[] {
@@ -62,7 +62,7 @@ function applyEffect(e: EventEffect, p: Player, rng: Rng): string {
   }
   if (e.hp !== undefined) {
     const want = roll(e.hp, rng);
-    // 회복은 최대 체력까지만. 피해는 그대로 (0 아래는 game.ts 가 죽음/부적 처리)
+    // 회복은 최대 체력까지만. 피해는 그대로 (0 아래는 run.ts checkDeath 가 죽음/부적 처리)
     const delta = want > 0 ? Math.min(want, p.maxHp - p.hp) : want;
     p.hp += delta;
     parts.push(`체력 ${signed(delta)}`);
@@ -80,7 +80,7 @@ function applyEffect(e: EventEffect, p: Player, rng: Rng): string {
     }
   }
   if (e.gainItem) {
-    // 무게를 넘어도 일단 든다. 넘으면 걸을 수 없으니 버리거나 팔아야 한다 (game.ts)
+    // 무게를 넘어도 일단 든다. 넘으면 걸을 수 없으니 버리거나 팔아야 한다 (run.ts blocked)
     p.bag.push(e.gainItem);
     parts.push(`${itemDef(e.gainItem).name} +1`);
   }

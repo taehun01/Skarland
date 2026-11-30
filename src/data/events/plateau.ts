@@ -3,6 +3,7 @@
 // + 숨은 장소 둘(얼어붙은 호수의 오두막, 빙하 틈의 거인 두개골)의 샛길과 방 장면 (03 G5).
 // 사슬 표식: patrol:letter(편지를 찾음) → patrol:hogni + promised/sold/greedy → patrol:done → patrol:returned / patrol:kept.
 // 숫자는 모두 [임시값]. 형식은 ./types.ts.
+
 import type { EventDef } from "./types";
 
 export const PLATEAU_EVENTS: readonly EventDef[] = [

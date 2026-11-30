@@ -9,11 +9,30 @@
 // 7) 이벤트는 표식 조건이 맞는 것만 나온다 (03 G1). 사슬의 시작 이벤트는 시작하기 전까지 단서가 더 자주 나온다 (boost). 조건이 맞는 고정 장소가 있으면 그 단서가 늘 하나 더 붙고 속이지 않는다 (03 G3)
 
 import { ELITE, ELITES } from "../data/elites";
-import { eventByHint, fieldEvents } from "../data/events";
+import { eventByHint, fieldEvents } from "../data/events/registry";
 import { placesOn } from "../data/places";
-import { REGIONS } from "../data/regions";
+import { REGIONS, type RegionId } from "../data/regions";
 import type { Rng } from "./rng";
-import type { Choice, Quest, RegionId, SceneKind } from "./types";
+import type { Quest } from "./quests";
+import { keysOf } from "./keys";
+
+/** 길 위에서 선택지를 고르면 벌어지는 일의 종류 */
+export type SceneKind = "battle" | "event" | "rest" | "shop" | "dungeon";
+
+/** 화면에 보이는 선택지 하나. 단서만 보이고, 무엇이 벌어질지는 고른 뒤에 안다. */
+export interface Choice {
+  /** 단서가 가리키는 종류 */
+  hintKind: SceneKind;
+  hint: string;
+  /** 실제로 벌어질 종류. 대개 hintKind 와 같고, 가끔 속임이면 다르다 */
+  kind: SceneKind;
+  /** kind 가 "event" 면 벌어질 이벤트 id (data/events/) */
+  eventId?: string;
+  /** kind 가 "dungeon" 이고 이 값이 있으면 그 고정 장소에 들어간다 (data/places.ts). 고정 장소 단서는 속이지 않는다 */
+  placeId?: string;
+  /** 정예 적 (05 S4): 단서가 "강한 기척"이고 속이지 않는다 */
+  elite?: true;
+}
 
 /** [임시값] 낮 기준 장면 종류가 선택지로 나올 가중치. 플레이해 보고 조정한다. */
 export const SCENE_WEIGHTS: Record<SceneKind, number> = {
@@ -25,7 +44,7 @@ export const SCENE_WEIGHTS: Record<SceneKind, number> = {
 };
 
 /** [임시값] 밤 기준 장면 종류 가중치: 전투가 소폭 늘고 떠돌이 상인·이벤트가 소폭 준다 */
-export const NIGHT_WEIGHTS: Record<SceneKind, number> = {
+const NIGHT_WEIGHTS: Record<SceneKind, number> = {
   battle: 42,
   event: 22,
   rest: 16,
@@ -43,7 +62,7 @@ export const RECOVERY = [0, 0.33, 0.67] as const;
 export const DECEIVE_CHANCE = 0.15;
 
 /** 선택지를 뽑을 때 참고하는 직전 상황 */
-export interface ChoiceContext {
+interface ChoiceContext {
   /** 종류별로 마지막으로 벌어진 뒤 지난 걸음 수 (0 = 방금). 한 번도 안 벌어졌으면 없음 */
   since: Partial<Record<SceneKind, number>>;
   /** 바로 전 화면에 보였던 단서 문장들 */
@@ -56,7 +75,7 @@ export interface ChoiceContext {
   quests?: readonly Quest[];
   /** 밤 시간대인가 */
   night?: boolean;
-  /** 정예 적이 나올 수 있나 (레벨과 지난 만남, game.ts 가 본다) */
+  /** 정예 적이 나올 수 있나 (레벨과 지난 만남, flow.ts 가 본다) */
   elite?: boolean;
 }
 
@@ -78,9 +97,9 @@ export function hintsFor(region: RegionId, kind: SceneKind, flags: readonly stri
 }
 
 /** 지금 화면의 종류별 가중치 */
-export function currentWeights(ctx: ChoiceContext): Record<SceneKind, number> {
+function currentWeights(ctx: ChoiceContext): Record<SceneKind, number> {
   const w = { ...(ctx.night ? NIGHT_WEIGHTS : SCENE_WEIGHTS) };
-  for (const k of Object.keys(w) as SceneKind[]) {
+  for (const k of keysOf(w)) {
     const s = ctx.since[k];
     if (s !== undefined && s < RECOVERY.length) w[k] *= RECOVERY[s];
   }
@@ -109,7 +128,7 @@ export function rollChoices(rng: Rng, ctx: ChoiceContext = EMPTY_CONTEXT): Choic
   const flags = ctx.flags ?? [];
   const weights = currentWeights(ctx);
   // 막힌(가중치 0) 종류는 아예 뺀다. 막혀도 3종 이상 남으므로 개수는 항상 채워진다
-  const pool = (Object.keys(weights) as SceneKind[]).filter((k) => weights[k] > 0);
+  const pool = keysOf(weights).filter((k) => weights[k] > 0);
   const out: Choice[] = [];
 
   // priority 가 있는 사슬 시작 이벤트(예: 서리항 이르사 사슬)는 아직 안 봤을 때 높은 확률로 우선 등장한다
@@ -159,7 +178,7 @@ function pickHint(hints: readonly string[], lastHints: readonly string[], rng: R
 
 /** 속일 때 실제로 벌어질 종류: 단서 종류와 막힌 종류를 뺀 나머지에서, 지금 가중치로 */
 function otherKind(hintKind: SceneKind, weights: Record<SceneKind, number>, rng: Rng): SceneKind {
-  const others = (Object.keys(weights) as SceneKind[]).filter((k) => k !== hintKind && weights[k] > 0);
+  const others = keysOf(weights).filter((k) => k !== hintKind && weights[k] > 0);
   return weightedPick(others, weights, rng);
 }
 

@@ -2,6 +2,8 @@
 // 값(price)은 살 때 가격이고, 팔면 값의 일부를 받는다 (core/items.ts SELL_RATE).
 // 숫자는 모두 [임시값]. 이 파일만 고치면 물건을 더하고 빼고 바꿀 수 있다. 쓰는 효과는 core/items.ts.
 
+import { keysOf } from "../core/keys";
+
 /** quest: 배달 의뢰 물건 (F5). 버리거나 팔면 그 의뢰가 실패한다 */
 export type ItemKind = "use" | "weapon" | "armor" | "junk" | "quest";
 
@@ -30,13 +32,13 @@ export interface ItemDef {
   named?: true;
 }
 
-export const ITEMS = {
+const ITEMS = {
   // ── 쓰는 물건 ──
   potion: { name: "약초 물약", desc: "체력 회복", kind: "use", price: 6, weight: 1, shop: true, battle: true, field: true },
   bomb: { name: "기름 단지", desc: "불을 붙여 던진다. 큰 피해", kind: "use", price: 8, weight: 2, shop: true, battle: true },
   smoke: { name: "연기 주머니", desc: "전투에서 반드시 달아남", kind: "use", price: 5, weight: 1, shop: true, battle: true },
   whetstone: { name: "숫돌", desc: "공격력이 영구히 오름", kind: "use", price: 12, weight: 2, shop: true, battle: true, field: true },
-  // 쓰는 물건이 아니다. 들고 있으면 체력이 0이 될 때 저절로 부서지며 버틴다 (game.ts)
+  // 쓰는 물건이 아니다. 들고 있으면 체력이 0이 될 때 저절로 부서지며 버틴다 (core/run.ts checkDeath)
   charm: { name: "뼈 부적", desc: "쓰러질 때 한 번 버팀", kind: "use", price: 25, weight: 1, shop: true },
   // 던전 보상 전용
   heart: { name: "고분 심장석", desc: "최대 체력이 영구히 오름", kind: "use", price: 40, weight: 1, battle: true, field: true },
@@ -98,7 +100,7 @@ export const ITEMS = {
 
 export type ItemId = keyof typeof ITEMS;
 
-export const ITEM_IDS = Object.keys(ITEMS) as ItemId[];
+export const ITEM_IDS = keysOf(ITEMS);
 
 export function itemDef(id: ItemId): ItemDef {
   return ITEMS[id];

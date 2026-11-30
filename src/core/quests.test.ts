@@ -1,24 +1,14 @@
+// 의뢰 (F5, core/quests.ts): 게시판, 맡기·포기, 처치·배달·던전, 보상과 고유 의뢰.
+
 import { describe, expect, it } from "vitest";
 import { itemDef } from "../data/items";
 import { UNIQUE_QUESTS } from "../data/quests";
 import { REGIONS, REGION_IDS } from "../data/regions";
 import { newGame, type Game } from "./game";
-import { distance } from "./map";
-import {
-  BOARD_SIZE,
-  checkDeliveries,
-  completable,
-  MAX_QUESTS,
-  onChief,
-  onKill,
-  questProgress,
-  questTitle,
-  rollQuest,
-  turnIn,
-} from "./quests";
+import { distance } from "./travel";
+import { BOARD_SIZE, checkDeliveries, completable, MAX_QUESTS, onChief, onKill, questProgress, questTitle, rollQuest, turnIn, type Quest } from "./quests";
 import { createRng } from "./rng";
 import { fightOnce, lastOption } from "./testkit";
-import type { Quest } from "./types";
 
 /** 게시판에 원하는 의뢰를 직접 붙인 판 (서리항 마을) */
 function withBoard(quests: Partial<Quest>[]): Game {

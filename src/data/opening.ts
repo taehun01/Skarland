@@ -3,7 +3,7 @@
 // 오프닝 안에서는 죽지 않는다: 쓰러지면 이르사가 끌어내고 다음 장면으로 이어진다 (core/opening.ts).
 // 무작위 없이 매번 같다. 숫자는 [임시값].
 
-import type { RaceId } from "../core/types";
+import type { RaceId } from "./races";
 import type { EnemyDef } from "./regions";
 
 export interface OpeningOption {
@@ -42,8 +42,6 @@ export interface OpeningScene {
 const SLEEPER: EnemyDef = { id: "tut_sleeper", name: "잠든 망자", maxHp: 8, atk: 3, def: 0, gold: [2, 4], weight: 0 };
 const DOORWARD: EnemyDef = { id: "tut_doorward", name: "문을 막은 망자", maxHp: 10, atk: 3, def: 1, gold: [3, 5], weight: 0 };
 const KEEPER: EnemyDef = { id: "tut_keeper", name: "고분지기", maxHp: 16, atk: 4, def: 1, gold: [10, 15], weight: 0 };
-
-export const OPENING_ENEMIES = [SLEEPER, DOORWARD, KEEPER];
 
 export const OPENING_START = "hold";
 

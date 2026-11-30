@@ -7,21 +7,25 @@
 
 import { BATTLE_TEXT, SCENE_TEXT } from "../content/text";
 import { FOES, type Trick } from "../data/foes";
-import { AMBUSH_COST, AMBUSH_FAIL_MULT, AMBUSH_MULT, damage, FIGHT_ST_GAIN, FLEE_CHANCE, FLEE_COST, POWER_COST, POWER_MULT, type Ally, type TurnResult } from "./battle";
+import { AMBUSH_COST, AMBUSH_FAIL_MULT, AMBUSH_MULT, damage, FIGHT_ST_GAIN, FLEE_CHANCE, FLEE_COST, POWER_COST, POWER_MULT, type Ally, type TurnResult, type Battle, type BattleAction } from "./battle";
 import { withMe } from "./companion";
 import { useItem } from "./items";
 import { castRune, RUNE_PRACTICE } from "./magic";
-import { attackOf, defenseOf } from "./player";
-import { sneakChance, START_SKILL } from "./skills";
+import { attackOf, defenseOf, type Player } from "./player";
+import { sneakChance, START_SKILL, type SkillId } from "./skills";
 import type { Rng } from "./rng";
-import type { Battle, BattleAction, Enemy, GameState, Player, SkillId } from "./types";
+import type { Enemy } from "./enemy";
+import type { GameState } from "./state";
+
+/** 장면 싸움에서 고르는 행동: 몰래 지나간다 / 덮친다 / 맞선다 / 밀어붙인다 / 물러선다 / 적마다 다른 넷째 줄 / 룬 / 아이템 */
+export type SceneAction = "sneak" | "ambush" | "fight" | "press" | "flee" | "trick" | "spell" | "item";
 
 /**
  * [임시값] 장면 판정.
  * danger = (턴제로 맞섰다면 받았을 피해 + 적 한 대) / 최대 체력. 위험할수록 깔끔히 이기기 어렵고 밀리기 쉽다.
  * 무기술은 깔끔한 승리를, 방어는 밀리지 않기를 돕는다 (시작값보다 오른 1당).
  */
-export const SCENE = {
+const SCENE = {
   clean: 0.65,
   cleanPerDanger: 0.6,
   pushed: 0.1,
@@ -51,16 +55,16 @@ export const SCENE = {
 };
 
 /** 세 단계 결과의 확률 */
-export interface Odds {
+interface Odds {
   clean: number;
   hurt: number;
   pushed: number;
 }
 
-export type SceneTier = keyof Odds;
+type SceneTier = keyof Odds;
 
 /** 이 적과 턴제로 맞섰다면: 내 타격 수(k, 그중 강타 power), 적 한 대 피해(hit), 받았을 피해(cost) */
-export interface FightRead {
+interface FightRead {
   k: number;
   power: number;
   hit: number;
@@ -108,7 +112,7 @@ function rollTier(o: Odds, rng: Rng): SceneTier {
 }
 
 /** 넷째 줄(05 S2)의 조건을 보는 데 필요한 판 상태: 이르사가 곁에서 거들 수 있나, 형제단 자리 (쫓겨났으면 0) */
-export interface SceneCtx {
+interface SceneCtx {
   irsa?: boolean;
   rank?: number;
 }

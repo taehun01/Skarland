@@ -1,14 +1,12 @@
+// 이벤트 데이터와 처리 (core/events.ts·play-event.ts): 형식, 조건, 결과 적용, 뒤이은 싸움.
+
 import { describe, expect, it } from "vitest";
-import { DUNGEON_EVENTS, EVENTS, FIELD_EVENTS, eventById } from "../data/events";
+import { DUNGEON_EVENTS, EVENTS, FIELD_EVENTS, eventById } from "../data/events/registry";
 import { enemyById, REGIONS, REGION_IDS } from "../data/regions";
-import { fightOnce, inScene, onRoad, stepOnce, sturdy } from "./testkit";
+import { fightOnce, inScene, onRoad, stepOnce, sturdy, testPlayer as player } from "./testkit";
 import { canChoose, resolveOption } from "./events";
 import type { Game } from "./game";
-import { newPlayer } from "./player";
 import { createRng } from "./rng";
-import type { Player } from "./types";
-
-const player = (over: Partial<Player> = {}): Player => ({ ...newPlayer("northman"), ...over });
 
 /** 이벤트 화면이 뜰 때까지 진행한 판 (id 가 있으면 그 이벤트). 다른 일은 무난히 넘긴다 */
 function gameAtEvent(seed: number, id?: string): Game | null {

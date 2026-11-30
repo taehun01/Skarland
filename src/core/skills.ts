@@ -1,17 +1,20 @@
 // 기술과 레벨 (F4). 쓰는 만큼 기술이 오르고, 기술이 오른 횟수를 모아 레벨이 오른다.
 // 기술 6개: 무기술(공격), 방어(방어력), 파괴(공격 룬), 회복(치유 룬), 은신(몰래 지나가기·기습), 흥정(사고팔기).
 // 레벨이 오르면 체력·기력·마력 중 하나를 고른다. 기력을 고르면 들 수 있는 무게도 는다.
-// 적은 플레이어 레벨에 맞춰 강해진다 (battle.ts makeEnemy). 숫자는 모두 [임시값].
+// 적은 플레이어 레벨에 맞춰 강해진다 (enemy.ts makeEnemy). 숫자는 모두 [임시값].
 
 import { SKILL_TEXT } from "../content/text";
 import { itemDef } from "../data/items";
-import type { Player, SkillId } from "./types";
+import type { Player } from "./player";
+
+/** 기술 6개 (F4): 무기술, 방어, 파괴, 회복, 은신, 흥정 */
+export type SkillId = "weapon" | "block" | "destruction" | "restoration" | "sneak" | "speech";
 
 export const SKILL_IDS: readonly SkillId[] = ["weapon", "block", "destruction", "restoration", "sneak", "speech"];
 
 /** [임시값] 모든 기술의 시작값 (종족 보너스는 data/races.ts) */
 export const START_SKILL = 5;
-export const MAX_SKILL = 100;
+const MAX_SKILL = 100;
 
 /** [임시값] 기술이 몇 번 오르면 레벨이 하나 오르나 */
 export const RISES_PER_LEVEL = 8;
@@ -89,7 +92,7 @@ export const destructionBonus = (p: Player) => Math.floor(above(p, "destruction"
 export const restorationBonus = (p: Player) => Math.floor(above(p, "restoration") / 2);
 
 /** [임시값] 은신 성공 확률: 기본 + 은신 1당 + 밤 보너스, 무거운 갑옷이면 크게 깎인다 */
-export const SNEAK = { base: 0.35, perSkill: 0.03, heavy: 0.2, night: 0.1, min: 0.05, max: 0.9 };
+const SNEAK = { base: 0.35, perSkill: 0.03, heavy: 0.2, night: 0.1, min: 0.05, max: 0.9 };
 
 export function sneakChance(p: Player, night = false): number {
   const heavy = p.armor !== null && itemDef(p.armor).heavy === true;

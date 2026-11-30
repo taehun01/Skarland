@@ -1,9 +1,12 @@
+// 캐릭터·장비·무게·물건·상점 (F2): 종족, 장착, 무게 막힘, 회복약·숫돌·부적, 사고팔기, 진열.
+
 import { describe, expect, it } from "vitest";
 import { DROPS, ITEM_IDS, itemDef } from "../data/items";
 import { RACES, RACE_IDS } from "../data/races";
 import { REGIONS, REGION_IDS } from "../data/regions";
 import { guardRate } from "./battle";
-import { CAMPFIRE_HEAL, newGame } from "./game";
+import { newGame } from "./game";
+import { CAMPFIRE_HEAL } from "./play-road";
 import {
   BOMB_DAMAGE,
   GEAR_IDS,
@@ -17,13 +20,13 @@ import {
   TOWN_GEAR_STOCK,
   useItem,
 } from "./items";
-import { attackOf, BASE, defenseOf, equip, loadOf, newPlayer, overloaded, START_KIT } from "./player";
+import { attackOf, BASE, defenseOf, equip, loadOf, newPlayer, overloaded, START_KIT, type Player } from "./player";
 import { createRng } from "./rng";
 import { blockBonus, weaponBonus } from "./skills";
-import { asTurns, fightOnce, inScene, onRoad, reach } from "./testkit";
-import type { Enemy, Player } from "./types";
+import { asTurns, fightOnce, inScene, onRoad, reach, testPlayer } from "./testkit";
+import type { Enemy } from "./enemy";
 
-const player = (over: Partial<Player> = {}): Player => ({ ...newPlayer("northman"), hp: 10, maxHp: 20, bag: [], ...over });
+const player = (over: Partial<Player> = {}) => testPlayer({ hp: 10, maxHp: 20, bag: [], ...over });
 const enemy = (): Enemy => ({ id: "wolf", name: "적", hp: 20, maxHp: 20, atk: 4, def: 0, gold: [1, 1] });
 
 describe("종족과 캐릭터 만들기", () => {

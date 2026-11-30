@@ -4,7 +4,7 @@
 // 네 마을 모두 (G4). 숫자는 core/talk.ts 의 [임시값].
 
 import type { FlagCond } from "../core/flags";
-import type { RegionId } from "../core/types";
+import type { RegionId } from "./regions";
 
 export interface RumorDef extends FlagCond {
   town: RegionId;
