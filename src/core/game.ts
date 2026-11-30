@@ -7,7 +7,7 @@
 // 화면과 분리된 순수 로직이라 테스트와 밸런스 시뮬레이션에서 그대로 돌릴 수 있다.
 
 import { RESUME_TEXT } from "../content/text";
-import { arrive } from "./flow";
+import { arrive, nextStep } from "./flow";
 import { bagActions, type BagActions } from "./play-bag";
 import { battleActions, type BattleActions } from "./play-battle";
 import { dungeonActions, type DungeonActions } from "./play-dungeon";
@@ -17,7 +17,7 @@ import { enterScene, storyActions, type StoryActions } from "./play-story";
 import { townActions, type TownActions } from "./play-town";
 import { tradeActions, type TradeActions } from "./play-trade";
 import { createRng } from "./rng";
-import { newState, type GameState } from "./state";
+import { newState, screenOpen, type GameState } from "./state";
 import { START_REGION } from "../data/regions";
 import type { GameHooks, Run } from "./run";
 import type { RaceId } from "../data/races";
@@ -44,7 +44,7 @@ export function newGame(seed: number, race: RaceId | null = "northman", hooks: G
 
 /**
  * 저장된 상태에서 이어 한다. 상태는 그대로 되살리고, 무작위는 새 seed 로 굴린다 (docs/game.md 저장).
- * 저장은 마을에서만 하므로 마을 화면에서 다시 시작한다.
+ * 자동 저장은 마을에서 한다. 옛 던전 저장을 옮긴 경우 길 위 선택지를 다시 만든다.
  */
 export function resumeGame(saved: GameState, seed: number, hooks: GameHooks = {}, afterDeath = false): Game {
   const state = structuredClone(saved);
@@ -53,7 +53,9 @@ export function resumeGame(saved: GameState, seed: number, hooks: GameHooks = {}
   // 회관 안에서 저장됐어도 마을 화면에서 다시 시작한다
   state.hall = false;
   state.story = [...(afterDeath ? RESUME_TEXT.woke : RESUME_TEXT.back)];
-  return assemble(makeRun(state, seed, hooks));
+  const run = makeRun(state, seed, hooks);
+  if (state.travel && !screenOpen(state) && state.choices.length === 0) nextStep(run);
+  return assemble(run);
 }
 
 function makeRun(state: GameState, seed: number, hooks: GameHooks): Run {

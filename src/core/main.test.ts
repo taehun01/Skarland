@@ -14,7 +14,7 @@ import { neighbors } from "./travel";
 import { attackOf } from "./player";
 import { createRng } from "./rng";
 import { deserialize, serialize, SAVE_VERSION } from "./save";
-import { fightOnce, inScene, stepOnce, sturdy, atTown, walkInto } from "./testkit";
+import { nextDungeonDoor, fightOnce, inScene, stepOnce, sturdy, atTown, walkInto } from "./testkit";
 import { newCompanion } from "./companion";
 import type { Game } from "./game";
 
@@ -231,7 +231,7 @@ describe("옛 글자 (03 G9)", () => {
     const g = at("bones", ["found:rib_hollow", "place:rib_hollow", "main:done", "letter:fire", "letter:stop"]);
     g.sidetrip("rib_hollow");
     expect(g.state.dungeon?.hollow).toBe(true);
-    expect(g.state.dungeon!.choices[0].eventId).toBe("rh_letter");
+    expect(nextDungeonDoor(g).eventId).toBe("rh_letter");
     g.enterRoom(0);
     g.answer(0);
     expect(g.state.flags).toContain("letter:blood");
@@ -239,7 +239,7 @@ describe("옛 글자 (03 G9)", () => {
     // 읽은 뒤에는 평범한 빈 곳
     for (let n = 0; n < 100 && (g.state.travel || inScene(g)); n++) stepOnce(g);
     g.sidetrip("rib_hollow");
-    expect(g.state.dungeon!.choices[0].eventId).toBeUndefined();
+    expect(nextDungeonDoor(g).eventId).toBeUndefined();
   });
 
   it("처음 가는 두개골 틈에서 첫 장 뒤라면 숨 글자를 읽을 수 있고, 첫 장 전에는 그 고를 거리가 없다", () => {

@@ -65,6 +65,7 @@ export interface Handlers {
   onArtView(view: ArtView): void;
   /** 최근 이야기 기록 펼치기/접기 */
   onLogOpen(open: boolean): void;
+  onDungeonMap(open: boolean): void;
   /** 전투 중 아이템 목록 열기/닫기 (화면 상태라 게임 로직엔 없다) */
   onItemMenu(open: boolean): void;
   /** 전투 중 룬 목록 열기/닫기 */
@@ -88,6 +89,7 @@ export interface UiState {
   sideTab: SideTab;
   artView: ArtView;
   logOpen: boolean;
+  dungeonMapOpen: boolean;
   /** 현재 턴을 장면 전환 단위로 나눈 구간들 */
   beats: StoryBeat[];
   /** 현재 보고 있는 구간 인덱스 */

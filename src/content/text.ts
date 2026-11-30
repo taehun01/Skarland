@@ -29,7 +29,7 @@ function vary<T>(list: readonly T[], key: string, n = 0): T {
 }
 
 /** 던전 갈림길 단서. 이벤트 단서는 이벤트마다 data/events/ 에 있다 */
-export const ROOM_HINTS: Record<Exclude<RoomKind, "event">, readonly string[]> = {
+export const ROOM_HINTS: Record<Exclude<RoomKind, "event" | "chief">, readonly string[]> = {
   battle: [
     "뼈 부스러기가 흩어진 통로",
     "어둠 속에서 숨소리가 난다",
@@ -44,34 +44,27 @@ export const ROOM_HINTS: Record<Exclude<RoomKind, "event">, readonly string[]> =
     "거미줄이 문틀을 다 덮었다",
     "벽 틈으로 찬 바람이 새어 든다",
   ],
+  shelter: ["희미한 숯 냄새가 난다", "따뜻한 기운이 새어 나온다", "돌바닥에 식은 재가 흩어져 있다"],
 };
 
 export const DUNGEON_TEXT = {
-  /** 방을 하나 지나고 다음 갈림길 앞에 섰을 때. n = 지나온 방 수 */
-  next: (n: number) =>
-    `${["첫", "두", "세", "네"][n - 1] ?? n} 번째 방을 지났다. ${vary(
-      ["길은 더 안쪽으로 이어진다.", "통로가 더 깊이 내려간다.", "어둠이 한 겹 더 짙어진다."],
-      "next",
-      n,
-    )}`,
-  empty: (gold: number) =>
-    vary(
-      [
-        `빈 방이다. 먼지를 헤치자 동전 몇 닢이 나온다. 골드 +${gold}`,
-        `누가 먼저 다녀간 방이다. 구석에 흘린 동전만 남았다. 골드 +${gold}`,
-        `무너진 선반 밑에서 동전 몇 닢을 주웠다. 그 밖엔 없다. 골드 +${gold}`,
-      ],
-      "empty",
-      gold,
-    ),
+  empty: "먼지가 가라앉은 빈 방이다.",
+  back: "왔던 통로를 따라 한 방 물러났다.",
+  revisit: "이미 지나온 방에 다시 들어섰다.",
+  retreat: "직전 방으로 물러났다. 적은 안쪽에 남아 있다.",
+  enemyRemains: (name: string) => `${josa(name, "이/가")} 아직 방을 지키고 있다.`,
+  shelter: "돌을 둘러 쌓은 화덕이 있다. 잠깐 불을 피울 만하다.",
+  chest: "벽에 붙여 둔 궤짝이 보인다.",
+  trap: "궤짝 밑에서 팽팽한 실이 뻗어 나온다. 먼지 위에 바늘 자국이 여럿 있다.",
+  disarmed: "실을 누른 채 걸쇠를 빼자 바늘이 움직이지 않는다.",
+  trapHit: (hp: number) => `걸쇠가 튕기며 바늘이 손등을 꿰뚫었다. 체력 -${hp}`,
+  abandon: "궤짝에 손대지 않고 왔던 방으로 돌아왔다.",
   leave: "발길을 돌려 밖으로 나왔다. 찬 바람이 반갑다.",
   /** 우두머리를 쓰러뜨린 뒤 */
   treasure: "우두머리가 지키던 자리 뒤에 묵직한 궤짝이 있다.",
   reward: (gold: number, item: string) => `궤짝을 열었다. 골드 +${gold}, ${item} +1`,
   rewardFull: (gold: number, item: string) => `궤짝을 열었다. 골드 +${gold}. ${josa(item, "은/는")} 들 곳이 없어 두고 간다.`,
   out: "궤짝 뒤편의 좁은 틈으로 기어 나오니 다시 바깥이다.",
-  /** 우두머리에게서 달아났을 때 */
-  fledChief: "등을 돌려 왔던 길을 내달렸다. 궤짝은 포기했다.",
 };
 
 /** 지도와 여행 (F1) */
@@ -577,6 +570,7 @@ export const PLACE_TEXT = {
   hollowOut: "더 볼 것이 없다. 왔던 길로 나온다.",
   /** 끝 장면 없는 고정 장소를 마치고 나올 때 */
   out: "왔던 길을 되짚어 밖으로 나온다.",
+  shortcut: "안쪽 통로를 빠져나오니 다시 바깥이다.",
   /** 찾은 숨은 장소를 지도에 적었을 때 */
   found: (name: string) => `<span class="quest">지도에 적었다: ${name}. 그 지역 마을에서 곁길로 다녀올 수 있다.</span>`,
 };

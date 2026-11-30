@@ -9,6 +9,7 @@ import { OPENING_START } from "../data/opening";
 import { placeById } from "../data/places";
 import { REGIONS, type RegionId } from "../data/regions";
 import { renderChoices } from "./choices";
+import { dungeonMap } from "./dungeon-map";
 import { travelBarHtml, where, allyLine, enemyHud } from "./hud";
 import { iconSvg } from "./icons";
 import { sceneCaption, sceneSvg } from "./art";
@@ -28,6 +29,7 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
   const mpPct = pct(p.mp, p.maxMp);
   const canMap = !vs.opening;
   const showMap = canMap && (ui.mapMenu || ui.artView === "map");
+  const localMap = vs.dungeon ? dungeonMap(vs.dungeon) : "";
   const fx = ui.fx;
 
   const lines = activeBeat.lines;
@@ -143,6 +145,7 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
                   : ""
               }
               <button type="button" class="stage-tab title-btn" title="메인 화면 (Esc)">${iconSvg("home", "tab-icon")}<span>메인</span></button>
+              ${localMap ? `<button type="button" class="stage-tab dungeon-map-toggle" aria-controls="dungeon-map-mobile" aria-expanded="${ui.dungeonMapOpen}">${ui.dungeonMapOpen ? "던전 지도 접기" : "던전 지도"}</button>` : ""}
             </div>
           </div>
           <div class="art${showMap ? " is-map" : ""}">
@@ -151,6 +154,7 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
             ${fxOverlays ? `<div class="fx-layer" aria-hidden="true">${fxOverlays}</div>` : ""}
           </div>
           ${showMap ? mapLegendHtml(vs, canMapDepart) : ""}
+          ${localMap ? `<div id="dungeon-map-mobile" class="dungeon-map-mobile"${ui.dungeonMapOpen ? "" : " hidden"}>${localMap}</div>` : ""}
           ${vs.travel && !vs.dungeon ? travelBarHtml(vs.travel) : ""}
         </section>
         ${vs.battle ? `<div class="battle-hud">${enemyHud(vs.battle, ui.devMode)}${vs.companion?.mode === "with" && !vs.opening ? allyLine(vs) : ""}</div>` : ""}
@@ -186,7 +190,7 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
             : ""
         }
       </main>
-      <aside class="side-col"${beforeRace ? " hidden" : ""}></aside>
+      <aside class="side-col"${beforeRace ? " hidden" : ""}>${localMap ? `<section class="dungeon-map-desktop" aria-label="던전 지도"><h2>던전 지도</h2>${localMap}</section>` : ""}</aside>
     </div>
   `;
 
@@ -235,6 +239,10 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
   });
 
   root.querySelector<HTMLButtonElement>(".title-btn")?.addEventListener("click", () => h.onOpenTitle());
+  root.querySelector<HTMLButtonElement>(".dungeon-map-toggle")?.addEventListener("click", () => {
+    h.onDungeonMap(!ui.dungeonMapOpen);
+    root.querySelector<HTMLButtonElement>(".dungeon-map-toggle")?.focus();
+  });
   root.querySelector<HTMLButtonElement>(".log-toggle")?.addEventListener("click", () => h.onLogOpen(!ui.logOpen));
   root.querySelector<HTMLButtonElement>(".dev-toggle")?.addEventListener("click", () => h.onToggleDevMode());
 

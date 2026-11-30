@@ -1,122 +1,175 @@
-// 던전 (6단계). 필드에서 던전 단서를 고르면 들어온다.
-// 방 3~5개(숨김)를 지난다. 방마다 갈림길 2개를 단서로 보고 고르면 전투 / 이벤트 / 빈 방 중 하나가 벌어진다.
-// 갈림길 화면에서는 언제든 나갈 수 있지만, 나가면 끝 보상은 없다.
-// 방을 다 지나면 그 지역 던전의 우두머리가 나오고, 쓰러뜨리면 골드 + 아이템 1개 (F1, data/regions.ts).
-// 전투는 그 지역 적을 쓰고, 이벤트는 던전 전용(data/events/ 의 place: "dungeon")만 나온다.
-// 고정 장소 (03 G3, data/places.ts): 방이 정해진 순서로 하나씩 나오고, 갈림길 대신 그 방 단서 하나만 보인다.
-// 다 본 숨은 장소 (03 G5): 방 1~2개에 평범한 적이 조금. 우두머리도 보상도 없다.
-//   읽을 글자가 남은 곳(03 G9)이면 첫 방이 그 글자 장면이다.
+// 던전 방 트리, 문 단서, 고정 장소의 이야기 경로와 전리품.
 
 import { PLACE_TEXT, ROOM_HINTS } from "../content/text";
-import { dungeonEvents, eventByHint, eventById } from "../data/events/registry";
-import { meets } from "./flags";
-import { placeById, placeDone, placeRoom } from "../data/places";
-import { DECEIVE_CHANCE } from "./choices";
+import { DUNGEON_FEATURES } from "../data/events/dungeon";
+import { dungeonEvents, eventById } from "../data/events/registry";
 import { itemDef, type ItemId } from "../data/items";
-import { GEAR_IDS, SHOP_ITEM_IDS } from "./items";
-import type { Rng } from "./rng";
+import { placeById, placeDone, placeRoom } from "../data/places";
 import type { RegionId } from "../data/regions";
+import type { Battle } from "./battle";
+import { DECEIVE_CHANCE } from "./choices";
+import { meets } from "./flags";
+import { GEAR_IDS, SHOP_ITEM_IDS } from "./items";
 import { keysOf } from "./keys";
+import type { Rng } from "./rng";
 
-/** 던전 방에서 벌어지는 일 */
-export type RoomKind = "battle" | "event" | "empty";
+export type RoomKind = "battle" | "event" | "empty" | "shelter" | "chief";
 
-/** 던전 갈림길 하나. 필드 선택지처럼 단서만 보이고, 가끔 속인다 */
-interface RoomChoice {
-  hintKind: RoomKind;
-  hint: string;
+interface RoomContent {
   kind: RoomKind;
+  hint: string;
+  deceives?: true;
   eventId?: string;
+  storyRoom?: number;
+  finishesPlace?: true;
 }
 
-/** 던전 안에 있는 동안의 상태. 방 안에서 전투·이벤트 중이면 battle·event 도 함께 차 있다 */
+export interface DungeonRoom extends RoomContent {
+  parent: number | null;
+  children: number[];
+  depth: number;
+  visited: boolean;
+  settled: boolean;
+  shelterUsed?: true;
+  chest?: "plain" | "trapped";
+  /** 달아났을 때 남은 적과 싸움 상태 */
+  encounter?: Battle;
+}
+
 export interface Dungeon {
-  /** 어느 지역 던전인가 (적과 우두머리가 정해진다) */
   region: RegionId;
-  /** 이 던전의 방 수 (화면에는 숨긴다). 방을 다 지나면 우두머리가 나온다 */
-  rooms: number;
-  /** 지나온 방 수 */
-  cleared: number;
-  /** 지금 고를 갈림길. 방 안에서 일이 벌어지는 중이면 빈 배열 */
-  choices: RoomChoice[];
-  /** 고정 장소(data/places.ts)면 그 id. 방과 우두머리가 정해져 있다 */
+  rooms: DungeonRoom[];
+  current: number;
   place?: string;
-  /** 고정 장소의 우두머리를 쓰러뜨린 뒤 끝 장면 중이다. 끝 장면이 끝나면 밖으로 나온다 */
   ending?: true;
-  /** 다 본 숨은 장소에 다시 왔다 (03 G5): 사연도 보상도 없고 평범한 적이 조금 있다 */
   hollow?: true;
 }
 
-/** [임시값] 던전의 방 수 [최소, 최대] */
-export const DUNGEON_ROOMS: [number, number] = [3, 5];
-
-/** [임시값] 한 화면의 갈림길 수 */
-export const ROOM_CHOICES = 2;
-
-/** [임시값] 방에서 벌어질 일의 가중치 */
-const ROOM_WEIGHTS: Record<RoomKind, number> = { battle: 50, event: 30, empty: 20 };
-
-/** [임시값] 빈 방에서 줍는 골드 */
-export const EMPTY_ROOM_GOLD: [number, number] = [2, 5];
-
-/** [임시값] 끝 보상 골드 */
-export const REWARD_GOLD: [number, number] = [6, 14];
-
-/** [임시값] 끝 보상 아이템이 고분 심장석일 확률, 장비일 확률. 나머지는 상점의 쓰는 물건 중 하나 */
+/** [임시값] 입구를 포함한 일반 던전 방 수 */
+export const DUNGEON_ROOMS = [6, 9] as const;
+/** [임시값] 입구·우두머리·특색 방을 제외한 방의 가중치 */
+const ROOM_WEIGHTS = { battle: 40, event: 25, empty: 20, shelter: 15 };
+/** [임시값] 막다른 방 궤짝의 덫 확률, 깊은 궤짝의 최소 깊이와 장비 확률 */
+const TRAP_CHANCE = 0.18;
+const DEEP_DEPTH = 3;
+const DEEP_GEAR_CHANCE = 0.35;
+export const TRAP_DAMAGE = 5;
+/** [임시값] 다 본 숨은 장소의 전체 방 수와 평범한 적의 수 */
+const HOLLOW_ROOM_COUNT = 4;
+const HOLLOW_BATTLES = 1;
+/** [임시값] 끝 보상 골드와 아이템 확률 */
+export const REWARD_GOLD = [6, 14] as const;
 export const HEART_CHANCE = 0.3;
 const GEAR_CHANCE = 0.3;
 
+function entrance(region: RegionId): Dungeon {
+  return {
+    region,
+    current: 0,
+    rooms: [{ kind: "empty", hint: "", parent: null, children: [], depth: 0, visited: true, settled: true }],
+  };
+}
+
+function addRoom(d: Dungeon, parent: number, content: RoomContent): number {
+  const id = d.rooms.length;
+  const from = d.rooms[parent];
+  d.rooms.push({ ...content, parent, children: [], depth: from.depth + 1, visited: false, settled: false });
+  from.children.push(id);
+  return id;
+}
+
+export function currentRoom(d: Dungeon): DungeonRoom {
+  return d.rooms[d.current];
+}
+
+/** 이야기 단서는 그 방에 들어설 시점의 표식으로 고른다. */
+export function roomDoor(d: Dungeon, id: number, flags: readonly string[]) {
+  const room = d.rooms[id];
+  if (room.storyRoom !== undefined && !room.eventId) {
+    const ev = placeRoom(placeById(d.place!), room.storyRoom, flags);
+    return { hint: ev.hints[0], eventId: ev.id };
+  }
+  return { hint: room.hint, eventId: room.eventId };
+}
+
 export function newDungeon(rng: Rng, region: RegionId, flags: readonly string[] = []): Dungeon {
-  return { region, rooms: rng.int(DUNGEON_ROOMS[0], DUNGEON_ROOMS[1]), cleared: 0, choices: rollRoomChoices(rng, flags) };
-}
-
-/** [임시값] 다 본 숨은 장소의 방 수, 방에 적이 있을 확률 */
-const HOLLOW_ROOMS: [number, number] = [1, 2];
-const HOLLOW_BATTLE = 0.6;
-
-/** 고정 장소에 들어선다. 다 본 숨은 장소면 빈 곳이다 (rng 가 있어야 방 수를 굴린다) */
-export function newPlace(id: string, flags: readonly string[], rng?: Rng): Dungeon {
-  const place = placeById(id);
-  if (place.hidden && rng && placeDone(place, flags)) {
-    // 첫 장을 마친 뒤 아직 못 읽은 글자가 있으면 첫 방은 그 글자 장면 (03 G9)
-    const letter = place.letter && meets(eventById(place.letter.scene), flags) ? eventById(place.letter.scene) : null;
-    const choices: RoomChoice[] = letter ? [{ hintKind: "event", hint: letter.hints[0], kind: "event", eventId: letter.id }] : hollowChoices(rng);
-    return { region: place.region, rooms: rng.int(HOLLOW_ROOMS[0], HOLLOW_ROOMS[1]), cleared: 0, choices, place: id, hollow: true };
+  const d = entrance(region);
+  const count = rng.int(...DUNGEON_ROOMS);
+  while (d.rooms.length < count) {
+    // 입구의 두 갈래를 보장하고, 이후에는 어느 통로에서 뻗을지 굴린다.
+    const parents = d.rooms.map((_, id) => id).filter((id) => d.rooms[id].children.length < 2);
+    const parent = d.rooms.length <= 2 ? 0 : rng.pick(parents);
+    addRoom(d, parent, { kind: "empty", hint: "" });
   }
-  return { region: place.region, rooms: place.rooms.length, cleared: 0, choices: placeChoices(place.id, 0, flags), place: id };
+  const ids = d.rooms.map((_, id) => id).slice(1);
+  const boss = rng.pick(ids.filter((id) => d.rooms[id].children.length === 0));
+  const feature = rng.pick(ids.filter((id) => id !== boss));
+  const ev = eventById(DUNGEON_FEATURES[region]);
+  for (const id of ids) {
+    const room = d.rooms[id];
+    if (id === boss) {
+      // 평범한 싸움과 같은 단서 풀을 써서 우두머리와 길 모양을 숨긴다.
+      Object.assign(room, { kind: "chief", hint: rng.pick(ROOM_HINTS.battle) });
+      continue;
+    }
+    Object.assign(room, id === feature ? { kind: "event", eventId: ev.id, hint: rng.pick(ev.hints) } : randomContent(rng, flags));
+    if (!room.children.length) room.chest = rng.next() < TRAP_CHANCE ? "trapped" : "plain";
+  }
+  return d;
 }
 
-/** 다 본 숨은 장소의 방 하나: 단서 하나, 가끔 적 (속이지 않는다) */
-export function hollowChoices(rng: Rng): RoomChoice[] {
-  const kind: RoomKind = rng.next() < HOLLOW_BATTLE ? "battle" : "empty";
-  return [{ hintKind: kind, hint: PLACE_TEXT.hollowHint, kind }];
-}
-
-/** 고정 장소의 n 번째 방(0부터) 앞: 그 방 단서 하나 */
-export function placeChoices(id: string, n: number, flags: readonly string[]): RoomChoice[] {
-  const ev = placeRoom(placeById(id), n, flags);
-  return [{ hintKind: "event", hint: ev.hints[0], kind: "event", eventId: ev.id }];
-}
-
-/** 갈림길 2개. 한 화면 안에서 종류는 겹치지 않고, 필드와 같은 확률로 단서가 속인다 */
-export function rollRoomChoices(rng: Rng, flags: readonly string[] = []): RoomChoice[] {
+function randomContent(rng: Rng, flags: readonly string[]): RoomContent {
+  const kinds = keysOf(ROOM_WEIGHTS);
+  let roll = rng.int(1, kinds.reduce((sum, kind) => sum + ROOM_WEIGHTS[kind], 0));
+  const kind = kinds.find((key) => (roll -= ROOM_WEIGHTS[key]) <= 0)!;
+  const hintKind = rng.next() < DECEIVE_CHANCE ? rng.pick(kinds.filter((key) => key !== kind)) : kind;
   const events = dungeonEvents(flags);
-  const pool = keysOf(ROOM_WEIGHTS);
-  const out: RoomChoice[] = [];
-  while (out.length < ROOM_CHOICES) {
-    const hintKind = weightedPick(pool, rng);
-    pool.splice(pool.indexOf(hintKind), 1);
-    // 이벤트 단서는 이벤트 자기 단서를 쓴다 (고른 단서가 어떤 이벤트인지 정한다)
-    const hint = rng.pick(hintKind === "event" ? events.flatMap((e) => e.hints) : ROOM_HINTS[hintKind]);
-    const kind =
-      rng.next() < DECEIVE_CHANCE ? weightedPick(keysOf(ROOM_WEIGHTS).filter((k) => k !== hintKind), rng) : hintKind;
-    const choice: RoomChoice = { hintKind, hint, kind };
-    if (kind === "event") choice.eventId = hintKind === "event" ? eventByHint(hint)!.id : rng.pick(events).id;
-    out.push(choice);
-  }
-  return out;
+  const event = kind === "event" ? rng.pick(events) : undefined;
+  const hint = hintKind === "event" ? rng.pick((event ?? rng.pick(events)).hints) : rng.pick(ROOM_HINTS[hintKind]);
+  return { kind, hint, eventId: event?.id, deceives: hintKind !== kind ? true : undefined };
 }
 
+export function newPlace(id: string, flags: readonly string[], rng: Rng): Dungeon {
+  const place = placeById(id);
+  const d = entrance(place.region);
+  d.place = id;
+  if (place.hidden && placeDone(place, flags)) {
+    d.hollow = true;
+    const letter = place.letter ? eventById(place.letter.scene) : undefined;
+    const first = letter && meets(letter, flags)
+      ? addRoom(d, 0, { kind: "event", hint: letter.hints[0], eventId: letter.id })
+      : 0;
+    const enemies = new Set<number>();
+    while (enemies.size < HOLLOW_BATTLES) enemies.add(rng.int(d.rooms.length, HOLLOW_ROOM_COUNT - 1));
+    while (d.rooms.length < HOLLOW_ROOM_COUNT) {
+      const parent = d.rooms[first].children.length < 2 ? first : rng.pick(d.rooms[first].children);
+      const kind = enemies.has(d.rooms.length) ? "battle" : "empty";
+      addRoom(d, parent, { kind, hint: kind === "battle" ? rng.pick(ROOM_HINTS.battle) : PLACE_TEXT.hollowHint });
+    }
+    return d;
+  }
+
+  let parent = 0;
+  for (const storyRoom of place.rooms.keys()) {
+    const finishesPlace = !place.chiefs.length && storyRoom === place.rooms.length - 1;
+    parent = addRoom(d, parent, { kind: "event", hint: "", storyRoom, finishesPlace: finishesPlace ? true : undefined });
+  }
+  if (place.chiefs.length) addRoom(d, parent, { kind: "chief", hint: rng.pick(ROOM_HINTS.battle) });
+  for (const [room, kind] of place.branches ?? []) {
+    const branch = addRoom(d, room, { kind, hint: rng.pick(ROOM_HINTS[kind]) });
+    if (kind === "empty") d.rooms[branch].chest = "plain";
+  }
+  return d;
+}
+
+/** [임시값] 얕은 궤짝과 깊은 궤짝의 골드 범위 */
+export function rollChest(rng: Rng, depth: number, tier: number): { gold: number; item: ItemId } {
+  const deep = depth >= DEEP_DEPTH;
+  const pool = deep && rng.next() < DEEP_GEAR_CHANCE
+    ? GEAR_IDS.filter((id) => itemDef(id).tier! <= tier + 1)
+    : SHOP_ITEM_IDS;
+  return { gold: deep ? rng.int(5, 9) : rng.int(2, 4), item: rng.pick(pool) };
+}
 /** 끝 보상 (우두머리 뒤 궤짝): 골드와 물건 하나. 장비는 지금 등급보다 한 등급 위까지 나온다 */
 /** [임시값] 정예 적의 전리품: 귀한 물건(심장석·뼈 부적)이 나올 확률. 아니면 한 등급 위 장비 (05 S4) */
 const ELITE_RARE = 0.35;
@@ -138,13 +191,4 @@ export function rollReward(rng: Rng, tier = 0): { gold: number; item: ItemId } {
         ? rng.pick(GEAR_IDS.filter((id) => itemDef(id).tier! <= tier + 1))
         : rng.pick(SHOP_ITEM_IDS);
   return { gold, item };
-}
-
-function weightedPick(kinds: RoomKind[], rng: Rng): RoomKind {
-  let roll = rng.next() * kinds.reduce((s, k) => s + ROOM_WEIGHTS[k], 0);
-  for (const k of kinds) {
-    roll -= ROOM_WEIGHTS[k];
-    if (roll < 0) return k;
-  }
-  return kinds[kinds.length - 1];
 }

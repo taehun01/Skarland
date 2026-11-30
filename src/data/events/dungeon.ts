@@ -2,6 +2,14 @@
 // 숫자는 모두 [임시값]. 형식은 ./types.ts.
 
 import type { EventDef } from "./types";
+import type { RegionId } from "../regions";
+
+export const DUNGEON_FEATURES: Record<RegionId, string> = {
+  harbor: "hold_tide",
+  pines: "root_gallery",
+  bones: "grave_goods",
+  plateau: "frozen_cargo",
+};
 
 export const DUNGEON_ONLY_EVENTS: readonly EventDef[] = [
   {
@@ -161,6 +169,54 @@ export const DUNGEON_ONLY_EVENTS: readonly EventDef[] = [
         label: "지나간다",
         outcomes: [{ weight: 1, text: ["푸른 빛이 등 뒤에서 천천히 어두워진다."] }],
       },
+    ],
+  },
+];
+
+/** 일반 던전에 지역마다 한 방만 들어가는 장면. 수치는 [임시값]. */
+export const DUNGEON_FEATURE_EVENTS: readonly EventDef[] = [
+  {
+    id: "hold_tide",
+    place: "scene",
+    hints: ["판자 너머에서 물이 출렁인다"],
+    intro: ["굽은 뱃전으로 덧댄 짐칸이다. 밀물이 판자 틈으로 들어와 발목을 적신다.", "기둥에 묶인 자루가 물이 들 때마다 떠올랐다 가라앉는다."],
+    irsaAside: { say: "이르사가 자루를 가리킨다. \"물이 더 차기 전에 줄부터 잡아.\"", near: "\"줄 잡아. 우리 둘이면 건지겠어.\"" },
+    options: [
+      { label: "줄을 끌어 묶인 자루를 건진다", outcomes: [{ weight: 1, text: ["줄을 감아 당기자 젖은 자루가 끌려 나온다. 안에는 밀랍으로 봉한 병이 있다."], effect: { gainItem: "potion" } }] },
+      { label: "물이 차오르는 짐칸에서 물러난다", outcomes: [{ weight: 1, text: ["자루가 물결에 실려 기둥에 부딪힌다. 발을 빼 마른 판자에 오른다."] }] },
+    ],
+  },
+  {
+    id: "root_gallery",
+    place: "scene",
+    hints: ["축축한 솔뿌리 냄새가 난다"],
+    intro: ["소나무 뿌리가 갱도 천장을 뚫고 내려왔다.", "뿌리 사이에 곡괭이와 정이 끼어 있다. 광부가 일을 놓은 자리다."],
+    irsaAside: { say: "\"자루 끝부터 빼면 걸리지 않겠어.\" 이르사가 뿌리를 들어 올린다.", near: "\"내가 뿌리를 들게. 우리 그때 빼자.\"" },
+    options: [
+      { label: "뿌리 사이에서 광부의 공구를 꺼낸다", outcomes: [{ weight: 1, text: ["굵은 뿌리를 밀고 공구들을 빼냈다. 녹은 슬었어도 날은 남았다."], effect: { gainItem: "miner_tools" } }] },
+      { label: "공구를 두고 간다", outcomes: [{ weight: 1, text: ["뿌리 끝에서 떨어진 물이 닳은 쇠날을 타고 흐른다."] }] },
+    ],
+  },
+  {
+    id: "grave_goods",
+    place: "scene",
+    hints: ["돌 틈으로 누런 천이 비친다"],
+    intro: ["돌널 위에 옛 전사의 칼집이 놓여 있다.", "그 옆에 누렇게 바랜 천으로 싼 은 고리가 있다. 죽은 이와 함께 묻은 물건이다."],
+    irsa: { pick: 1, say: "\"산 사람 물건도 아니잖아.\" 이르사가 돌널에서 한 걸음 물러난다.", near: "\"우리 몫은 아니야. 그대로 두자.\"" },
+    options: [
+      { label: "은 고리를 챙긴다", barrow: "rob", outcomes: [{ weight: 1, text: ["천을 걷어 은 고리를 넣었다. 칼집 옆에 둥근 자국이 남는다."], effect: { gainItem: "grave_ring" } }] },
+      { label: "껴묻거리를 그대로 둔다", barrow: "keep", outcomes: [{ weight: 1, text: ["은 고리 위로 들린 천 끝을 덮어 주었다."] }] },
+    ],
+  },
+  {
+    id: "frozen_cargo",
+    place: "scene",
+    hints: ["푸른 얼음 너머로 짐 꾸러미가 비친다"],
+    intro: ["갈라진 얼음 속에 밧줄로 동여맨 짐이 박혀 있다.", "찢어진 천 너머로 기름 단지의 아가리가 드러나 있다."],
+    irsaAside: { say: "\"목을 치면 깨져. 얼음부터 떼.\" 이르사가 단지 둘레를 짚는다.", near: "\"단지는 내가 잡을게. 둘레 얼음부터 떼자.\"" },
+    options: [
+      { label: "얼음을 깨고 기름 단지를 꺼낸다", outcomes: [{ weight: 1, text: ["금이 간 얼음을 조각조각 떼자 단지가 손 안으로 미끄러져 나왔다."], effect: { gainItem: "bomb" } }] },
+      { label: "얼어붙은 짐을 두고 간다", outcomes: [{ weight: 1, text: ["짐에 매인 밧줄 끝이 하얗게 얼어 있다. 그대로 돌아선다."] }] },
     ],
   },
 ];

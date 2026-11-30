@@ -9,7 +9,7 @@ import { rollElitePrize } from "./dungeon";
 import { sceneDone } from "./flow";
 import { rollDrops } from "./items";
 import { wovenOf } from "./letters";
-import { chiefDone } from "./play-dungeon";
+import { chiefDone, retreatFromBattle } from "./play-dungeon";
 import { enterScene } from "./play-story";
 import { onKill } from "./quests";
 import { checkDeath, markBeat, practice, tier, type Run } from "./run";
@@ -70,11 +70,11 @@ export function battleActions(run: Run): BattleActions {
         }
       }
       if (outcome !== "ongoing") {
-        const chief = state.battle.chief === true;
+        const battle = state.battle;
         state.story.push(...afterBattle(state, outcome === "won" || outcome === "fled"));
         state.battle = null;
-        // 몰래 지나갔으면 도망친 것처럼 보상 없이 지나간다 (우두머리는 몰래 지나갈 수 없다)
-        if (chief) chiefDone(run, outcome === "won");
+        if (state.dungeon && outcome === "fled") retreatFromBattle(run, battle);
+        else if (battle.chief) chiefDone(run);
         else sceneDone(run);
       }
     },

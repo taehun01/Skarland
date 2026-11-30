@@ -134,6 +134,10 @@ export function makeHandlers(s: Session): Handlers {
       ui.logOpen = open;
       drawUiOnly();
     },
+    onDungeonMap(open) {
+      ui.dungeonMapOpen = open;
+      drawUiOnly();
+    },
     onMapMenu(open) {
       ui.mapMenu = open;
       ui.cursor = 0;

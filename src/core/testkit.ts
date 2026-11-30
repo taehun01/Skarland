@@ -2,6 +2,7 @@
 // 화면마다 무난한 행동 하나를 골라 한 번 움직인다. 규칙이 바뀌면 여기만 고치면 된다.
 
 import { eventById } from "../data/events/registry";
+import { currentRoom, roomDoor } from "./dungeon";
 import { sagaScene } from "../data/main";
 import { meets, mark } from "./flags";
 import { shownOptions } from "./events";
@@ -44,6 +45,16 @@ export const inScene = (g: Game) => {
   return s.battle !== null || s.shop !== null || s.camp || s.event !== null || s.dungeon !== null || s.saga !== null;
 };
 
+export function nextDungeonDoor(g: Game) {
+  const d = g.state.dungeon!;
+  return roomDoor(d, currentRoom(d).children[0], g.state.flags);
+}
+
+export function exitDungeonStep(g: Game) {
+  if (currentRoom(g.state.dungeon!).parent === null) g.leaveDungeon();
+  else g.backRoom();
+}
+
 /**
  * 한 번 움직인다. 전투는 공격, 상점은 떠남, 쉴 곳은 모닥불, 이벤트는 지나감, 이야기 장면은 첫 고를 거리,
  * 던전 갈림길은 index 번 방, 길 위면 index 번 선택지, 마을이면 index 번 이웃으로 떠난다.
@@ -61,7 +72,12 @@ export function stepOnce(g: Game, index = 0) {
   else if (s.shop) g.leaveShop();
   else if (s.camp) g.rest();
   else if (s.event) g.answer(lastOption(g));
-  else if (s.dungeon) g.enterRoom(index % s.dungeon.choices.length);
+  else if (s.dungeon) {
+    const room = currentRoom(s.dungeon);
+    const i = room.children.findIndex((id) => !s.dungeon!.rooms[id].visited);
+    if (i >= 0) g.enterRoom(i);
+    else exitDungeonStep(g);
+  }
   else if (s.travel) g.choose(index % s.choices.length);
   else {
     const n = neighbors(s.at);
@@ -94,7 +110,7 @@ export function reach(kind: SceneKind, seed = 1): Game {
           if (g.state.battle || kind !== "battle") return g;
           break; // 턴제에서 맞서자마자 끝나는 일은 없지만, 혹시 끝났으면 다른 시드로
         }
-      } else if (st.dungeon && !st.battle && !st.event) g.leaveDungeon();
+      } else if (st.dungeon && !st.battle && !st.event) exitDungeonStep(g);
       else stepOnce(g);
     }
   }

@@ -83,6 +83,8 @@ const ITEMS = {
   bear_pelt: { name: "곰 가죽", desc: "팔 물건 · 무겁고 두꺼운 가죽. 겨울 한 철을 난다", kind: "junk", price: 30, weight: 8 },
   silver_cup: { name: "훔친 은잔", desc: "팔 물건 · 남의 집 문장이 긁혀 나간 은잔", kind: "junk", price: 24, weight: 2 },
   trinket: { name: "녹슨 장신구", desc: "팔 물건 · 무덤 흙이 낀 장신구", kind: "junk", price: 10, weight: 1 },
+  miner_tools: { name: "광부의 공구", desc: "팔 물건 · 손때 묻은 곡괭이와 정", kind: "junk", price: 8, weight: 3 },
+  grave_ring: { name: "옛 전사의 은 고리", desc: "팔 물건 · 돌널에 함께 묻은 은 고리", kind: "junk", price: 12, weight: 1 },
   bronze_band: { name: "옛 청동 팔찌", desc: "팔 물건 · 고분에서 나온 청동 팔찌. 푸른 녹이 슬었다", kind: "junk", price: 22, weight: 1 },
   giant_bone: { name: "거인 뼈 조각", desc: "팔 물건 · 누렇고 묵직한 뼛조각. 남쪽 약방이 사들인다", kind: "junk", price: 26, weight: 5 },
   white_pelt: { name: "흰 늑대 가죽", desc: "팔 물건 · 눈처럼 흰 가죽. 고원 사람들이 값을 쳐 준다", kind: "junk", price: 18, weight: 4 },

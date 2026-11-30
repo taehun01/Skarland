@@ -26,7 +26,7 @@ export interface Battle {
   enemy: Enemy;
   /** 일반 싸움 장면의 화면 (05 S1, core/scene.ts). 1: 첫 화면, 2: 밀린 뒤 둘째 화면. 없으면 턴제 */
   scene?: 1 | 2;
-  /** 던전 우두머리전이면 true (이기면 보물, 달아나면 던전 밖으로) */
+  /** 던전 우두머리전이면 true (이기면 보물, 달아나면 직전 방으로) */
   chief?: true;
   /** 길에서 만난 정예 적 (05 S4, data/elites.ts). 턴제, 이기면 좋은 전리품 한 점 */
   elite?: true;

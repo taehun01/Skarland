@@ -1,3 +1,5 @@
+import { createRng } from "./rng";
+import { newDungeon } from "./dungeon";
 // 한 판의 흐름: 시작과 마을, 길 떠나기·도착·되돌아가기, 걸음 수, 죽음.
 
 import { describe, expect, it } from "vitest";
@@ -237,7 +239,7 @@ describe("한 판", () => {
 
     // 던전 우두머리 클리어 → 던전 안 보상(Beat 0)과 밖으로 나온 장면(Beat 1)이 분리되어야 한다
     g.depart("harbor");
-    g.state.dungeon = { region: "pines", rooms: 3, cleared: 3, choices: [] };
+    g.state.dungeon = newDungeon(createRng(1), "pines");
     g.state.battle = { enemy: { id: "mother_bear", name: "어미 곰", hp: 1, maxHp: 20, atk: 1, def: 0, gold: [5, 5] }, chief: true };
     beats.length = 0;
     g.act("attack");

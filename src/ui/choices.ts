@@ -92,7 +92,7 @@ export function renderChoices(box: HTMLElement, s: GameState, p: Player, ui: UiS
   if (heavy) note(BAG_TEXT.overloaded);
 
   // 던전 갈림길: 스포일러 방지를 위해 중립 통로 아이콘으로 통일
-  if (s.dungeon) return dungeonChoices(c, s.dungeon, heavy, h);
+  if (s.dungeon) return dungeonChoices(c, s.dungeon, s.flags, heavy, h);
 
   // 길 위: 미지의 단서는 중립 발자국 아이콘으로 통일, 이미 알고 가는 고정 장소 샛길만 나침반 표시
   if (s.travel) {

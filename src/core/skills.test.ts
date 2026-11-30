@@ -1,3 +1,4 @@
+import { newDungeon } from "./dungeon";
 // 기술 성장 (F4, core/skills.ts): 연습과 오름, 레벨업, 은신·흥정 수치, 적 세기.
 
 import { describe, expect, it } from "vitest";
@@ -212,7 +213,7 @@ describe("은신", () => {
     expect(isNight(g.state)).toBe(false);
     expect(isDarkUi(g.state)).toBe(false);
     // 던전 안은 낮이어도 다크 UI
-    g.state.dungeon = { region: "harbor", rooms: 3, cleared: 0, choices: [] };
+    g.state.dungeon = newDungeon(createRng(1), "harbor");
     expect(isDarkUi(g.state)).toBe(true);
   });
 
