@@ -22,7 +22,7 @@ import {
   START_SKILL,
   train,
 } from "./skills";
-import { lastOption, reach } from "./testkit";
+import { fightOnce, lastOption, reach } from "./testkit";
 import type { Battle, Player } from "./types";
 
 const player = (over: Partial<Player> = {}): Player => ({ ...newPlayer("northman"), ...over });
@@ -57,7 +57,7 @@ describe("기술", () => {
     const p = g.state.player;
     const w = p.skills.weapon + p.practice.weapon / 100;
     const b = p.skills.block + p.practice.block / 100;
-    for (let i = 0; i < 6 && g.state.battle; i++) g.act("attack");
+    for (let i = 0; i < 6 && g.state.battle; i++) fightOnce(g);
     expect(p.skills.weapon + p.practice.weapon / 100).toBeGreaterThan(w);
     expect(p.skills.block + p.practice.block / 100).toBeGreaterThan(b);
   });
@@ -86,7 +86,7 @@ describe("레벨", () => {
     p.rises = RISES_PER_LEVEL;
     g.levelUp("hp");
     expect(p.level).toBe(1);
-    while (g.state.battle) g.act("attack");
+    while (g.state.battle) fightOnce(g);
     g.levelUp("mp");
     expect(p.level).toBe(2);
   });
@@ -100,7 +100,7 @@ describe("레벨", () => {
 
     const h = reach("battle", 3);
     h.state.player.level = 9; // 다음 전투부터 반영된다
-    while (h.state.battle) h.act("attack");
+    while (h.state.battle) fightOnce(h);
     for (let n = 0; n < 200 && !h.state.battle; n++) {
       const s = h.state;
       if (s.travel && !s.shop && !s.camp && !s.event && !s.dungeon) {
@@ -248,7 +248,7 @@ describe("은신", () => {
             expect(g.state.battle.opening).toBeUndefined();
             return;
           }
-        } else if (s.battle) g.act(s.battle.opening ? "fight" : "attack");
+        } else if (s.battle) fightOnce(g);
         else if (s.shop) g.leaveShop();
         else if (s.camp) g.rest();
         else if (s.dungeon) g.leaveDungeon();

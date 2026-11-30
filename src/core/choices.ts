@@ -5,8 +5,10 @@
 // 4) 가끔 속임: 낮은 확률로 단서와 다른 일이 벌어진다 (속여도 막힌 종류는 안 벌어진다)
 // 5) 이벤트 단서는 이벤트마다 따로 있어, 고른 단서가 어떤 이벤트인지 정한다 (5단계)
 // 6) 단서와 이벤트는 지금 걸음의 지역 것만 나온다 (F1, data/regions.ts)
+// 8) 정예 적 (05 S4): 나올 수 있는 때면 싸움 단서가 드물게 "강한 기척"으로 바뀐다. 속이지 않는다
 // 7) 이벤트는 표식 조건이 맞는 것만 나온다 (03 G1). 사슬의 시작 이벤트는 시작하기 전까지 단서가 더 자주 나온다 (boost). 조건이 맞는 고정 장소가 있으면 그 단서가 늘 하나 더 붙고 속이지 않는다 (03 G3)
 
+import { ELITE, ELITES } from "../data/elites";
 import { eventByHint, fieldEvents } from "../data/events";
 import { placesOn } from "../data/places";
 import { REGIONS } from "../data/regions";
@@ -54,6 +56,13 @@ export interface ChoiceContext {
   quests?: readonly Quest[];
   /** 밤 시간대인가 */
   night?: boolean;
+  /** 정예 적이 나올 수 있나 (레벨과 지난 만남, game.ts 가 본다) */
+  elite?: boolean;
+}
+
+/** 정예 적이 나올 수 있나: 레벨이 찼고, 지난 만남에서 걸음이 충분히 지났다 (05 S4) */
+export function eliteReady(level: number, step: number, lastElite?: number): boolean {
+  return level >= ELITE.level && (lastElite === undefined || step - lastElite >= ELITE.gap);
 }
 
 export const EMPTY_CONTEXT: ChoiceContext = { since: {}, lastHints: [], region: "harbor" };
@@ -123,6 +132,12 @@ export function rollChoices(rng: Rng, ctx: ChoiceContext = EMPTY_CONTEXT): Choic
     const noDeceive = shouldNeverDeceive(hintKind, hint, ctx);
     const kind = !noDeceive && rng.next() < DECEIVE_CHANCE ? otherKind(hintKind, weights, rng) : hintKind;
     const choice: Choice = { hintKind, hint, kind };
+    // 정예 적: 싸움 단서가 드물게 강한 기척으로 바뀐다 (한 화면에 하나)
+    if (hintKind === "battle" && ctx.elite && rng.next() < ELITE.chance) {
+      choice.hint = ELITES[ctx.region].sign;
+      choice.kind = "battle";
+      choice.elite = true;
+    }
     // 이벤트 단서면 그 이벤트가, 다른 단서에 속아 이벤트가 벌어지면 아무 이벤트나 벌어진다
     if (kind === "event") choice.eventId = hintKind === "event" ? eventByHint(hint)!.id : rng.pick(fieldEvents(ctx.region, flags)).id;
     out.push(choice);

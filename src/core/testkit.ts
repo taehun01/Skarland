@@ -17,14 +17,23 @@ export const lastOption = (g: Game) => {
   return shown[shown.length - 1];
 };
 
-/** 전투 한 번 진행: 적이 아직 못 봤으면 맞서고, 아니면 공격 */
+/** 전투 한 번 진행: 장면이면 맞서거나(첫 화면) 밀어붙이고(둘째 화면), 턴제면 맞선 뒤 공격 */
 export function fightOnce(g: Game) {
-  g.act(g.state.battle?.opening ? "fight" : "attack");
+  const b = g.state.battle;
+  if (b?.scene) g.act(b.scene === 2 ? "press" : "fight");
+  else g.act(b?.opening ? "fight" : "attack");
 }
 
-/** 전투 시작 전 은신 고르기를 건너뛰고 맞선다 (이미 맞섰으면 아무 일도 없다) */
+/** 턴제 전투 시작 전 은신 고르기를 건너뛰고 맞선다 (이미 맞섰거나 장면 싸움이면 아무 일도 없다: 장면은 맞서면 끝난다) */
 export function engage(g: Game) {
-  if (g.state.battle?.opening) g.act("fight");
+  if (g.state.battle?.opening && !g.state.battle.scene) g.act("fight");
+}
+
+/** 지금 싸움을 턴제로 바꿔 이미 맞선 상태로 둔다 (턴제 동작을 보는 테스트용) */
+export function asTurns(g: Game) {
+  const b = g.state.battle!;
+  delete b.scene;
+  delete b.opening;
 }
 
 /** 마을도 길 위 선택지도 아닌 장면 중인가 */
@@ -81,7 +90,7 @@ export function reach(kind: SceneKind, seed = 1): Game {
         if (i >= 0) {
           engage(g);
           if (g.state.battle || kind !== "battle") return g;
-          break; // 맞서자마자 끝나는 일은 없지만, 혹시 끝났으면 다른 시드로
+          break; // 턴제에서 맞서자마자 끝나는 일은 없지만, 혹시 끝났으면 다른 시드로
         }
       } else if (st.dungeon && !st.battle && !st.event) g.leaveDungeon();
       else stepOnce(g);

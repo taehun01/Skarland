@@ -123,7 +123,7 @@ describe("싸움에서 거들기", () => {
     g.depart(neighbors("harbor")[0].to);
     g.state.battle = startBattleWith("crows");
     g.state.battle.enemy.hp = 1;
-    g.act("attack");
+    g.act("fight");
     expect(g.state.story.join()).toContain(IRSA_TEXT.rise);
     expect(c.hp).toBe(1);
     expect(c.down).toBe(true);
@@ -140,7 +140,7 @@ describe("싸움에서 거들기", () => {
     g.depart(neighbors("harbor")[0].to);
     g.state.battle = startBattleWith("crows");
     g.state.battle.enemy.hp = 1;
-    g.act("attack");
+    g.act("fight");
     expect(g.state.companion!.battles).toBe(1);
   });
 

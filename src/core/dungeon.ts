@@ -88,6 +88,15 @@ export function rollRoomChoices(rng: Rng, flags: readonly string[] = []): RoomCh
 }
 
 /** 끝 보상 (우두머리 뒤 궤짝): 골드와 물건 하나. 장비는 지금 등급보다 한 등급 위까지 나온다 */
+/** [임시값] 정예 적의 전리품: 귀한 물건(심장석·뼈 부적)이 나올 확률. 아니면 한 등급 위 장비 (05 S4) */
+export const ELITE_RARE = 0.35;
+
+export function rollElitePrize(rng: Rng, tier = 0): ItemId {
+  if (rng.next() < ELITE_RARE) return rng.pick(["heart", "charm"] as ItemId[]);
+  const top = GEAR_IDS.filter((id) => itemDef(id).tier === tier + 1);
+  return rng.pick(top.length ? top : GEAR_IDS.filter((id) => itemDef(id).tier! <= tier + 1));
+}
+
 export function rollReward(rng: Rng, tier = 0): { gold: number; item: ItemId } {
   const gold = rng.int(REWARD_GOLD[0], REWARD_GOLD[1]);
   const r = rng.next();
