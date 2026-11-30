@@ -1,11 +1,12 @@
 // 북방 도트 지도 (A2 + 아이디어 4: 클릭 출발 인터랙션과 숨은 장소 범례).
-// 위치는 그림용일 뿐이고, 실제 거리는 core/map.ts ROADS 가 정한다.
+// 위치는 그림용일 뿐이고, 실제 거리는 data/regions.ts ROADS 가 정한다.
 
-import { REGIONS } from "../data/regions";
+import { REGIONS, ROADS, type RegionId } from "../data/regions";
 import { PLACES, foundFlag, knownPlaces, placeDone } from "../data/places";
-import { neighbors, ROADS } from "../core/map";
+import { neighbors } from "../core/travel";
 import { isDarkUi } from "../core/time";
-import type { GameState, RegionId } from "../core/types";
+import type { GameState } from "../core/state";
+import { keysOf } from "../core/keys";
 
 /** 그림 위 자리 (viewBox 640×210) */
 const POS: Record<RegionId, [number, number]> = {
@@ -40,7 +41,7 @@ export function mapSvg(s: GameState, canDepart = false): string {
     `;
   }).join("");
 
-  const nodes = (Object.keys(POS) as RegionId[]).map((id) => {
+  const nodes = keysOf(POS).map((id) => {
     const [x, y] = POS[id];
     const here = !s.travel && s.at === id;
     const isReachable = reachable.has(id);
@@ -191,7 +192,7 @@ function regionIcon(id: RegionId, x: number, y: number, here: boolean): string {
 
 /** 찾은 숨은 장소 (03 G5): 지역 곁에 작은 마름모. 현재 지역이면 클릭으로 곁길 출발 */
 function spots(s: GameState, canDepart: boolean): string {
-  return (Object.keys(POS) as RegionId[])
+  return keysOf(POS)
     .map((id) => {
       const [x, y] = POS[id];
       return PLACES.filter((p) => p.hidden && p.region === id)

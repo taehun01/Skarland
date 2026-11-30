@@ -1,6 +1,7 @@
 // 03 G4~G6: 네 지역 사슬, 숨은 장소, 고분지기 형제단.
+
 import { describe, expect, it } from "vitest";
-import { EVENTS, eventById, fieldEvents, townEvents } from "../data/events";
+import { EVENTS, eventById, fieldEvents, townEvents } from "../data/events/registry";
 import { itemDef } from "../data/items";
 import { knownPlaces, PLACES, placeById } from "../data/places";
 import { RUMORS } from "../data/rumors";
@@ -10,38 +11,15 @@ import { shownOptions } from "./events";
 import { mark } from "./flags";
 import { resumeGame, type Game } from "./game";
 import { GEAR_IDS, shopPrice } from "./items";
-import { neighbors } from "./map";
 import { deserialize, serialize } from "./save";
-import { fightOnce, inScene, stepOnce, sturdy } from "./testkit";
-import type { RegionId } from "./types";
+import { inScene, stepOnce, finishBattle, atTown, walkInto } from "./testkit";
+import type { RegionId } from "../data/regions";
 
-function finishBattle(g: Game) {
-  for (let n = 0; n < 200 && g.state.battle; n++) fightOnce(g);
-}
-
-/** region 마을에 있는 판 (사슬 표식을 바로 붙여 시작한다) */
+/** region 마을에 있는 판 (사슬 표식을 바로 붙여 시작한다). 골드는 200 */
 function at(region: RegionId, flags: string[] = [], seed = 1): Game {
-  const g = sturdy(seed);
-  g.state.at = region;
-  g.state.here = region;
+  const g = atTown(region, flags, seed);
   g.state.player.gold = 200;
-  mark(g.state.flags, ...flags);
   return g;
-}
-
-/** 마을에서 길을 나서 placeId 샛길이 보일 때까지 걷고 들어간다 */
-function walkInto(g: Game, placeId: string) {
-  g.depart(neighbors(g.state.at)[0].to);
-  for (let n = 0; n < 300; n++) {
-    const s = g.state;
-    if (s.travel && !inScene(g)) {
-      const i = s.choices.findIndex((c) => c.placeId === placeId);
-      if (i >= 0) return g.choose(i);
-      if (s.travel.walked >= s.travel.total / 2) g.turnBack();
-    }
-    stepOnce(g, n);
-  }
-  throw new Error(`샛길을 못 찾음: ${placeId}`);
 }
 
 /** 고정 장소를 끝까지: 방마다 pick 번(보이는 것 중) 고를 거리, 싸움은 친다. 끝 장면 직전이거나 밖으로 나오면 멈춘다 */

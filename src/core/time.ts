@@ -1,7 +1,10 @@
 // 낮밤 순환. 걸음이 쌓이면 낮과 밤이 바뀌고, 여관·형제단 숙소에서 자면 아침(낮)으로 돌아온다.
 // 밤에는 은신 확률이 오르고 길 위 전투 비중이 소폭 높아진다.
 
-import type { GameState, TimeOfDay } from "./types";
+import type { GameState } from "./state";
+
+/** 낮밤 시간대 */
+type TimeOfDay = "day" | "night";
 
 /** [임시값] 낮·밤 각각 몇 걸음인가 */
 export const DAY_STEPS = 6;
@@ -11,7 +14,7 @@ export const CAMP_STEPS = 3;
 const CYCLE = DAY_STEPS * 2;
 
 /** clock → 낮 또는 밤 */
-export function timeOfDay(clock: number): TimeOfDay {
+function timeOfDay(clock: number): TimeOfDay {
   const pos = ((clock % CYCLE) + CYCLE) % CYCLE;
   return pos < DAY_STEPS ? "day" : "night";
 }

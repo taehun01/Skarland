@@ -4,12 +4,13 @@ import { ITEM_TEXT } from "../content/text";
 import { ARMED, DROPS, ITEM_IDS, itemDef, type ItemId } from "../data/items";
 import type { Rng } from "./rng";
 import { buyRate } from "./skills";
-import type { Enemy, Player } from "./types";
+import type { Enemy } from "./enemy";
+import type { Player } from "./player";
 
 /** [임시값] 효과 크기 */
 export const POTION_HEAL = 10;
 export const BOMB_DAMAGE = 8;
-export const WHETSTONE_ATK = 1;
+const WHETSTONE_ATK = 1;
 /** 고분 심장석: 최대 체력이 오르고, 오른 만큼 체력도 찬다 */
 export const HEART_MAXHP = 5;
 /** 뼈 부적이 부서지면 최대 체력의 이 비율로 버틴다 */
@@ -23,7 +24,7 @@ export const SHOP_USE_STOCK = 3;
 export const TOWN_GEAR_STOCK = 3;
 
 /** [임시값] 무기를 든 적이 장비를 떨어뜨릴 확률 */
-export const GEAR_DROP_CHANCE = 0.15;
+const GEAR_DROP_CHANCE = 0.15;
 
 /** 상점에 진열될 수 있는 쓰는 물건 */
 export const SHOP_ITEM_IDS = ITEM_IDS.filter((id) => itemDef(id).kind === "use" && itemDef(id).shop);

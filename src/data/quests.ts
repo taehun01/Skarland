@@ -2,7 +2,7 @@
 // 고유 의뢰는 이야기로 이어지지 않는다 (docs/game.md 마을과 의뢰). 인물은 docs/world/people.md.
 // 숫자는 모두 [임시값]. 처리하는 쪽은 core/quests.ts.
 
-import type { RegionId } from "../core/types";
+import type { RegionId } from "./regions";
 import type { ItemId } from "./items";
 
 /** 반복 배달 의뢰에 쓰는 물건 (data/items.ts 의 kind: "quest") */

@@ -1,23 +1,19 @@
 // 03 G1~G3: 표식(기억 장치), 말 섞기, 서리항 사슬 "귀한 집 살림 궤짝".
+
 import { describe, expect, it } from "vitest";
-import { eventById, fieldEvents, townEvents } from "../data/events";
+import { eventById, fieldEvents, townEvents } from "../data/events/registry";
 import { placeById } from "../data/places";
 import { chiefOf, REGIONS } from "../data/regions";
 import { UNIQUE_QUESTS } from "../data/quests";
 import { activeClues } from "./clues";
 import { mark, meets } from "./flags";
 import { newGame, type Game } from "./game";
-import { neighbors } from "./map";
+import { neighbors } from "./travel";
 import { questTitle, turnIn } from "./quests";
 import { createRng } from "./rng";
 import { deserialize, serialize } from "./save";
 import { talk } from "./talk";
-import { fightOnce, inScene, stepOnce, sturdy } from "./testkit";
-
-/** 싸움이 끝날 때까지 친다 */
-function finishBattle(g: Game) {
-  for (let n = 0; n < 200 && g.state.battle; n++) fightOnce(g);
-}
+import { fightOnce, inScene, stepOnce, sturdy, finishBattle } from "./testkit";
 
 /** 서리항에서 길을 나서 소금 창고 샛길이 보일 때까지 걷고, 그 샛길로 들어간 판 */
 function enterSaltStore(g: Game) {

@@ -7,30 +7,55 @@
 // 표식 (03 G1): 고유 의뢰를 맡으면 took:<id>, 마치면 quest:<id>, 우두머리를 쓰러뜨리면 chief:<적 id>.
 
 import { QUEST_TEXT } from "../content/text";
-import { itemDef } from "../data/items";
+import { itemDef, type ItemId } from "../data/items";
 import { PARCELS, UNIQUE_QUESTS, uniqueQuest } from "../data/quests";
-import { chiefOf, REGIONS, REGION_IDS } from "../data/regions";
+import { chiefOf, REGIONS, REGION_IDS, type RegionId } from "../data/regions";
 import { mark } from "./flags";
 import { GEAR_IDS, gearTier } from "./items";
-import { distance } from "./map";
+import { distance } from "./travel";
 import type { Rng } from "./rng";
-import type { GameState, Quest, QuestKind, RegionId } from "./types";
+import type { GameState } from "./state";
+import { keysOf } from "./keys";
+
+/** 의뢰 종류 (F5): 처치 / 배달 / 던전(그 지역 던전 우두머리) */
+type QuestKind = "hunt" | "deliver" | "clear";
+
+/** 의뢰 하나. 게시판에 붙어 있을 때도, 받아서 진행 중일 때도 같은 모양 */
+export interface Quest {
+  /** 한 판 안에서 겹치지 않는 번호 */
+  id: number;
+  kind: QuestKind;
+  /** 의뢰를 붙인 마을. 처치·던전은 해내고 이 마을로 돌아와야 보상을 받는다 */
+  giver: RegionId;
+  /** 처치: 적이 나오는 지역, 던전: 던전이 있는 지역, 배달: 목적지 마을 */
+  region: RegionId;
+  /** 처치할 적 id 와 수 */
+  enemy?: string;
+  count?: number;
+  /** 지금까지 해낸 양 (처치 수, 던전은 0/1) */
+  progress: number;
+  /** 배달 물건 */
+  item?: ItemId;
+  reward: { gold: number; item?: ItemId };
+  /** 마을 고유 인물의 의뢰면 그 id (data/quests.ts) */
+  unique?: string;
+}
 
 export const MAX_QUESTS = 3;
 /** [임시값] 게시판의 반복 의뢰 수 */
 export const BOARD_SIZE = 3;
 /** [임시값] 반복 의뢰 종류 가중치 */
-export const QUEST_WEIGHTS: Record<QuestKind, number> = { hunt: 40, deliver: 35, clear: 25 };
+const QUEST_WEIGHTS: Record<QuestKind, number> = { hunt: 40, deliver: 35, clear: 25 };
 /** [임시값] 처치·던전 의뢰가 다른 지역 것일 확률 */
-export const AWAY_CHANCE = 0.5;
+const AWAY_CHANCE = 0.5;
 /** [임시값] 보상 골드: 기본값과, 레벨 1 위로 한 레벨마다 오르는 비율. 반복 의뢰 보상에 장비가 붙을 확률 */
-export const QUEST_GOLD = { huntBase: 5, huntPer: 4, away: 10, deliverBase: 5, deliverPerStep: 1.5, clear: 30, perLevel: 0.05 };
-export const QUEST_GEAR_CHANCE = 0.25;
+const QUEST_GOLD = { huntBase: 5, huntPer: 4, away: 10, deliverBase: 5, deliverPerStep: 1.5, clear: 30, perLevel: 0.05 };
+const QUEST_GEAR_CHANCE = 0.25;
 /** [임시값] 일지의 지난 일을 몇 개까지 남기나 */
-export const JOURNAL_SIZE = 30;
+const JOURNAL_SIZE = 30;
 
 function weightedKind(rng: Rng): QuestKind {
-  const kinds = Object.keys(QUEST_WEIGHTS) as QuestKind[];
+  const kinds = keysOf(QUEST_WEIGHTS);
   let roll = rng.next() * kinds.reduce((s, k) => s + QUEST_WEIGHTS[k], 0);
   return kinds.find((k) => (roll -= QUEST_WEIGHTS[k]) < 0) ?? kinds[kinds.length - 1];
 }

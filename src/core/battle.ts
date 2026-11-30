@@ -1,22 +1,56 @@
-// 턴제 전투 (3단계). 05 S1부터 우두머리·스토리 보스·오프닝 튜토리얼에만 쓴다. 일반 싸움은 장면 (core/scene.ts).
-// 턴제 전투. 공격 / 강타 / 방어 / 룬 / 아이템 / 도망. 적은 지역마다 다르다 (data/regions.ts).
+// 턴제 전투 한 턴: 공격 / 강타 / 방어 / 룬 / 아이템 / 도망 / 옛 글자, 우두머리 예고·약점. 우두머리·정예·스토리 보스·오프닝 튜토리얼에만 쓴다 (일반 싸움은 core/scene.ts).
 // 강타와 도망은 기력을, 룬은 마력을 쓴다 (F3). 전투 중에는 기력·마력이 차지 않는다.
 // 적이 아직 나를 못 봤으면(opening) 먼저 몰래 지나가기 / 기습 / 맞서기 중에 고른다 (F4 은신).
-// 적은 플레이어 레벨에 맞춰 강해진다 (F4). 한 턴에 쓴 기술은 train 으로 돌려주고, game.ts 가 올린다.
+// 한 턴에 쓴 기술은 train 으로 돌려주고, 부르는 쪽(play-battle.ts)이 올린다. 적 만들기는 core/enemy.ts.
 // 화면과 분리된 순수 로직: 시뮬레이션에서 그대로 돌린다.
 
 import { BATTLE_TEXT, BOSS_TEXT, SNEAK_TEXT, WORD_TEXT } from "../content/text";
 import { BOSSES, type Boss } from "../data/bosses";
 import { ELITES } from "../data/elites";
-import { enemyById, REGIONS, type EnemyDef } from "../data/regions";
 import { itemDef } from "../data/items";
 import { useItem } from "./items";
 import { weave } from "./letters";
 import { castRune, RUNE_PRACTICE } from "./magic";
-import { attackOf, defenseOf } from "./player";
-import { sneakChance } from "./skills";
+import { attackOf, defenseOf, type Player } from "./player";
+import { sneakChance, type SkillId } from "./skills";
 import type { Rng } from "./rng";
-import type { Battle, BattleAction, Enemy, Player, RegionId, SkillId, WeaveId } from "./types";
+import type { Enemy } from "./enemy";
+import type { WeaveId } from "../data/letters";
+import type { SceneAction } from "./scene";
+
+/** 공격 / 강타(기력) / 방어 / 옛 글자(싸움마다 한 번, 03 G9)는 턴제만, 나머지(룬·아이템·도망·은신 고르기 등)는 장면 싸움과 같이 쓴다 (core/scene.ts SceneAction) */
+export type BattleAction = "attack" | "power" | "guard" | "word" | SceneAction;
+
+/** 진행 중인 전투. 전투 중에는 선택지 대신 전투 행동을 고른다 */
+export interface Battle {
+  enemy: Enemy;
+  /** 일반 싸움 장면의 화면 (05 S1, core/scene.ts). 1: 첫 화면, 2: 밀린 뒤 둘째 화면. 없으면 턴제 */
+  scene?: 1 | 2;
+  /** 던전 우두머리전이면 true (이기면 보물, 달아나면 던전 밖으로) */
+  chief?: true;
+  /** 길에서 만난 정예 적 (05 S4, data/elites.ts). 턴제, 이기면 좋은 전리품 한 점 */
+  elite?: true;
+  /** 서리 룬에 얼어 적이 공격하지 못하는 남은 턴 */
+  frozen?: number;
+  /** 적이 아직 나를 못 봤다: 몰래 지나가기 / 기습 / 맞서기 중에 고른다 (F4) */
+  opening?: true;
+  /** 맞선 뒤 지난 턴 수 (동료가 몇 턴에 한 번 거드는 기준, 03 G7) */
+  turns?: number;
+  /** 이번 싸움에서 옛 글자를 이미 엮었다 (싸움마다 한 번, 03 G9) */
+  word?: true;
+  /** 불타는 족쇄에 묶여 적이 움직이지 못하는 남은 턴과, 그동안 매 턴 타는 피해 */
+  bound?: number;
+  burn?: number;
+  /** 멎은 숨: 적의 공격이 비껴가는 남은 횟수 */
+  still?: number;
+  /** 우두머리 (05 S3): 고유 행동을 예고했다 / 예고까지 센 차례 / 부하가 거들 남은 차례 / 몸을 굳혔다 */
+  charge?: true;
+  beat?: number;
+  minion?: number;
+  braced?: true;
+  /** 예고한 일격을 막아 내 빈틈이 생겼다 (다음 공격이 더 들어간다) */
+  opened?: true;
+}
 
 /** [임시값] 도망 성공 확률 */
 export const FLEE_CHANCE = 0.5;
@@ -44,74 +78,8 @@ export const FIGHT_ST_GAIN = 2;
 export const BOSS = { every: 4, heavy: 1.6, summon: 0.4, minionTurns: 2, brace: 0.4, counter: 1.5, fire: 1.5, frost: 1, ambush: 3, power: 1.4 };
 
 /** 이 싸움의 우두머리 정의 (우두머리전이고 data/bosses.ts 에 있을 때만) */
-export const bossOf = (b: Battle): Boss | undefined => (b.chief ? BOSSES[b.enemy.id] : b.elite ? eliteById(b.enemy.id) : undefined);
-
-/** 정예 적 정의 */
-export const eliteById = (id: string) => Object.values(ELITES).find((e) => e.id === id);
-
-/** region 지역의 정예 적과 마주친다 (05 S4). 아직 나를 못 봤다: 몰래 지나갈 수도 있다. 우두머리만큼 세다 */
-export function startElite(region: RegionId, level = 1): Battle {
-  return { enemy: makeEnemy(ELITES[region], level, true), elite: true, opening: true };
-}
-
-/**
- * [임시값] 적은 플레이어 레벨에 맞춰 강해진다 (지역과는 상관없다, docs/game.md 전투).
- * 레벨 knee 까지는 한 레벨마다 체력·공격·골드가 early 씩, 그 뒤로는 late 씩 오른다.
- * 초반에는 적이 빨리 따라와 긴장이 남고, 후반에는 천천히 따라와 레벨이 오를수록 조금씩 쉬워진다 (F8 시뮬레이션).
- * defEvery 레벨마다 방어가 1 오른다.
- */
-export const ENEMY_LEVEL = { early: 0.2, late: 0.08, knee: 6, defEvery: 4 };
-
-/** level 레벨 플레이어가 만나는 적에게 곱할 배율 */
-export function enemyScale(level: number): number {
-  const up = Math.max(0, level - 1);
-  const early = Math.min(up, ENEMY_LEVEL.knee - 1);
-  const late = Math.max(0, up - (ENEMY_LEVEL.knee - 1));
-  return 1 + ENEMY_LEVEL.early * early + ENEMY_LEVEL.late * late;
-}
-
-/** 지역 적 가운데 가중치로 하나를 골라 장면 싸움을 연다 (05 S1). 적은 아직 나를 못 봤다 (opening) */
-export function startBattle(rng: Rng, region: RegionId, level = 1): Battle {
-  const pool = REGIONS[region].enemies;
-  let roll = rng.next() * pool.reduce((sum, e) => sum + e.weight, 0);
-  const def = pool.find((e) => (roll -= e.weight) < 0) ?? pool[pool.length - 1];
-  return { enemy: makeEnemy(def, level), opening: true, scene: 1 };
-}
-
-/**
- * [임시값] 우두머리(던전·고정 장소의 끝 적)는 레벨 from 위로 한 레벨마다 체력 hp, 공격 atk 배씩 더 세진다 (최대 max 레벨 몫).
- * 03 G10: 이름 있는 장비·동료·옛 글자가 들어온 뒤 중·후반이 너무 쉬워져서. 초반은 그대로 둔다 (30걸음 안 죽음을 지키려고).
- * 오프닝 튜토리얼 우두머리는 빼고 (data/opening.ts 는 makeEnemy 를 chief 없이 부른다).
- */
-export const CHIEF_BOOST = { hp: 0.06, atk: 0.04, from: 5, max: 6 };
-
-/** level 레벨에서 우두머리에게 곱할 [체력, 공격] 배율 */
-export function chiefBoost(level: number): [number, number] {
-  const up = Math.min(CHIEF_BOOST.max, Math.max(0, level - CHIEF_BOOST.from));
-  return [1 + CHIEF_BOOST.hp * up, 1 + CHIEF_BOOST.atk * up];
-}
-
-/** 정해진 적으로 장면 싸움을 연다 (이벤트가 고른 적: 이미 마주친 상태라 opening 없음) */
-export function startBattleWith(id: string, level = 1): Battle {
-  return { enemy: makeEnemy(enemyById(id), level), scene: 1 };
-}
-
-/** 적 정의 → 이번 전투의 적. 플레이어 레벨에 맞춰 강해진다. chief 면 우두머리 몫만큼 더 세다 */
-export function makeEnemy(def: EnemyDef, level: number, chief = false): Enemy {
-  const m = enemyScale(level);
-  const [bh, ba] = chief ? chiefBoost(level) : [1, 1];
-  const maxHp = Math.ceil(def.maxHp * m * bh);
-  return {
-    id: def.id,
-    name: def.name,
-    hp: maxHp,
-    maxHp,
-    atk: Math.ceil(def.atk * m * ba),
-    def: def.def + Math.floor(Math.max(0, level - 1) / ENEMY_LEVEL.defEvery),
-    // 골드는 레벨을 따라 오르지 않는다 (F8: 골드가 너무 남아서)
-    gold: def.gold,
-  };
-}
+export const bossOf = (b: Battle): Boss | undefined =>
+  b.chief ? BOSSES[b.enemy.id] : b.elite ? Object.values(ELITES).find((e) => e.id === b.enemy.id) : undefined;
 
 /** [임시값] 방어 행동 때 받는 피해 비율. 한손 무기는 잘 막고, 양손 무기는 잘 못 막는다 */
 export const GUARD_RATE = { one: 0.34, two: 0.67, none: 0.5 };
@@ -137,7 +105,7 @@ export interface Ally {
 }
 
 /** sneaked = 몰래 지나감 (싸움 없이 끝남, 보상 없음) */
-export type TurnOutcome = "ongoing" | "won" | "fled" | "sneaked";
+type TurnOutcome = "ongoing" | "won" | "fled" | "sneaked";
 
 export interface TurnResult {
   lines: string[];
@@ -147,7 +115,7 @@ export interface TurnResult {
 }
 
 /** [임시값] 기술 연습량: 맞히면 무기술, 맞으면 방어(막고 맞으면 더), 은신은 성공하면 많이 */
-export const PRACTICE = { hit: 1, powerHit: 2, struck: 1, guarded: 2, sneakOk: 3, sneakFail: 1 };
+const PRACTICE = { hit: 1, powerHit: 2, struck: 1, guarded: 2, sneakOk: 3, sneakFail: 1 };
 
 /**
  * 한 턴을 처리한다. battle 과 player 를 직접 바꾸고, 보여줄 문장과 결과, 연습한 기술을 돌려준다.

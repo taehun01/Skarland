@@ -13,6 +13,7 @@
 - docs/goals/ : 지금 목표 계획과 체크리스트 (완료 이력은 README.md, 상세 기록은 git)
 - docs/open-questions.md : 아직 정하지 않은 것
 - playtests/ : 플레이 기록과 시뮬레이션 결과 (이전 기록은 archive/). 숫자는 이것과 코드의 `[임시값]` 에만
+- src/README.md : 코드 지도. 파일별 역할과 "작업 → 열 파일" 표 (코드 작업 전에 먼저 본다)
 
 ## 작업 규칙
 

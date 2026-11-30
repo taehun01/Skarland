@@ -1,5 +1,7 @@
+// 던전 (core/dungeon.ts·play-dungeon.ts): 방 수, 갈림길 단서, 우두머리, 끝 보상, 나가기.
+
 import { describe, expect, it } from "vitest";
-import { DUNGEON_EVENTS, eventById } from "../data/events";
+import { DUNGEON_EVENTS, eventById } from "../data/events/registry";
 import { REGIONS, REGION_IDS } from "../data/regions";
 import { ROOM_HINTS } from "../content/text";
 import { DUNGEON_ROOMS, HEART_CHANCE, REWARD_GOLD, ROOM_CHOICES, rollReward, rollRoomChoices } from "./dungeon";

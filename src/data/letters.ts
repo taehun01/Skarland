@@ -5,6 +5,8 @@
 // - 룬과 겹치지 않게: 룬은 마력으로 몇 번이고 쏘는 불길·서리·치유, 글자는 싸움마다 한 번 크게 판을 바꾸는 것.
 // 익힌 글자는 표식 letter:<id> 로 남는다. 세기 숫자는 core/letters.ts 의 [임시값].
 
+import { keysOf } from "../core/keys";
+
 export type LetterId = "fire" | "stop" | "blood" | "breath";
 
 export interface LetterDef {
@@ -20,7 +22,7 @@ export const LETTERS: Record<LetterId, LetterDef> = {
   breath: { name: "숨", shape: "안으로 말려 드는 둥근 획" },
 };
 
-export const LETTER_IDS = Object.keys(LETTERS) as LetterId[];
+export const LETTER_IDS = keysOf(LETTERS);
 
 export type WeaveId = "shackle" | "boil" | "share" | "still";
 
@@ -40,4 +42,4 @@ export const WEAVES: Record<WeaveId, WeaveDef> = {
   still: { name: "멎은 숨", pair: ["stop", "breath"], desc: "숨을 멈춘 동안 적의 공격이 세 번 비껴간다. 기력이 다 찬다" },
 };
 
-export const WEAVE_IDS = Object.keys(WEAVES) as WeaveId[];
+export const WEAVE_IDS = keysOf(WEAVES);

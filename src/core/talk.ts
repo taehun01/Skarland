@@ -4,12 +4,12 @@
 import { RUMORS, type RumorDef } from "../data/rumors";
 import { meets } from "./flags";
 import type { Rng } from "./rng";
-import type { RegionId } from "./types";
+import type { RegionId } from "../data/regions";
 
 /** [임시값] 한 번에 듣는 소문 수 [최소, 최대] (고유 인물의 말은 따로) */
-export const RUMOR_COUNT: [number, number] = [2, 3];
+const RUMOR_COUNT: [number, number] = [2, 3];
 /** [임시값] 그중 내가 한 일에 대한 소문은 최대 몇 줄 */
-export const DEED_RUMORS = 2;
+const DEED_RUMORS = 2;
 
 /** 이 마을에 들을 말이 있나 (없으면 버튼이 안 보인다) */
 export function hasTalk(town: RegionId): boolean {

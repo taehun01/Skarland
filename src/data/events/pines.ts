@@ -4,6 +4,7 @@
 // 사슬 표식: biter:seen(덫 사냥꾼에게 들음) → biter:sigrid + mob/paid/promised → biter:done → biter:spared / biter:killed.
 // 솔그늘은 이르사의 고향이다. 길 위 한마디에서만 집안 이야기를 살짝 비친다 (사슬은 없다).
 // 숫자는 모두 [임시값]. 형식은 ./types.ts.
+
 import type { EventDef } from "./types";
 
 export const PINES_EVENTS: readonly EventDef[] = [

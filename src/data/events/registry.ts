@@ -1,7 +1,8 @@
 // 이벤트 데이터 모음. 이벤트를 더하거나 고칠 때는 그 지역 파일 하나만 연다.
 // place 로 필드와 던전을 나누고, 필드 이벤트에 region 이 있으면 그 지역 길에서만, 없으면 어느 길에서나 나온다.
 // 처리하는 쪽은 core/events.ts. 세계관은 docs/world/.
-import type { RegionId } from "../../core/types";
+
+import type { RegionId } from "../regions";
 import { meets } from "../../core/flags";
 import type { EventDef } from "./types";
 import { COMMON_EVENTS } from "./common";
@@ -12,8 +13,6 @@ import { PLATEAU_EVENTS } from "./plateau";
 import { DUNGEON_ONLY_EVENTS } from "./dungeon";
 import { IRSA_CAMP_EVENTS } from "../irsa/camp";
 import { BROTHERHOOD_EVENTS } from "./brotherhood";
-
-export type { Amount, BarrowDeed, Deed, EventDef, EventEffect, EventOption, EventOutcome, IrsaHint } from "./types";
 
 /** 순서가 바뀌면 시드 결과가 달라지니, 새 이벤트는 그 파일 끝에 더한다 */
 export const EVENTS: readonly EventDef[] = [

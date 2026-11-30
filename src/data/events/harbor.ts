@@ -4,6 +4,7 @@
 //   → chest:book_returned / chest:book_kept, irsa:joined.
 // 숨은 장소 둘(가라앉은 등대, 갈매기 바위 해식굴)의 샛길과 방 장면 (03 G5)은 끝에 있다.
 // 숫자는 모두 [임시값]. 형식은 ./types.ts.
+
 import type { EventDef } from "./types";
 
 export const HARBOR_EVENTS: readonly EventDef[] = [

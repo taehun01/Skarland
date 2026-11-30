@@ -1,3 +1,5 @@
+// 난수 (core/rng.ts): 같은 시드는 같은 결과, 범위.
+
 import { describe, expect, it } from "vitest";
 import { createRng } from "./rng";
 

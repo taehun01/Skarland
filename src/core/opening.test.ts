@@ -1,10 +1,12 @@
+// 오프닝 (F7, data/opening.ts·play-story.ts): 장면 잇기, 종족 고르기, 튜토리얼 싸움, 서리항 도착.
+
 import { describe, expect, it } from "vitest";
 import { OPENING_RESCUE, OPENING_SCENES, OPENING_START, openingScene } from "../data/opening";
 import { REGIONS } from "../data/regions";
 import { RACES } from "../data/races";
 import { newGame, type Game } from "./game";
 import { BASE, START_KIT } from "./player";
-import type { GameState } from "./types";
+import type { GameState } from "./state";
 
 /** 오프닝을 끝까지: 장면은 첫 고를 거리(종족은 race), 싸움은 기습(못 쓰면 공격) */
 function playOpening(g: Game, race = 0, fightWith: "attack" | "flee" | "lose" = "attack") {

@@ -1,6 +1,7 @@
 // 이르사와 함께 피운 모닥불 장면 (03 G7). 호감 단계마다 하나씩, 그 단계가 되면 다음 모닥불에서 한 번 본다 (core/companion.ts).
 // 고른 것은 표식(irsa:fire*)으로 남고, 가까워지는 쪽 선택은 단계 점수에 든다 (core/companion.ts SCENE_POINTS).
 // 이르사: 짧고 낮은 말, 존댓말도 반말도 아닌 애매한 말씨, 주인공을 "너"라고 부른다. 연애라는 말은 쓰지 않는다 (docs/world/people.md).
+
 import type { EventDef } from "../events/types";
 
 export const IRSA_CAMP_EVENTS: readonly EventDef[] = [

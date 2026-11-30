@@ -6,9 +6,9 @@
 import { WORD_TEXT } from "../content/text";
 import { LETTER_IDS, LETTERS, WEAVE_IDS, WEAVES, type LetterId, type WeaveId } from "../data/letters";
 import { mark } from "./flags";
-import { attackOf } from "./player";
+import { attackOf, type Player } from "./player";
 import type { Rng } from "./rng";
-import type { Battle, Player } from "./types";
+import type { Battle } from "./battle";
 
 /**
  * [임시값] 능력의 세기. 배율은 모두 내 공격력(attackOf)에 곱하고 적의 방어를 무시한다.
@@ -19,7 +19,7 @@ import type { Battle, Player } from "./types";
  */
 export const WORD = { shackleTurns: 2, shackleBurn: 0.8, boil: 3.2, share: 1.8, stillTurns: 3 };
 
-export const letterFlag = (id: LetterId) => `letter:${id}`;
+const letterFlag = (id: LetterId) => `letter:${id}`;
 
 /** 익힌 글자들 (정의 순서) */
 export function knownLetters(flags: readonly string[]): LetterId[] {

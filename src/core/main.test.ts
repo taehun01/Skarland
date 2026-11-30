@@ -1,43 +1,24 @@
 // 03 G8 메인 첫 장, G9 옛 글자 엮기.
+
 import { describe, expect, it } from "vitest";
-import { eventById } from "../data/events";
+import { eventById } from "../data/events/registry";
 import { MAIN_LEVEL, SAGA_SCENES, sagaScene } from "../data/main";
 import { PLACES, placeById } from "../data/places";
-import { makeEnemy, battleTurn } from "./battle";
+import { battleTurn, type Battle } from "./battle";
+import { makeEnemy } from "./enemy";
 import { activeClues } from "./clues";
 import { introOf, shownOptions } from "./events";
 import { mark, meets } from "./flags";
 import { learnLetters, WORD, wovenOf } from "./letters";
-import { neighbors } from "./map";
+import { neighbors } from "./travel";
 import { attackOf } from "./player";
 import { createRng } from "./rng";
 import { deserialize, serialize, SAVE_VERSION } from "./save";
-import { fightOnce, inScene, stepOnce, sturdy } from "./testkit";
+import { fightOnce, inScene, stepOnce, sturdy, atTown, walkInto } from "./testkit";
 import { newCompanion } from "./companion";
 import type { Game } from "./game";
-import type { Battle, RegionId } from "./types";
 
-function at(region: RegionId, flags: string[] = [], seed = 1): Game {
-  const g = sturdy(seed);
-  g.state.at = region;
-  g.state.here = region;
-  mark(g.state.flags, ...flags);
-  return g;
-}
-
-function walkInto(g: Game, placeId: string) {
-  g.depart(neighbors(g.state.at)[0].to);
-  for (let n = 0; n < 300; n++) {
-    const s = g.state;
-    if (s.travel && !inScene(g)) {
-      const i = s.choices.findIndex((c) => c.placeId === placeId);
-      if (i >= 0) return g.choose(i);
-      if (s.travel.walked >= s.travel.total / 2) g.turnBack();
-    }
-    stepOnce(g, n);
-  }
-  throw new Error(`샛길을 못 찾음: ${placeId}`);
-}
+const at = atTown;
 
 /** 고정 장소를 우두머리까지 지나 끝 장면(고정 장면 틀)이 열릴 때까지. 방마다 pick 번(보이는 것 중) */
 function clearToSaga(g: Game, pick = 0) {

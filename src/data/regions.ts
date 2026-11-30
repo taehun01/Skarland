@@ -2,10 +2,13 @@
 // 지역 이벤트는 data/events/ 에 region 으로 붙어 있다.
 // 이 파일만 고치면 지역의 글과 적을 바꿀 수 있다. 숫자는 모두 [임시값].
 
-import type { RegionId } from "../core/types";
 import { meets, type FlagCond } from "../core/flags";
+import { keysOf } from "../core/keys";
 
-/** 적 하나의 기본 능력치 (레벨 1 기준). 실제 능력치는 core/battle.ts 가 레벨에 맞춰 키운다 */
+/** 지역 4곳 (docs/world/regions.md, data/regions.ts) */
+export type RegionId = "harbor" | "pines" | "bones" | "plateau";
+
+/** 적 하나의 기본 능력치 (레벨 1 기준). 실제 능력치는 core/enemy.ts 가 레벨에 맞춰 키운다 */
 export interface EnemyDef {
   id: string;
   name: string;
@@ -277,7 +280,7 @@ export const REGIONS: Record<RegionId, RegionDef> = {
   },
 };
 
-export const REGION_IDS = Object.keys(REGIONS) as RegionId[];
+export const REGION_IDS = keysOf(REGIONS);
 
 /** 마을에 닿았을 때의 글: arrive 에, 표식이 맞는 arriveIf 가운데 마지막 줄 하나 */
 export function arriveLines(region: RegionId, flags: readonly string[]): string[] {
@@ -291,7 +294,7 @@ export function arriveLines(region: RegionId, flags: readonly string[]): string[
  * - 뼈잇는 자: 메인 첫 장의 무리 (03 G8, 무릎뼈 고분)
  * - 녹슨 기사·이빨 상자: 던전 이벤트(data/events/dungeon.ts)에서 깨어나는 것. 지역 적을 뽑으면 갑옷이 밀수꾼이 되어서 따로 둔다
  */
-export const STORY_ENEMIES: readonly EnemyDef[] = [
+const STORY_ENEMIES: readonly EnemyDef[] = [
   { id: "bonejoiner", name: "뼈잇는 자", maxHp: 12, atk: 6, def: 1, gold: [5, 9], weight: 0 },
   // [임시값] 세기는 지역 적 평균쯤 (고분 망자·까마귀 떼 사이)
   { id: "rusted_knight", name: "녹슨 기사", maxHp: 14, atk: 5, def: 2, gold: [8, 14], weight: 0 },
@@ -317,3 +320,22 @@ export function chiefOf(region: RegionId, flags: readonly string[] = []): ChiefD
   const heirs = (d.heirs ?? []).filter((h) => meets(h, flags));
   return heirs.length ? heirs[heirs.length - 1].chief : d.chief;
 }
+
+/** 길 하나: 이웃한 두 지역과 걸음 수 (F1) */
+export interface Road {
+  a: RegionId;
+  b: RegionId;
+  /** [임시값] 걸음 수 */
+  steps: number;
+}
+
+/** 서리항–솔그늘–뼈의 골짜기–하얀 고원, 그리고 서리항–뼈의 골짜기 해안 길 (docs/world/regions.md) */
+export const ROADS: readonly Road[] = [
+  { a: "harbor", b: "pines", steps: 6 },
+  { a: "pines", b: "bones", steps: 7 },
+  { a: "bones", b: "plateau", steps: 8 },
+  { a: "harbor", b: "bones", steps: 9 },
+];
+
+/** 한 판이 시작하는 곳 */
+export const START_REGION: RegionId = "harbor";

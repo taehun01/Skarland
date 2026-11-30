@@ -8,14 +8,44 @@
 //   읽을 글자가 남은 곳(03 G9)이면 첫 방이 그 글자 장면이다.
 
 import { PLACE_TEXT, ROOM_HINTS } from "../content/text";
-import { dungeonEvents, eventByHint, eventById } from "../data/events";
+import { dungeonEvents, eventByHint, eventById } from "../data/events/registry";
 import { meets } from "./flags";
 import { placeById, placeDone, placeRoom } from "../data/places";
 import { DECEIVE_CHANCE } from "./choices";
-import { itemDef } from "../data/items";
+import { itemDef, type ItemId } from "../data/items";
 import { GEAR_IDS, SHOP_ITEM_IDS } from "./items";
 import type { Rng } from "./rng";
-import type { Dungeon, ItemId, RegionId, RoomChoice, RoomKind } from "./types";
+import type { RegionId } from "../data/regions";
+import { keysOf } from "./keys";
+
+/** 던전 방에서 벌어지는 일 */
+export type RoomKind = "battle" | "event" | "empty";
+
+/** 던전 갈림길 하나. 필드 선택지처럼 단서만 보이고, 가끔 속인다 */
+interface RoomChoice {
+  hintKind: RoomKind;
+  hint: string;
+  kind: RoomKind;
+  eventId?: string;
+}
+
+/** 던전 안에 있는 동안의 상태. 방 안에서 전투·이벤트 중이면 battle·event 도 함께 차 있다 */
+export interface Dungeon {
+  /** 어느 지역 던전인가 (적과 우두머리가 정해진다) */
+  region: RegionId;
+  /** 이 던전의 방 수 (화면에는 숨긴다). 방을 다 지나면 우두머리가 나온다 */
+  rooms: number;
+  /** 지나온 방 수 */
+  cleared: number;
+  /** 지금 고를 갈림길. 방 안에서 일이 벌어지는 중이면 빈 배열 */
+  choices: RoomChoice[];
+  /** 고정 장소(data/places.ts)면 그 id. 방과 우두머리가 정해져 있다 */
+  place?: string;
+  /** 고정 장소의 우두머리를 쓰러뜨린 뒤 끝 장면 중이다. 끝 장면이 끝나면 밖으로 나온다 */
+  ending?: true;
+  /** 다 본 숨은 장소에 다시 왔다 (03 G5): 사연도 보상도 없고 평범한 적이 조금 있다 */
+  hollow?: true;
+}
 
 /** [임시값] 던전의 방 수 [최소, 최대] */
 export const DUNGEON_ROOMS: [number, number] = [3, 5];
@@ -24,7 +54,7 @@ export const DUNGEON_ROOMS: [number, number] = [3, 5];
 export const ROOM_CHOICES = 2;
 
 /** [임시값] 방에서 벌어질 일의 가중치 */
-export const ROOM_WEIGHTS: Record<RoomKind, number> = { battle: 50, event: 30, empty: 20 };
+const ROOM_WEIGHTS: Record<RoomKind, number> = { battle: 50, event: 30, empty: 20 };
 
 /** [임시값] 빈 방에서 줍는 골드 */
 export const EMPTY_ROOM_GOLD: [number, number] = [2, 5];
@@ -34,15 +64,15 @@ export const REWARD_GOLD: [number, number] = [6, 14];
 
 /** [임시값] 끝 보상 아이템이 고분 심장석일 확률, 장비일 확률. 나머지는 상점의 쓰는 물건 중 하나 */
 export const HEART_CHANCE = 0.3;
-export const GEAR_CHANCE = 0.3;
+const GEAR_CHANCE = 0.3;
 
 export function newDungeon(rng: Rng, region: RegionId, flags: readonly string[] = []): Dungeon {
   return { region, rooms: rng.int(DUNGEON_ROOMS[0], DUNGEON_ROOMS[1]), cleared: 0, choices: rollRoomChoices(rng, flags) };
 }
 
 /** [임시값] 다 본 숨은 장소의 방 수, 방에 적이 있을 확률 */
-export const HOLLOW_ROOMS: [number, number] = [1, 2];
-export const HOLLOW_BATTLE = 0.6;
+const HOLLOW_ROOMS: [number, number] = [1, 2];
+const HOLLOW_BATTLE = 0.6;
 
 /** 고정 장소에 들어선다. 다 본 숨은 장소면 빈 곳이다 (rng 가 있어야 방 수를 굴린다) */
 export function newPlace(id: string, flags: readonly string[], rng?: Rng): Dungeon {
@@ -71,7 +101,7 @@ export function placeChoices(id: string, n: number, flags: readonly string[]): R
 /** 갈림길 2개. 한 화면 안에서 종류는 겹치지 않고, 필드와 같은 확률로 단서가 속인다 */
 export function rollRoomChoices(rng: Rng, flags: readonly string[] = []): RoomChoice[] {
   const events = dungeonEvents(flags);
-  const pool = Object.keys(ROOM_WEIGHTS) as RoomKind[];
+  const pool = keysOf(ROOM_WEIGHTS);
   const out: RoomChoice[] = [];
   while (out.length < ROOM_CHOICES) {
     const hintKind = weightedPick(pool, rng);
@@ -79,7 +109,7 @@ export function rollRoomChoices(rng: Rng, flags: readonly string[] = []): RoomCh
     // 이벤트 단서는 이벤트 자기 단서를 쓴다 (고른 단서가 어떤 이벤트인지 정한다)
     const hint = rng.pick(hintKind === "event" ? events.flatMap((e) => e.hints) : ROOM_HINTS[hintKind]);
     const kind =
-      rng.next() < DECEIVE_CHANCE ? weightedPick((Object.keys(ROOM_WEIGHTS) as RoomKind[]).filter((k) => k !== hintKind), rng) : hintKind;
+      rng.next() < DECEIVE_CHANCE ? weightedPick(keysOf(ROOM_WEIGHTS).filter((k) => k !== hintKind), rng) : hintKind;
     const choice: RoomChoice = { hintKind, hint, kind };
     if (kind === "event") choice.eventId = hintKind === "event" ? eventByHint(hint)!.id : rng.pick(events).id;
     out.push(choice);
@@ -89,10 +119,11 @@ export function rollRoomChoices(rng: Rng, flags: readonly string[] = []): RoomCh
 
 /** 끝 보상 (우두머리 뒤 궤짝): 골드와 물건 하나. 장비는 지금 등급보다 한 등급 위까지 나온다 */
 /** [임시값] 정예 적의 전리품: 귀한 물건(심장석·뼈 부적)이 나올 확률. 아니면 한 등급 위 장비 (05 S4) */
-export const ELITE_RARE = 0.35;
+const ELITE_RARE = 0.35;
+const ELITE_RARE_PRIZES: readonly ItemId[] = ["heart", "charm"];
 
 export function rollElitePrize(rng: Rng, tier = 0): ItemId {
-  if (rng.next() < ELITE_RARE) return rng.pick(["heart", "charm"] as ItemId[]);
+  if (rng.next() < ELITE_RARE) return rng.pick(ELITE_RARE_PRIZES);
   const top = GEAR_IDS.filter((id) => itemDef(id).tier === tier + 1);
   return rng.pick(top.length ? top : GEAR_IDS.filter((id) => itemDef(id).tier! <= tier + 1));
 }

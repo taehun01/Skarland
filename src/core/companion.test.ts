@@ -1,10 +1,12 @@
 // 03 G7: 동료 이르사. 합류, 싸움에서 거들기, 쓰러짐과 여관, 보내고 데려오기, 길 위 권함, 모닥불 장면, 신뢰와 떠남.
+
 import { describe, expect, it } from "vitest";
-import { DUNGEON_EVENTS, eventById, EVENTS, FIELD_EVENTS } from "../data/events";
+import { DUNGEON_EVENTS, eventById, EVENTS, FIELD_EVENTS } from "../data/events/registry";
 import { IRSA_CAMP_EVENTS } from "../data/irsa/camp";
 import { IRSA_TEXT } from "../data/irsa/lines";
 import { IRSA_FROWN, IRSA_IGNORED, IRSA_LIKED } from "../data/irsa/reactions";
-import { battleTurn, startBattleWith } from "./battle";
+import { battleTurn } from "./battle";
+import { startBattleWith } from "./enemy";
 import {
   allyOf,
   bondScore,
@@ -21,18 +23,13 @@ import {
 } from "./companion";
 import { mark } from "./flags";
 import { newGame, type Game } from "./game";
-import { neighbors } from "./map";
-import { createRng, type Rng } from "./rng";
+import { neighbors } from "./travel";
+import { createRng } from "./rng";
 import { deserialize, serialize } from "./save";
-import { inScene, stepOnce, sturdy } from "./testkit";
+import { inScene, stepOnce, sturdy, fixedRng } from "./testkit";
 
 /** 늘 같은 값을 내는 난수 (next 는 x, int 는 가운데) */
-const fixed = (x: number): Rng => ({
-  next: () => x,
-  int: (a, b) => Math.floor((a + b) / 2),
-  pick: (xs) => xs[0],
-  state: 0,
-});
+const fixed = (x: number) => fixedRng(x, { int: (a, b) => Math.floor((a + b) / 2), pick: (xs) => xs[0] });
 
 /** 서리항에서 이르사와 함께인 판 */
 function withIrsa(seed = 1): Game {
@@ -348,7 +345,6 @@ describe("호감 단계와 모닥불 장면", () => {
     expect(all).not.toMatch(/연애|사랑/);
   });
 });
-
 
 describe("반응", () => {
   it("따랐을 때·안 따랐을 때·깎이는 선택에 가끔(REACT_CHANCE) 반응한다", () => {

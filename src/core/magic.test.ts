@@ -1,15 +1,17 @@
+// 세 자원과 룬 (F3, core/magic.ts): 기력·마력 소모와 회복, 룬 효과, 걸음·여관 회복.
+
 import { describe, expect, it } from "vitest";
 import { RUNES } from "../data/runes";
 import { RACES } from "../data/races";
-import { battleTurn, FLEE_COST, POWER_COST } from "./battle";
-import { innPrice, newGame, STEP_REGEN } from "./game";
+import { battleTurn, FLEE_COST, POWER_COST, type Battle } from "./battle";
+import { newGame } from "./game";
+import { innPrice } from "./play-town";
+import { STEP_REGEN } from "./run";
 import { castRune, runeHeal } from "./magic";
 import { BASE, newPlayer } from "./player";
 import { createRng } from "./rng";
-import { asTurns, onRoad, reach } from "./testkit";
-import type { Battle, Player } from "./types";
+import { asTurns, onRoad, reach, testPlayer as player } from "./testkit";
 
-const player = (over: Partial<Player> = {}): Player => ({ ...newPlayer("northman"), ...over });
 const battle = (over: Partial<Battle["enemy"]> = {}): Battle => ({
   enemy: { id: "wolf", name: "늑대", hp: 30, maxHp: 30, atk: 4, def: 2, gold: [1, 1], ...over },
 });

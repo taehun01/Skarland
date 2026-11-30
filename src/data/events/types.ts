@@ -1,6 +1,7 @@
 // 이벤트 형식. 이벤트 하나 = 단서 + 처음 문장 + 고를 거리 2~3개, 고를 거리마다 결과가 가중치로 갈린다.
 // 결과의 숫자 변화(체력 +8 등)는 처리하는 쪽(core/events.ts)이 문장 끝에 붙이므로, 문장에는 숫자를 쓰지 않는다.
-import type { RegionId } from "../../core/types";
+
+import type { RegionId } from "../regions";
 import type { ItemId } from "../items";
 import type { LetterId } from "../letters";
 import type { FlagCond } from "../../core/flags";

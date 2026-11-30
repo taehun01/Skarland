@@ -1,5 +1,6 @@
 // 던전 갈림길 전용 이벤트 (place: "dungeon"). 필드 이벤트가 던전에서 나오면 어색해서 따로 둔다.
 // 숫자는 모두 [임시값]. 형식은 ./types.ts.
+
 import type { EventDef } from "./types";
 
 export const DUNGEON_ONLY_EVENTS: readonly EventDef[] = [

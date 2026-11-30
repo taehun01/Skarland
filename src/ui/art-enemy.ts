@@ -1,6 +1,6 @@
-// 전투 시 적 도트 스프라이트 (A2). 모든 적 ID를 src/ui 안에서 매핑해 픽셀 아트로 그린다.
+// 싸우는 적의 도트 그림 (A2): 적 id 마다 실루엣을 고른다.
 
-import type { Battle } from "../core/types";
+import type { Battle } from "../core/battle";
 
 type Palette = Record<string, string>;
 

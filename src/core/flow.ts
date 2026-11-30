@@ -1,0 +1,72 @@
+// 장면 사이의 흐름: 마을에 닿기, 길 위 다음 걸음, 장면(전투·이벤트)이 끝난 뒤 어디로 가나.
+
+import { TRAVEL_TEXT } from "../content/text";
+import { MAIN_LEVEL, SAGA_TRIGGER } from "../data/main";
+import { arriveLines, REGIONS, type RegionId } from "../data/regions";
+import { eliteReady, rollChoices } from "./choices";
+import { onArrive, onDeed } from "./companion";
+import { rollStock } from "./items";
+import { roomDone } from "./play-dungeon";
+import { enterSaga } from "./play-story";
+import { postBoard, turnIn } from "./quests";
+import { markBeat, tier, type Run } from "./run";
+import { isNight } from "./time";
+import { regionAt } from "./travel";
+
+/** 마을에 닿았다 (처음 시작, 도착, 되돌아와 도착) */
+export function arrive(run: Run, region: RegionId) {
+  const { state, p, rng, hooks } = run;
+  state.at = region;
+  state.here = region;
+  state.travel = null;
+  state.choices = [];
+  state.townStock = rollStock(rng, true, tier(run));
+  state.story.push(...arriveLines(region, state.flags));
+  state.story.push(...onArrive(state, region, rng));
+  // 고유 의뢰를 마치면 약속을 지킨 것으로 이르사가 본다
+  const kept = state.uniqueDone.length;
+  state.story.push(...turnIn(state, region));
+  for (let i = kept; i < state.uniqueDone.length; i++) state.story.push(...onDeed(state, "kind", rng));
+  postBoard(state, rng, region);
+  hooks.onSave?.(state);
+  // 메인 첫 장의 계기 (03 G8): 레벨이 차면 어느 마을에 닿든 소문이 붙는다
+  if (p.level >= MAIN_LEVEL && !state.flags.includes("main:rumor")) {
+    markBeat(run);
+    enterSaga(run, SAGA_TRIGGER, [...state.story]);
+  }
+}
+
+/** 다음 걸음. 길을 다 걸었으면 도착, 아니면 그 걸음 지역의 선택지 */
+export function nextStep(run: Run) {
+  const { state, p, rng } = run;
+  const t = state.travel;
+  if (!t) return;
+  if (t.walked >= t.total) {
+    markBeat(run);
+    state.story.push(TRAVEL_TEXT.arriving(REGIONS[t.to].town));
+    arrive(run, t.to);
+    return;
+  }
+  state.here = regionAt(t, t.walked);
+  state.choices = rollChoices(rng, {
+    since: state.since,
+    lastHints: state.lastHints,
+    region: state.here,
+    flags: state.flags,
+    quests: state.quests,
+    night: isNight(state),
+    elite: eliteReady(p.level, state.step, state.lastElite),
+  });
+}
+
+/** 장면(전투·이벤트)이 끝났다. 던전 안이면 방 하나를 지난 것이고, 아니면 다음 걸음 */
+export function sceneDone(run: Run) {
+  if (run.state.dungeon) roomDone(run);
+  else nextStep(run);
+}
+
+/** 던전·고정 장소에서 나와 길로 돌아간다 */
+export function leaveToRoad(run: Run) {
+  run.state.dungeon = null;
+  nextStep(run);
+}

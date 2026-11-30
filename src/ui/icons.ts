@@ -1,7 +1,7 @@
 // 선택지·짐·룬·옛 글자용 14×14 도트 SVG 아이콘 세트 (src/ui 전용)
 
 import type { ItemDef, ItemId } from "../data/items";
-import type { RuneId, SceneKind } from "../core/types";
+import type { RuneId } from "../data/runes";
 
 export type IconId =
   | "inn"
@@ -164,11 +164,3 @@ export function runeIcon(id: RuneId): IconId {
   return "heal";
 }
 
-/** 길 위 단서(SceneKind)별 아이콘 */
-export function hintIcon(kind: SceneKind): IconId {
-  if (kind === "battle") return "sword";
-  if (kind === "rest") return "camp";
-  if (kind === "shop") return "shop";
-  if (kind === "dungeon") return "dungeon";
-  return "event";
-}

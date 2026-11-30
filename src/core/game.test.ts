@@ -1,8 +1,11 @@
+// 한 판의 흐름: 시작과 마을, 길 떠나기·도착·되돌아가기, 걸음 수, 죽음.
+
 import { describe, expect, it } from "vitest";
-import { REGIONS } from "../data/regions";
-import { fieldEvents, eventById } from "../data/events";
-import { innPrice, newGame, type Game } from "./game";
-import { neighbors, regionAt, roadBetween, START_REGION } from "./map";
+import { REGIONS, START_REGION } from "../data/regions";
+import { fieldEvents, eventById } from "../data/events/registry";
+import { newGame, type Game } from "./game";
+import { innPrice } from "./play-town";
+import { neighbors, regionAt, roadBetween } from "./travel";
 import { inScene, onRoad, stepOnce, sturdy } from "./testkit";
 
 /** 항상 첫 번째를 고르고, 싸우면 공격만 하며 죽을 때까지 돌린다 */
