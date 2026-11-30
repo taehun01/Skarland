@@ -66,6 +66,8 @@ export interface Choice {
   eventId?: string;
   /** kind 가 "dungeon" 이고 이 값이 있으면 그 고정 장소에 들어간다 (data/places.ts). 고정 장소 단서는 속이지 않는다 */
   placeId?: string;
+  /** 정예 적 (05 S4): 단서가 "강한 기척"이고 속이지 않는다 */
+  elite?: true;
 }
 
 export interface Enemy {
@@ -110,13 +112,17 @@ export interface Dungeon {
 }
 
 /** 공격 / 강타(기력) / 방어 / 룬(마력) / 아이템 / 도망(기력) / 옛 글자(싸움마다 한 번, 03 G9). 전투 시작 전에는 몰래 지나가기 / 기습 / 맞서기 (F4) */
-export type BattleAction = "attack" | "power" | "guard" | "spell" | "item" | "flee" | "word" | "sneak" | "ambush" | "fight";
+export type BattleAction = "attack" | "power" | "guard" | "spell" | "item" | "flee" | "word" | "sneak" | "ambush" | "fight" | "press" | "trick";
 
 /** 진행 중인 전투. 전투 중에는 선택지 대신 전투 행동을 고른다 */
 export interface Battle {
   enemy: Enemy;
+  /** 일반 싸움 장면의 화면 (05 S1, core/scene.ts). 1: 첫 화면, 2: 밀린 뒤 둘째 화면. 없으면 턴제 */
+  scene?: 1 | 2;
   /** 던전 우두머리전이면 true (이기면 보물, 달아나면 던전 밖으로) */
   chief?: true;
+  /** 길에서 만난 정예 적 (05 S4, data/elites.ts). 턴제, 이기면 좋은 전리품 한 점 */
+  elite?: true;
   /** 서리 룬에 얼어 적이 공격하지 못하는 남은 턴 */
   frozen?: number;
   /** 적이 아직 나를 못 봤다: 몰래 지나가기 / 기습 / 맞서기 중에 고른다 (F4) */
@@ -130,6 +136,13 @@ export interface Battle {
   burn?: number;
   /** 멎은 숨: 적의 공격이 비껴가는 남은 횟수 */
   still?: number;
+  /** 우두머리 (05 S3): 고유 행동을 예고했다 / 예고까지 센 차례 / 부하가 거들 남은 차례 / 몸을 굳혔다 */
+  charge?: true;
+  beat?: number;
+  minion?: number;
+  braced?: true;
+  /** 예고한 일격을 막아 내 빈틈이 생겼다 (다음 공격이 더 들어간다) */
+  opened?: true;
 }
 
 /**
@@ -254,13 +267,15 @@ export interface GameState {
   /** 뼈울타리 형제단 회관 안에 있다 (03 G6) */
   hall: boolean;
   /** 지금까지 끝낸 의뢰 수와 쓰러뜨린 우두머리 수 (일지 밖 집계, 시뮬레이션도 본다) */
-  tally: { questsDone: number; chiefs: number };
+  tally: { questsDone: number; chiefs: number; elites?: number };
   /** 지금 고를 수 있는 길 위 선택지 2~3개. 마을이거나 다른 화면 중이면 빈 배열 */
   choices: Choice[];
   /** 종류별로 마지막으로 벌어진 뒤 지난 걸음 수 (0 = 방금). 다음 선택지 규칙이 참고한다 */
   since: Partial<Record<SceneKind, number>>;
   /** 바로 전 화면에 보였던 단서 문장들. 다음 선택지 규칙이 참고한다 */
   lastHints: string[];
+  /** 마지막으로 정예 적을 만난 걸음 (05 S4). 없으면 아직 못 만났다 */
+  lastElite?: number;
   /** 방금 벌어진 일의 문장들 (화면 위쪽 이야기 칸) */
   story: string[];
   dead: boolean;

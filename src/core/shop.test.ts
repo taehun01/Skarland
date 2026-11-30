@@ -20,7 +20,7 @@ import {
 import { attackOf, BASE, defenseOf, equip, loadOf, newPlayer, overloaded, START_KIT } from "./player";
 import { createRng } from "./rng";
 import { blockBonus, weaponBonus } from "./skills";
-import { fightOnce, inScene, onRoad, reach } from "./testkit";
+import { asTurns, fightOnce, inScene, onRoad, reach } from "./testkit";
 import type { Enemy, Player } from "./types";
 
 const player = (over: Partial<Player> = {}): Player => ({ ...newPlayer("northman"), hp: 10, maxHp: 20, bag: [], ...over });
@@ -158,6 +158,7 @@ describe("아이템", () => {
     p.armor = null;
     g.state.battle!.enemy.atk = 99; // 반드시 맞아 쓰러지게
     p.bag = ["charm"];
+    asTurns(g);
     g.act("guard");
     expect(g.state.dead).toBe(false);
     expect(p.hp).toBe(10);

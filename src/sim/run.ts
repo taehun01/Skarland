@@ -23,6 +23,8 @@ export interface RunResult {
   goldOut: number;
   questsDone: number;
   chiefs: number;
+  /** 쓰러뜨린 정예 적 (05 S4) */
+  elites: number;
   /** 서리항 사슬(03 G3)을 끝낸 걸음 (못 끝냈으면 null) */
   chainDone: number | null;
   /** 길 위 밀수꾼을 처음 만나 사슬이 시작된 걸음 */
@@ -79,6 +81,7 @@ export function runOne(seed: number, maxSteps = 600, race: RaceId = RACE_IDS[see
     goldOut: 0,
     questsDone: 0,
     chiefs: 0,
+    elites: 0,
     chainDone: null,
     chainSeen: null,
     chains: { biter: null, patrol: null, grave: null },
@@ -120,6 +123,7 @@ export function runOne(seed: number, maxSteps = 600, race: RaceId = RACE_IDS[see
     lastGold = s.player.gold;
     r.questsDone = s.tally.questsDone;
     r.chiefs = s.tally.chiefs;
+    r.elites = s.tally.elites ?? 0;
     if (r.chainDone === null && s.flags.includes("chest:done")) r.chainDone = s.step;
     if (r.chainSeen === null && s.flags.includes("chest:seen")) r.chainSeen = s.step;
     for (const k of ["biter", "patrol", "grave"] as const) if (r.chains[k] === null && s.flags.includes(`${k}:done`)) r.chains[k] = s.step;
@@ -198,6 +202,7 @@ export function report(runs: RunResult[]): string {
   out.push(`| 판당 죽은 횟수 (평균) | ${avg(runs.map((r) => r.deaths)).toFixed(2)} |`);
   out.push(`| 판당 끝낸 의뢰 (평균) | ${avg(runs.map((r) => r.questsDone)).toFixed(1)} |`);
   out.push(`| 판당 쓰러뜨린 우두머리 (평균) | ${avg(runs.map((r) => r.chiefs)).toFixed(1)} |`);
+  out.push(`| 판당 쓰러뜨린 정예 (평균) | ${avg(runs.map((r) => r.elites)).toFixed(1)} |`);
   out.push(`| 판당 번 골드 / 쓴 골드 (평균) | ${avg(runs.map((r) => r.goldIn)).toFixed(0)} / ${avg(runs.map((r) => r.goldOut)).toFixed(0)} |`);
   const chains = runs.map((r) => r.chainDone).filter((x): x is number => x !== null);
   const seen = runs.map((r) => r.chainSeen).filter((x): x is number => x !== null);

@@ -76,9 +76,12 @@ import {
   townAction,
   withMe,
 } from "./companion";
-import { battleTurn, makeEnemy, startBattle, startBattleWith } from "./battle";
-import { rollChoices } from "./choices";
-import { EMPTY_ROOM_GOLD, hollowChoices, newDungeon, newPlace, placeChoices, rollReward, rollRoomChoices } from "./dungeon";
+import { battleTurn, makeEnemy, startBattle, startBattleWith, startElite } from "./battle";
+import { ELITES } from "../data/elites";
+import { sceneCtx, sceneTurn } from "./scene";
+import { BOSSES } from "../data/bosses";
+import { eliteReady, rollChoices } from "./choices";
+import { EMPTY_ROOM_GOLD, hollowChoices, newDungeon, newPlace, placeChoices, rollElitePrize, rollReward, rollRoomChoices } from "./dungeon";
 import { introOf, resolveOption } from "./events";
 import { buyPrice, CHARM_REVIVE, gearTier, rollArmory, rollDrops, rollStock, sellPrice, shopPrice, useItem } from "./items";
 import { castRune, RUNE_PRACTICE } from "./magic";
@@ -376,6 +379,7 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
       flags: state.flags,
       quests: state.quests,
       night: isNight(state),
+      elite: eliteReady(p.level, state.step, state.lastElite),
     });
   }
 
@@ -437,6 +441,8 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
       state.battle = { enemy: makeEnemy(c.enemy, p.level, true), chief: true };
       if (c.sneak) state.battle.opening = true;
       state.story.push(...c.intro);
+      const ph = BOSSES[c.enemy.id]?.hint;
+      if (ph) state.story.push(ph);
       return;
     }
     const chief = chiefOf(d.region, state.flags);
@@ -444,6 +450,9 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
     // 우두머리는 몰래 지나갈 수 없지만, 아직 나를 못 봤으니 기습은 할 수 있다
     state.battle = { enemy: makeEnemy(chief, p.level, true), chief: true, opening: true };
     state.story.push(...chief.intro);
+    // 우두머리의 약점을 넌지시 알려 준다 (05 S3)
+    const hint = BOSSES[chief.id]?.hint;
+    if (hint) state.story.push(hint);
   }
 
   /** 고정 장소의 우두머리전이 끝났다. 이기면 정해진 보상과 표식, 끝 장면이 있으면 그것을 연다 */
@@ -825,6 +834,14 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
 
       switch (choice.kind) {
         case "battle":
+          if (choice.elite) {
+            // 정예 적 (05 S4): 턴제. 약점을 넌지시 알려 준다
+            const el = ELITES[state.here];
+            state.battle = startElite(state.here, p.level);
+            state.lastElite = state.step;
+            state.story = [el.spot, el.hint];
+            break;
+          }
           state.battle = startBattle(rng, state.here, p.level);
           state.story = [BATTLE_TEXT.spot(state.battle.enemy.name)];
           break;
@@ -867,9 +884,13 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
       if (state.dead || !state.battle) return;
       const ally = state.opening ? undefined : allyOf(state);
       // 옛 글자 (03 G9): index 번째 엮은 능력. 오프닝에서는 아직 글자가 없다
-      const word = action === "word" ? wovenOf(state.flags)[index] : undefined;
+      // 일반 싸움은 장면으로 (05 S1). 옛 글자는 턴제 전용이다
+      const scene = state.battle.scene !== undefined;
+      const word = action === "word" && !scene ? wovenOf(state.flags)[index] : undefined;
       if (action === "word" && !word) return;
-      const { lines, outcome, train: trained } = battleTurn(state.battle, p, action, rng, index, ally, word, isNight(state));
+      const { lines, outcome, train: trained } = scene
+        ? sceneTurn(state.battle, p, action, rng, index, ally, isNight(state), sceneCtx(state))
+        : battleTurn(state.battle, p, action, rng, index, ally, word, isNight(state));
       state.story = lines;
       for (const [skill, n] of Object.entries(trained) as [SkillId, number][]) practice(skill, n);
       if (state.opening) {
@@ -895,6 +916,13 @@ function runGame(state: GameState, seed: number, hooks: GameHooks, fresh: boolea
         if (loot.length) state.story.push(BAG_TEXT.loot(loot.map((id) => itemDef(id).name)));
         const region = state.dungeon ? state.dungeon.region : state.here;
         if (!state.battle.chief) state.story.push(...onKill(state, state.battle.enemy.id, region));
+        if (state.battle.elite) {
+          // 정예 적의 좋은 전리품: 한 등급 위 장비나 귀한 물건 (05 S4)
+          state.tally.elites = (state.tally.elites ?? 0) + 1;
+          const prize = rollElitePrize(rng, tier());
+          p.bag.push(prize);
+          state.story.push(BAG_TEXT.loot([itemDef(prize).name]));
+        }
       }
       if (outcome !== "ongoing") {
         const chief = state.battle.chief === true;

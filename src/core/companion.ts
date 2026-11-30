@@ -209,6 +209,19 @@ export function allyOf(s: GameState): Ally | undefined {
       p.hp += heal;
       return [`${hurt ? IRSA_TEXT.pouchEmpty : IRSA_TEXT.bind[stage]} ${IRSA_TEXT.heal(heal)}`];
     },
+    mend(p: Player, lost: number): string[] {
+      if (c.down || p.hp >= p.maxHp) return [];
+      const stage = stageOf(c, s.flags);
+      if (p.hp < p.maxHp * IRSA.potionBelow && c.pouch > 0) {
+        c.pouch--;
+        const heal = Math.min(IRSA.potion, p.maxHp - p.hp);
+        p.hp += heal;
+        return [`${IRSA_TEXT.potion[stage]} ${IRSA_TEXT.heal(heal)}`];
+      }
+      const heal = Math.min(IRSA.bind, lost, p.maxHp - p.hp);
+      p.hp += heal;
+      return [`${IRSA_TEXT.bind[stage]} ${IRSA_TEXT.heal(heal)}`];
+    },
     takeHit(e: Enemy, rng: Rng): string[] | null {
       if (c.down || rng.next() >= IRSA.hitChance) return null;
       const dmg = Math.min(c.hp, damage(e.atk, IRSA.def, rng));

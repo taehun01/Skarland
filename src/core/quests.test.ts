@@ -17,7 +17,7 @@ import {
   turnIn,
 } from "./quests";
 import { createRng } from "./rng";
-import { lastOption } from "./testkit";
+import { fightOnce, lastOption } from "./testkit";
 import type { Quest } from "./types";
 
 /** 게시판에 원하는 의뢰를 직접 붙인 판 (서리항 마을) */
@@ -70,7 +70,7 @@ describe("게시판", () => {
     g.depart("pines");
     while (g.state.travel) {
       const s = g.state;
-      if (s.battle) g.act(s.battle.opening ? "fight" : "attack");
+      if (s.battle) fightOnce(g);
       else if (s.shop) g.leaveShop();
       else if (s.camp) g.rest();
       else if (s.event) g.answer(lastOption(g));

@@ -6,7 +6,7 @@ import { innPrice, newGame, STEP_REGEN } from "./game";
 import { castRune, runeHeal } from "./magic";
 import { BASE, newPlayer } from "./player";
 import { createRng } from "./rng";
-import { onRoad, reach } from "./testkit";
+import { asTurns, onRoad, reach } from "./testkit";
 import type { Battle, Player } from "./types";
 
 const player = (over: Partial<Player> = {}): Player => ({ ...newPlayer("northman"), ...over });
@@ -117,6 +117,7 @@ describe("차오르기", () => {
     const p = g.state.player;
     p.st = 0;
     p.mp = 0;
+    asTurns(g);
     g.act("guard");
     expect(p.st).toBe(0);
     expect(p.mp).toBe(0);

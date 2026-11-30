@@ -14,6 +14,7 @@ import {
   SHOP_TEXT,
   SKILL_NAMES,
   SKILL_TEXT,
+  SCENE_TEXT,
   SNEAK_TEXT,
   TIME_TEXT,
   TOWN_TEXT,
@@ -34,6 +35,7 @@ import { RACES } from "../data/races";
 import { REGIONS } from "../data/regions";
 import { RUNE_IDS, RUNES } from "../data/runes";
 import { AMBUSH_COST, FIGHT_ST_GAIN, FLEE_COST, POWER_COST } from "../core/battle";
+import { sceneCtx, sceneOdds, trickOf } from "../core/scene";
 import { isNight } from "../core/time";
 import { activeClues } from "../core/clues";
 import { canChoose, shownOptions } from "../core/events";
@@ -602,13 +604,52 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
     return;
   }
 
-  // 적이 아직 나를 못 봤다
+  // 일반 싸움 장면 (05 S1). 룬·아이템 메뉴는 아래 턴제와 같이 쓴다
+  if (s.battle?.scene && !ui.itemMenu && !ui.runeMenu) {
+    const b = s.battle;
+    const e = b.enemy;
+    // 확률은 개발 모드에서만 보인다
+    const ctx = sceneCtx(s);
+    const odds = ui.devMode ? sceneOdds(b, p, isNight(s), ctx) : {};
+    const tag = (a: BattleAction) => {
+      const o = odds[a];
+      if (!o) return "";
+      const pct = (x: number) => Math.round(x * 100);
+      return ` <span class="dim debug">[깔끔 ${pct(o.clean)} · 다침 ${pct(o.hurt)} · 밀림 ${pct(o.pushed)}]</span>`;
+    };
+    if (b.scene === 2) {
+      add(SCENE_TEXT.pressLabel + tag("press"), () => h.onAct("press"), false, "sword");
+      add(SCENE_TEXT.fleeLabel(FLEE_COST) + tag("flee"), () => h.onAct("flee"), false, "flee");
+    } else if (b.opening) {
+      note(SNEAK_TEXT.notice(e.name));
+      add(SCENE_TEXT.sneakLabel + tag("sneak"), () => h.onAct("sneak"), false, "sneak");
+      add(SCENE_TEXT.ambushLabel(AMBUSH_COST) + tag("ambush"), () => h.onAct("ambush"), p.st < AMBUSH_COST, "ambush");
+      add(SCENE_TEXT.fightLabel(FIGHT_ST_GAIN) + tag("fight"), () => h.onAct("fight"), false, "sword");
+    } else {
+      note(SCENE_TEXT.faced(e.name));
+      add(SCENE_TEXT.fightLabel(FIGHT_ST_GAIN) + tag("fight"), () => h.onAct("fight"), false, "sword");
+      add(SCENE_TEXT.fleeLabel(FLEE_COST) + tag("flee"), () => h.onAct("flee"), false, "flee");
+    }
+    // 적마다 다른 넷째 줄 (05 S2)
+    const trick = trickOf(b, p, ctx);
+    if (trick) {
+      const t = trick.trick;
+      const pay = t.pay ? SCENE_TEXT.pay({ ...t.pay, item: t.pay.item && itemDef(t.pay.item).name }) : "";
+      add(`${t.label}${pay ? ` ${pay}` : ""}${tag("trick")}`, () => h.onAct("trick"), !trick.usable, t.kind === "cond" ? "quest" : t.kind === "cost" ? "gold" : "power");
+    }
+    add(SCENE_TEXT.runeLabel, () => h.onRuneMenu(true), !p.runes.some((id) => p.mp >= RUNES[id].cost), "rune");
+    add(SCENE_TEXT.itemLabel, () => h.onItemMenu(true), !p.bag.some((id) => itemDef(id).kind === "use" && itemDef(id).battle), "potion");
+    return;
+  }
+
+  // 우두머리가 아직 나를 못 봤다 (턴제). 확률은 개발 모드에서만 보인다
   if (s.battle?.opening) {
     const e = s.battle.enemy;
     const pctVal = Math.round(sneakChance(p, isNight(s)) * 100);
+    const pct = ui.devMode ? ` <span class="dim debug">[${pctVal}%]</span>` : "";
     note(s.battle.chief ? SNEAK_TEXT.chiefNotice(e.name) : SNEAK_TEXT.notice(e.name));
-    if (!s.battle.chief) add(SNEAK_TEXT.sneakLabel(pctVal), () => h.onAct("sneak"), false, "sneak");
-    add(SNEAK_TEXT.ambushLabel(pctVal, AMBUSH_COST), () => h.onAct("ambush"), p.st < AMBUSH_COST, "ambush");
+    if (!s.battle.chief) add(SNEAK_TEXT.sneakLabel + pct, () => h.onAct("sneak"), false, "sneak");
+    add(SNEAK_TEXT.ambushLabel(AMBUSH_COST) + pct, () => h.onAct("ambush"), p.st < AMBUSH_COST, "ambush");
     add(SNEAK_TEXT.fightLabel(FIGHT_ST_GAIN), () => h.onAct("fight"), false, "sword");
     return;
   }
@@ -1238,6 +1279,7 @@ function enemyHud(b: Battle, devMode: boolean): string {
 
   const tags: string[] = [];
   if (b.chief) tags.push(`<span class="status-tag chief">★ 우두머리</span>`);
+  if (b.elite) tags.push(`<span class="status-tag chief">◆ 정예</span>`);
   if (b.frozen && b.frozen > 0) tags.push(`<span class="status-tag frost">${iconSvg("frost", "tab-icon")} 빙결 ${b.frozen}턴</span>`);
   if (b.bound && b.bound > 0) tags.push(`<span class="status-tag burn">${iconSvg("fire", "tab-icon")} 불타는 족쇄 ${b.bound}턴</span>`);
   if (b.still && b.still > 0) tags.push(`<span class="status-tag still">${iconSvg("word", "tab-icon")} 멎은 숨 ${b.still}회</span>`);
