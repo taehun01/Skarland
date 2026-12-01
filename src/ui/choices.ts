@@ -16,7 +16,6 @@ import { battleChoices } from "./choices-battle";
 import { dungeonChoices } from "./choices-dungeon";
 import { shopChoices, runeShopChoices } from "./choices-shop";
 import { hallChoices, townChoices } from "./choices-town";
-import type { IconId } from "./icons";
 import type { Handlers, UiState } from "./ui-state";
 import { choiceList } from "./widgets";
 
@@ -30,8 +29,7 @@ export function renderChoices(box: HTMLElement, s: GameState, p: Player, ui: UiS
     if (!s.battle) {
       sc.options.forEach((o, i) => {
         const desc = o.race ? ` <span class="dim">${RACES[o.race].desc}</span>` : "";
-        const ic: IconId = o.race ? "ally" : o.castHeal ? "heal" : o.lootKit ? "weapon" : "road";
-        add(o.label + desc, () => h.play((g) => g.openingChoose(i)), false, ic);
+        add(o.label + desc, () => h.play((g) => g.openingChoose(i)));
       });
       return;
     }
@@ -39,17 +37,17 @@ export function renderChoices(box: HTMLElement, s: GameState, p: Player, ui: UiS
 
   if (s.dead) {
     note(RESUME_TEXT.deathAsk);
-    if (ui.hasSave) add(RESUME_TEXT.continue, h.onContinue, false, "camp");
-    add(RESUME_TEXT.newGame, h.onStartPrologue, false, "skull");
+    if (ui.hasSave) add(RESUME_TEXT.continue, h.onContinue);
+    add(RESUME_TEXT.newGame, h.onStartPrologue);
     return;
   }
 
   // 레벨업
   if (pendingLevels(p) > 0 && !s.battle && !s.event) {
     note(`${SKILL_TEXT.levelTitle(p.level + 1)} ${SKILL_TEXT.levelAsk}`);
-    add(SKILL_TEXT.hp(LEVEL_GAIN.hp), () => h.keep((g) => g.levelUp("hp")), false, "heart");
-    add(SKILL_TEXT.st(LEVEL_GAIN.st, LEVEL_GAIN.carry), () => h.keep((g) => g.levelUp("st")), false, "stamina");
-    add(SKILL_TEXT.mp(LEVEL_GAIN.mp), () => h.keep((g) => g.levelUp("mp")), false, "magicka");
+    add(SKILL_TEXT.hp(LEVEL_GAIN.hp), () => h.keep((g) => g.levelUp("hp")));
+    add(SKILL_TEXT.st(LEVEL_GAIN.st, LEVEL_GAIN.carry), () => h.keep((g) => g.levelUp("st")));
+    add(SKILL_TEXT.mp(LEVEL_GAIN.mp), () => h.keep((g) => g.levelUp("mp")));
     return;
   }
 
@@ -57,7 +55,7 @@ export function renderChoices(box: HTMLElement, s: GameState, p: Player, ui: UiS
   if (s.saga) {
     const sc = sagaScene(s.saga.scene);
     sc.options.forEach((o, i) => {
-      if (meets(o.when, s.flags)) add(o.label, () => h.play((g) => g.sagaChoose(i)), false, "quest");
+      if (meets(o.when, s.flags)) add(o.label, () => h.play((g) => g.sagaChoose(i)));
     });
     return;
   }
@@ -66,7 +64,7 @@ export function renderChoices(box: HTMLElement, s: GameState, p: Player, ui: UiS
   if (s.shop) return shopChoices(c, s, p, ui, h);
 
   if (s.camp) {
-    add(CAMP_TEXT.campfireLabel, () => h.play((g) => g.rest()), false, "camp");
+    add(CAMP_TEXT.campfireLabel, () => h.play((g) => g.rest()));
     return;
   }
 
@@ -81,25 +79,31 @@ export function renderChoices(box: HTMLElement, s: GameState, p: Player, ui: UiS
       const opt = ev.options[i];
       const r = opt.require;
       const tag = r?.gold ? ` <span class="gold">${r.gold}골드</span>` : r?.item ? ` <span class="dim">(${itemDef(r.item).name} 필요)</span>` : "";
-      const ic: IconId = r?.gold ? "gold" : r?.item ? "parcel" : "talk";
-      add(opt.label + tag, () => h.play((g) => g.answer(i)), !canChoose(opt, p), ic);
+      const blocked = !canChoose(opt, p);
+      const reason =
+        r?.gold !== undefined && p.gold < r.gold
+          ? "골드 부족"
+          : r?.item !== undefined && !p.bag.includes(r.item)
+            ? "물건 부족"
+            : undefined;
+      add(opt.label + tag, () => h.play((g) => g.answer(i)), blocked, reason);
     });
     return;
   }
 
   // 과적 안내
   const heavy = overloaded(p);
-  if (heavy) note(BAG_TEXT.overloaded);
+  if (heavy) note(`! ${BAG_TEXT.overloaded}`);
 
-  // 던전 갈림길: 스포일러 방지를 위해 중립 통로 아이콘으로 통일
+  // 던전 갈림길
   if (s.dungeon) return dungeonChoices(c, s.dungeon, s.flags, heavy, h);
 
-  // 길 위: 미지의 단서는 중립 발자국 아이콘으로 통일, 이미 알고 가는 고정 장소 샛길만 나침반 표시
+  // 길 위
   if (s.travel) {
-    s.choices.forEach((c, i) => add(c.hint, () => h.play((g) => g.choose(i)), heavy, c.placeId ? "compass" : "trail"));
-    add(TRAVEL_TEXT.turnBack(REGIONS[s.travel.from].town), () => h.play((g) => g.turnBack()), heavy, "back");
+    s.choices.forEach((ch, i) => add(ch.hint, () => h.play((g) => g.choose(i)), heavy, "과적"));
+    add(TRAVEL_TEXT.turnBack(REGIONS[s.travel.from].town), () => h.play((g) => g.turnBack()), heavy, "과적");
     return;
   }
 
-  townChoices(c, s, p, ui, h, heavy);
+  townChoices(box, c, s, p, ui, h, heavy);
 }

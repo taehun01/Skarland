@@ -1,4 +1,4 @@
-// 오른쪽 패널 "일지" 탭: 메인 이야기 줄, 실마리, 형제단 자리, 맡은 의뢰, 지난 일.
+// 보조 화면 "일지": 메인 이야기 줄, 실마리, 형제단 자리, 맡은 의뢰(키보드 포기 가능), 지난 일.
 
 import { BROTHER_TEXT, QUEST_TEXT, MAIN_TEXT } from "../content/text";
 import { factionLine, nextRankNeed } from "../core/brotherhood";
@@ -45,16 +45,22 @@ export function renderJournalTab(body: HTMLElement, s: GameState, h: Handlers, f
     s.quests.length ? "" : `<p class="dim">${QUEST_TEXT.journalNone}</p>`
   }`;
   for (const q of s.quests) {
-    const row = document.createElement("p");
-    row.className = "quest-row";
-    row.innerHTML = `<span>${q.unique ? `<span class="quest">★</span> ` : ""}${questTitle(q, s.flags)} <span class="dim">— ${questProgress(q)}</span></span>`;
-    if (free)
-      row.append(
-        small(QUEST_TEXT.abandon, () => {
-          h.onRecordChoice(`${questTitle(q, s.flags)} 포기`);
-          h.keep((g) => g.abandonQuest(q.id));
-        })
-      );
+    const row = document.createElement("div");
+    row.className = `quest-row${free ? " kbd-row" : ""}`;
+    if (free) row.dataset.kbdRow = "item";
+    row.innerHTML = `<span class="cursor-slot" aria-hidden="true">${free ? "▶" : ""}</span><span class="quest-row-text">${
+      q.unique ? `<span class="quest">★</span> ` : ""
+    }${questTitle(q, s.flags)} <span class="dim">— ${questProgress(q)}</span></span>`;
+    if (free) {
+      const btn = small(QUEST_TEXT.abandon, () => {
+        h.onRecordChoice(`${questTitle(q, s.flags)} 포기`);
+        h.keep((g) => g.abandonQuest(q.id));
+      });
+      btn.dataset.kbdCell = "1";
+      btn.dataset.dropAction = "1";
+      btn.dataset.primaryAction = "1";
+      row.append(btn);
+    }
     active.append(row);
   }
   jr.append(active);

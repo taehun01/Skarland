@@ -58,7 +58,7 @@ export const CLUES: readonly ClueDef[] = [
   {
     needs: ["grave:seen"],
     without: ["grave:odd"],
-    text: "과부의 남편 무덤에서 누가 반지를 빼 갔다. 뼈울타리 관장이 오드라면 그게 어디로 갔는지 알 것이다.",
+    text: "과부의 남편 무덤에서 누가 반지를 빼 갔다. 뼈울타리 관목수 오드라면 그게 어디로 갔는지 알 것이다.",
   },
   {
     needs: ["grave:odd"],

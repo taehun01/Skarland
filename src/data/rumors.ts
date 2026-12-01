@@ -270,7 +270,7 @@ export const RUMORS: readonly RumorDef[] = [
     town: "bones",
     needs: ["grave:seen"],
     without: ["grave:odd"],
-    text: "새 봉분 과부 얘기가 돈다. 남편 반지를 도둑맞았다고. 관장이 오드가 뭔가 알 거라고들 한다. 그 사람 작업대 밑 상자는 늘 무겁다고.",
+    text: "새 봉분 과부 얘기가 돈다. 남편 반지를 도둑맞았다고. 관목수 오드가 뭔가 알 거라고들 한다. 그 사람 작업대 밑 상자는 늘 무겁다고.",
   },
   {
     town: "bones",

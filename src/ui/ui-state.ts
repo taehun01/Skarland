@@ -5,8 +5,13 @@ import type { GameState } from "../core/state";
 import type { RegionId } from "../data/regions";
 import type { FxEvent } from "./fx";
 
-export type SideTab = "gear" | "powers" | "journal";
+export type OverlayView = "powers" | "gear" | "log" | "journal";
+export const OVERLAY_ORDER: readonly OverlayView[] = ["powers", "gear", "log", "journal"];
+export type BagCategory = "all" | "gear" | "use" | "misc";
+export const BAG_CATEGORIES: readonly BagCategory[] = ["all", "gear", "use", "misc"];
 export type ArtView = "scene" | "map";
+/** 마을 기본 탭: 출발(0) · 마을(1) · 이야기(2) 중 마을이 기본 */
+export const DEFAULT_TOWN_TAB = 1;
 
 export interface HistoryEntry {
   lines: string[];
@@ -59,13 +64,14 @@ export interface Handlers {
   onMapMenu(open: boolean): void;
   /** 마을 게시판 열기/닫기 */
   onBoardMenu(open: boolean): void;
-  /** 오른쪽 패널 탭 전환 */
-  onSideTab(tab: SideTab): void;
+  /** 보조 화면(기술·가방·기록·일지) 열기/전환/닫기 */
+  onOverlay(view: OverlayView | null): void;
+  /** 가방 내부 카테고리 전환 (전체·장비·소모품·기타) */
+  onBagCategory(cat: BagCategory): void;
+  /** 마을 선택지 가로 카테고리 전환 */
+  onTownTab(index: number): void;
   /** 상단 도트 영역 장면/지도 전환 */
   onArtView(view: ArtView): void;
-  /** 최근 이야기 기록 펼치기/접기 */
-  onLogOpen(open: boolean): void;
-  onDungeonMap(open: boolean): void;
   /** 전투 중 아이템 목록 열기/닫기 (화면 상태라 게임 로직엔 없다) */
   onItemMenu(open: boolean): void;
   /** 전투 중 룬 목록 열기/닫기 */
@@ -86,10 +92,10 @@ export interface UiState {
   mapMenu: boolean;
   sellMenu: boolean;
   boardMenu: boolean;
-  sideTab: SideTab;
+  overlay: OverlayView | null;
+  bagCategory: BagCategory;
+  townTab: number;
   artView: ArtView;
-  logOpen: boolean;
-  dungeonMapOpen: boolean;
   /** 현재 턴을 장면 전환 단위로 나눈 구간들 */
   beats: StoryBeat[];
   /** 현재 보고 있는 구간 인덱스 */
@@ -98,6 +104,11 @@ export interface UiState {
   storyIndex: number;
   /** W/S 키로 가리키고 있는 현재 선택지 인덱스 */
   cursor: number;
+  /** 보조 화면(Tab) 2차원 키보드 커서 행/열 (열 -1이면 해당 행의 활성 탭/분류로 맞춤) */
+  subRow: number;
+  subCol: number;
+  /** 탭·분류 전환 직후 해당 종류의 행으로 커서를 맞춘다 */
+  subSnap: "nav" | "cats" | null;
   /** 직전 턴들의 이야기 기록 (최신이 0번) */
   history: HistoryEntry[];
   /** 우측 탭 새 변화 알림 점 */

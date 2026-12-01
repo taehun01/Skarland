@@ -1,4 +1,4 @@
-// 브라우저 저장소: 저장 칸 한 칸 (F6)과 개발 모드 켜짐. localStorage 를 쓴다. 포장(exe) 방식이 정해지면 여기만 바꾼다.
+// 브라우저 저장소: 저장 칸 한 칸 (F6), 개발 모드 켜짐. localStorage 를 쓴다. 포장(exe) 방식이 정해지면 여기만 바꾼다.
 
 import { deserialize, serialize, type SaveFile } from "../core/save";
 import type { GameState } from "../core/state";

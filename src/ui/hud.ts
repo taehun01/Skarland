@@ -9,7 +9,6 @@ import { sagaScene } from "../data/main";
 import { openingScene } from "../data/opening";
 import { placeById } from "../data/places";
 import { REGIONS } from "../data/regions";
-import { iconSvg } from "./icons";
 
 /** 길 위 여정 진행 바 */
 export function travelBarHtml(t: Travel): string {
@@ -45,10 +44,10 @@ export function where(s: GameState): string {
 /** 전투 화면의 이르사 줄: 체력과 약 주머니 */
 export function allyLine(s: GameState): string {
   const c = s.companion!;
-  return `<p class="ally">${IRSA_TEXT.battleLine(c.hp, c.maxHp, c.pouch, c.down)}</p>`;
+  return `<p class="ally">◇ ${IRSA_TEXT.battleLine(c.hp, c.maxHp, c.pouch, c.down)}</p>`;
 }
 
-/** 전투 HUD: 적 이름·상태 묘사·상태이상 배지 */
+/** 전투 HUD: 적 이름·상태 묘사·상태이상 배지 (글+기호로 읽히게) */
 export function enemyHud(b: Battle, devMode: boolean): string {
   const e = b.enemy;
   const ratio = e.hp / e.maxHp;
@@ -57,9 +56,9 @@ export function enemyHud(b: Battle, devMode: boolean): string {
   const tags: string[] = [];
   if (b.chief) tags.push(`<span class="status-tag chief">★ 우두머리</span>`);
   if (b.elite) tags.push(`<span class="status-tag chief">◆ 정예</span>`);
-  if (b.frozen && b.frozen > 0) tags.push(`<span class="status-tag frost">${iconSvg("frost", "tab-icon")} 빙결 ${b.frozen}턴</span>`);
-  if (b.bound && b.bound > 0) tags.push(`<span class="status-tag burn">${iconSvg("fire", "tab-icon")} 불타는 족쇄 ${b.bound}턴</span>`);
-  if (b.still && b.still > 0) tags.push(`<span class="status-tag still">${iconSvg("word", "tab-icon")} 멎은 숨 ${b.still}회</span>`);
+  if (b.frozen && b.frozen > 0) tags.push(`<span class="status-tag frost">※ 빙결 ${b.frozen}턴</span>`);
+  if (b.bound && b.bound > 0) tags.push(`<span class="status-tag burn">▲ 불타는 족쇄 ${b.bound}턴</span>`);
+  if (b.still && b.still > 0) tags.push(`<span class="status-tag still">◎ 멎은 숨 ${b.still}회</span>`);
 
   const debug = devMode
     ? ` <span class="dim debug">[체력 ${e.hp}/${e.maxHp} 공 ${e.atk} 방 ${e.def}]</span>`
