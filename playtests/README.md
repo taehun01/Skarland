@@ -1,6 +1,6 @@
 # 플레이테스트 기록
 
-`/playtest` 실행 후 결과를 `YYYY-MM-DD-주제.md` 로 저장한다.
+직접 플레이한 메모나 `/playtest`·시뮬레이션(`npm run sim`) 결과를 `YYYY-MM-DD-주제.md` 로 저장한다.
 이전 단계(02~04)의 완료된 기록과 시뮬레이션 결과는 `playtests/archive/` 에 보관한다.
 
 각 기록에 포함할 것:

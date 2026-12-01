@@ -17,7 +17,7 @@
 | 새 화면 (마을 시설 같은 장면 하나) | `core/state.ts`, `core/play-town.ts`, `ui/choices-town.ts` | 상태 칸·`newState`·`screenOpen` / `TownActions` 에 들어가기·행동 / 선택지는 `h.play((g) => g.새행동())`. 그림은 `ui/art.ts` |
 | 저장 형식 변경 | `core/state.ts`, `core/save.ts`, `core/save.test.ts` | `SAVE_VERSION` 올리고 `migrate` 에 옛 저장 옮기기, 모양 확인 |
 | 길·거리 | `data/regions.ts` | `ROADS`, `START_REGION` |
-| 던전 구조 (06) | `core/dungeon.ts`, `core/play-dungeon.ts`, `ui/choices-dungeon.ts` | 생성·`Dungeon` 타입 / 진행 / 갈림길 선택지. 던전 지도는 새 `ui/dungeon-map.ts` 로 |
+| 던전 구조 (06) | `core/dungeon.ts`, `core/play-dungeon.ts`, `ui/choices-dungeon.ts` | 생성·`Dungeon` 타입 / 진행 / 갈림길 선택지. 던전 지도는 `ui/dungeon-map.ts` |
 
 ## core/ — 화면과 떨어진 규칙 (테스트·시뮬레이션이 그대로 돌린다)
 
@@ -52,7 +52,7 @@
 - `choices.ts` 선택지 칸 고르기 → `choices-battle` · `choices-shop` · `choices-town` · `choices-dungeon`
 - `side-panel.ts` 오른쪽 패널 틀 → `side-gear` · `side-powers` · `side-journal`
 - `art.ts` 장면 그림 고르기 → `art-parts`(공통 조각) · `art-town` · `art-road` · `art-dungeon` · `art-story` · `art-enemy`
-- `world-map.ts` 세계 지도 · `icons.ts` 아이콘 · `fx.ts` 연출 비교 · `widgets.ts` 버튼·선택지 목록·막대 · `item-label.ts` 물건 한 줄 글
+- `world-map.ts` 세계 지도 · `dungeon-map.ts` 던전 가로 지도 · `icons.ts` 아이콘 · `fx.ts` 연출 비교 · `widgets.ts` 버튼·선택지 목록·막대 · `item-label.ts` 물건 한 줄 글
 - `style.css` 모양
 
 ## 그 밖
