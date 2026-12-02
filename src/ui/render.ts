@@ -275,21 +275,12 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
     }
   }
 
-  // 아직 읽을 문장이나 다음 장면 구간이 남아 있으면 넘기기·모두 보기를 키보드 선택지로 보여 준다
+  // 아직 읽을 문장이나 다음 장면 구간이 남아 있으면 넘기기를 키보드 선택지로 보여 준다
   if (hasMoreLines) {
-    const row = document.createElement("div");
-    row.className = "story-advance";
     const advanceLabel = hasMoreInBeat
       ? `넘기기 <span class="dim">(${curIdx + 1}/${totalLines})</span>`
       : `계속`;
-    const nextBtn = button(choiceHtml(advanceLabel), h.onNextLine);
-    row.append(nextBtn);
-    if (hasMoreInBeat) {
-      const skipBtn = button(choiceHtml("모두 보기"), h.onSkipLines);
-      skipBtn.classList.add("skip-lines-choice");
-      row.append(skipBtn);
-    }
-    box.append(row);
+    box.append(button(choiceHtml(advanceLabel), h.onNextLine));
     return;
   }
 

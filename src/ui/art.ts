@@ -1,5 +1,4 @@
-// 장면 칸 도트 그림 고르기: 지금 상태(오프닝·이야기·야영·회관·상점·던전·길·마을)에 맞는 배경과 싸우는 적을 겹친다.
-// 07.5 하이브리드 장면(art-scenes.ts)에 등록된 장면은 PNG 배경 + SVG 오버레이로, 미등록 장면은 기존 SVG 로 폴백한다.
+// 장면 칸 도트 그림 고르기: 지금 상태(오프닝·이야기·야영·회관·상점·던전·길·마을)에 맞는 하이브리드 PNG 배경 + 오버레이와 적을 겹친다.
 
 import type { GameState } from "../core/state";
 import { isNight } from "../core/time";
@@ -8,22 +7,16 @@ import { sagaScene } from "../data/main";
 import { openingScene } from "../data/opening";
 import { placeById } from "../data/places";
 import { REGIONS } from "../data/regions";
-import { dungeonBg } from "./art-dungeon";
 import { enemySpriteSvg } from "./art-enemy";
-import { wrapSvg } from "./art-parts";
-import { roadBg } from "./art-road";
 import {
-  campOverlay,
+  campSceneKey,
   dungeonSceneKey,
   lookupHybridScene,
-  ROAD_BG_BY_REGION,
   roadSceneKey,
-  roadShopOverlay,
+  roadShopSceneKey,
   townSceneKey,
   wrapHybridScene,
 } from "./art-scenes";
-import { openingBg, sagaBg } from "./art-story";
-import { townBg } from "./art-town";
 
 /** 야영 모닥불 장면인가 (일반 야영 + 이르사 모닥불 대화 이벤트 포함) */
 function isCampScene(s: GameState): boolean {
@@ -71,7 +64,7 @@ function sagaHybridKey(scene: string): string {
   return "interior:hall";
 }
 
-/** 현재 게임 상태에 맞는 도트 장면 마크업 (하이브리드 PNG+SVG 또는 폴백 SVG) */
+/** 현재 게임 상태에 맞는 하이브리드 도트 장면 마크업 */
 export function sceneSvg(s: GameState): string {
   const label = sceneCaption(s);
   const withIrsa = s.companion?.mode === "with" && !s.opening && !s.battle;
@@ -86,49 +79,21 @@ export function sceneSvg(s: GameState): string {
       : "";
   const extra = `${battleLayer}${stillLayer}`;
 
-  if (s.opening) {
-    const hybrid = lookupHybridScene(openingHybridKey(s.opening.scene));
-    if (hybrid) return wrapHybridScene(hybrid.bg, `${hybrid.overlay(ctx)}${extra}`, label);
-    return wrapSvg(`${openingBg(s.opening.scene)}${extra}`, label);
-  }
-  if (s.saga) {
-    const hybrid = lookupHybridScene(sagaHybridKey(s.saga.scene));
-    if (hybrid) return wrapHybridScene(hybrid.bg, `${hybrid.overlay(ctx)}${extra}`, label);
-    return wrapSvg(`${sagaBg(s.saga.scene)}${extra}`, label);
-  }
-  if (isCampScene(s)) {
-    const bgUrl = night ? ROAD_BG_BY_REGION[s.here].night : ROAD_BG_BY_REGION[s.here].day;
-    return wrapHybridScene(bgUrl, `${campOverlay(ctx)}${extra}`, label);
-  }
-  if (s.hall) {
-    const hybrid = lookupHybridScene("interior:hall");
-    if (hybrid) return wrapHybridScene(hybrid.bg, `${hybrid.overlay(ctx)}${extra}`, label);
-  }
-  if (s.runeShop) {
-    const hybrid = lookupHybridScene("interior:rune");
-    if (hybrid) return wrapHybridScene(hybrid.bg, `${hybrid.overlay(ctx)}${extra}`, label);
-  }
-  if (s.shop) {
-    if (s.shop.town) {
-      const hybrid = lookupHybridScene("interior:shop");
-      if (hybrid) return wrapHybridScene(hybrid.bg, `${hybrid.overlay(ctx)}${extra}`, label);
-    } else {
-      const bgUrl = night ? ROAD_BG_BY_REGION[s.here].night : ROAD_BG_BY_REGION[s.here].day;
-      return wrapHybridScene(bgUrl, `${roadShopOverlay(ctx)}${extra}`, label);
-    }
-  }
-  if (s.dungeon) {
-    const hybrid = lookupHybridScene(dungeonSceneKey(s.dungeon.region, s.dungeon.place));
-    if (hybrid) return wrapHybridScene(hybrid.bg, `${hybrid.overlay(ctx)}${extra}`, label);
-    return wrapSvg(`${dungeonBg(s.dungeon.region, s.dungeon.place)}${extra}`, label);
-  }
-  if (s.travel) {
-    const hybrid = lookupHybridScene(roadSceneKey(s.here, night));
-    if (hybrid) return wrapHybridScene(hybrid.bg, `${hybrid.overlay(ctx)}${extra}`, label);
-    return wrapSvg(`${roadBg(s.here, !s.battle, withIrsa, irsaDown, night)}${extra}`, label);
+  let key: string;
+  let overlayCtx = ctx;
+  if (s.opening) key = openingHybridKey(s.opening.scene);
+  else if (s.saga) key = sagaHybridKey(s.saga.scene);
+  else if (isCampScene(s)) key = campSceneKey(night);
+  else if (s.hall) key = "interior:hall";
+  else if (s.runeShop) key = "interior:rune";
+  else if (s.shop) key = s.shop.town ? "interior:shop" : roadShopSceneKey(night);
+  else if (s.dungeon) key = dungeonSceneKey(s.dungeon.region, s.dungeon.place);
+  else if (s.travel) key = roadSceneKey(s.here, night);
+  else {
+    key = townSceneKey(s.at, night);
+    overlayCtx = { ...ctx, showTraveler: false };
   }
 
-  const hybrid = lookupHybridScene(townSceneKey(s.at, night));
-  if (hybrid) return wrapHybridScene(hybrid.bg, `${hybrid.overlay({ ...ctx, showTraveler: false })}${extra}`, label);
-  return wrapSvg(`${townBg(s.at, night)}${extra}`, label);
+  const hybrid = lookupHybridScene(key);
+  return wrapHybridScene(hybrid.bg, `${hybrid.overlay(overlayCtx)}${extra}`, label);
 }

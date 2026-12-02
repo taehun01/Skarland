@@ -331,14 +331,10 @@ export function bindKeys(s: Session, handlers: Handlers) {
       return;
     }
 
-    // A / D (← / →): 지문 넘기기/모두 보기 이동, 마을 탭 좌우 이동 (출발 / 마을 / 이야기)
+    // A / D (← / →): 마을 탭 좌우 이동 (출발 / 마을 / 이야기)
     if (isA || isD) {
       const dir = isA ? -1 : 1;
-      if (inGame && s.hasMoreStory()) {
-        if (moveChoiceCursor(app, ui, dir)) e.preventDefault();
-        return;
-      }
-      if (inGame) {
+      if (inGame && !s.hasMoreStory()) {
         const tabBar = app.querySelector<HTMLElement>(".choice-tabs");
         if (tabBar) {
           e.preventDefault();

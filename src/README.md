@@ -13,7 +13,7 @@
 | 새 장면 싸움 행동 | `core/scene.ts`, `ui/choices-battle.ts`, `content/text.ts` | `SceneAction` 에 이름, `sceneTurn` 에 판정, `SCENE_TEXT` 에 글 |
 | 새 우두머리 | `data/bosses.ts`, `data/regions.ts` 또는 `data/places.ts`, `data/foes.ts` | 약점·고유 행동·힌트는 bosses, 나오는 곳은 던전 `chief`/`heirs` 나 장소 `chief`, 상태 묘사는 `FOE_KINDS` |
 | 새 아이템 | `data/items.ts` | `ITEMS`·`DROPS`. 새 쓰기 효과면 `core/items.ts` `useItem`, 아이콘은 `ui/icons.ts` |
-| 새 고정·숨은 장소 | `data/places.ts`, `data/events/<지역>.ts` | 방 장면은 이벤트. 그림은 `ui/art-dungeon.ts` |
+| 새 고정·숨은 장소 | `data/places.ts`, `data/events/<지역>.ts` | 방 장면은 이벤트. 그림은 `ui/art-scenes.ts` (`src/assets/scenes/`) |
 | 새 화면 (마을 시설 같은 장면 하나) | `core/state.ts`, `core/play-town.ts`, `ui/choices-town.ts` | 상태 칸·`newState`·`screenOpen` / `TownActions` 에 들어가기·행동 / 선택지는 `h.play((g) => g.새행동())`. 그림은 `ui/art.ts` |
 | 저장 형식 변경 | `core/state.ts`, `core/save.ts`, `core/save.test.ts` | `SAVE_VERSION` 올리고 `migrate` 에 옛 저장 옮기기, 모양 확인 |
 | 길·거리 | `data/regions.ts` | `ROADS`, `START_REGION` |
@@ -51,7 +51,7 @@
 - `render.ts` 게임 화면 틀 · `title.ts` 처음 화면·프롤로그 · `hud.ts` 위치·길 막대·적 상태
 - `choices.ts` 선택지 칸 고르기 → `choices-battle` · `choices-shop` · `choices-town` · `choices-dungeon`
 - `side-panel.ts` 보조 화면 틀 → `side-gear` · `side-powers` · `side-journal`
-- `art.ts` 장면 그림 고르기 → `art-scenes`(07.5 하이브리드 PNG+오버레이) · `art-parts`(공통 조각) · `art-town` · `art-road` · `art-dungeon` · `art-story` · `art-enemy`
+- `art.ts` 장면 그림 고르기 → `art-scenes`(07.5 하이브리드 PNG+오버레이) · `art-story`(처음 화면·프롤로그) · `art-enemy`(적 스프라이트)
 - `world-map.ts` 세계 지도 · `dungeon-map.ts` 던전 가로 지도 · `icons.ts` 아이콘 · `fx.ts` 연출 비교 · `widgets.ts` 버튼·선택지 목록·막대 · `item-label.ts` 물건 한 줄 글
 - `style.css` 모양
 

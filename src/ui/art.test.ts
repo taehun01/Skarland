@@ -79,9 +79,22 @@ describe("07.5 전체 하이브리드 장면(마을·길·던전·실내·이야
       d.place = place;
       expect(sceneSvg(baseState({ dungeon: d }))).toContain('class="scene-layer"');
     }
-    expect(sceneSvg(baseState({ camp: true }))).toContain("overlay-camp");
+    const campDay = sceneSvg(baseState({ camp: true, clock: 1, companion: irsa(false) }));
+    const campNight = sceneSvg(baseState({ camp: true, clock: 8, companion: irsa(true) }));
+    expect(campDay).toContain('class="scene-layer"');
+    expect(campDay).toContain("overlay-camp");
+    expect(campDay).toContain("player-sprite");
+    expect(campDay).toContain("ally-sprite");
+    expect(campDay).not.toContain("<polygon");
+    expect(campNight).toContain("ally-sprite down");
     expect(sceneSvg(baseState({ shop: { town: true, stock: [] } }))).toContain('class="scene-layer"');
-    expect(sceneSvg(baseState({ shop: { town: false, stock: [] } }))).toContain("overlay-road-shop");
+    const roadShopDay = sceneSvg(baseState({ shop: { town: false, stock: [] }, clock: 1 }));
+    const roadShopNight = sceneSvg(baseState({ shop: { town: false, stock: [] }, clock: 8 }));
+    expect(roadShopDay).toContain('class="scene-layer"');
+    expect(roadShopDay).toContain("overlay-road-shop");
+    expect(roadShopDay).not.toContain("<circle");
+    expect(roadShopDay).not.toContain("<polygon");
+    expect(roadShopNight).toContain("overlay-road-shop");
     expect(sceneSvg(baseState({ runeShop: true }))).toContain('class="scene-layer"');
     expect(sceneSvg(baseState({ hall: true }))).toContain('class="scene-layer"');
     expect(titleArtSvg()).toContain('class="scene-layer"');
@@ -102,6 +115,16 @@ describe("07.5 전체 하이브리드 장면(마을·길·던전·실내·이야
       })
     );
     expect(new Set(sprites).size).toBe(ids.length);
+    expect(sprites[0]).toContain('class="enemy-body is-airborne"'); // crows
+    expect(sprites[1]).toContain('class="enemy-body"'); // wolf
+    expect(sprites[7]).toContain('class="enemy-body is-airborne"'); // wisp
+
+    const unawareWolf = enemySpriteSvg({
+      enemy: { id: "wolf", name: "늑대", hp: 16, maxHp: 16, atk: 4, def: 0, gold: [3, 6] },
+      opening: true,
+    });
+    expect(unawareWolf).toContain("enemy-unaware-bubble");
+    expect(unawareWolf).toContain("enemy-dot-1");
 
     const travel = { from: "harbor" as const, to: "pines" as const, walked: 4, total: 6 };
     const fxScene = sceneSvg(
@@ -117,21 +140,29 @@ describe("07.5 전체 하이브리드 장면(마을·길·던전·실내·이야
       })
     );
     expect(fxScene).not.toContain("player-sprite");
+    expect(fxScene).toContain("enemy-sprite is-frozen");
     expect(fxScene).toContain("#c95a3c");
     expect(fxScene).toContain("#78c2d4");
     expect(fxScene).toContain("#bceef7");
   });
 
-  it("세계 지도(낮/밤)와 던전 지도가 07.5 녹색+포인트 팔레트로 정상 렌더한다", () => {
+  it("세계 지도(낮/밤)와 던전 지도가 07.5 하이브리드 지형 PNG + 녹색·포인트 오버레이로 정상 렌더한다", () => {
     const dayMap = mapSvg(baseState({ clock: 1 }), true);
     const nightMap = mapSvg(baseState({ clock: 8 }), true);
-    expect(dayMap).toContain('class="map"');
-    expect(dayMap).toContain("#bfd6b8");
-    expect(nightMap).toContain("#0d1a12");
-    expect(nightMap).toContain("#488fa0"); // 밤 오로라
+    expect(dayMap).toContain('class="map-layer"');
+    expect(dayMap).toContain('class="map-bg"');
+    expect(dayMap).toContain('class="map map-overlay"');
+    expect(nightMap).toContain('class="map-layer"');
+    expect(nightMap).toContain("#488fa0"); // 밤 오로라 미세 숨결
+    expect(dayMap).not.toContain("#488fa0");
 
-    const dMap = dungeonMap(newDungeon(createRng(3), "pines"));
+    const dun = newDungeon(createRng(3), "pines");
+    const firstChild = dun.rooms[0].children[0];
+    if (firstChild !== undefined) dun.rooms[firstChild].visited = true;
+    const dMap = dungeonMap(dun);
     expect(dMap).toContain("dungeon-map");
-    expect(dMap).toContain("#e8b648"); // 07.5 포인트 색 아이콘
+    expect(dMap).toContain("dungeon-map-link-wall");
+    expect(dMap).not.toContain("dungeon-map-legend");
+    expect(dMap).toContain("#e8b648"); // 07.5 포인트 색 아이콘·현재 방 강조
   });
 });

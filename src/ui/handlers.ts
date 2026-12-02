@@ -78,16 +78,6 @@ export function makeHandlers(s: Session): Handlers {
         s.draw();
       }
     },
-    onSkipLines() {
-      const beat = s.currentBeat();
-      const last = Math.max(0, beat.lines.length - 1);
-      if (ui.storyIndex < last) {
-        ui.storyIndex = last;
-        ui.cursor = 0;
-        ui.fx = s.lineFx(ui.storyIndex);
-        s.draw();
-      }
-    },
     onContinue: run(() => s.continueSaved(s.game.state.dead)),
     onSkipOpening: run(() => {
       s.resetUiMemory();

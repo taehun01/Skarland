@@ -15,6 +15,9 @@ const ICONS = {
   // 쉼터: 따뜻한 모닥불
   shelter:
     '<path d="M7 1h2v3h2v3h2v5H3V7h2V4h2z" fill="#bd8630"/><path d="M7 4h2v3h2v4H5V7h2z" fill="#e8b648"/><rect x="7" y="7" width="2" height="3" fill="#fff5c2"/><rect x="2" y="13" width="12" height="2" fill="#546642"/>',
+  // 입구: 계단/아치 표식 (빈 방과 구분)
+  entrance:
+    '<rect x="3" y="2" width="10" height="12" fill="#1c3b27"/><rect x="4" y="3" width="8" height="10" fill="#0a180f"/><rect x="5" y="10" width="6" height="2" fill="#60906a"/><rect x="6" y="7" width="4" height="2" fill="#4b7b57"/><rect x="7" y="4" width="2" height="2" fill="#2e573b"/>',
 } as const;
 
 const LABELS = { battle: "싸움", chief: "우두머리", event: "이벤트", shelter: "쉼터" };
@@ -41,9 +44,11 @@ export function dungeonMap(d: Dungeon): string {
       const x2 = child.pos.x - ROOM_WIDTH / 2;
       const elbow = Math.round((x1 + x2) / 2);
       const unvisited = !d.rooms[child.id].visited;
-      links.push(
-        `<path class="dungeon-map-link${unvisited ? " is-unvisited" : ""}" d="M${x1} ${y}H${elbow}V${child.pos.y}H${x2}"/>`
-      );
+      const pathD = `M${x1} ${y}H${elbow}V${child.pos.y}H${x2}`;
+      if (!unvisited) {
+        links.push(`<path class="dungeon-map-link-wall" d="${pathD}"/>`);
+      }
+      links.push(`<path class="dungeon-map-link${unvisited ? " is-unvisited" : ""}" d="${pathD}"/>`);
     }
     return { x, y };
   }
@@ -56,7 +61,12 @@ export function dungeonMap(d: Dungeon): string {
     const room = d.rooms[id];
     if (!room.visited) {
       return `<g class="dungeon-map-room is-unvisited" transform="translate(${x} ${y})">
-        <title>미탐색 방</title><rect class="dungeon-map-tile" x="-15" y="-12" width="${ROOM_WIDTH}" height="${ROOM_HEIGHT}"/>
+        <title>미탐색 방</title>
+        <rect class="dungeon-map-tile" x="-15" y="-12" width="${ROOM_WIDTH}" height="${ROOM_HEIGHT}"/>
+        <rect x="-2" y="-3" width="4" height="1" fill="#4b7b57" opacity="0.65"/>
+        <rect x="1" y="-2" width="1" height="2" fill="#4b7b57" opacity="0.65"/>
+        <rect x="-1" y="0" width="2" height="1" fill="#4b7b57" opacity="0.65"/>
+        <rect x="-1" y="2" width="2" height="2" fill="#4b7b57" opacity="0.65"/>
       </g>`;
     }
     const icon = room.kind;
@@ -64,9 +74,21 @@ export function dungeonMap(d: Dungeon): string {
     const title = [active ? "현재 방" : null, id === 0 ? "입구" : icon === "empty" ? "빈 방" : LABELS[icon]]
       .filter(Boolean)
       .join(" · ");
-    const symbol = icon === "empty" ? "" : `<g class="dungeon-map-icon" transform="translate(-8 -8)">${ICONS[icon]}</g>`;
+    const symbolKey = icon !== "empty" ? icon : id === 0 ? "entrance" : null;
+    const symbol = symbolKey ? `<g class="dungeon-map-icon" transform="translate(-8 -8)">${ICONS[symbolKey]}</g>` : "";
+    // 돌바닥 내곽 음영·하이라이트 + 현재 방 호박빛 모서리 브래킷
+    const bevel = `<rect x="-13" y="-10" width="26" height="1" fill="#2e573b" opacity="0.55"/><rect x="-13" y="-10" width="1" height="20" fill="#2e573b" opacity="0.45"/><rect x="-13" y="9" width="26" height="1" fill="#06120b" opacity="0.7"/>`;
+    const chiefTrim =
+      icon === "chief"
+        ? `<rect x="-14" y="-11" width="2" height="2" fill="#78c2d4"/><rect x="12" y="-11" width="2" height="2" fill="#78c2d4"/><rect x="-14" y="9" width="2" height="2" fill="#78c2d4"/><rect x="12" y="9" width="2" height="2" fill="#78c2d4"/>`
+        : "";
+    const currentCorners = active
+      ? `<path d="M-16 -8V-13H-11M11 -13H16V-8M-16 8V13H-11M11 13H16V8" fill="none" stroke="#e8b648" stroke-width="1.5"/>`
+      : "";
     return `<g class="dungeon-map-room${active ? " is-current" : ""}${icon === "chief" ? " is-chief" : ""}" transform="translate(${x} ${y})">
-      <title>${title}</title><rect class="dungeon-map-tile" x="-15" y="-12" width="${ROOM_WIDTH}" height="${ROOM_HEIGHT}"/>${symbol}
+      <title>${title}</title>
+      <rect class="dungeon-map-tile" x="-15" y="-12" width="${ROOM_WIDTH}" height="${ROOM_HEIGHT}"/>
+      ${bevel}${chiefTrim}${symbol}${currentCorners}
     </g>`;
   });
 
@@ -74,12 +96,5 @@ export function dungeonMap(d: Dungeon): string {
     <svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="던전 지도" shape-rendering="crispEdges">
       ${links.join("")}${tiles.join("")}
     </svg>
-    <div class="dungeon-map-legend">
-      ${Object.entries(ICONS)
-        .map(([id, art]) => `<span><svg viewBox="0 0 16 16" aria-hidden="true">${art}</svg>${LABELS[id as keyof typeof LABELS]}</span>`)
-        .join("")}
-      <span><i class="dungeon-map-key-unvisited"></i>미탐색 방</span>
-      <span><i class="dungeon-map-key-current"></i>현재 방</span>
-    </div>
   </div>`;
 }

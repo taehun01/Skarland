@@ -46,8 +46,6 @@ export interface Handlers {
   onPrologueBack(): void;
   /** 한 문장씩 넘기기 */
   onNextLine(): void;
-  /** 현재 장면의 남은 문장 모두 넘기기 */
-  onSkipLines(): void;
   /** 마지막 저장에서 이어 한다 (처음 화면, 죽은 뒤) */
   onContinue(): void;
   /** 전투 중 옛 글자 목록 열기/닫기 (03 G9) */

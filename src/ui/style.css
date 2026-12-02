@@ -230,7 +230,7 @@ body {
   gap: 6px 12px;
 }
 
-/* 체력·기력·마력: 초록톤 통일 + 일정 수준(30%) 이하일 때 해당 바만 흐려졌다 선명해짐 */
+/* 체력·기력·마력: 초록톤 통일 + 일정 수준(30%) 이하일 때 해당 바·수치만 깜빡임 */
 .meter {
   display: inline-flex;
   align-items: center;
@@ -271,12 +271,12 @@ body {
 
 .meter.low .meter-track,
 .meter.low .meter-val {
-  animation: meterLowPulse 1.3s ease-in-out infinite;
+  animation: meterLowBlink 1.5s steps(1, end) infinite;
 }
 
-@keyframes meterLowPulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.25; }
+@keyframes meterLowBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.75; }
 }
 
 /* 전투 시 동료 이르사 줄 (적 HUD 와 분리해 아군 상단 상태줄 아래에 배치) */
@@ -332,7 +332,33 @@ body {
 }
 
 .art.is-map {
-  aspect-ratio: 640 / 210;
+  aspect-ratio: 640 / 280;
+}
+
+.map-layer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-page);
+}
+
+.map-bg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  user-select: none;
+  pointer-events: none;
+}
+
+.map.map-overlay {
+  position: relative;
+  z-index: 1;
 }
 
 .art.theme-fade .scene-svg,
@@ -379,53 +405,85 @@ body {
   shape-rendering: crispEdges;
 }
 
-.scene-svg .flame {
-  animation: flameFlicker 1.1s steps(2) infinite;
-  transform-origin: center;
-}
-@keyframes flameFlicker {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.78; }
-}
-
-/* 07.5 절제된 배경 오버레이 움직임 (지문·선택지 읽기를 방해하지 않는 느린 호흡) */
+/* 07.5 픽셀아트 배경 오버레이 움직임 (불빛 깜빡임 · 굴뚝 연기 · 계단식 눈 내림 · 입김) */
 .scene-win-glow {
-  animation: winGlowFlicker 4s steps(3) infinite;
+  animation: winGlowFlicker 2.4s steps(1, end) infinite;
 }
 @keyframes winGlowFlicker {
-  0%, 100% { opacity: 0.96; }
-  35% { opacity: 0.72; }
-  68% { opacity: 0.88; }
+  0%, 100% { opacity: 1; }
+  22% { opacity: 0.42; }
+  45% { opacity: 0.9; }
+  68% { opacity: 0.28; }
+  84% { opacity: 0.78; }
 }
 
 .scene-smoke-puff {
-  opacity: 0.4;
-  animation: smokeDrift 7.2s linear infinite;
+  opacity: 0.55;
+  animation: smokeDrift 6.6s steps(16, end) infinite;
 }
 @keyframes smokeDrift {
   0% { transform: translate(0px, 2px); opacity: 0; }
-  14% { transform: translate(2px, -2px); opacity: 0.48; }
-  60% { transform: translate(9px, -13px); opacity: 0.34; }
-  100% { transform: translate(16px, -24px); opacity: 0; }
+  14% { transform: translate(2px, -3px); opacity: 0.66; }
+  60% { transform: translate(10px, -14px); opacity: 0.46; }
+  100% { transform: translate(18px, -26px); opacity: 0; }
 }
 
 .scene-snow-a {
-  animation: snowFallA 12s linear infinite;
+  animation: snowFallA 10s steps(3, end) infinite;
 }
 .scene-snow-b {
-  animation: snowFallB 13s linear infinite;
+  animation: snowFallB 9s steps(4, end) infinite;
+}
+.scene-snow-c {
+  animation: snowFallC 11s steps(3, end) infinite;
+}
+.scene-snow-d {
+  animation: snowFallD 10.5s steps(3, end) infinite;
 }
 @keyframes snowFallA {
-  0% { transform: translate(0px, -14px); opacity: 0; }
-  10% { opacity: 1; }
-  86% { opacity: 1; }
-  100% { transform: translate(10px, 102px); opacity: 0; }
+  0% { transform: translate(0px, -6px); }
+  16% { transform: translate(9px, 14px); }
+  33% { transform: translate(4px, 34px); }
+  50% { transform: translate(17px, 54px); }
+  66% { transform: translate(12px, 74px); }
+  83% { transform: translate(26px, 94px); }
+  100% { transform: translate(34px, 114px); }
 }
 @keyframes snowFallB {
-  0% { transform: translate(0px, -14px); opacity: 0; }
-  10% { opacity: 1; }
-  86% { opacity: 1; }
-  100% { transform: translate(-8px, 102px); opacity: 0; }
+  0% { transform: translate(0px, -6px); }
+  25% { transform: translate(14px, 24px); }
+  50% { transform: translate(24px, 54px); }
+  75% { transform: translate(38px, 84px); }
+  100% { transform: translate(48px, 114px); }
+}
+@keyframes snowFallC {
+  0% { transform: translate(0px, -6px); }
+  16% { transform: translate(12px, 14px); }
+  33% { transform: translate(-4px, 34px); }
+  50% { transform: translate(14px, 54px); }
+  66% { transform: translate(0px, 74px); }
+  83% { transform: translate(16px, 94px); }
+  100% { transform: translate(6px, 114px); }
+}
+@keyframes snowFallD {
+  0% { transform: translate(0px, -6px); }
+  20% { transform: translate(-8px, 18px); }
+  40% { transform: translate(2px, 42px); }
+  60% { transform: translate(-12px, 66px); }
+  80% { transform: translate(-4px, 90px); }
+  100% { transform: translate(-18px, 114px); }
+}
+
+.scene-spark {
+  animation: sparkRise 2.2s steps(1, end) infinite;
+}
+@keyframes sparkRise {
+  0% { transform: translate(0px, 2px); opacity: 0; }
+  20% { transform: translate(0px, 0px); opacity: 0.9; }
+  45% { transform: translate(1px, -3px); opacity: 0.65; }
+  70% { transform: translate(-1px, -6px); opacity: 0.85; }
+  88% { transform: translate(0px, -9px); opacity: 0.35; }
+  100% { transform: translate(1px, -11px); opacity: 0; }
 }
 
 .scene-breath {
@@ -437,73 +495,117 @@ body {
 }
 
 .enemy-sprite.unaware { filter: brightness(0.92); }
+.enemy-dot-1 { animation: enemyDot1 1.8s steps(1, end) infinite; }
+.enemy-dot-2 { animation: enemyDot2 1.8s steps(1, end) infinite; }
+.enemy-dot-3 { animation: enemyDot3 1.8s steps(1, end) infinite; }
+@keyframes enemyDot1 {
+  0%, 74% { opacity: 1; }
+  75%, 100% { opacity: 0.25; }
+}
+@keyframes enemyDot2 {
+  0%, 24% { opacity: 0.25; }
+  25%, 74% { opacity: 1; }
+  75%, 100% { opacity: 0.25; }
+}
+@keyframes enemyDot3 {
+  0%, 49% { opacity: 0.25; }
+  50%, 74% { opacity: 1; }
+  75%, 100% { opacity: 0.25; }
+}
+.enemy-body {
+  animation: enemyIdle 3.6s steps(1, end) infinite;
+}
+.enemy-body.is-airborne {
+  animation: enemyFloat 3.2s steps(1, end) infinite;
+}
+.enemy-sprite.is-frozen .enemy-body {
+  animation: none;
+}
+@keyframes enemyIdle {
+  0%, 100% { transform: translate(0px, 0px); }
+  16.67% { transform: translate(0px, -2px); }
+  33.33% { transform: translate(0px, 0px); }
+  50% { transform: translate(0px, -2px); }
+  66.67% { transform: translate(1px, 0px); }
+  83.33% { transform: translate(1px, -2px); }
+}
+@keyframes enemyFloat {
+  0%, 100% { transform: translate(0px, 0px); }
+  12.5% { transform: translate(0px, -2px); }
+  25% { transform: translate(0px, -4px); }
+  37.5% { transform: translate(0px, -2px); }
+  50% { transform: translate(0px, 0px); }
+  62.5% { transform: translate(1px, -2px); }
+  75% { transform: translate(1px, -4px); }
+  87.5% { transform: translate(1px, -2px); }
+}
 
-/* 낮 세계 지도 SVG 내부 가독성 보정 (07.5 연녹색 낮 팔레트, UI 프레임은 어두운 녹색 유지) */
+/* 도트 세계 지도 오버레이 가독성 (낮/밤 일러스트 지형 PNG 위에서 공통 어두운 명판+윤곽선 유지) */
 .art.is-map[data-map-day="1"] {
-  --map-shadow: #98b892;
-  --map-road: #4b6e52;
-  --map-road-reach: #1c472b;
-  --map-dist-bg: #d9ebd2;
-  --map-dist-stroke: #4b7b57;
-  --map-dist-reach: #102b19;
-  --map-node-bg: #d9ebd2;
-  --map-node-stroke: #3b6948;
-  --map-node-here: #e2f2d6;
-  --map-node-reach: #1c472b;
-  --map-node-hover: #cbe4bf;
-  --map-title: #1c3b27;
-  --map-text: #0f2216;
-  --map-sub: #2e573b;
-  --map-spot-fill: #bd8630;
-  --map-spot-stroke: #e2f2d6;
+  --map-shadow: #06120b;
+  --map-road: #b3d3ac;
+  --map-road-reach: #ffe282;
+  --map-dist-bg: #0f2216;
+  --map-dist-stroke: #60906a;
+  --map-dist-reach: #fff5c2;
+  --map-node-bg: #0f2216;
+  --map-node-stroke: #79a87e;
+  --map-node-here: #1c3b27;
+  --map-node-reach: #ffe282;
+  --map-node-hover: #244930;
+  --map-title: #e2f2d6;
+  --map-text: #e2f2d6;
+  --map-sub: #cbe4bf;
+  --map-spot-fill: #e8b648;
+  --map-spot-stroke: #fff5c2;
   --map-spot-done: #60906a;
 }
 
 /* 도트 세계 지도 스타일 */
-.map .road-shadow { fill: none; stroke: var(--map-shadow); stroke-width: 5; }
-.map .road { fill: none; stroke: var(--map-road); stroke-width: 3; stroke-dasharray: 6 4; }
-.map .road.reachable { stroke: var(--map-road-reach); }
-.map .road.active { stroke: var(--text-hi); }
-.map .dist-bg { fill: var(--map-dist-bg); stroke: var(--map-dist-stroke); stroke-width: 1; }
-.map .dist-bg.reachable { stroke: var(--map-road-reach); }
-.map .dist-bg.active { stroke: var(--border); }
-.map .dist { fill: var(--map-sub); font-size: 11px; text-anchor: middle; }
-.map .dist.reachable { fill: var(--map-dist-reach); }
-.map .dist.active { fill: var(--map-text); }
-.map .node-bg { fill: var(--map-node-bg); stroke: var(--map-node-stroke); stroke-width: 2; }
-.map .node-bg.here { stroke: var(--border); fill: var(--map-node-here); }
-.map .node-bg.reachable { stroke: var(--map-node-reach); }
-.map .node-ring { fill: none; stroke: var(--map-text); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.85; }
-.map .node-reach-ring { fill: none; stroke: var(--map-node-reach); stroke-width: 1; stroke-dasharray: 2 2; opacity: 0.8; }
+.map .road-shadow { fill: none; stroke: #06120b; stroke-width: 6; opacity: 0.82; }
+.map .road { fill: none; stroke: #96bf95; stroke-width: 2.5; stroke-dasharray: 6 4; opacity: 0.88; }
+.map .road.reachable { stroke: #e8b648; opacity: 0.96; }
+.map .road.active { stroke: #fff5c2; stroke-dasharray: none; opacity: 1; }
+.map .dist-bg { fill: #0a180f; stroke: #4b7b57; stroke-width: 1.5; }
+.map .dist-bg.reachable { stroke: #e8b648; }
+.map .dist-bg.active { stroke: #fff5c2; fill: #1c3b27; }
+.map .dist { fill: #b3d3ac; font-size: 11px; text-anchor: middle; }
+.map .dist.reachable { fill: #ffe282; font-weight: bold; }
+.map .dist.active { fill: #fff5c2; font-weight: bold; }
+.map .node-bg { fill: #0f2216; stroke: #79a87e; stroke-width: 2; }
+.map .node-bg.here { stroke: #e8b648; fill: #1c3b27; }
+.map .node-bg.reachable { stroke: #cbe4bf; }
+.map .node-ring { fill: none; stroke: #ffe282; stroke-width: 1.5; stroke-dasharray: 4 3; opacity: 0.92; }
+.map .node-reach-ring { fill: none; stroke: #e2f2d6; stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.78; }
 .map .map-node.reachable { cursor: pointer; }
 .map .map-node.reachable:hover .node-bg,
-.map .map-node.reachable:focus-visible .node-bg { stroke: var(--map-text); fill: var(--map-node-hover); }
-.map .map-node.reachable:hover .label { text-decoration: underline; }
+.map .map-node.reachable:focus-visible .node-bg { stroke: #ffe282; fill: #244930; }
+.map .map-node.reachable:hover .label { text-decoration: underline; fill: #ffe282; }
 .map .label {
-  fill: var(--map-text);
+  fill: #e2f2d6;
   font-size: 13px;
   text-anchor: middle;
   paint-order: stroke;
-  stroke: var(--map-shadow);
-  stroke-width: 3px;
+  stroke: #06120b;
+  stroke-width: 4px;
   stroke-linejoin: round;
 }
-.map .label.here { font-weight: bold; }
+.map .label.here { font-weight: bold; fill: #ffe282; }
 .map .sublabel {
-  fill: var(--map-sub);
+  fill: #b3d3ac;
   font-size: 10px;
   text-anchor: middle;
   paint-order: stroke;
-  stroke: var(--map-shadow);
-  stroke-width: 2.5px;
+  stroke: #06120b;
+  stroke-width: 3px;
   stroke-linejoin: round;
 }
-.map .map-title { fill: var(--map-title); font-size: 12px; letter-spacing: 0.14em; }
+.map .map-title { fill: #e2f2d6; font-size: 12px; letter-spacing: 0.14em; }
 .map .me { fill: var(--cursor-bg); }
-.map .spot path { fill: var(--map-spot-fill); stroke: var(--map-spot-stroke); stroke-width: 1; }
-.map .spot.done path { fill: var(--map-spot-done); }
+.map .spot path:last-of-type { fill: #e8b648; stroke: #fff5c2; stroke-width: 1; }
+.map .spot.done path:last-of-type { fill: #60906a; stroke: #b3d3ac; }
 .map .spot.clickable { cursor: pointer; }
-.map .spot.clickable:hover path { fill: var(--text-hi); }
+.map .spot.clickable:hover path:last-of-type { fill: #fff5c2; }
 
 .map-bar {
   display: flex;
@@ -589,28 +691,18 @@ body {
 
 .dungeon-map { color: var(--dim); }
 .dungeon-map > svg { display: block; max-width: 100%; height: auto; }
-.dungeon-map-link { stroke: var(--divider); stroke-width: 2; fill: none; }
+.dungeon-map-link-wall { stroke: #06120b; stroke-width: 6; fill: none; }
+.dungeon-map-link { stroke: #4b7b57; stroke-width: 2; fill: none; }
 .dungeon-map-link.is-unvisited { stroke: var(--dim); stroke-dasharray: 4 3; opacity: 0.72; }
-.dungeon-map-tile { fill: var(--bg-frame); stroke: var(--divider); stroke-width: 1.5; }
+.dungeon-map-tile { fill: #0f2216; stroke: #4b7b57; stroke-width: 1.5; }
 .dungeon-map-room.is-unvisited .dungeon-map-tile {
-  fill: transparent;
-  stroke: var(--dim);
+  fill: #0a180f;
+  stroke: #3b6948;
   stroke-dasharray: 3 2;
-  opacity: 0.8;
+  opacity: 0.82;
 }
-.dungeon-map-room.is-chief .dungeon-map-tile { stroke: var(--border); stroke-width: 1.5; }
-.dungeon-map-room.is-current .dungeon-map-tile { stroke: var(--cursor-bg); stroke-width: 2; }
-.dungeon-map-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  margin-top: 4px;
-  font-size: var(--font-xs);
-}
-.dungeon-map-legend span { display: inline-flex; align-items: center; gap: 4px; }
-.dungeon-map-legend svg { width: 11px; height: 11px; }
-.dungeon-map-key-unvisited { width: 10px; height: 9px; border: 1px dashed var(--dim); display: inline-block; }
-.dungeon-map-key-current { width: 10px; height: 9px; border: 1px solid var(--cursor-bg); display: inline-block; }
+.dungeon-map-room.is-chief .dungeon-map-tile { stroke: #78c2d4; stroke-width: 1.5; }
+.dungeon-map-room.is-current .dungeon-map-tile { stroke: #e8b648; fill: #152e1e; stroke-width: 1.5; }
 
 /* ── 스크롤 영역: 지문과 선택지를 함께 스크롤 ── */
 .scroll-pane {
@@ -693,19 +785,6 @@ body {
 @keyframes lineIn {
   from { opacity: 0.3; transform: translateY(2px); }
   to { opacity: 1; transform: translateY(0); }
-}
-
-.story-advance {
-  display: flex;
-  align-items: stretch;
-  gap: 6px;
-}
-.story-advance .choice { flex: 1; }
-.story-advance .skip-lines-choice {
-  flex: 0 0 auto;
-  width: auto;
-  white-space: nowrap;
-  border: 1px solid var(--divider-soft);
 }
 
 /* 가로 선택지 카테고리 탭 (마을: 출발 / 마을 / 이야기) */
@@ -893,7 +972,7 @@ body {
 
 .stage.fx-hurt { animation: stageShake 240ms steps(4); }
 .stage.fx-heal { animation: stageHeal 400ms ease-out; }
-.stage.fx-hit .enemy-sprite { animation: enemyHit 240ms steps(3); }
+.stage.fx-hit .enemy-sprite { animation: enemyHit 360ms steps(1, end); }
 .stage.fx-levelup { animation: stagePulse 640ms steps(4); }
 .stage.fx-word { animation: stagePulse 520ms steps(4); }
 
@@ -911,9 +990,13 @@ body {
 }
 
 @keyframes enemyHit {
-  0%, 100% { transform: translateX(0); opacity: 1; }
-  33% { transform: translateX(5px); opacity: 0.35; }
-  66% { transform: translateX(-3px); opacity: 0.8; }
+  0% { transform: translate(10px, -4px); filter: brightness(2.6); opacity: 1; }
+  16% { transform: translate(-9px, 2px); filter: brightness(0.6); opacity: 0.25; }
+  32% { transform: translate(8px, -2px); filter: brightness(2.2); opacity: 1; }
+  48% { transform: translate(-6px, 1px); filter: brightness(1); opacity: 0.3; }
+  64% { transform: translate(4px, -1px); filter: brightness(1.6); opacity: 1; }
+  80% { transform: translate(-2px, 0px); filter: brightness(1); opacity: 0.7; }
+  100% { transform: translate(0px, 0px); filter: brightness(1); opacity: 1; }
 }
 
 @keyframes stagePulse {
@@ -1383,15 +1466,17 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scene-svg .flame,
   .scene-win-glow,
   .scene-smoke-puff,
   .scene-snow,
+  .scene-spark,
   .scene-breath,
+  .enemy-dot,
   .story.fx-new .story-line,
   .stage.fx-hurt,
   .stage.fx-heal,
   .stage.fx-hit .enemy-sprite,
+  .enemy-body,
   .stage.fx-levelup,
   .stage.fx-word,
   .fx-float,

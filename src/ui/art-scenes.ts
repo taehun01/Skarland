@@ -6,6 +6,8 @@ import bonesRoadDayPng from "../assets/scenes/bones-road-day.png";
 import bonesRoadNightPng from "../assets/scenes/bones-road-night.png";
 import bonesTownDayPng from "../assets/scenes/bones-town-day.png";
 import bonesTownNightPng from "../assets/scenes/bones-town-night.png";
+import campDayPng from "../assets/scenes/camp-day.png";
+import campNightPng from "../assets/scenes/camp-night.png";
 import dungeonBonesPng from "../assets/scenes/dungeon-bones.png";
 import dungeonHarborPng from "../assets/scenes/dungeon-harbor.png";
 import dungeonPinesPng from "../assets/scenes/dungeon-pines.png";
@@ -33,6 +35,8 @@ import plateauTownNightPng from "../assets/scenes/plateau-town-night.png";
 import prologue0Png from "../assets/scenes/prologue-0.png";
 import prologue1Png from "../assets/scenes/prologue-1.png";
 import prologue2Png from "../assets/scenes/prologue-2.png";
+import roadShopDayPng from "../assets/scenes/road-shop-day.png";
+import roadShopNightPng from "../assets/scenes/road-shop-night.png";
 import sagaGiantBonePng from "../assets/scenes/saga-giant-bone.png";
 import sagaRumorPng from "../assets/scenes/saga-rumor.png";
 import shopRunePng from "../assets/scenes/shop-rune.png";
@@ -84,83 +88,112 @@ function pixelRows(rows: readonly string[], pal: PixelPalette, ox: number, oy: n
 
 // ── 잔잔한 환경 오버레이 ──
 
-/** 잔잔하게 내리는 도트 눈송이 (밤은 선명하게, 낮은 은은하게 강도 조절) */
+/** 픽셀아트 감각으로 바람·지그재그를 타며 계단식 낙하하는 도트 눈송이 */
 export function snowOverlay(night: boolean, variant: "town" | "road" = "road"): string {
-  const flakes: readonly [number, number, number, number, number][] =
+  // [x, size(2=2x2 사각, 3=3x3 십자), path(a=우사선지그재그, b=바람우쏠림, c=넓은팔랑임, d=약한역풍), duration(s), delay(s)]
+  const flakes: readonly [number, 2 | 3, "a" | "b" | "c" | "d", number, number][] =
     variant === "town"
       ? [
-          [18, 6, 1, 11.5, -2.1],
-          [52, 14, 2, 13.0, -7.4],
-          [86, 4, 1, 10.5, -4.8],
-          [116, 18, 1, 12.8, -9.2],
-          [148, 8, 2, 14.2, -1.6],
-          [182, 12, 1, 11.2, -6.5],
-          [238, 6, 1, 12.4, -3.7],
-          [268, 16, 2, 13.6, -8.9],
-          [298, 10, 1, 10.8, -5.2],
-          [38, 30, 1, 12.0, -10.3],
-          [134, 26, 1, 13.4, -4.1],
-          [254, 28, 1, 11.8, -0.9],
+          [-10, 2, "b", 8.8, -1.5],
+          [16, 2, "a", 9.6, -5.8],
+          [44, 3, "c", 11.4, -2.4],
+          [74, 2, "b", 8.4, -6.9],
+          [104, 2, "d", 10.6, -3.7],
+          [134, 3, "a", 11.2, -8.1],
+          [164, 2, "c", 10.2, -0.9],
+          [194, 2, "b", 9.0, -4.6],
+          [222, 3, "a", 10.8, -7.2],
+          [252, 2, "d", 11.6, -2.1],
+          [278, 3, "c", 10.4, -6.3],
+          [302, 2, "d", 9.4, -4.1],
+          [60, 2, "a", 9.8, -8.9],
+          [180, 2, "b", 8.6, -3.1],
         ]
       : [
-          [28, 8, 1, 11.8, -1.5],
-          [68, 14, 2, 13.5, -6.2],
-          [104, 6, 1, 10.8, -3.4],
-          [136, 16, 1, 12.6, -8.8],
-          [164, 10, 2, 14.0, -2.7],
-          [194, 4, 1, 11.4, -7.1],
-          [228, 18, 1, 13.2, -4.9],
-          [264, 8, 2, 12.2, -9.6],
-          [294, 14, 1, 10.6, -5.8],
-          [88, 28, 1, 12.9, -10.1],
-          [152, 24, 1, 11.6, -0.8],
-          [214, 26, 1, 13.8, -6.7],
+          [-14, 2, "b", 8.4, -1.1],
+          [18, 3, "a", 10.2, -5.2],
+          [52, 2, "c", 11.0, -2.8],
+          [82, 2, "b", 8.8, -7.4],
+          [116, 3, "a", 10.6, -3.9],
+          [148, 2, "d", 11.4, -8.6],
+          [176, 3, "c", 10.8, -1.7],
+          [208, 2, "b", 8.6, -6.1],
+          [238, 3, "a", 10.4, -4.4],
+          [268, 2, "b", 9.2, -7.9],
+          [296, 2, "d", 9.8, -2.5],
+          [96, 2, "c", 11.2, -9.3],
+          [190, 2, "a", 9.6, -0.5],
+          [254, 2, "d", 10.0, -5.7],
         ];
 
-  const baseOpacity = night ? 0.52 : 0.32;
+  const baseOpacity = night ? 0.68 : 0.48;
   const fill = night ? "#e2f2d6" : "#edf8e6";
   const items = flakes
-    .map(([x, y, sz, dur, delay], idx) => {
-      const cls = idx % 2 === 0 ? "scene-snow-a" : "scene-snow-b";
-      return `<rect class="scene-snow ${cls}" x="${x}" y="${y}" width="${sz}" height="${sz}" fill="${fill}" style="animation-duration:${dur}s;animation-delay:${delay}s"/>`;
+    .map(([x, sz, path, dur, delay]) => {
+      const cls = `scene-snow-${path}`;
+      const style = `animation-duration:${dur}s;animation-delay:${delay}s`;
+      if (sz === 3) {
+        return `<g class="scene-snow ${cls}" style="${style}"><rect x="${x}" y="1" width="3" height="1" fill="${fill}"/><rect x="${x + 1}" y="0" width="1" height="3" fill="${fill}"/></g>`;
+      }
+      return `<rect class="scene-snow ${cls}" x="${x}" y="0" width="2" height="2" fill="${fill}" style="${style}"/>`;
     })
     .join("");
   return `<g class="overlay-snow" opacity="${baseOpacity}" aria-hidden="true">${items}</g>`;
 }
 
-/** 굴뚝 위 도트 연기 흐름 */
+/** 굴뚝 위 도트 연기 흐름 (조금 더 도톰한 픽셀 구름 뭉치) */
 function chimneySmoke(cx: number, topY: number, night: boolean): string {
   const c1 = night ? "#3b6948" : "#60906a";
-  const c2 = night ? "#60906a" : "#79a87e";
+  const c2 = night ? "#79a87e" : "#96bf95";
   const puffs: readonly [number, number, number, number][] = [
-    [0, -2, 7.2, -0.4],
-    [1, -4, 7.2, -2.8],
-    [2, -3, 7.2, -5.2],
+    [0, -2, 6.6, -0.4],
+    [2, -5, 6.6, -2.6],
+    [1, -3, 6.6, -4.8],
   ];
   const body = puffs
     .map(
       ([dx, dy, dur, delay]) => `
       <g class="scene-smoke-puff" style="animation-duration:${dur}s;animation-delay:${delay}s">
-        <rect x="${cx + dx - 2}" y="${topY + dy - 2}" width="5" height="3" fill="${c1}"/>
-        <rect x="${cx + dx - 1}" y="${topY + dy - 3}" width="3" height="1" fill="${c2}"/>
-        <rect x="${cx + dx - 1}" y="${topY + dy - 1}" width="3" height="2" fill="${c2}" opacity="0.7"/>
+        <rect x="${cx + dx - 4}" y="${topY + dy - 3}" width="8" height="4" fill="${c1}"/>
+        <rect x="${cx + dx - 3}" y="${topY + dy - 5}" width="6" height="2" fill="${c2}"/>
+        <rect x="${cx + dx - 2}" y="${topY + dy - 2}" width="5" height="3" fill="${c2}" opacity="0.82"/>
+        <rect x="${cx + dx - 2}" y="${topY + dy + 1}" width="4" height="1" fill="${c1}" opacity="0.72"/>
       </g>`
     )
     .join("");
   return `<g class="overlay-smoke" aria-hidden="true">${body}</g>`;
 }
 
-/** 따뜻한 창불 미세 깜빡임 (실측 창문 사각형 목록) */
+/** 공용 부드러운 원형 빛 그라데이션 정의 (네모 테두리 없이 배경 도트 위에 자연스럽게 번짐) */
+const SCENE_GLOW_DEFS = `
+  <defs>
+    <radialGradient id="scene-glow-warm" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff5c2" stop-opacity="0.58"/>
+      <stop offset="32%" stop-color="#ffe282" stop-opacity="0.34"/>
+      <stop offset="68%" stop-color="#e8b648" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#e8b648" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="scene-glow-cool" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#e8fbff" stop-opacity="0.58"/>
+      <stop offset="32%" stop-color="#bceef7" stop-opacity="0.34"/>
+      <stop offset="68%" stop-color="#78c2d4" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#488fa0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+`;
+
+/** 따뜻한 창불 깜빡임 (창틀 안쪽 빛 + 바깥은 부드러운 원형 번짐) */
 function warmWindowsGlow(boxes: readonly [number, number, number, number][]): string {
   const inner = boxes
     .map(([x, y, w, h], i) => {
-      const dur = i % 2 === 0 ? "3.8s" : "4.4s";
-      const delay = i % 2 === 0 ? "0s" : "-1.7s";
+      const dur = i % 2 === 0 ? "2.4s" : "2.9s";
+      const delay = i % 2 === 0 ? "0s" : "-1.1s";
+      const padX = Math.max(8, Math.round(w * 1.1));
+      const padY = Math.max(7, Math.round(h * 0.9));
       return `
         <g class="scene-win-glow" style="animation-duration:${dur};animation-delay:${delay}">
-          <rect x="${x - 2}" y="${y - 1}" width="${w + 4}" height="${h + 3}" fill="#e8b648" opacity="0.14"/>
-          <rect x="${x - 1}" y="${y + h - 1}" width="${w + 2}" height="3" fill="#bd8630" opacity="0.16"/>
-          <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffe282" opacity="0.22"/>
+          <rect x="${x - padX}" y="${y - padY}" width="${w + padX * 2}" height="${h + padY * 2}" fill="url(#scene-glow-warm)"/>
+          <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffe282" opacity="0.28"/>
         </g>
       `;
     })
@@ -168,14 +201,21 @@ function warmWindowsGlow(boxes: readonly [number, number, number, number][]): st
   return `<g class="overlay-windows" aria-hidden="true">${inner}</g>`;
 }
 
-/** 등불/화로/마법빛 단일 광원 미세 깜빡임 */
-function pointGlowOverlay(cx: number, cy: number, rx: number, ry: number, cool = false, dur = "3.6s"): string {
-  const cOuter = cool ? "#488fa0" : "#e8b648";
-  const cInner = cool ? "#bceef7" : "#ffe282";
+/** 등불/화로/마법빛 단일 광원 (부드러운 원형 빛 번짐 + 미세 도트 불티/마법 입자) */
+function pointGlowOverlay(cx: number, cy: number, rx: number, ry: number, cool = false, dur = "2.4s"): string {
+  const grad = cool ? "url(#scene-glow-cool)" : "url(#scene-glow-warm)";
+  const sparkA = cool ? "#e8fbff" : "#fff5c2";
+  const sparkB = cool ? "#78c2d4" : "#ffe282";
+  const spreadX = Math.max(4, Math.round(rx * 0.45));
+  const spreadY = Math.max(3, Math.round(ry * 0.35));
   return `
-    <g class="scene-win-glow" style="animation-duration:${dur}" aria-hidden="true">
-      <rect x="${cx - rx}" y="${cy - ry}" width="${rx * 2}" height="${ry * 2}" fill="${cOuter}" opacity="0.14"/>
-      <rect x="${cx - Math.max(2, Math.round(rx * 0.45))}" y="${cy - Math.max(2, Math.round(ry * 0.45))}" width="${Math.max(4, Math.round(rx * 0.9))}" height="${Math.max(4, Math.round(ry * 0.9))}" fill="${cInner}" opacity="0.24"/>
+    <g aria-hidden="true">
+      <g class="scene-win-glow" style="animation-duration:${dur}">
+        <rect x="${cx - rx}" y="${cy - ry}" width="${rx * 2}" height="${ry * 2}" fill="${grad}"/>
+      </g>
+      <rect class="scene-spark" x="${cx - Math.round(spreadX * 0.6)}" y="${cy - Math.round(spreadY * 0.4)}" width="1" height="1" fill="${sparkA}" style="animation-duration:2.2s;animation-delay:-0.3s"/>
+      <rect class="scene-spark" x="${cx + Math.round(spreadX * 0.5)}" y="${cy - Math.round(spreadY * 0.2)}" width="1" height="1" fill="${sparkB}" style="animation-duration:2.7s;animation-delay:-1.4s"/>
+      <rect class="scene-spark" x="${cx}" y="${cy - Math.round(spreadY * 0.7)}" width="1" height="1" fill="${sparkA}" style="animation-duration:1.9s;animation-delay:-0.9s"/>
     </g>
   `;
 }
@@ -396,78 +436,28 @@ export function irsaDotSprite(x: number, y: number, down: boolean, night: boolea
   `;
 }
 
-// ── 야영지 / 길가 떠돌이 상인 도트 오버레이 (지역별 실제 길 PNG 위에 합성) ──
+// ── 야영지 / 길가 떠돌이 상인 오버레이 (전용 도트 PNG 위 나그네·이르사·불빛·눈송이) ──
 
-function campfireOverlay(x: number, y: number, night: boolean): string {
-  return `
-    <g class="overlay-campfire" aria-hidden="true">
-      <rect x="${x - 16}" y="${y - 4}" width="32" height="14" fill="#e8b648" opacity="${night ? "0.2" : "0.1"}"/>
-      <rect x="${x - 10}" y="${y + 4}" width="20" height="4" fill="#2b3821"/>
-      <rect x="${x - 8}" y="${y + 6}" width="16" height="3" fill="#152e1e"/>
-      <rect x="${x - 6}" y="${y - 2}" width="12" height="6" fill="#bd8630" class="flame"/>
-      <rect x="${x - 4}" y="${y - 6}" width="8" height="8" fill="#e8b648" class="flame"/>
-      <rect x="${x - 2}" y="${y - 4}" width="4" height="4" fill="#fff5c2" class="flame"/>
-    </g>
-  `;
-}
-
-export function campOverlay(ctx: SceneOverlayContext): string {
-  const dark = ctx.night;
-  const tentBody = dark ? "#1c3b27" : "#3b6948";
-  const tentLight = dark ? "#2e573b" : "#60906a";
-  const tentSnow = dark ? "#96bf95" : "#cbe4bf";
-  const tentDoor = "#0a180f";
+function campSceneOverlay(ctx: SceneOverlayContext): string {
+  const seated = ctx.showTraveler
+    ? `${ctx.withIrsa ? irsaDotSprite(244, 78, ctx.irsaDown, ctx.night) : ""}${seatedTravelerDotSprite(146, 97, ctx.night)}`
+    : "";
   return `
     <g class="overlay-camp">
-      <!-- 눈 덮인 작은 여행자 천막 -->
-      <rect x="36" y="88" width="76" height="4" fill="#0f2216" opacity="${dark ? "0.52" : "0.34"}"/>
-      <polygon points="36,89 74,52 112,89" fill="${tentBody}"/>
-      <polygon points="36,89 74,52 74,89" fill="${tentLight}"/>
-      <polygon points="44,81 74,52 104,81 98,81 74,58 50,81" fill="${tentSnow}"/>
-      <polygon points="60,89 74,64 88,89" fill="${tentDoor}"/>
-      <rect x="73" y="48" width="2" height="6" fill="#3d4d30"/>
-      <!-- 모닥불 앞 쉬는 나그네 & 이르사 -->
-      ${seatedTravelerDotSprite(136, 92, dark)}
-      ${campfireOverlay(172, 86, dark)}
-      ${ctx.withIrsa ? irsaDotSprite(208, 92, ctx.irsaDown, dark) : ""}
+      ${pointGlowOverlay(198, 72, 22, 14, false, "2.1s")}
+      ${seated}
     </g>
-    ${snowOverlay(dark, "road")}
+    ${snowOverlay(ctx.night, "road")}
   `;
 }
 
-export function roadShopOverlay(ctx: SceneOverlayContext): string {
-  const dark = ctx.night;
-  const wood = dark ? "#2b3821" : "#3d4d30";
-  const woodHi = dark ? "#3d4d30" : "#546642";
-  const canopy = dark ? "#244930" : "#3b6948";
-  const canopyHi = dark ? "#3b6948" : "#60906a";
+function roadShopSceneOverlay(ctx: SceneOverlayContext): string {
   return `
     <g class="overlay-road-shop">
-      <rect x="86" y="88" width="136" height="4" fill="#0f2216" opacity="${dark ? "0.52" : "0.34"}"/>
-      <!-- 길가 짐수레와 천막 -->
-      <rect x="98" y="48" width="112" height="40" fill="#0f2216" opacity="0.92"/>
-      <polygon points="88,50 154,30 220,50" fill="${canopy}"/>
-      <polygon points="96,50 154,34 212,50" fill="${canopyHi}"/>
-      <rect x="98" y="50" width="4" height="38" fill="${wood}"/>
-      <rect x="206" y="50" width="4" height="38" fill="${wood}"/>
-      <!-- 매달린 따뜻한 등불 -->
-      <rect x="198" y="53" width="6" height="8" fill="#e8b648"/>
-      <rect x="200" y="55" width="2" height="4" fill="#fff5c2"/>
-      ${pointGlowOverlay(201, 57, 16, 12, false, "3.8s")}
-      <!-- 펼쳐 놓은 짐 보따리·궤짝·물약 -->
-      <rect x="110" y="72" width="24" height="14" fill="${wood}"/>
-      <rect x="112" y="74" width="20" height="3" fill="${woodHi}"/>
-      <rect x="138" y="76" width="18" height="10" fill="${woodHi}"/>
-      <rect x="160" y="78" width="16" height="8" fill="#bd8630"/>
-      <rect x="116" y="66" width="5" height="6" fill="#e8b648"/>
-      <rect x="124" y="66" width="5" height="6" fill="#78c2d4"/>
-      <!-- 수레 바퀴 -->
-      <circle cx="90" cy="84" r="9" fill="none" stroke="${woodHi}" stroke-width="3"/>
-      <circle cx="90" cy="84" r="2" fill="#96bf95"/>
-      <!-- 길가 작은 화로 -->
-      ${campfireOverlay(244, 86, dark)}
+      ${ctx.night ? pointGlowOverlay(214, 36, 14, 14, false, "2.5s") : ""}
+      ${pointGlowOverlay(260, 82, 16, 12, false, "2.0s")}
     </g>
-    ${snowOverlay(dark, "road")}
+    ${snowOverlay(ctx.night, "road")}
   `;
 }
 
@@ -539,14 +529,12 @@ function makeRoadOverlay(region: RegionId) {
 
 // ── 전체 하이브리드 장면 레지스트리 ──
 
-export const ROAD_BG_BY_REGION: Record<RegionId, { day: string; night: string }> = {
-  harbor: { day: harborRoadDayPng, night: harborRoadNightPng },
-  pines: { day: pinesRoadDayPng, night: pinesRoadNightPng },
-  bones: { day: bonesRoadDayPng, night: bonesRoadNightPng },
-  plateau: { day: plateauRoadDayPng, night: plateauRoadNightPng },
-};
-
-const HYBRID_SCENES: Partial<Record<string, HybridSceneDef>> = {
+const HYBRID_SCENES: Record<string, HybridSceneDef> = {
+  // 야영지 · 길가 떠돌이 상인 (낮/밤)
+  "camp:day": { bg: campDayPng, overlay: campSceneOverlay },
+  "camp:night": { bg: campNightPng, overlay: campSceneOverlay },
+  "road_shop:day": { bg: roadShopDayPng, overlay: roadShopSceneOverlay },
+  "road_shop:night": { bg: roadShopNightPng, overlay: roadShopSceneOverlay },
   // 마을 4곳 × 낮/밤
   "town:harbor:day": { bg: harborTownDayPng, overlay: makeTownOverlay("harbor") },
   "town:harbor:night": { bg: harborTownNightPng, overlay: makeTownOverlay("harbor") },
@@ -568,66 +556,74 @@ const HYBRID_SCENES: Partial<Record<string, HybridSceneDef>> = {
   "road:plateau:night": { bg: plateauRoadNightPng, overlay: makeRoadOverlay("plateau") },
 
   // 지역 던전 4곳
-  "dungeon:harbor": { bg: dungeonHarborPng, overlay: () => pointGlowOverlay(71, 53, 18, 16, false, "3.8s") },
-  "dungeon:pines": { bg: dungeonPinesPng, overlay: () => pointGlowOverlay(58, 43, 18, 16, false, "3.6s") },
+  "dungeon:harbor": { bg: dungeonHarborPng, overlay: () => pointGlowOverlay(71, 53, 18, 16, false, "2.4s") },
+  "dungeon:pines": { bg: dungeonPinesPng, overlay: () => pointGlowOverlay(58, 43, 18, 16, false, "2.2s") },
   "dungeon:bones": {
     bg: dungeonBonesPng,
-    overlay: () => `${pointGlowOverlay(84, 34, 14, 14, true, "4.0s")}${pointGlowOverlay(234, 36, 14, 14, true, "4.5s")}`,
+    overlay: () => `${pointGlowOverlay(84, 34, 14, 14, true, "2.4s")}${pointGlowOverlay(234, 36, 14, 14, true, "2.9s")}`,
   },
-  "dungeon:plateau": { bg: dungeonPlateauPng, overlay: () => pointGlowOverlay(160, 18, 28, 12, true, "5.0s") },
+  "dungeon:plateau": { bg: dungeonPlateauPng, overlay: () => pointGlowOverlay(160, 18, 28, 12, true, "3.0s") },
 
   // 고정·숨은 장소 3곳
   "place:sunken_light": {
     bg: placeSunkenLightPng,
-    overlay: () => `${pointGlowOverlay(224, 24, 16, 10, false, "3.6s")}${snowOverlay(true, "town")}`,
+    overlay: () => `${pointGlowOverlay(224, 24, 16, 10, false, "2.2s")}${snowOverlay(true, "town")}`,
   },
   "place:struck_pine": {
     bg: placeStruckPinePng,
-    overlay: () => `${pointGlowOverlay(161, 84, 12, 14, true, "3.2s")}${snowOverlay(true, "road")}`,
+    overlay: () => `${pointGlowOverlay(161, 84, 12, 14, true, "2.1s")}${snowOverlay(true, "road")}`,
   },
   "place:skull_rift": {
     bg: placeSkullRiftPng,
-    overlay: () => `${pointGlowOverlay(143, 52, 8, 6, true, "3.8s")}${pointGlowOverlay(177, 52, 8, 6, true, "4.3s")}`,
+    overlay: () => `${pointGlowOverlay(143, 52, 8, 6, true, "2.4s")}${pointGlowOverlay(177, 52, 8, 6, true, "2.8s")}`,
   },
 
   // 마을 실내 3곳
-  "interior:shop": { bg: shopTownPng, overlay: () => pointGlowOverlay(134, 48, 20, 16, false, "4.0s") },
+  "interior:shop": { bg: shopTownPng, overlay: () => pointGlowOverlay(134, 48, 20, 16, false, "2.5s") },
   "interior:rune": {
     bg: shopRunePng,
     overlay: () =>
-      `${pointGlowOverlay(98, 52, 12, 16, true, "4.2s")}${pointGlowOverlay(162, 50, 14, 16, false, "3.5s")}${pointGlowOverlay(223, 50, 12, 16, true, "4.6s")}`,
+      `${pointGlowOverlay(98, 52, 12, 16, true, "2.6s")}${pointGlowOverlay(162, 50, 14, 16, false, "2.1s")}${pointGlowOverlay(223, 50, 12, 16, true, "2.9s")}`,
   },
-  "interior:hall": { bg: hallBrotherhoodPng, overlay: () => pointGlowOverlay(160, 86, 22, 14, false, "3.4s") },
+  "interior:hall": { bg: hallBrotherhoodPng, overlay: () => pointGlowOverlay(160, 86, 22, 14, false, "2.1s") },
 
   // 메인 화면 · 프롤로그 3장
   "story:title": {
     bg: titleSkarlandPng,
-    overlay: () => `${pointGlowOverlay(200, 88, 18, 12, false, "3.4s")}${snowOverlay(true, "town")}`,
+    overlay: () => `${pointGlowOverlay(200, 88, 18, 12, false, "2.2s")}${snowOverlay(true, "town")}`,
   },
   "story:prologue:0": {
     bg: prologue0Png,
-    overlay: () => `${pointGlowOverlay(242, 18, 10, 8, false, "3.6s")}${snowOverlay(true, "town")}`,
+    overlay: () => `${pointGlowOverlay(242, 18, 10, 8, false, "2.3s")}${snowOverlay(true, "town")}`,
   },
   "story:prologue:1": {
     bg: prologue1Png,
-    overlay: () => `${pointGlowOverlay(266, 65, 14, 12, false, "3.8s")}${snowOverlay(true, "road")}`,
+    overlay: () => `${pointGlowOverlay(266, 65, 14, 12, false, "2.4s")}${snowOverlay(true, "road")}`,
   },
-  "story:prologue:2": { bg: prologue2Png, overlay: () => pointGlowOverlay(158, 49, 20, 16, false, "3.6s") },
+  "story:prologue:2": { bg: prologue2Png, overlay: () => pointGlowOverlay(158, 49, 20, 16, false, "2.3s") },
 
   // 오프닝 장면
-  "opening:hold": { bg: openingHoldPng, overlay: () => pointGlowOverlay(104, 38, 18, 14, false, "3.8s") },
-  "opening:wreck": { bg: openingWreckPng, overlay: () => pointGlowOverlay(104, 38, 18, 14, false, "3.2s") },
+  "opening:hold": { bg: openingHoldPng, overlay: () => pointGlowOverlay(104, 38, 18, 14, false, "2.4s") },
+  "opening:wreck": { bg: openingWreckPng, overlay: () => pointGlowOverlay(104, 38, 18, 14, false, "2.0s") },
   "opening:ice": { bg: openingIcePng, overlay: () => snowOverlay(true, "road") },
   "opening:out": { bg: openingOutPng, overlay: () => snowOverlay(false, "town") },
 
   // 메인 이야기 장면
-  "saga:rumor": { bg: sagaRumorPng, overlay: () => pointGlowOverlay(201, 56, 26, 20, false, "3.4s") },
+  "saga:rumor": { bg: sagaRumorPng, overlay: () => pointGlowOverlay(201, 56, 26, 20, false, "2.2s") },
   "saga:giant_bone": {
     bg: sagaGiantBonePng,
     overlay: () =>
-      `${pointGlowOverlay(161, 59, 24, 12, false, "3.2s")}${pointGlowOverlay(41, 25, 8, 10, true, "4.0s")}${pointGlowOverlay(278, 25, 8, 10, true, "4.4s")}`,
+      `${pointGlowOverlay(161, 59, 24, 12, false, "2.1s")}${pointGlowOverlay(41, 25, 8, 10, true, "2.5s")}${pointGlowOverlay(278, 25, 8, 10, true, "2.9s")}`,
   },
 };
+
+export function campSceneKey(night: boolean): string {
+  return `camp:${night ? "night" : "day"}`;
+}
+
+export function roadShopSceneKey(night: boolean): string {
+  return `road_shop:${night ? "night" : "day"}`;
+}
 
 export function townSceneKey(region: RegionId, night: boolean): string {
   return `town:${region}:${night ? "night" : "day"}`;
@@ -642,11 +638,11 @@ export function dungeonSceneKey(region: RegionId, place?: string): string {
   return `dungeon:${region}`;
 }
 
-export function lookupHybridScene(key: string): HybridSceneDef | null {
-  return HYBRID_SCENES[key] ?? null;
+export function lookupHybridScene(key: string): HybridSceneDef {
+  return HYBRID_SCENES[key] ?? HYBRID_SCENES["town:pines:day"];
 }
 
 /** 배경 PNG + 320x110 SVG 오버레이를 하나의 .scene-layer 로 합성 */
 export function wrapHybridScene(bgUrl: string, overlaySvgInner: string, label: string): string {
-  return `<div class="scene-layer" role="img" aria-label="${label}"><img class="scene-bg" src="${bgUrl}" alt="" decoding="sync" draggable="false"/><svg viewBox="0 0 320 110" class="scene-svg scene-overlay" aria-hidden="true">${overlaySvgInner}</svg></div>`;
+  return `<div class="scene-layer" role="img" aria-label="${label}"><img class="scene-bg" src="${bgUrl}" alt="" decoding="sync" draggable="false"/><svg viewBox="0 0 320 110" class="scene-svg scene-overlay" aria-hidden="true">${SCENE_GLOW_DEFS}${overlaySvgInner}</svg></div>`;
 }
