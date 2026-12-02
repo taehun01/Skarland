@@ -2,7 +2,7 @@
 
 import { PLACE_TEXT, ROOM_HINTS } from "../../content/explore";
 import { DUNGEON_FEATURES } from "../../data/events/dungeon";
-import { dungeonEvents, eventById } from "../../data/events/registry";
+import { dungeonEvents, eventAvailable, eventById } from "../../data/events/registry";
 import { itemDef, type ItemId } from "../../data/items";
 import { placeById, placeDone, placeRoom } from "../../data/places";
 import type { RegionId } from "../../data/regions";
@@ -47,8 +47,10 @@ export interface Dungeon {
 
 /** [임시값] 입구를 포함한 일반 던전 방 수 */
 export const DUNGEON_ROOMS = [6, 9] as const;
-/** [임시값] 입구·우두머리·특색 방을 제외한 방의 가중치 */
-const ROOM_WEIGHTS = { battle: 40, event: 25, empty: 20, shelter: 15 };
+/** [임시값] 입구·우두머리·이벤트 방을 제외한 일반 방 가중치 */
+const ROOM_WEIGHTS = { battle: 50, empty: 32, shelter: 18 };
+/** [임시값] 일반 던전에 이벤트 방 1개가 들어갈 확률 (나머지는 이벤트 방 0개) */
+export const DUNGEON_EVENT_CHANCE = 0.6;
 /** [임시값] 막다른 방 궤짝의 덫 확률, 깊은 궤짝의 최소 깊이와 장비 확률 */
 const TRAP_CHANCE = 0.18;
 const DEEP_DEPTH = 3;
@@ -92,7 +94,13 @@ export function roomDoor(d: Dungeon, id: number, flags: readonly string[]) {
   return { hint: room.hint, eventId: room.eventId };
 }
 
-export function newDungeon(rng: Rng, region: RegionId, flags: readonly string[] = []): Dungeon {
+export function newDungeon(
+  rng: Rng,
+  region: RegionId,
+  flags: readonly string[] = [],
+  seen?: Readonly<Record<string, number>>,
+  step = 0,
+): Dungeon {
   const d = entrance(region);
   const count = rng.int(...DUNGEON_ROOMS);
   while (d.rooms.length < count) {
@@ -103,8 +111,13 @@ export function newDungeon(rng: Rng, region: RegionId, flags: readonly string[] 
   }
   const ids = d.rooms.map((_, id) => id).slice(1);
   const boss = rng.pick(ids.filter((id) => d.rooms[id].children.length === 0));
-  const feature = rng.pick(ids.filter((id) => id !== boss));
-  const ev = eventById(DUNGEON_FEATURES[region]);
+  // 던전당 이벤트 방은 최대 1개(지역 특색 방 + 공용 던전 이벤트). 안 본 이벤트를 우선 고른다.
+  const feature = eventById(DUNGEON_FEATURES[region]);
+  const eligible = [feature, ...dungeonEvents(flags, seen, step)].filter((e) => eventAvailable(e, seen, step));
+  const unseen = seen ? eligible.filter((e) => seen[e.id] === undefined) : eligible;
+  const pool = unseen.length > 0 ? unseen : eligible;
+  const eventRoom = pool.length > 0 && rng.next() < DUNGEON_EVENT_CHANCE ? rng.pick(ids.filter((id) => id !== boss)) : -1;
+  const picked = eventRoom >= 0 ? rng.pick(pool) : undefined;
   for (const id of ids) {
     const room = d.rooms[id];
     if (id === boss) {
@@ -112,21 +125,18 @@ export function newDungeon(rng: Rng, region: RegionId, flags: readonly string[] 
       Object.assign(room, { kind: "chief", hint: rng.pick(ROOM_HINTS.battle) });
       continue;
     }
-    Object.assign(room, id === feature ? { kind: "event", eventId: ev.id, hint: rng.pick(ev.hints) } : randomContent(rng, flags));
+    Object.assign(room, id === eventRoom && picked ? { kind: "event", eventId: picked.id, hint: rng.pick(picked.hints) } : randomContent(rng));
     if (!room.children.length) room.chest = rng.next() < TRAP_CHANCE ? "trapped" : "plain";
   }
   return d;
 }
 
-function randomContent(rng: Rng, flags: readonly string[]): RoomContent {
+function randomContent(rng: Rng): RoomContent {
   const kinds = keysOf(ROOM_WEIGHTS);
   let roll = rng.int(1, kinds.reduce((sum, kind) => sum + ROOM_WEIGHTS[kind], 0));
   const kind = kinds.find((key) => (roll -= ROOM_WEIGHTS[key]) <= 0)!;
   const hintKind = rng.next() < DECEIVE_CHANCE ? rng.pick(kinds.filter((key) => key !== kind)) : kind;
-  const events = dungeonEvents(flags);
-  const event = kind === "event" ? rng.pick(events) : undefined;
-  const hint = hintKind === "event" ? rng.pick((event ?? rng.pick(events)).hints) : rng.pick(ROOM_HINTS[hintKind]);
-  return { kind, hint, eventId: event?.id, deceives: hintKind !== kind ? true : undefined };
+  return { kind, hint: rng.pick(ROOM_HINTS[hintKind]), deceives: hintKind !== kind ? true : undefined };
 }
 
 export function newPlace(id: string, flags: readonly string[], rng: Rng): Dungeon {

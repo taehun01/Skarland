@@ -14,7 +14,7 @@ export interface EliteDef extends EnemyDef, Boss {
 }
 
 /** [임시값] 정예가 나오는 길 싸움의 비율, 나오기 시작하는 레벨, 한 번 만난 뒤 다시 나오기까지 걸음 */
-export const ELITE = { chance: 0.05, level: 3, gap: 20 };
+export const ELITE = { chance: 0.05, level: 3, gap: 28 };
 
 export const ELITES: Record<RegionId, EliteDef> = {
   harbor: {

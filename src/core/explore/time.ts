@@ -7,9 +7,9 @@ import type { GameState } from "../state";
 type TimeOfDay = "day" | "night";
 
 /** [임시값] 낮·밤 각각 몇 걸음인가 */
-export const DAY_STEPS = 6;
+export const DAY_STEPS = 8;
 /** [임시값] 야영 모닥불로 쉬면 흐르는 걸음 수 */
-export const CAMP_STEPS = 3;
+export const CAMP_STEPS = 4;
 
 const CYCLE = DAY_STEPS * 2;
 

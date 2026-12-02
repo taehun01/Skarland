@@ -92,6 +92,8 @@ export interface EventDef extends FlagCond {
   intro: string[];
   /** 표식에 따라 처음 문장 뒤에 붙는 문장 */
   extra?: readonly (FlagCond & { text: readonly string[] })[];
+  /** 한 판에 한 번만 나오는 이벤트 (인물·사연). seenEvents 에 기록되면 다시 나오지 않는다 */
+  once?: true;
   /** 이 이벤트를 만나기만 해도 남는 표식 (무엇을 고르든) */
   marks?: readonly string[];
   /** 사슬의 시작처럼 꼭 만나야 하는 이벤트: until 표식이 생기기 전에는 단서가 weight 배로 자주 나온다.

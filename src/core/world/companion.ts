@@ -52,7 +52,7 @@ export const TRUST = {
 export const REACT_CHANCE = 0.3;
 
 /** [임시값] 호감 단계 기준 */
-export const STAGE = { stepsPer: 25, battlesPer: 10, at: [0, 18, 34] as const };
+export const STAGE = { stepsPer: 30, battlesPer: 10, at: [0, 18, 34] as const };
 
 /** 장면 선택 표식별 호감 점수 */
 export const SCENE_POINTS: Readonly<Record<string, number>> = {

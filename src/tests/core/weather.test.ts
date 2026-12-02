@@ -138,7 +138,7 @@ describe("날씨 갱신 시점과 지문", () => {
       g.state.here = "pines";
       g.state.weather = "snow";
       g.depart("bones");
-      // 모닥불 쉬기(CAMP_STEPS = 3)로 낮 → 밤 전환과 동시에 bones 구간으로 진입하게 맞춘다
+      // 모닥불 쉬기(CAMP_STEPS)로 낮 → 밤 전환과 동시에 bones 구간으로 진입하게 맞춘다
       g.state.clock = DAY_STEPS - 1;
       g.state.travel!.walked = Math.ceil(g.state.travel!.total / 2);
       g.state.camp = true;

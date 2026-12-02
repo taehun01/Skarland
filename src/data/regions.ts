@@ -25,6 +25,7 @@ export interface EnemyDef {
 /** 길 위 단서 (이벤트 단서는 이벤트마다 data/events/ 에 있다) */
 export interface RoadHints {
   battle: readonly string[];
+  walk: readonly string[];
   rest: readonly string[];
   shop: readonly string[];
   dungeon: readonly string[];
@@ -109,10 +110,10 @@ export interface Road {
 
 /** 서리항–솔그늘–뼈의 골짜기–하얀 고원, 그리고 서리항–뼈의 골짜기 해안 길 (docs/world/regions.md) */
 export const ROADS: readonly Road[] = [
-  { a: "harbor", b: "pines", steps: 6 },
-  { a: "pines", b: "bones", steps: 7 },
-  { a: "bones", b: "plateau", steps: 8 },
-  { a: "harbor", b: "bones", steps: 9 },
+  { a: "harbor", b: "pines", steps: 9 },
+  { a: "pines", b: "bones", steps: 11 },
+  { a: "bones", b: "plateau", steps: 12 },
+  { a: "harbor", b: "bones", steps: 14 },
 ];
 
 /** 한 판이 시작하는 곳 */

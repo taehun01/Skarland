@@ -98,6 +98,7 @@ export const COMMON_EVENTS: readonly EventDef[] = [
   {
     id: "gambler",
     place: "field",
+    once: true,
     hints: ["길가에 누군가 서 있다", "주사위 구르는 소리"],
     intro: [
       "외눈 사내가 그루터기 위에 주사위를 굴리고 있다.",

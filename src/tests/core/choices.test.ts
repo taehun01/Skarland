@@ -1,10 +1,13 @@
 // 길 위 선택지 뽑기 (core/choices.ts): 개수·종류 겹침 없음, 지역 단서, 회복 가중치, 속임, 밤 가중치.
 
 import { describe, expect, it } from "vitest";
+import { WALK_LINES } from "../../content/explore";
 import { REGION_IDS } from "../../data/regions";
-import { eventById, fieldEvents } from "../../data/events/registry";
-import { DECEIVE_CHANCE, EMPTY_CONTEXT, hintsFor, RECOVERY, rollChoices, SCENE_WEIGHTS } from "../../core/explore/choices";
+import { EVENT_COOLDOWN, eventById, fieldEvents } from "../../data/events/registry";
+import { DECEIVE_CHANCE, EMPTY_CONTEXT, EVENT_RECOVERY, hintsFor, RECOVERY, rollChoices, SCENE_WEIGHTS } from "../../core/explore/choices";
 import { createRng } from "../../core/infra/rng";
+import { newCompanion } from "../../core/world/companion";
+import { inScene, sturdy } from "../testkit";
 
 const N = 20_000;
 
@@ -156,5 +159,73 @@ describe("가끔 속임", () => {
     }
     expect(nightBattle).toBeGreaterThan(dayBattle);
     expect(nightShop).toBeLessThan(dayShop);
+  });
+});
+
+describe("이벤트 빈도·중복 방지와 조용한 길", () => {
+  const harborDone = ["chest:seen", "found:sunken_light", "found:gull_cave"];
+
+  it("일반 이벤트는 겪은 뒤 EVENT_RECOVERY 동안 제외됐다가 서서히 돌아온다", () => {
+    const rng = createRng(31);
+    const blocked = EVENT_RECOVERY.findIndex((v) => v > 0);
+    for (let s = 0; s < blocked; s++) {
+      for (let i = 0; i < 1000; i++) {
+        for (const c of rollChoices(rng, { since: { event: s }, lastHints: [], region: "harbor", flags: harborDone })) {
+          expect(c.hintKind).not.toBe("event");
+          expect(c.kind).not.toBe("event");
+        }
+      }
+    }
+    expect(EVENT_RECOVERY[blocked]).toBeGreaterThan(0);
+    let hits = 0;
+    for (let i = 0; i < 2000; i++) {
+      const cs = rollChoices(rng, { since: { event: blocked }, lastHints: [], region: "harbor", flags: harborDone });
+      if (cs.some((c) => c.hintKind === "event")) hits++;
+    }
+    expect(hits).toBeGreaterThan(0);
+  });
+
+  it("1회성 이벤트는 seenEvents 에 남으면 영구 제외되고, 반복 이벤트는 쿨다운 뒤 다시 나온다", () => {
+    const rng = createRng(41);
+    const seen = { smugglers: 1, net: 1, sailor: 2, gambler: 3, wounded: 10, well: 10 };
+    // 모든 일반 이벤트가 1회성 소진 또는 쿨다운이면 event 가 아예 나오지 않는다
+    for (let i = 0; i < 1000; i++) {
+      for (const c of rollChoices(rng, { since: {}, lastHints: [], region: "harbor", flags: harborDone, seen, step: 10 + EVENT_COOLDOWN - 1 })) {
+        expect(c.hintKind).not.toBe("event");
+        expect(c.kind).not.toBe("event");
+      }
+    }
+    // 쿨다운이 지나면 반복 가능한 wounded·well 만 다시 나오고, 1회성 net·sailor·gambler 는 나오지 않는다
+    const rolled = new Set<string>();
+    for (let i = 0; i < 2000; i++) {
+      for (const c of rollChoices(rng, { since: {}, lastHints: [], region: "harbor", flags: harborDone, seen, step: 10 + EVENT_COOLDOWN })) {
+        if (c.kind === "event") rolled.add(c.eventId!);
+      }
+    }
+    expect(rolled).toEqual(new Set(["wounded", "well"]));
+  });
+
+  it("조용한 길(walk)을 고르면 별도 화면 없이 바로 한 걸음 전진하고, 가끔 사소한 발견이 붙는다", () => {
+    let walks = 0;
+    let finds = 0;
+    for (let seed = 1; seed <= 80; seed++) {
+      const g = sturdy(seed);
+      g.state.companion = newCompanion("harbor");
+      g.state.player.hp = g.state.player.maxHp - 5;
+      g.depart("pines");
+      const i = g.state.choices.findIndex((c) => c.kind === "walk");
+      if (i < 0) continue;
+      const before = g.state.travel!.walked;
+      g.choose(i);
+      walks++;
+      expect(inScene(g)).toBe(false);
+      expect(g.state.travel!.walked).toBe(before + 1);
+      expect(g.state.choices.length).toBeGreaterThanOrEqual(2);
+      expect(g.state.story.some((line) => WALK_LINES.harbor.includes(line))).toBe(true);
+      if (g.state.story.length >= 2) finds++;
+    }
+    expect(walks).toBeGreaterThan(15);
+    expect(finds).toBeGreaterThan(0);
+    expect(finds).toBeLessThan(walks);
   });
 });

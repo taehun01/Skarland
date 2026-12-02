@@ -1,12 +1,13 @@
 // 길 위 행동: 선택지 고르기(무엇이 벌어지나), 되돌아가기, 쉴 곳의 모닥불. 다음 선택지를 뽑는 규칙은 core/choices.ts.
 
 import { BATTLE_TEXT } from "../../content/combat";
-import { CAMP_TEXT, TIME_TEXT, TRAVEL_TEXT } from "../../content/explore";
+import { CAMP_TEXT, TIME_TEXT, TRAVEL_TEXT, WALK_FIND_TEXT, WALK_LINES } from "../../content/explore";
 import { SHOP_TEXT } from "../../content/character";
 import { ELITES } from "../../data/elites";
 import { eventById } from "../../data/events/registry";
+import { IRSA_TEXT } from "../../data/irsa/lines";
 import { REGIONS } from "../../data/regions";
-import { campScene } from "../world/companion";
+import { campScene, stageOf, withMe } from "../world/companion";
 import { onCampfire } from "../world/companion-ops";
 import { startBattle, startElite } from "../combat/enemy";
 import { nextStep } from "../flow";
@@ -22,6 +23,38 @@ import { keysOf } from "../infra/keys";
 
 /** [임시값] 모닥불 회복 비율 (최대 체력 기준) */
 export const CAMPFIRE_HEAL = 0.2;
+/** [임시값] 조용한 길을 걸을 때 사소한 발견이 덧붙을 확률 */
+export const WALK_FIND_CHANCE = 0.16;
+
+function resolveWalk({ state, p, rng }: Run) {
+  const lines = [rng.pick(WALK_LINES[state.here])];
+  if (rng.next() < WALK_FIND_CHANCE) {
+    const ally = withMe(state);
+    const picks: { kind: "coin" | "spring" | "potion" | "irsa"; weight: number }[] = [
+      { kind: "coin", weight: 3 },
+      { kind: "potion", weight: 1 },
+    ];
+    if (p.hp < p.maxHp) picks.push({ kind: "spring", weight: 3 });
+    if (ally && !ally.down) picks.push({ kind: "irsa", weight: 4 });
+    let roll = rng.next() * picks.reduce((s, x) => s + x.weight, 0);
+    const hit = picks.find((x) => (roll -= x.weight) < 0) ?? picks[picks.length - 1];
+    if (hit.kind === "coin") {
+      const gold = rng.int(2, 3);
+      p.gold += gold;
+      lines.push(WALK_FIND_TEXT.coin(gold));
+    } else if (hit.kind === "spring") {
+      const heal = Math.min(rng.int(2, 3), p.maxHp - p.hp);
+      p.hp += heal;
+      lines.push(WALK_FIND_TEXT.spring(heal));
+    } else if (hit.kind === "potion") {
+      p.bag.push("potion");
+      lines.push(WALK_FIND_TEXT.potion);
+    } else if (ally) {
+      lines.push(rng.pick(IRSA_TEXT.road[stageOf(ally, state.flags)]));
+    }
+  }
+  state.story = lines;
+}
 
 export interface RoadActions {
   /** 선택지 index 를 고른다. 다른 화면 중이거나 죽었거나 범위 밖이면 아무 일도 없다. */
@@ -61,6 +94,9 @@ export function roadActions(run: Run): RoadActions {
           state.battle = startBattle(rng, state.here, p.level);
           state.story = [BATTLE_TEXT.spot(state.battle.enemy.name)];
           break;
+        case "walk":
+          resolveWalk(run);
+          break;
         case "shop":
           state.shop = { stock: rollStock(rng, false, tier(run)), town: false };
           state.story = [SHOP_TEXT.enter];
@@ -76,13 +112,24 @@ export function roadActions(run: Run): RoadActions {
           enterDungeon(run, choice.placeId);
       }
       if (choice.kind !== choice.hintKind) noteDeceived(run);
+      const walking = choice.kind === "walk";
+      const crossesRegion =
+        walking &&
+        state.travel !== null &&
+        state.travel.walked < state.travel.total &&
+        regionAt(state.travel, state.travel.walked) !== state.here;
       if (wasNight !== nowNight) {
-        const weatherLine = changeWeather(state, weatherRng, state.here, choice.kind === "dungeon");
-        if (choice.kind !== "dungeon") {
-          if (weatherLine) state.story.unshift(weatherLine);
+        if (choice.kind === "dungeon") {
+          changeWeather(state, weatherRng, state.here, true);
+        } else {
+          if (!crossesRegion) {
+            const weatherLine = changeWeather(state, weatherRng, state.here);
+            if (weatherLine) state.story.unshift(weatherLine);
+          }
           state.story.unshift(nowNight ? TIME_TEXT.toNight : TIME_TEXT.toDay);
         }
       }
+      if (walking) nextStep(run);
     },
 
     turnBack() {

@@ -25,6 +25,7 @@ export interface EventActions {
 export function openEvent(run: Run, ev: EventDef, prefix: string[] = []) {
   const { state } = run;
   const clues = activeClues(state.flags);
+  state.seenEvents[ev.id] = state.step;
   state.event = { id: ev.id };
   state.story = [...prefix, ...introOf(ev, state.flags)];
   const say = irsaSays(state, ev);

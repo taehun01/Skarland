@@ -44,16 +44,43 @@ export const EVENTS: readonly EventDef[] = [
   ...DUNGEON_FEATURE_EVENTS,
 ];
 
+/** [임시값] 반복 가능한 길·던전 이벤트가 다시 나오기까지 필요한 최소 걸음 수 */
+export const EVENT_COOLDOWN = 35;
+
+/** 한 번 본 1회성 이벤트는 제외하고, 반복 이벤트는 쿨다운이 지난 뒤에만 다시 나온다 */
+export function eventAvailable(
+  e: EventDef,
+  seen?: Readonly<Record<string, number>>,
+  step = 0,
+): boolean {
+  if (!seen) return true;
+  const last = seen[e.id];
+  if (last === undefined) return true;
+  if (e.once) return false;
+  return step - last >= EVENT_COOLDOWN;
+}
+
 export const FIELD_EVENTS = EVENTS.filter((e) => e.place === "field");
 
-export function fieldEvents(region: RegionId, flags: readonly string[] = []): EventDef[] {
-  return FIELD_EVENTS.filter((e) => (e.region === undefined || e.region === region) && meets(e, flags));
+export function fieldEvents(
+  region: RegionId,
+  flags: readonly string[] = [],
+  seen?: Readonly<Record<string, number>>,
+  step = 0,
+): EventDef[] {
+  return FIELD_EVENTS.filter(
+    (e) => (e.region === undefined || e.region === region) && meets(e, flags) && eventAvailable(e, seen, step),
+  );
 }
 
 export const DUNGEON_EVENTS = EVENTS.filter((e) => e.place === "dungeon");
 
-export function dungeonEvents(flags: readonly string[] = []): EventDef[] {
-  return DUNGEON_EVENTS.filter((e) => meets(e, flags));
+export function dungeonEvents(
+  flags: readonly string[] = [],
+  seen?: Readonly<Record<string, number>>,
+  step = 0,
+): EventDef[] {
+  return DUNGEON_EVENTS.filter((e) => meets(e, flags) && eventAvailable(e, seen, step));
 }
 
 export function townEvents(town: RegionId, flags: readonly string[]): EventDef[] {

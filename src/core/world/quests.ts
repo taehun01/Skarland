@@ -49,7 +49,7 @@ const QUEST_WEIGHTS: Record<QuestKind, number> = { hunt: 40, deliver: 35, clear:
 /** [임시값] 처치·던전 의뢰가 다른 지역 것일 확률 */
 const AWAY_CHANCE = 0.5;
 /** [임시값] 보상 골드: 기본값과, 레벨 1 위로 한 레벨마다 오르는 비율. 반복 의뢰 보상에 장비가 붙을 확률 */
-const QUEST_GOLD = { huntBase: 5, huntPer: 4, away: 10, deliverBase: 5, deliverPerStep: 1.5, clear: 30, perLevel: 0.05 };
+const QUEST_GOLD = { huntBase: 5, huntPer: 4, away: 10, deliverBase: 5, deliverPerStep: 1.0, clear: 30, perLevel: 0.05 };
 const QUEST_GEAR_CHANCE = 0.25;
 /** [임시값] 일지의 지난 일을 몇 개까지 남기나 */
 const JOURNAL_SIZE = 30;

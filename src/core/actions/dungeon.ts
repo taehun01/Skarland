@@ -42,7 +42,7 @@ export function enterDungeon(run: Run, placeId?: string) {
     state.story = d.hollow ? [PLACE_TEXT.hollowEnter(place.name)] : [...place.enter];
     return;
   }
-  state.dungeon = newDungeon(rng, state.here, state.flags);
+  state.dungeon = newDungeon(rng, state.here, state.flags, state.seenEvents, state.step);
   state.story = [...REGIONS[state.here].dungeon.enter];
 }
 

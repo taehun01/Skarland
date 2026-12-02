@@ -50,7 +50,7 @@ describe("게시판", () => {
     const high = rollQuest(createRng(5), "harbor", 10, 1);
     expect(high.kind).toBe(low.kind);
     expect(high.reward.gold).toBeGreaterThan(low.reward.gold);
-    expect(distance("harbor", "plateau")).toBe(9 + 8);
+    expect(distance("harbor", "plateau")).toBe(14 + 12);
   });
 
   it("마을에 닿을 때마다 게시판이 새로 붙는다", () => {

@@ -71,6 +71,8 @@ export interface GameState {
   choices: Choice[];
   /** 종류별로 마지막으로 벌어진 뒤 지난 걸음 수 (0 = 방금). 다음 선택지 규칙이 참고한다 */
   since: Partial<Record<SceneKind, number>>;
+  /** 이벤트 id별 마지막으로 겪은 걸음 수. 1회성 제외와 재등장 쿨다운에 쓴다 */
+  seenEvents: Record<string, number>;
   /** 바로 전 화면에 보였던 단서 문장들. 다음 선택지 규칙이 참고한다 */
   lastHints: string[];
   /** 마지막으로 정예 적을 만난 걸음 (05 S4). 없으면 아직 못 만났다 */
@@ -112,6 +114,7 @@ export function newState(seed: number, race: RaceId | null): GameState {
     dungeon: null,
     choices: [],
     since: {},
+    seenEvents: {},
     lastHints: [],
     story: [],
     dead: false,

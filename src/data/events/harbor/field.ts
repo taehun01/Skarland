@@ -7,6 +7,7 @@ export const HARBOR_FIELD_EVENTS: readonly EventDef[] = [
     id: "net",
     place: "field",
     region: "harbor",
+    once: true,
     hints: ["부두 끝에서 누가 그물을 끌어올린다", "젖은 밧줄이 바위에 쓸리는 소리"],
     intro: [
       "부두 끝에서 늙은 어부 둘이 그물을 끌어올리고 있다.",
@@ -56,6 +57,7 @@ export const HARBOR_FIELD_EVENTS: readonly EventDef[] = [
     id: "smugglers",
     place: "field",
     region: "harbor",
+    once: true,
     hints: ["뒤집힌 배 아래 불빛", "누가 낮게 휘파람을 분다"],
     intro: [
       "뒤집힌 배 밑에 사내 셋이 웅크리고 궤짝을 나누고 있다. 은그릇, 수놓은 천, 어느 귀한 집 살림을 통째로 실어 낸 것 같다.",
@@ -111,6 +113,7 @@ export const HARBOR_FIELD_EVENTS: readonly EventDef[] = [
     id: "sailor",
     place: "field",
     region: "harbor",
+    once: true,
     hints: ["누군가 노래를 고래고래 부른다", "빈 술병이 길에 굴러다닌다"],
     intro: [
       "길가 바위에 덩치 큰 선원이 걸터앉아 벌꿀술을 병째 들이켜고 있다.",

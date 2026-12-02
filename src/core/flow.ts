@@ -65,6 +65,8 @@ export function nextStep(run: Run) {
     lastHints: state.lastHints,
     region: state.here,
     flags: state.flags,
+    seen: state.seenEvents,
+    step: state.step,
     quests: state.quests,
     night: isNight(state),
     elite: eliteReady(p.level, state.step, state.lastElite),

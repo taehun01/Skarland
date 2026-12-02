@@ -165,7 +165,7 @@ describe("뼈의 골짜기 사슬: 과부의 반지", () => {
 
 describe("숨은 장소 (03 G5)", () => {
   it("샛길 이벤트를 만나면 지도에 적히고, 그 자리에서 들어갈 수 있다", () => {
-    const g = at("pines", [], 2); // 시드 1 은 DECEIVE_CHANCE 15% 이후 400걸음 안에 샛길이 안 나온다
+    const g = at("pines", [], 2);
     g.depart("harbor");
     for (let n = 0; n < 400; n++) {
       const s = g.state;
@@ -175,7 +175,15 @@ describe("숨은 장소 (03 G5)", () => {
           g.choose(i);
           break;
         }
-        if (s.travel.walked >= s.travel.total / 2) g.turnBack();
+        if (s.travel.to !== "pines" && s.travel.walked >= s.travel.total / 2) {
+          g.turnBack();
+          continue;
+        }
+        const nonDungeon = s.choices.findIndex((c) => c.kind !== "dungeon");
+        if (nonDungeon >= 0) {
+          g.choose(nonDungeon);
+          continue;
+        }
       }
       stepOnce(g, n);
     }

@@ -5,7 +5,7 @@ import type { GameState } from "../state";
 import { isWeather } from "../explore/weather";
 
 /** 저장 형식 버전. 현재 버전과 일치하는 저장만 읽는다. */
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 export interface SaveFile {
   version: number;
@@ -37,7 +37,10 @@ export function deserialize(text: string | null): SaveFile | null {
       s.brotherhood === undefined ||
       s.saga === undefined ||
       typeof s.clock !== "number" ||
-      !isWeather(s.weather)
+      !isWeather(s.weather) ||
+      typeof s.seenEvents !== "object" ||
+      s.seenEvents === null ||
+      Array.isArray(s.seenEvents)
     ) {
       return null;
     }

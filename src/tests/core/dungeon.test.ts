@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { DUNGEON_TEXT, ROOM_HINTS } from "../../content/explore";
 import { DUNGEON_FEATURES } from "../../data/events/dungeon";
-import { DUNGEON_EVENTS, eventById } from "../../data/events/registry";
+import { DUNGEON_EVENTS, EVENT_COOLDOWN, eventById } from "../../data/events/registry";
 import { itemDef } from "../../data/items";
 import { PLACES } from "../../data/places";
 import { REGIONS, REGION_IDS } from "../../data/regions";
@@ -45,9 +45,12 @@ function atRoom(kind: "battle" | "chief" | "shelter" | "event", seed = 1): [Game
 }
 
 describe("던전 갈림길", () => {
-  it("입구에서 뻗은 방 트리와 지역 방 하나, 깊이가 다양한 막다른 우두머리 방을 만든다", () => {
+  it("입구에서 뻗은 방 트리와 최대 1개의 이벤트 방, 깊이가 다양한 막다른 우두머리 방을 만든다", () => {
     for (const region of REGION_IDS) {
       const bossDepths = new Set<number>();
+      let withEvent = 0;
+      let withoutEvent = 0;
+      let featureSeen = 0;
       for (let seed = 1; seed <= 100; seed++) {
         const d = newDungeon(createRng(seed), region);
         expect(d.rooms.length).toBeGreaterThanOrEqual(DUNGEON_ROOMS[0]);
@@ -59,7 +62,14 @@ describe("던전 갈림길", () => {
         expect(boss[0].children).toHaveLength(0);
         expect(ROOM_HINTS.battle).toContain(boss[0].hint);
         bossDepths.add(boss[0].depth);
-        expect(d.rooms.filter((r) => r.eventId === DUNGEON_FEATURES[region])).toHaveLength(1);
+        const events = d.rooms.filter((r) => r.kind === "event");
+        expect(events.length).toBeLessThanOrEqual(1);
+        if (events.length === 1) {
+          withEvent++;
+          if (events[0].eventId === DUNGEON_FEATURES[region]) featureSeen++;
+        } else {
+          withoutEvent++;
+        }
         for (const [id, room] of d.rooms.entries()) {
           expect(pathTo(d, id)).toHaveLength(room.depth);
           if (room.parent !== null) expect(d.rooms[room.parent].children).toContain(id);
@@ -67,7 +77,32 @@ describe("던전 갈림길", () => {
         }
       }
       expect(bossDepths.size).toBeGreaterThan(2);
+      expect(withEvent).toBeGreaterThan(0);
+      expect(withoutEvent).toBeGreaterThan(0);
+      expect(featureSeen).toBeGreaterThan(0);
     }
+  });
+
+  it("이미 본 던전 이벤트는 쿨다운 동안 다시 나오지 않고, 안 본 이벤트를 우선 고른다", () => {
+    const allIds = [DUNGEON_FEATURES.harbor, ...DUNGEON_EVENTS.map((e) => e.id)];
+    const allSeen = Object.fromEntries(allIds.map((id) => [id, 10]));
+    // 쿨다운 안이면 이벤트 방이 아예 나오지 않는다
+    for (let seed = 1; seed <= 50; seed++) {
+      const d = newDungeon(createRng(seed), "harbor", [], allSeen, 10 + EVENT_COOLDOWN - 1);
+      expect(d.rooms.filter((r) => r.kind === "event")).toHaveLength(0);
+    }
+    // 하나만 안 봤으면 이벤트 방이 뜰 때 반드시 그 이벤트가 나온다
+    const onlyUnseen = allIds[0];
+    const partialSeen = Object.fromEntries(allIds.slice(1).map((id) => [id, 0]));
+    let hits = 0;
+    for (let seed = 1; seed <= 50; seed++) {
+      const d = newDungeon(createRng(seed), "harbor", [], partialSeen, 100);
+      for (const r of d.rooms.filter((x) => x.kind === "event")) {
+        expect(r.eventId).toBe(onlyUnseen);
+        hits++;
+      }
+    }
+    expect(hits).toBeGreaterThan(0);
   });
 
   it("일반 방은 장면 싸움이며, 달아난 적과 상태는 그대로 남는다", () => {
@@ -154,9 +189,14 @@ describe("던전 갈림길", () => {
     for (const region of REGION_IDS) {
       const g = sturdy(21);
       g.state.companion = newCompanion(g.state.at);
-      const d = newDungeon(createRng(21), region);
+      let d = newDungeon(createRng(1), region);
+      for (let seed = 1; seed <= 200; seed++) {
+        d = newDungeon(createRng(seed), region);
+        if (d.rooms.some((room) => room.eventId === DUNGEON_FEATURES[region])) break;
+      }
       g.state.dungeon = d;
       const id = d.rooms.findIndex((room) => room.eventId === DUNGEON_FEATURES[region]);
+      expect(id).toBeGreaterThan(0);
       enterTarget(g, d.rooms[id].parent!);
       g.enterRoom(currentRoom(d).children.indexOf(id));
       expect(g.state.event?.id).toBe(DUNGEON_FEATURES[region]);

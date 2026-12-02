@@ -7,6 +7,7 @@ export const PINES_FIELD_EVENTS: readonly EventDef[] = [
     id: "trap",
     place: "field",
     region: "pines",
+    once: true,
     hints: ["쇠사슬이 철컥거린다", "누가 살려 달라고 외친다"],
     intro: [
       "곰덫에 발목이 물린 사냥꾼이 나무 밑동에 기대 있다. 눈 위가 붉다.",
@@ -164,6 +165,7 @@ export const PINES_FIELD_EVENTS: readonly EventDef[] = [
     id: "mule",
     place: "field",
     region: "pines",
+    once: true,
     hints: ["노새 울음소리가 숲을 찢는다", "진창에 수레바퀴 자국이 깊다"],
     intro: [
       "녹은 눈이 고인 진창에 행상 수레가 바퀴째 빠져 있다. 늙은 행상이 노새 고삐를 당기다 주저앉는다.",

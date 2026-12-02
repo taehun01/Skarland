@@ -109,6 +109,7 @@ export const BONES_FIELD_EVENTS: readonly EventDef[] = [
     id: "widow",
     place: "field",
     region: "bones",
+    once: true,
     hints: ["새 봉분 앞에 누가 앉아 있다", "곡하는 소리가 바람에 실린다"],
     intro: [
       "흙이 아직 젖은 봉분 앞에 여자가 앉아 있다.",
@@ -175,6 +176,7 @@ export const BONES_FIELD_EVENTS: readonly EventDef[] = [
     id: "offering",
     place: "field",
     region: "bones",
+    once: true,
     hints: ["봉분 앞에서 지팡이 짚는 소리", "제물 바구니에 까마귀가 앉아 있다"],
     intro: [
       "오래된 봉분 앞에 눈먼 노파가 앉아 제물 바구니를 무릎에 얹고 있다. 빵 한 덩이와 동전 몇 닢.",

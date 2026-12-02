@@ -7,6 +7,7 @@ export const PLATEAU_FIELD_EVENTS: readonly EventDef[] = [
     id: "frozen",
     place: "field",
     region: "plateau",
+    once: true,
     hints: ["눈 속에 손 하나가 삐져나와 있다", "까마귀가 눈밭을 쪼고 있다"],
     intro: ["눈 더미 밖으로 장갑 낀 손이 나와 있다. 파 보니 얼어 죽은 여행자다. 짐을 멘 그대로다."],
     extra: [
@@ -93,6 +94,7 @@ export const PLATEAU_FIELD_EVENTS: readonly EventDef[] = [
     id: "patrol",
     place: "field",
     region: "plateau",
+    once: true,
     hints: ["바람 속에서 뿔피리가 울린다", "눈에 꽂힌 창 하나"],
     intro: [
       "눈보라 속에서 털가죽을 뒤집어쓴 순찰병 하나가 비틀거리며 나타난다.",
@@ -139,6 +141,7 @@ export const PLATEAU_FIELD_EVENTS: readonly EventDef[] = [
     id: "sled",
     place: "field",
     region: "plateau",
+    once: true,
     hints: ["눈보라 속에서 개가 짖는다", "뒤집힌 썰매 날이 눈 위로 솟아 있다"],
     intro: [
       "썰매 하나가 눈 둔덕에 처박혀 뒤집혀 있다. 썰매 개 셋이 줄에 엉켜 낑낑댄다.",

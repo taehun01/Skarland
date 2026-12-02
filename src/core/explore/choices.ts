@@ -10,6 +10,7 @@
 
 import { ELITE, ELITES } from "../../data/elites";
 import { eventByHint, fieldEvents } from "../../data/events/registry";
+import type { EventDef } from "../../data/events/types";
 import { placesOn } from "../../data/places";
 import { REGIONS, type RegionId } from "../../data/regions";
 import type { Rng } from "../infra/rng";
@@ -17,7 +18,7 @@ import type { Quest } from "../world/quests";
 import { keysOf } from "../infra/keys";
 
 /** 길 위에서 선택지를 고르면 벌어지는 일의 종류 */
-export type SceneKind = "battle" | "event" | "rest" | "shop" | "dungeon";
+export type SceneKind = "battle" | "walk" | "event" | "rest" | "shop" | "dungeon";
 
 /** 화면에 보이는 선택지 하나. 단서만 보이고, 무엇이 벌어질지는 고른 뒤에 안다. */
 export interface Choice {
@@ -36,20 +37,22 @@ export interface Choice {
 
 /** [임시값] 낮 기준 장면 종류가 선택지로 나올 가중치. 플레이해 보고 조정한다. */
 export const SCENE_WEIGHTS: Record<SceneKind, number> = {
-  battle: 32,
-  event: 27,
-  rest: 15,
-  shop: 12,
+  battle: 28,
+  walk: 26,
+  rest: 14,
   dungeon: 14,
+  shop: 10,
+  event: 8,
 };
 
 /** [임시값] 밤 기준 장면 종류 가중치: 전투가 소폭 늘고 떠돌이 상인·이벤트가 소폭 준다 */
 const NIGHT_WEIGHTS: Record<SceneKind, number> = {
-  battle: 42,
-  event: 22,
+  battle: 38,
+  walk: 22,
   rest: 16,
-  shop: 6,
   dungeon: 14,
+  shop: 5,
+  event: 5,
 };
 
 /**
@@ -57,6 +60,12 @@ const NIGHT_WEIGHTS: Record<SceneKind, number> = {
  * [0] = 방금 벌어짐(막힘), [1] = 한 걸음 전, ... 표 끝을 넘으면 1(원래 확률).
  */
 export const RECOVERY = [0, 0.33, 0.67] as const;
+
+/** [임시값] 일반 이벤트는 한 번 겪은 뒤 4걸음 동안 제외하고, 그 뒤로 서서히 원래 확률로 돌아온다 */
+export const EVENT_RECOVERY = [0, 0, 0, 0, 0.25, 0.6] as const;
+
+/** [임시값] 아직 안 본 사슬 시작·숨은 장소 샛길이 남아 있으면 일반 이벤트 축소를 잠시 풀어 발견이 막히지 않게 한다 */
+const STORY_EVENT_BONUS = 10;
 
 /** [임시값] 단서와 다른 일이 벌어질 확률 */
 export const DECEIVE_CHANCE = 0.15;
@@ -71,6 +80,10 @@ interface ChoiceContext {
   region: RegionId;
   /** 지금 표식 */
   flags?: readonly string[];
+  /** 이벤트 id별 마지막 조우 걸음 (1회성·쿨다운 판정용) */
+  seen?: Readonly<Record<string, number>>;
+  /** 현재 누적 걸음 수 */
+  step?: number;
   /** 지금 진행 중인 의뢰 (해당 지역 의뢰 대상 단서는 속이지 않는다) */
   quests?: readonly Quest[];
   /** 밤 시간대인가 */
@@ -86,22 +99,54 @@ export function eliteReady(level: number, step: number, lastElite?: number): boo
 
 export const EMPTY_CONTEXT: ChoiceContext = { since: {}, lastHints: [], region: "harbor" };
 
+/** 아직 발견하지 못한 사슬 시작·숨은 장소 샛길인가 */
+function isStoryEvent(e: EventDef, flags: readonly string[]): boolean {
+  return (
+    (e.boost !== undefined && !flags.includes(e.boost.until)) ||
+    (e.marks !== undefined && e.marks.some((m) => !flags.includes(m)))
+  );
+}
+
+/** 지금 이 지역에서 뽑힐 수 있는 이벤트 (아직 한 번도 안 본 이벤트가 있으면 우선) */
+function candidateEvents(
+  region: RegionId,
+  flags: readonly string[] = [],
+  seen?: Readonly<Record<string, number>>,
+  step = 0,
+): EventDef[] {
+  const all = fieldEvents(region, flags, seen, step);
+  if (!seen) return all;
+  const unseen = all.filter((e) => seen[e.id] === undefined);
+  return unseen.length > 0 ? unseen : all;
+}
+
 /** region 지역 길에서 kind 종류의 단서들 */
-export function hintsFor(region: RegionId, kind: SceneKind, flags: readonly string[] = []): readonly string[] {
+export function hintsFor(
+  region: RegionId,
+  kind: SceneKind,
+  flags: readonly string[] = [],
+  seen?: Readonly<Record<string, number>>,
+  step = 0,
+): readonly string[] {
   if (kind !== "event") return REGIONS[region].hints[kind];
   // boost 가 있으면 그만큼 단서를 겹쳐 넣어 뽑힐 확률을 올린다
-  return fieldEvents(region, flags).flatMap((e) => {
+  return candidateEvents(region, flags, seen, step).flatMap((e) => {
     const times = e.boost && !flags.includes(e.boost.until) ? e.boost.weight : 1;
     return Array.from({ length: times }, () => e.hints).flat();
   });
 }
 
 /** 지금 화면의 종류별 가중치 */
-function currentWeights(ctx: ChoiceContext): Record<SceneKind, number> {
+function currentWeights(ctx: ChoiceContext, events: readonly EventDef[]): Record<SceneKind, number> {
   const w = { ...(ctx.night ? NIGHT_WEIGHTS : SCENE_WEIGHTS) };
+  const flags = ctx.flags ?? [];
+  const hasStory = events.some((e) => isStoryEvent(e, flags));
+  if (events.length === 0) w.event = 0;
+  else if (hasStory) w.event += STORY_EVENT_BONUS;
   for (const k of keysOf(w)) {
     const s = ctx.since[k];
-    if (s !== undefined && s < RECOVERY.length) w[k] *= RECOVERY[s];
+    const table = k === "event" && !hasStory ? EVENT_RECOVERY : RECOVERY;
+    if (s !== undefined && s < table.length) w[k] *= table[s];
   }
   return w;
 }
@@ -126,7 +171,9 @@ function shouldNeverDeceive(hintKind: SceneKind, hint: string, ctx: ChoiceContex
 export function rollChoices(rng: Rng, ctx: ChoiceContext = EMPTY_CONTEXT): Choice[] {
   const count = rng.int(2, 3);
   const flags = ctx.flags ?? [];
-  const weights = currentWeights(ctx);
+  const step = ctx.step ?? 0;
+  const events = candidateEvents(ctx.region, flags, ctx.seen, step);
+  const weights = currentWeights(ctx, events);
   // 막힌(가중치 0) 종류는 아예 뺀다. 막혀도 3종 이상 남으므로 개수는 항상 채워진다
   const pool = keysOf(weights).filter((k) => weights[k] > 0);
   const out: Choice[] = [];
@@ -134,7 +181,7 @@ export function rollChoices(rng: Rng, ctx: ChoiceContext = EMPTY_CONTEXT): Choic
   // priority 가 있는 사슬 시작 이벤트(예: 서리항 이르사 사슬)는 아직 안 봤을 때 높은 확률로 우선 등장한다
   const priorityEv =
     weights.event > 0
-      ? fieldEvents(ctx.region, flags).find((e) => e.boost?.priority && !flags.includes(e.boost.until))
+      ? events.find((e) => e.boost?.priority && !flags.includes(e.boost.until))
       : undefined;
   let priorityChoice: Choice | null = null;
   if (priorityEv && rng.next() < priorityEv.boost!.priority!) {
@@ -147,7 +194,7 @@ export function rollChoices(rng: Rng, ctx: ChoiceContext = EMPTY_CONTEXT): Choic
   while (out.length < target) {
     const hintKind = weightedPick(pool, weights, rng);
     pool.splice(pool.indexOf(hintKind), 1);
-    const hint = pickHint(hintsFor(ctx.region, hintKind, flags), ctx.lastHints, rng);
+    const hint = pickHint(hintsFor(ctx.region, hintKind, flags, ctx.seen, step), ctx.lastHints, rng);
     const noDeceive = shouldNeverDeceive(hintKind, hint, ctx);
     const kind = !noDeceive && rng.next() < DECEIVE_CHANCE ? otherKind(hintKind, weights, rng) : hintKind;
     const choice: Choice = { hintKind, hint, kind };
@@ -157,8 +204,8 @@ export function rollChoices(rng: Rng, ctx: ChoiceContext = EMPTY_CONTEXT): Choic
       choice.kind = "battle";
       choice.elite = true;
     }
-    // 이벤트 단서면 그 이벤트가, 다른 단서에 속아 이벤트가 벌어지면 아무 이벤트나 벌어진다
-    if (kind === "event") choice.eventId = hintKind === "event" ? eventByHint(hint)!.id : rng.pick(fieldEvents(ctx.region, flags)).id;
+    // 이벤트 단서면 그 이벤트가, 다른 단서에 속아 이벤트가 벌어지면 후보 이벤트 가운데 하나가 벌어진다
+    if (kind === "event") choice.eventId = hintKind === "event" ? eventByHint(hint)!.id : rng.pick(events).id;
     out.push(choice);
   }
   if (priorityChoice) {
