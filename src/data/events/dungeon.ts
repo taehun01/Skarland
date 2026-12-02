@@ -75,6 +75,7 @@ export const DUNGEON_ONLY_EVENTS: readonly EventDef[] = [
       },
       {
         label: "칼끝으로 먼저 찔러 본다",
+        check: { skill: "sneak", base: 0.45, perSkill: 0.025 },
         outcomes: [
           {
             weight: 6,
@@ -152,6 +153,7 @@ export const DUNGEON_ONLY_EVENTS: readonly EventDef[] = [
       },
       {
         label: "조심스레 캐서 챙긴다",
+        check: { skill: "sneak", base: 0.45, perSkill: 0.025 },
         outcomes: [
           {
             weight: 6,
@@ -168,6 +170,42 @@ export const DUNGEON_ONLY_EVENTS: readonly EventDef[] = [
       {
         label: "지나간다",
         outcomes: [{ weight: 1, text: ["푸른 빛이 등 뒤에서 천천히 어두워진다."] }],
+      },
+    ],
+  },
+  {
+    id: "narrow_ledge",
+    place: "dungeon",
+    hints: ["바닥이 무너져 좁은 턱만 남았다", "틈 너머에 낡은 배낭이 걸려 있다"],
+    intro: [
+      "방 한가운데 바닥이 푹 꺼졌다. 벽을 따라 발 하나 간신히 디딜 좁은 돌턱만 남았다.",
+      "건너편 바위 모서리에 찢어진 가죽 배낭이 걸려 있다. 버리고 간 사람의 짐이다.",
+    ],
+    irsa: {
+      pick: 1,
+      say: "이르사가 아래 어둠에 돌멩이를 하나 떨어뜨린다. 한참 뒤에야 소리가 난다. \"발 헛디디면 끝이야. 두고 가.\"",
+      near: "\"밑이 깊어. 배낭 하나 때문에 우리 발목을 걸진 말자.\"",
+    },
+    options: [
+      {
+        label: "좁은 돌턱을 타고 건너가 배낭을 챙긴다",
+        check: { skill: "sneak", base: 0.45, perSkill: 0.025 },
+        outcomes: [
+          {
+            weight: 1,
+            text: ["벽에 등을 붙이고 한 걸음씩 옮겼다. 배낭 안에 마른 약병과 동전이 들어 있다."],
+            effect: { gold: [8, 14], gainItem: "potion" },
+          },
+          {
+            weight: 1,
+            text: ["모서리 돌이 부서지며 발이 미끄러졌다. 벽을 긁으며 겨우 기어 올라왔지만 배낭은 어둠 속으로 떨어졌다."],
+            effect: { hp: -5 },
+          },
+        ],
+      },
+      {
+        label: "발길을 돌린다",
+        outcomes: [{ weight: 1, text: ["무너진 틈에서 찬 바람만 올라온다. 돌아섰다."] }],
       },
     ],
   },

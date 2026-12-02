@@ -2,13 +2,14 @@
 
 import { newGame, resumeGame, type Game } from "../core/game";
 import { randomSeed } from "../core/infra/rng";
+import type { SaveSlotId } from "../core/infra/save";
 import type { GameHooks } from "../core/run";
 import type { GameState } from "../core/state";
 import { isDarkUi } from "../core/explore/time";
 import { diffFx, EMPTY_FX, fxForLine, storyKeyOf, takeSnapshot, type FxEvent, type StateSnapshot } from "./fx";
 import { syncCursor } from "./input/cursor";
 import { render } from "./render";
-import { readDevMode, readSave, writeSave } from "./storage";
+import { readDevMode, readSaves, readSaveSlot, writeAutoSave } from "./storage";
 import { renderPrologue, renderTitle } from "./title";
 import { DEFAULT_TOWN_TAB, type Handlers, type HistoryEntry, type StoryBeat, type UiState } from "./ui-state";
 
@@ -28,8 +29,8 @@ export interface Session {
   fresh(seed?: number): Game;
   /** 새 판·이어 하기 전에 화면 기억(기록·구간·연출)을 비운다 */
   resetUiMemory(): void;
-  /** 마지막 저장에서 이어 한다. 저장이 없으면 새로 시작 */
-  continueSaved(afterDeath: boolean): void;
+  /** 지정한 저장 칸에서 이어 한다. 저장이 없으면 새로 시작 */
+  loadSaved(id: SaveSlotId, afterDeath: boolean): void;
   /** 게임을 움직이는 일을 하고 다시 그린다. 행동을 하면 아이템 목록·지도 목록은 닫힌다 */
   run(f: () => void): () => void;
   /** 메뉴를 닫지 않고 움직인다 (팔기 목록에서 여러 개를 연달아 팔 때, 짐 칸에서 버리고 장착할 때) */
@@ -65,9 +66,9 @@ export function createSession(app: HTMLElement, fixedSeed: number | null): Sessi
   let fxSeq = 1;
   let lastDark: boolean | null = null;
 
-  /** 자동 저장 (F6)과 장면 전환 경계 수집 */
+  /** 자동 저장과 장면 전환 경계 수집 */
   const hooks: GameHooks = {
-    onSave: (st) => writeSave(st),
+    onSave: (st) => writeAutoSave(st),
     onBeat: (count, view) => captured.push({ count, view }),
   };
 
@@ -103,10 +104,12 @@ export function createSession(app: HTMLElement, fixedSeed: number | null): Sessi
     devMode: readDevMode(),
     // 시드 직접 지정(?seed=)이 아니면 항상 처음 화면부터 보여 준다
     title: fixedSeed === null,
+    titleView: "menu",
+    saveNotice: null,
     prologueStep: null,
     /** 게임 도중 메인화면으로 나왔는지 (돌아가기 버튼 표시용) */
     pausedInGame: false,
-    hasSave: readSave() !== null,
+    saves: readSaves(),
   };
   captured = [];
 
@@ -147,11 +150,13 @@ export function createSession(app: HTMLElement, fixedSeed: number | null): Sessi
       ui.badges = { powers: false, journal: false };
     },
 
-    continueSaved(afterDeath) {
-      const save = readSave();
+    loadSaved(id, afterDeath) {
+      const save = readSaveSlot(id);
       s.resetUiMemory();
       s.game = save ? resumeGame(save.state, randomSeed(), hooks, afterDeath) : fresh();
       ui.title = false;
+      ui.titleView = "menu";
+      ui.saveNotice = null;
       ui.prologueStep = null;
       ui.pausedInGame = false;
     },
@@ -186,8 +191,8 @@ export function createSession(app: HTMLElement, fixedSeed: number | null): Sessi
     },
 
     draw() {
-      const save = readSave();
-      ui.hasSave = save !== null;
+      const saves = readSaves();
+      ui.saves = saves;
       const inPrologue = ui.prologueStep !== null;
       const viewState = s.currentBeat().view ?? s.game.state;
       const dark = inPrologue || (ui.title && !ui.pausedInGame) ? true : isDarkUi(viewState);
@@ -195,7 +200,7 @@ export function createSession(app: HTMLElement, fixedSeed: number | null): Sessi
       lastDark = dark;
       const h = s.handlers!;
       if (inPrologue) renderPrologue(app, ui.prologueStep!, h);
-      else if (ui.title) renderTitle(app, save, ui.pausedInGame, viewState, h);
+      else if (ui.title) renderTitle(app, saves, ui, viewState, h);
       else render(app, s.game.state, ui, h);
       if (themeChanged) {
         const art = app.querySelector<HTMLElement>(".art");

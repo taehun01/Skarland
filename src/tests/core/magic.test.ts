@@ -125,14 +125,14 @@ describe("차오르기", () => {
     expect(p.mp).toBe(0);
   });
 
-  it("모닥불은 기력·마력을 다 채우고, 여관은 셋 다 채운다", () => {
+  it("모닥불은 기력·마력을 절반 채우고, 여관은 셋 다 채운다", () => {
     const g = reach("rest");
     const p = g.state.player;
     p.st = 0;
     p.mp = 0;
     g.rest();
-    expect(p.st).toBe(p.maxSt);
-    expect(p.mp).toBe(p.maxMp);
+    expect(p.st).toBe(Math.ceil(p.maxSt * 0.5));
+    expect(p.mp).toBe(Math.ceil(p.maxMp * 0.5));
 
     const t = newGame(2);
     const q = t.state.player;

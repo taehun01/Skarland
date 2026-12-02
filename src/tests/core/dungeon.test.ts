@@ -165,8 +165,8 @@ describe("던전 갈림길", () => {
     Object.assign(s.player, { hp: 10, maxHp: 30, st: 0, mp: 0 });
     g.restDungeon();
     expect(s.player.hp).toBe(16);
-    expect(s.player.st).toBe(s.player.maxSt);
-    expect(s.player.mp).toBe(s.player.maxMp);
+    expect(s.player.st).toBe(Math.ceil(s.player.maxSt * 0.5));
+    expect(s.player.mp).toBe(Math.ceil(s.player.maxMp * 0.5));
     expect(s.event).toBeNull();
     expect(s.companion).toEqual(ally);
     const clock = s.clock;
@@ -175,6 +175,20 @@ describe("던전 갈림길", () => {
     g.restDungeon();
     expect(s.player.hp).toBe(16);
     expect(s.clock).toBe(clock);
+  });
+
+  it("일반 던전에는 쉼터가 최대 1개까지만 생성된다", () => {
+    let withShelter = 0;
+    let withoutShelter = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const d = newDungeon(createRng(seed), "harbor");
+      const shelters = d.rooms.filter((r) => r.kind === "shelter").length;
+      expect(shelters).toBeLessThanOrEqual(1);
+      if (shelters === 1) withShelter++;
+      else withoutShelter++;
+    }
+    expect(withShelter).toBeGreaterThan(0);
+    expect(withoutShelter).toBeGreaterThan(0);
   });
 
   it("던전 단서와 길 위 단서는 겹치지 않는다", () => {

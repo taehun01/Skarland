@@ -44,7 +44,7 @@ export function newGame(seed: number, race: RaceId | null = "northman", hooks: G
 
 /**
  * 저장된 상태에서 이어 한다. 상태는 그대로 되살리고, 무작위는 새 seed 로 굴린다 (docs/systems/exploration.md 저장).
- * 자동 저장은 마을에서 한다. 옛 던전 저장을 옮긴 경우 길 위 선택지를 다시 만든다.
+ * 저장 위치(마을·길·던전)에 맞는 복귀 문장을 붙이고, 길 위 선택지가 비었으면 다시 만든다.
  */
 export function resumeGame(saved: GameState, seed: number, hooks: GameHooks = {}, afterDeath = false): Game {
   const state = structuredClone(saved);
@@ -52,7 +52,18 @@ export function resumeGame(saved: GameState, seed: number, hooks: GameHooks = {}
   state.dead = false;
   // 회관 안에서 저장됐어도 마을 화면에서 다시 시작한다
   state.hall = false;
-  state.story = [...(afterDeath ? RESUME_TEXT.woke : RESUME_TEXT.back)];
+  const lines = state.dungeon
+    ? afterDeath
+      ? RESUME_TEXT.wokeDungeon
+      : RESUME_TEXT.backDungeon
+    : state.travel
+      ? afterDeath
+        ? RESUME_TEXT.wokeRoad
+        : RESUME_TEXT.backRoad
+      : afterDeath
+        ? RESUME_TEXT.woke
+        : RESUME_TEXT.back;
+  state.story = [...lines];
   const run = makeRun(state, seed, hooks);
   if (state.travel && !screenOpen(state) && state.choices.length === 0) nextStep(run);
   return assemble(run);

@@ -14,7 +14,7 @@ import { makeEnemy, startBattle } from "../combat/enemy";
 import { mark } from "../world/flags";
 import { leaveToRoad } from "../flow";
 import { openEvent } from "./event";
-import { CAMPFIRE_HEAL } from "./road";
+import { CAMPFIRE_HEAL, CAMPFIRE_RESOURCE } from "./road";
 import { enterSaga } from "./story";
 import { regen } from "../character/player";
 import { logPast, onChief, onPlaceChief } from "../world/quests";
@@ -201,12 +201,14 @@ export function dungeonActions(run: Run): DungeonActions {
       if (room.kind !== "shelter" || room.shelterUsed) return;
       room.shelterUsed = true;
       const heal = Math.min(p.maxHp - p.hp, Math.ceil(p.maxHp * CAMPFIRE_HEAL));
+      const stGain = Math.min(p.maxSt - p.st, Math.ceil(p.maxSt * CAMPFIRE_RESOURCE));
+      const mpGain = Math.min(p.maxMp - p.mp, Math.ceil(p.maxMp * CAMPFIRE_RESOURCE));
       p.hp += heal;
-      regen(p, p.maxSt, p.maxMp);
+      regen(p, stGain, mpGain);
       const wasNight = isNight(state);
       state.clock = advanceClock(state.clock, CAMP_STEPS);
       if (wasNight !== isNight(state)) changeWeather(state, weatherRng, state.dungeon!.region, true);
-      state.story = [CAMP_TEXT.campfire(heal)];
+      state.story = [CAMP_TEXT.campfire(heal, stGain, mpGain)];
     },
     openDungeonChest() {
       if (!canMove()) return;
@@ -216,7 +218,7 @@ export function dungeonActions(run: Run): DungeonActions {
       delete room.chest;
       state.story = [];
       if (trapped) {
-        const safe = rng.next() < sneakChance(p, isNight(state));
+        const safe = rng.next() < sneakChance(p);
         if (!safe) p.hp -= TRAP_DAMAGE;
         state.story.push(safe ? DUNGEON_TEXT.disarmed : DUNGEON_TEXT.trapHit(TRAP_DAMAGE));
         practice(run, "sneak", safe ? 3 : 1);

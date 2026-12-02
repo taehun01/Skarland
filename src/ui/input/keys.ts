@@ -39,7 +39,8 @@ export function bindKeys(s: Session, handlers: Handlers) {
       if (ui.prologueStep !== null) {
         handlers.onPrologueBack();
       } else if (ui.title) {
-        if (ui.pausedInGame) handlers.onResumeCurrent();
+        if (ui.titleView !== "menu") handlers.onTitleView("menu");
+        else if (ui.pausedInGame) handlers.onResumeCurrent();
       } else if (ui.overlay !== null) {
         handlers.onOverlay(null);
       } else if (ui.artView === "map" || ui.mapMenu) {

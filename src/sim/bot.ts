@@ -8,7 +8,6 @@ import { wovenOf } from "../core/character/letters";
 import { overloaded } from "../core/character/player";
 import { pendingLevels, sneakChance } from "../core/character/skills";
 import { currentRoom, TRAP_DAMAGE, type Dungeon } from "../core/explore/dungeon";
-import { isNight } from "../core/explore/time";
 import type { Game } from "../core/game";
 import type { Rng } from "../core/infra/rng";
 import { canChoose, shownOptions } from "../core/world/events";
@@ -43,8 +42,8 @@ export function botStep(g: Game, rng: Rng, opts: BotOptions = {}) {
   if (s.battle) {
     const b = s.battle;
     if (b.scene) {
-      // 장면 싸움 (05 S1): 확률은 보지 않고, 사람이 볼 수 있는 것(체력·기력·마력·은신)으로 고른다
-      const c = sneakChance(p, isNight(s));
+      // 장면 싸움 (05 S1): 확률은 보지 않고, 사람이 볼 수 있는 것(체력·기력·마력·기민함)으로 고른다
+      const c = sneakChance(p);
       const heal = p.runes.indexOf("heal");
       const fire = p.runes.findIndex((r) => r === "fire" || r === "frost");
       const potion = p.bag.indexOf("potion");
@@ -77,7 +76,7 @@ export function botStep(g: Game, rng: Rng, opts: BotOptions = {}) {
       return;
     }
     if (b.opening) {
-      const c = sneakChance(p, isNight(s));
+      const c = sneakChance(p);
       if (!b.chief && hpRate < 0.5 && c > 0.5) g.act("sneak");
       else if (c >= 0.5 && p.st >= AMBUSH_COST) g.act("ambush");
       else g.act("fight");

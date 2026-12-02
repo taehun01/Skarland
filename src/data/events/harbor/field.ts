@@ -38,6 +38,7 @@ export const HARBOR_FIELD_EVENTS: readonly EventDef[] = [
       {
         label: "생선 한 마리를 슬쩍한다",
         deed: "cruel",
+        check: { skill: "sneak", base: 0.45, perSkill: 0.025 },
         outcomes: [
           { weight: 6, text: ["아무도 못 봤다. 바위 뒤에서 구워 먹으니 속이 든든하다."], effect: { hp: 6 } },
           {

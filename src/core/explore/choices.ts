@@ -1,8 +1,8 @@
 // 다음 선택지를 뽑는 규칙 (2단계).
 // 1) 가중치 무작위로 2~3개, 한 화면 안에서 단서 종류는 겹치지 않는다
 // 2) 단서 반복 막기: 바로 전 화면에 나온 단서 문장은 다시 안 나온다
-// 3) 연달아 같은 일 막기: 방금 벌어진 종류는 다음 화면에 안 나오고, 그 뒤로 서서히 원래 확률로 돌아온다
-// 4) 가끔 속임: 낮은 확률로 단서와 다른 일이 벌어진다 (속여도 막힌 종류는 안 벌어진다)
+// 3) 연달아 같은 일 막기: 방금 벌어진 종류는 다음 화면에 안 나오고, 그 뒤로 서서히 원래 확률로 돌아온다 (조용한 길 walk 는 예외로 연달아 허용)
+// 4) 가끔 속임: 낮은 확률로 단서와 다른 일이 벌어진다 (속여도 막힌 종류는 안 벌어진다). 단, 조용한 길은 일반 속임 대신 전용 전투 조우 확률(낮 15%·밤 25%)만 적용한다
 // 5) 이벤트 단서는 이벤트마다 따로 있어, 고른 단서가 어떤 이벤트인지 정한다 (5단계)
 // 6) 단서와 이벤트는 지금 걸음의 지역 것만 나온다 (F1, data/regions.ts)
 // 8) 정예 적 (05 S4): 나올 수 있는 때면 싸움 단서가 드물게 "강한 기척"으로 바뀐다. 속이지 않는다
@@ -37,22 +37,22 @@ export interface Choice {
 
 /** [임시값] 낮 기준 장면 종류가 선택지로 나올 가중치. 플레이해 보고 조정한다. */
 export const SCENE_WEIGHTS: Record<SceneKind, number> = {
-  battle: 28,
-  walk: 26,
-  rest: 14,
-  dungeon: 14,
-  shop: 10,
-  event: 8,
+  walk: 40,
+  battle: 22,
+  rest: 11,
+  dungeon: 11,
+  shop: 9,
+  event: 7,
 };
 
-/** [임시값] 밤 기준 장면 종류 가중치: 전투가 소폭 늘고 떠돌이 상인·이벤트가 소폭 준다 */
+/** [임시값] 밤 기준 장면 종류 가중치: 전투가 늘고 조용한 길·떠돌이 상인·이벤트가 준다 */
 const NIGHT_WEIGHTS: Record<SceneKind, number> = {
-  battle: 38,
-  walk: 22,
-  rest: 16,
-  dungeon: 14,
+  walk: 34,
+  battle: 32,
+  rest: 13,
+  dungeon: 12,
   shop: 5,
-  event: 5,
+  event: 4,
 };
 
 /**
@@ -67,8 +67,12 @@ export const EVENT_RECOVERY = [0, 0, 0, 0, 0.25, 0.6] as const;
 /** [임시값] 아직 안 본 사슬 시작·숨은 장소 샛길이 남아 있으면 일반 이벤트 축소를 잠시 풀어 발견이 막히지 않게 한다 */
 const STORY_EVENT_BONUS = 10;
 
-/** [임시값] 단서와 다른 일이 벌어질 확률 */
+/** [임시값] 일반 단서(조용한 길 제외)와 다른 일이 벌어질 확률 */
 export const DECEIVE_CHANCE = 0.15;
+
+/** [임시값] 조용한 길을 걸을 때 전투가 벌어질 확률 (낮 / 밤). 조용한 길은 일반 단서 속임 대신 이 확률만 쓴다 */
+export const WALK_BATTLE_DAY = 0.15;
+export const WALK_BATTLE_NIGHT = 0.25;
 
 /** 선택지를 뽑을 때 참고하는 직전 상황 */
 interface ChoiceContext {
@@ -144,6 +148,7 @@ function currentWeights(ctx: ChoiceContext, events: readonly EventDef[]): Record
   if (events.length === 0) w.event = 0;
   else if (hasStory) w.event += STORY_EVENT_BONUS;
   for (const k of keysOf(w)) {
+    if (k === "walk") continue;
     const s = ctx.since[k];
     const table = k === "event" && !hasStory ? EVENT_RECOVERY : RECOVERY;
     if (s !== undefined && s < table.length) w[k] *= table[s];
@@ -195,8 +200,13 @@ export function rollChoices(rng: Rng, ctx: ChoiceContext = EMPTY_CONTEXT): Choic
     const hintKind = weightedPick(pool, weights, rng);
     pool.splice(pool.indexOf(hintKind), 1);
     const hint = pickHint(hintsFor(ctx.region, hintKind, flags, ctx.seen, step), ctx.lastHints, rng);
-    const noDeceive = shouldNeverDeceive(hintKind, hint, ctx);
-    const kind = !noDeceive && rng.next() < DECEIVE_CHANCE ? otherKind(hintKind, weights, rng) : hintKind;
+    let kind: SceneKind = hintKind;
+    if (hintKind === "walk") {
+      const ambush = ctx.night ? WALK_BATTLE_NIGHT : WALK_BATTLE_DAY;
+      if (weights.battle > 0 && rng.next() < ambush) kind = "battle";
+    } else if (!shouldNeverDeceive(hintKind, hint, ctx) && rng.next() < DECEIVE_CHANCE) {
+      kind = otherKind(hintKind, weights, rng);
+    }
     const choice: Choice = { hintKind, hint, kind };
     // 정예 적: 싸움 단서가 드물게 강한 기척으로 바뀐다 (한 화면에 하나)
     if (hintKind === "battle" && ctx.elite && rng.next() < ELITE.chance) {

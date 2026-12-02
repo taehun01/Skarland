@@ -5,7 +5,23 @@ import { josa } from "./format";
 export const RESUME_TEXT = {
   woke: ["눈을 뜬다. 여관 천장이다. 어디까지가 꿈이었는지 잘 모르겠다.", "마지막으로 머문 마을이다."],
   back: ["짐을 다시 꾸린다. 마을은 떠날 때 그대로다."],
+  wokeRoad: ["눈을 뜬다. 찬 바람이 뺨을 스친다. 어디까지가 꿈이었는지 잘 모르겠다.", "아까 서 있던 길 위다."],
+  backRoad: ["발걸음을 다시 옮긴다. 앞길은 그대로다."],
+  wokeDungeon: ["눈을 뜬다. 축축한 돌벽이다. 어디까지가 꿈이었는지 잘 모르겠다.", "아까 머물던 방이다."],
+  backDungeon: ["횃불을 다시 고쳐 든다. 통로는 그대로다."],
   continue: "마지막 저장에서 이어 한다",
+  saveMenu: "저장한다",
+  loadMenu: "불러온다",
+  saveAsk: "어느 칸에 저장할까.",
+  loadAsk: "어느 칸에서 이어 할까.",
+  emptyAuto: `자동 저장 <span class="dim">비어 있음</span>`,
+  emptySlot: (n: number) => `수동 저장 ${n} <span class="dim">비어 있음</span>`,
+  autoSlotTag: (place: string, level: number, when: string) =>
+    `자동 저장 <span class="dim">${place} · 레벨 ${level} · ${when}</span>`,
+  manualSlotTag: (n: number, place: string, level: number, when: string) =>
+    `수동 저장 ${n} <span class="dim">${place} · 레벨 ${level} · ${when}</span>`,
+  savedTo: (n: number) => `수동 저장 ${n} 칸에 저장했다.`,
+  menuBack: "돌아가기",
   newGame: "새로 시작한다",
   saved: "저장됨",
   titleLines: ["스카르란드.", "거인의 뼈가 산이 된 북쪽 땅."],

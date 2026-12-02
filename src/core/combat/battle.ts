@@ -86,7 +86,7 @@ export interface TurnResult {
 }
 
 /** [임시값] 기술 연습량 */
-const PRACTICE = { hit: 1, powerHit: 2, struck: 1, guarded: 2, sneakOk: 3, sneakFail: 1 };
+const PRACTICE = { hit: 1, powerHit: 2, struck: 1, guarded: 2, dodged: 2, sneakOk: 3, sneakFail: 1, fleeOk: 2, fleeFail: 1 };
 
 /** 턴제 한 턴 처리. 사용할 수 없는 행동이나 자원 부족이면 턴을 쓰지 않는다. */
 export function battleTurn(
@@ -97,7 +97,6 @@ export function battleTurn(
   index = 0,
   ally?: Ally,
   word?: WeaveId,
-  night = false,
 ): TurnResult {
   const e = b.enemy;
   const boss = bossOf(b);
@@ -129,7 +128,7 @@ export function battleTurn(
       return { lines, outcome: "ongoing", train };
     }
     if (action === "ambush") p.st -= AMBUSH_COST;
-    const ok = rng.next() < sneakChance(p, night);
+    const ok = rng.next() < sneakChance(p);
     add("sneak", ok ? PRACTICE.sneakOk : PRACTICE.sneakFail);
     if (ok && action === "sneak") {
       lines.push(SNEAK_TEXT.sneaked(e.name));
@@ -204,15 +203,18 @@ export function battleTurn(
       b.word = true;
       lines.push(...weave(b, p, word, rng));
       break;
-    case "flee":
+    case "flee": {
       if (p.st < FLEE_COST) return noTurn(BATTLE_TEXT.fleeNoStamina);
       p.st -= FLEE_COST;
-      if (rng.next() < FLEE_CHANCE) {
+      const ok = rng.next() < Math.max(FLEE_CHANCE, sneakChance(p));
+      add("sneak", ok ? PRACTICE.fleeOk : PRACTICE.fleeFail);
+      if (ok) {
         lines.push(BATTLE_TEXT.fled);
         return { lines, outcome: "fled", train };
       }
       lines.push(BATTLE_TEXT.fleeFailed);
       break;
+    }
     default:
       return noTurn(BATTLE_TEXT.noItem);
   }

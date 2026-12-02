@@ -1,12 +1,13 @@
 // 아래 선택지 칸: 지금 화면에 맞는 선택지를 고른다. 화면이 겹치면 위에 적은 것이 먼저다.
 
-import { BAG_TEXT, SKILL_TEXT } from "../../content/character";
+import { BAG_TEXT, SKILL_NAMES, SKILL_TEXT } from "../../content/character";
 import { CAMP_TEXT, TRAVEL_TEXT } from "../../content/explore";
 import { RESUME_TEXT } from "../../content/world";
+import { filledSaveEntries } from "../../core/infra/save";
 import { canChoose, shownOptions } from "../../core/world/events";
 import { meets } from "../../core/world/flags";
 import { overloaded, type Player } from "../../core/character/player";
-import { LEVEL_GAIN, pendingLevels } from "../../core/character/skills";
+import { LEVEL_GAIN, pendingLevels, skillCheckChance } from "../../core/character/skills";
 import type { GameState } from "../../core/state";
 import { eventById } from "../../data/events/registry";
 import { itemDef } from "../../data/items";
@@ -18,6 +19,7 @@ import { battleChoices } from "./battle";
 import { dungeonChoices } from "./dungeon";
 import { shopChoices, runeShopChoices } from "./shop";
 import { hallChoices, townChoices } from "./town";
+import { formatSaveSlot } from "../title";
 import type { Handlers, UiState } from "../ui-state";
 import { choiceList } from "../widgets";
 
@@ -39,7 +41,9 @@ export function renderChoices(box: HTMLElement, s: GameState, p: Player, ui: UiS
 
   if (s.dead) {
     note(RESUME_TEXT.deathAsk);
-    if (ui.hasSave) add(RESUME_TEXT.continue, h.onContinue);
+    for (const entry of filledSaveEntries(ui.saves)) {
+      add(formatSaveSlot(entry.id, entry.file), () => h.onLoadSlot(entry.id));
+    }
     add(RESUME_TEXT.newGame, h.onStartPrologue);
     return;
   }
@@ -81,6 +85,10 @@ export function renderChoices(box: HTMLElement, s: GameState, p: Player, ui: UiS
       const opt = ev.options[i];
       const r = opt.require;
       const tag = r?.gold ? ` <span class="gold">${r.gold}골드</span>` : r?.item ? ` <span class="dim">(${itemDef(r.item).name} 필요)</span>` : "";
+      const chk =
+        ui.devMode && opt.check
+          ? ` <span class="dim debug">[${SKILL_NAMES[opt.check.skill]} ${Math.round(skillCheckChance(p, opt.check.skill, opt.check.base, opt.check.perSkill) * 100)}%]</span>`
+          : "";
       const blocked = !canChoose(opt, p);
       const reason =
         r?.gold !== undefined && p.gold < r.gold
@@ -88,7 +96,7 @@ export function renderChoices(box: HTMLElement, s: GameState, p: Player, ui: UiS
           : r?.item !== undefined && !p.bag.includes(r.item)
             ? "물건 부족"
             : undefined;
-      add(opt.label + tag, () => h.play((g) => g.answer(i)), blocked, reason);
+      add(opt.label + tag + chk, () => h.play((g) => g.answer(i)), blocked, reason);
     });
     return;
   }

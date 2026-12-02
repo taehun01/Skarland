@@ -26,14 +26,14 @@ function gameAtEvent(seed: number, id?: string): Game | null {
 }
 
 describe("이벤트 데이터", () => {
-  it("지역마다 이벤트 5~6개(03 G4·G5) + 어디서나 3개 + 던전 4개, 고를 거리 2~3개", () => {
+  it("지역마다 이벤트 5~7개 + 어디서나 4개 + 던전 5개, 고를 거리 2~3개", () => {
     for (const r of REGION_IDS) {
       const n = FIELD_EVENTS.filter((e) => e.region === r).length;
       expect(n).toBeGreaterThanOrEqual(5);
-      expect(n).toBeLessThanOrEqual(6);
+      expect(n).toBeLessThanOrEqual(7);
     }
-    expect(FIELD_EVENTS.filter((e) => e.region === undefined).length).toBe(3);
-    expect(DUNGEON_EVENTS.length).toBe(4);
+    expect(FIELD_EVENTS.filter((e) => e.region === undefined).length).toBe(4);
+    expect(DUNGEON_EVENTS.length).toBe(5);
     for (const e of EVENTS) {
       // 길·던전 이벤트는 2~3개. 사슬의 정해진 장면(마을·고정 장소)은 1~4개
       const fixed = e.place === "town" || e.place === "scene";
@@ -153,5 +153,26 @@ describe("한 판 속 이벤트", () => {
       }
     }
     throw new Error("썩은 물을 마시는 판이 없음");
+  });
+
+  it("기민함 판정 이벤트는 기민함이 높을수록 잘 성공하고 중갑은 불리하며 기민함이 오른다", () => {
+    const ev = eventById("snare_line");
+    const runRate = (sneak: number, armor: null | "steel_plate") => {
+      let ok = 0;
+      const rng = createRng(77);
+      for (let i = 0; i < 600; i++) {
+        const p = player({ armor });
+        p.skills.sneak = sneak;
+        const r = resolveOption(ev, 0, p, rng)!;
+        expect(r.train.sneak).toBeGreaterThan(0);
+        if (p.bag.includes("smoke")) ok++;
+      }
+      return ok / 600;
+    };
+    const low = runRate(5, null);
+    const high = runRate(25, null);
+    const heavy = runRate(25, "steel_plate");
+    expect(high).toBeGreaterThan(low + 0.15);
+    expect(heavy).toBeLessThan(high - 0.1);
   });
 });

@@ -15,7 +15,6 @@ import { onKill } from "../world/quests";
 import { checkDeath, markBeat, practice, tier, type Run } from "../run";
 import { sceneTurn } from "../combat/scene";
 import { sceneCtx } from "../combat/scene-odds";
-import { isNight } from "../explore/time";
 import type { SkillId } from "../character/skills";
 
 export interface BattleActions {
@@ -35,8 +34,8 @@ export function battleActions(run: Run): BattleActions {
       const word = action === "word" && !scene ? wovenOf(state.flags)[index] : undefined;
       if (action === "word" && !word) return;
       const { lines, outcome, train: trained } = scene
-        ? sceneTurn(state.battle, p, action, rng, index, ally, isNight(state), sceneCtx(state))
-        : battleTurn(state.battle, p, action, rng, index, ally, word, isNight(state));
+        ? sceneTurn(state.battle, p, action, rng, index, ally, sceneCtx(state))
+        : battleTurn(state.battle, p, action, rng, index, ally, word);
       state.story = lines;
       for (const [skill, n] of Object.entries(trained) as [SkillId, number][]) practice(run, skill, n);
       if (state.opening) {

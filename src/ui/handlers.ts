@@ -1,9 +1,10 @@
 // 화면 버튼이 부르는 손잡이: 화면 상태만 바꾸는 것(메뉴·탭·넘기기)과 게임을 움직이는 것(session.run/keep 으로 감싼다).
 
 import { RESUME_TEXT } from "../content/world";
+import { canManualSave } from "../core/infra/save";
 import { newCompanion } from "../core/world/companion";
 import type { Session } from "./session";
-import { writeDevMode, writeSave } from "./storage";
+import { writeAutoSave, writeDevMode, writeManualSave } from "./storage";
 import type { Handlers } from "./ui-state";
 
 export function makeHandlers(s: Session): Handlers {
@@ -21,6 +22,8 @@ export function makeHandlers(s: Session): Handlers {
     },
     onOpenTitle() {
       ui.title = true;
+      ui.titleView = "menu";
+      ui.saveNotice = null;
       ui.prologueStep = null;
       ui.overlay = null;
       ui.pausedInGame = !s.game.state.dead;
@@ -29,6 +32,8 @@ export function makeHandlers(s: Session): Handlers {
     },
     onResumeCurrent() {
       ui.title = false;
+      ui.titleView = "menu";
+      ui.saveNotice = null;
       ui.prologueStep = null;
       ui.pausedInGame = false;
       ui.cursor = 0;
@@ -78,7 +83,19 @@ export function makeHandlers(s: Session): Handlers {
         s.draw();
       }
     },
-    onContinue: run(() => s.continueSaved(s.game.state.dead)),
+    onTitleView(view) {
+      ui.titleView = view;
+      ui.saveNotice = null;
+      ui.cursor = 0;
+      drawUiOnly();
+    },
+    onSaveSlot(slot) {
+      if (!canManualSave(s.game.state).ok) return;
+      writeManualSave(slot, s.game.state);
+      ui.saveNotice = RESUME_TEXT.savedTo(slot + 1);
+      drawUiOnly();
+    },
+    onLoadSlot: (id) => run(() => s.loadSaved(id, s.game.state.dead))(),
     onSkipOpening: run(() => {
       s.resetUiMemory();
       s.game.skipOpening();
@@ -89,7 +106,7 @@ export function makeHandlers(s: Session): Handlers {
       if (!s.game.state.flags.includes("chest:done")) s.game.state.flags.push("chest:done");
       if (!s.game.state.flags.includes("irsa:joined")) s.game.state.flags.push("irsa:joined");
       s.game.state.companion = newCompanion(s.game.state.at);
-      writeSave(s.game.state);
+      writeAutoSave(s.game.state);
     }),
     onWordMenu(open) {
       ui.wordMenu = open;

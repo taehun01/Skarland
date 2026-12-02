@@ -29,8 +29,10 @@ export const FOES_HIGH: Record<string, Foe> = {
     trick: {
       kind: "cost",
       label: "눈보라 속으로 내달린다",
+      skill: "sneak",
       pay: { st: 5 },
-      base: 0.65,
+      base: 0.5,
+      perSkill: 0.025,
       pushed: 0.2,
       end: "passed",
       text: {

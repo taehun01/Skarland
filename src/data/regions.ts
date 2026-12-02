@@ -110,10 +110,10 @@ export interface Road {
 
 /** 프로스트비크–파인쉐이드–본베일–윈드워치, 그리고 프로스트비크–본베일 해안 길 (docs/world/regions.md) */
 export const ROADS: readonly Road[] = [
-  { a: "harbor", b: "pines", steps: 9 },
-  { a: "pines", b: "bones", steps: 11 },
-  { a: "bones", b: "plateau", steps: 12 },
-  { a: "harbor", b: "bones", steps: 14 },
+  { a: "harbor", b: "pines", steps: 14 },
+  { a: "pines", b: "bones", steps: 16 },
+  { a: "bones", b: "plateau", steps: 18 },
+  { a: "harbor", b: "bones", steps: 20 },
 ];
 
 /** 한 판이 시작하는 곳 */

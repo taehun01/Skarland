@@ -193,6 +193,7 @@ export const PINES_FIELD_EVENTS: readonly EventDef[] = [
       {
         label: "노새 짐에서 몇 개 슬쩍한다",
         deed: "cruel",
+        check: { skill: "sneak", base: 0.45, perSkill: 0.025 },
         outcomes: [
           { weight: 5, text: ["행상이 고삐에 매달린 사이 짐 자루 하나를 풀었다. 동전과 바늘 몇 개가 들었다."], effect: { gold: [8, 12] } },
           { weight: 3, text: ["노새가 뒷발로 정확히 무릎을 걷어찼다. 짐은 하나도 못 챙겼다."], effect: { hp: -4 } },

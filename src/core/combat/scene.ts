@@ -42,7 +42,6 @@ export function sceneTurn(
   rng: Rng,
   index = 0,
   ally?: Ally,
-  night = false,
   ctx: SceneCtx = {},
 ): TurnResult {
   const e = b.enemy;
@@ -136,7 +135,7 @@ export function sceneTurn(
       if (!b.opening || second) return noTurn(BATTLE_TEXT.noItem);
       if (action === "ambush" && p.st < AMBUSH_COST) return noTurn(SCENE_TEXT.ambushNoStamina);
       if (action === "ambush") p.st -= AMBUSH_COST;
-      const ok = rng.next() < sneakChance(p, night);
+      const ok = rng.next() < sneakChance(p);
       add("sneak", ok ? 3 : 1);
       const hit = Math.max(1, e.atk - defenseOf(p));
       if (action === "sneak") {
@@ -206,7 +205,7 @@ export function sceneTurn(
       const breath = p.st >= FLEE_COST;
       if (breath) p.st -= FLEE_COST;
       add("sneak", 1);
-      if (breath && rng.next() < Math.max(FLEE_CHANCE, sneakChance(p, night))) {
+      if (breath && rng.next() < Math.max(FLEE_CHANCE, sneakChance(p))) {
         lines.push(SCENE_TEXT.fled(e.name));
         return { lines, outcome: "fled", train };
       }

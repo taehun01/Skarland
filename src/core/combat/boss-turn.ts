@@ -5,7 +5,7 @@ import { WORD_TEXT } from "../../content/character";
 import { BOSSES, type Boss } from "../../data/bosses";
 import { ELITES } from "../../data/elites";
 import { defenseOf, type Player } from "../character/player";
-import type { SkillId } from "../character/skills";
+import { dodgeChance, type SkillId } from "../character/skills";
 import type { Rng } from "../infra/rng";
 import { damage, guardRate, type Ally, type Battle, type TurnResult } from "./battle";
 
@@ -67,7 +67,7 @@ export interface EnemyTurnCtx {
   train: Partial<Record<SkillId, number>>;
   add: (s: SkillId, n: number) => void;
   win: () => TurnResult;
-  practice: { struck: number; guarded: number };
+  practice: { struck: number; guarded: number; dodged: number };
 }
 
 /** 적의 차례(얼음·불타는 족쇄·우두머리 고유 행동·부하·다음 행동 예고 포함) */
@@ -79,6 +79,12 @@ export function runEnemyTurn(ctx: EnemyTurnCtx, atkMult = 1): TurnResult {
     if (!b.charge) return;
     delete b.charge;
     lines.push(BOSS_TEXT.broken(e.name));
+  };
+
+  const tryDodge = () => {
+    if (guarding || rng.next() >= dodgeChance(p)) return false;
+    add("sneak", practice.dodged);
+    return true;
   };
 
   const strike = (atk: number) => {
@@ -94,11 +100,14 @@ export function runEnemyTurn(ctx: EnemyTurnCtx, atkMult = 1): TurnResult {
     if (guarding && (boss!.move === "heavy" || boss!.move === "double")) b.opened = true;
     switch (boss!.move) {
       case "heavy":
-        lines.push(BOSS_TEXT.heavy(e.name, strike(Math.ceil(e.atk * BOSS.heavy))));
+        if (tryDodge()) lines.push(BOSS_TEXT.heavyDodged(e.name));
+        else lines.push(BOSS_TEXT.heavy(e.name, strike(Math.ceil(e.atk * BOSS.heavy))));
         break;
       case "double": {
-        const first = strike(e.atk);
-        lines.push(BOSS_TEXT.double(e.name, first, strike(e.atk)));
+        const first = tryDodge() ? null : strike(e.atk);
+        const second = tryDodge() ? null : strike(e.atk);
+        if (first !== null && second !== null) lines.push(BOSS_TEXT.double(e.name, first, second));
+        else lines.push(BOSS_TEXT.doubleDodged(e.name, first, second));
         break;
       }
       case "summon":
@@ -139,6 +148,8 @@ export function runEnemyTurn(ctx: EnemyTurnCtx, atkMult = 1): TurnResult {
     else if (b.still) {
       b.still--;
       lines.push(WORD_TEXT.slipped(e.name));
+    } else if (tryDodge()) {
+      lines.push(BATTLE_TEXT.dodged(e.name));
     } else {
       const atk = atkMult === 1 ? e.atk : Math.ceil(e.atk * atkMult);
       lines.push(BATTLE_TEXT.hit(e.name, strike(atk)));
@@ -148,7 +159,9 @@ export function runEnemyTurn(ctx: EnemyTurnCtx, atkMult = 1): TurnResult {
   if (b.opened && p.hp > 0) lines.push(BOSS_TEXT.opened(e.name));
   if (b.minion && p.hp > 0 && !summoned) {
     b.minion--;
-    lines.push(BOSS_TEXT.minionHit(boss?.minion ?? "부하", strike(Math.max(1, Math.ceil(e.atk * BOSS.summon)))));
+    const minion = boss?.minion ?? "부하";
+    if (tryDodge()) lines.push(BOSS_TEXT.minionDodged(minion));
+    else lines.push(BOSS_TEXT.minionHit(minion, strike(Math.max(1, Math.ceil(e.atk * BOSS.summon)))));
   }
   if (boss && !b.charge && p.hp > 0) {
     b.beat = (b.beat ?? 0) + 1;

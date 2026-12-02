@@ -64,6 +64,15 @@ export const BATTLE_TEXT = {
       name,
       dmg,
     ),
+  dodged: (name: string) =>
+    vary(
+      [
+        `몸을 비틀어 ${name}의 공격을 흘려냈다.`,
+        `반 걸음 물러나 ${name}의 일격을 피했다.`,
+        `${name}의 공격이 허공을 갈랐다.`,
+      ],
+      name,
+    ),
   guard: "몸을 웅크려 막는다.",
   noItem: "쓸 만한 것이 없다.",
   power: (name: string, dmg: number) =>
@@ -210,9 +219,17 @@ export const BOSS_TEXT = {
     brace: (name: string) => `${josa(name, "이/가")} 몸을 웅크리고 버틸 자세를 잡는다.`,
   } as Record<"heavy" | "double" | "summon" | "brace", (name: string) => string>,
   heavy: (name: string, dmg: number) => `${name}의 일격이 내리꽂힌다. 뼈까지 울린다. 체력 -${dmg}`,
+  heavyDodged: (name: string) => `몸을 낮춰 ${name}의 무거운 일격을 간신히 피했다.`,
   double: (name: string, a: number, b: number) => `${josa(name, "이/가")} 연달아 두 번 친다. 체력 -${a}, -${b}`,
+  doubleDodged: (name: string, a: number | null, b: number | null) =>
+    a === null && b === null
+      ? `${josa(name, "이/가")} 연달아 두 번 휘둘렀지만 모두 피했다.`
+      : a === null
+        ? `첫 일격은 피했지만 이어진 ${name}의 공격에 맞았다. 체력 -${b}`
+        : `${name}의 첫 일격에 맞았으나 두 번째는 흘려냈다. 체력 -${a}`,
   summon: (minion: string) => `어둠 속에서 ${josa(minion, "이/가")} 뛰쳐나와 곁을 에워싼다.`,
   minionHit: (minion: string, dmg: number) => `${josa(minion, "이/가")} 옆에서 찔러 온다. 체력 -${dmg}`,
+  minionDodged: (minion: string) => `${josa(minion, "이/가")} 옆에서 찔러 왔지만 몸을 비틀어 피했다.`,
   brace: (name: string) => `${josa(name, "이/가")} 몸을 굳혔다. 다음 공격은 잘 들어가지 않을 것이다.`,
   opened: (name: string) => `받아 낸 일격의 반동으로 ${josa(name, "이/가")} 휘청인다. 빈틈이 보인다.`,
   braced: (name: string) => `${josa(name, "이/가")} 굳힌 몸으로 받아 낸다. 피해가 크게 줄었다.`,

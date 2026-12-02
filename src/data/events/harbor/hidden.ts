@@ -103,7 +103,7 @@ export const HARBOR_HIDDEN_EVENTS: readonly EventDef[] = [
     id: "gc_wreck",
     place: "scene",
     region: "harbor",
-    hints: ["굴에 처박힌 '그레이 걸'호"],
+    hints: ["굴에 처박힌 '아이언킬'호"],
     intro: [
       "배 위로 기어오르자 갑판이 기울어 있다. 돛대는 부러져 굴 천장에 걸렸다. 갑판에 밧줄로 묶인 짐이 그대로다.",
       "선장실 쪽에서 물 떨어지는 소리가 규칙적으로 들린다. 누가 걷는 소리 같기도 하다.",

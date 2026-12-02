@@ -70,7 +70,7 @@ export function town(g: Game, rng: Rng, opts: BotOptions) {
   }
   if (s.quests.length < MAX_QUESTS && s.board.length > 0) {
     // 배달은 가까운 곳, 처치·던전은 아무거나
-    const i = s.board.findIndex((q) => q.kind !== "deliver" || distance(s.at, q.region) <= 9);
+    const i = s.board.findIndex((q) => q.kind !== "deliver" || distance(s.at, q.region) <= 14);
     if (i >= 0) return g.takeQuest(i);
   }
   g.depart(nextTown(s.at, s, rng));

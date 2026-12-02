@@ -21,8 +21,9 @@ import { regionAt, reverse } from "../explore/travel";
 import { changeWeather } from "../explore/weather";
 import { keysOf } from "../infra/keys";
 
-/** [임시값] 모닥불 회복 비율 (최대 체력 기준) */
+/** [임시값] 모닥불·던전 쉼터 회복 비율 (체력 20%, 기력·마력 50%) */
 export const CAMPFIRE_HEAL = 0.2;
+export const CAMPFIRE_RESOURCE = 0.5;
 /** [임시값] 조용한 길을 걸을 때 사소한 발견이 덧붙을 확률 */
 export const WALK_FIND_CHANCE = 0.16;
 
@@ -142,13 +143,15 @@ export function roadActions(run: Run): RoadActions {
     rest() {
       if (state.dead || !state.camp) return;
       const heal = Math.min(p.maxHp - p.hp, Math.ceil(p.maxHp * CAMPFIRE_HEAL));
+      const stGain = Math.min(p.maxSt - p.st, Math.ceil(p.maxSt * CAMPFIRE_RESOURCE));
+      const mpGain = Math.min(p.maxMp - p.mp, Math.ceil(p.maxMp * CAMPFIRE_RESOURCE));
       p.hp += heal;
-      regen(p, p.maxSt, p.maxMp);
+      regen(p, stGain, mpGain);
       const wasNight = isNight(state);
       state.clock = advanceClock(state.clock, CAMP_STEPS);
       const nowNight = isNight(state);
       onCampfire(state);
-      state.story = [CAMP_TEXT.campfire(heal)];
+      state.story = [CAMP_TEXT.campfire(heal, stGain, mpGain)];
       state.camp = false;
       // 이르사와 함께면 단계마다 한 번 모닥불 장면이 있다. 장면이 끝나면 다음 걸음
       const scene = campScene(state);

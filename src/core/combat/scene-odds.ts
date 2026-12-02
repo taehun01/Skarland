@@ -2,7 +2,7 @@
 
 import { FOES, type Trick } from "../../data/foes";
 import { attackOf, defenseOf, type Player } from "../character/player";
-import { sneakChance, START_SKILL, type SkillId } from "../character/skills";
+import { heavyArmor, SNEAK, sneakChance, START_SKILL, type SkillId } from "../character/skills";
 import type { Rng } from "../infra/rng";
 import type { GameState } from "../state";
 import { withMe } from "../world/companion";
@@ -120,18 +120,19 @@ export function trickOf(b: Battle, p: Player, ctx: SceneCtx = {}): { trick: Tric
 
 /** 넷째 줄의 세 단계 확률 */
 export function trickOdds(p: Player, t: Trick): Odds {
-  const clean = clamp(t.base + (t.skill ? (t.perSkill ?? 0) * above(p, t.skill) : 0), SCENE.min, 0.9);
+  const penalty = t.skill === "sneak" && heavyArmor(p) ? SNEAK.heavy : 0;
+  const clean = clamp(t.base + (t.skill ? (t.perSkill ?? 0) * above(p, t.skill) : 0) - penalty, SCENE.min, 0.9);
   const pushed = Math.min(t.pushed, 1 - clean);
   return { clean, hurt: 1 - clean - pushed, pushed };
 }
 
 /** 개발 모드에서 보이는 고를 거리별 확률 */
-export function sceneOdds(b: Battle, p: Player, night = false, ctx: SceneCtx = {}): Partial<Record<BattleAction, Odds>> {
+export function sceneOdds(b: Battle, p: Player, ctx: SceneCtx = {}): Partial<Record<BattleAction, Odds>> {
   const e = b.enemy;
   const out: Partial<Record<BattleAction, Odds>> = {};
   const trick = trickOf(b, p, ctx);
   if (trick) out.trick = trickOdds(p, trick.trick);
-  const sneak = sneakChance(p, night);
+  const sneak = sneakChance(p);
   const flee = { clean: Math.max(FLEE_CHANCE, sneak), hurt: 1 - Math.max(FLEE_CHANCE, sneak), pushed: 0 };
   if (b.scene === 2) {
     out.press = fightOdds(p, readFight(p, e, b.frozen));

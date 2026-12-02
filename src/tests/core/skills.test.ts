@@ -14,6 +14,7 @@ import { newPlayer } from "../../core/character/player";
 import { createRng } from "../../core/infra/rng";
 import {
   buyRate,
+  dodgeChance,
   LEVEL_GAIN,
   levelUp,
   pendingLevels,
@@ -126,10 +127,11 @@ describe("레벨", () => {
   });
 });
 
-describe("은신", () => {
-  it("몰래 지나가면 싸움 없이 끝나고 보상도 없다. 실패하면 들켜서 먼저 맞는다", () => {
+describe("기민함", () => {
+  it("몰래 지나가면 싸움 없이 끝나고 보상도 없다. 실패하면 들켜서 반격당한다(회피 가능)", () => {
     let sneaked = 0;
     let spotted = 0;
+    let hurt = 0;
     for (let seed = 1; seed <= 300; seed++) {
       const p = player({ hp: 50, maxHp: 50 });
       const b = battle();
@@ -141,12 +143,14 @@ describe("은신", () => {
         expect(p.hp).toBe(50);
       } else {
         spotted++;
-        expect(p.hp).toBeLessThan(50);
+        if (p.hp < 50) hurt++;
+        else expect(r.train.sneak).toBeGreaterThan(1);
       }
       expect(r.train.sneak).toBeGreaterThan(0);
     }
     expect(sneaked).toBeGreaterThan(0);
     expect(spotted).toBeGreaterThan(0);
+    expect(hurt).toBeGreaterThan(0);
   });
 
   it("기습은 기력을 쓰고 성공하면 반격 없이 크게 치며, 기력이 모자라면 쓸 수 없다", () => {
@@ -198,10 +202,7 @@ describe("은신", () => {
     expect(p.st).toBe(5 + FIGHT_ST_GAIN);
   });
 
-  it("낮밤: 밤에는 은신 확률이 오르고, 걸음이 쌓이면 낮과 밤이 바뀌며 여관에서 자면 낮이 된다", () => {
-    const p = player();
-    expect(sneakChance(p, true)).toBeGreaterThan(sneakChance(p, false));
-
+  it("낮밤: 걸음이 쌓이면 낮과 밤이 바뀌며 여관에서 자면 낮이 된다", () => {
     const g = newGame(7);
     expect(isNight(g.state)).toBe(false);
     expect(isDarkUi(g.state)).toBe(false);
@@ -225,15 +226,40 @@ describe("은신", () => {
     expect(b.opening).toBe(true);
   });
 
-  it("은신이 높을수록 잘 숨고, 무거운 갑옷은 크게 방해한다", () => {
+  it("기민함이 높을수록 잘 숨고·잘 피하며, 무거운 갑옷은 크게 방해한다", () => {
     const p = player();
     const base = sneakChance(p);
+    const dodgeBase = dodgeChance(p);
     p.skills.sneak += 10;
     const skilled = sneakChance(p);
+    const dodgeSkilled = dodgeChance(p);
     expect(skilled).toBeGreaterThan(base);
+    expect(dodgeSkilled).toBeGreaterThan(dodgeBase);
     p.armor = "steel_plate";
     expect(itemDef("steel_plate").heavy).toBe(true);
     expect(sneakChance(p)).toBeLessThan(skilled - 0.15);
+    expect(dodgeChance(p)).toBeLessThan(dodgeSkilled);
+  });
+
+  it("턴제 전투에서 방어 중이 아닐 때 일정 확률로 회피해 피해 없이 기민함이 오른다", () => {
+    let dodged = 0;
+    let guardedHit = 0;
+    for (let seed = 1; seed <= 300; seed++) {
+      const p = player({ hp: 50, maxHp: 50 });
+      p.skills.sneak = 25;
+      const b = battle({ opening: undefined });
+      const r = battleTurn(b, p, "attack", createRng(seed));
+      if (p.hp === 50 && b.enemy.hp > 0) {
+        dodged++;
+        expect(r.train.sneak).toBeGreaterThan(0);
+      }
+      const pg = player({ hp: 50, maxHp: 50 });
+      pg.skills.sneak = 25;
+      battleTurn(battle({ opening: undefined }), pg, "guard", createRng(seed));
+      if (pg.hp < 50) guardedHit++;
+    }
+    expect(dodged).toBeGreaterThan(15);
+    expect(guardedHit).toBe(300);
   });
 
   it("이벤트 끝에 벌어진 싸움은 은신 고르기 없이 바로 시작한다", () => {

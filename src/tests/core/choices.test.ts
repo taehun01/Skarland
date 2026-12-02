@@ -4,7 +4,17 @@ import { describe, expect, it } from "vitest";
 import { WALK_LINES } from "../../content/explore";
 import { REGION_IDS } from "../../data/regions";
 import { EVENT_COOLDOWN, eventById, fieldEvents } from "../../data/events/registry";
-import { DECEIVE_CHANCE, EMPTY_CONTEXT, EVENT_RECOVERY, hintsFor, RECOVERY, rollChoices, SCENE_WEIGHTS } from "../../core/explore/choices";
+import {
+  DECEIVE_CHANCE,
+  EMPTY_CONTEXT,
+  EVENT_RECOVERY,
+  hintsFor,
+  RECOVERY,
+  rollChoices,
+  SCENE_WEIGHTS,
+  WALK_BATTLE_DAY,
+  WALK_BATTLE_NIGHT,
+} from "../../core/explore/choices";
 import { createRng } from "../../core/infra/rng";
 import { newCompanion } from "../../core/world/companion";
 import { inScene, sturdy } from "../testkit";
@@ -77,22 +87,53 @@ describe("연달아 같은 일 막기", () => {
     for (let i = 1; i < rates.length; i++) expect(rates[i]).toBeGreaterThan(rates[i - 1]);
     expect(Math.abs(rates[rates.length - 1] - battleRate(undefined))).toBeLessThan(0.02);
   });
+
+  it("조용한 길(walk)은 방금 걸었어도 다음 화면에 연달아 나올 수 있다", () => {
+    const rng = createRng(6);
+    let hits = 0;
+    for (let i = 0; i < 4000; i++) {
+      const cs = rollChoices(rng, { since: { walk: 0 }, lastHints: [], region: "harbor" });
+      if (cs.some((c) => c.hintKind === "walk")) hits++;
+    }
+    expect(hits / 4000).toBeGreaterThan(0.6);
+  });
 });
 
 describe("가끔 속임", () => {
-  it("일반 단서의 속임 비율이 DECEIVE_CHANCE 근처이고, 속일 때는 다른 종류", () => {
+  it("일반 단서(walk 제외)의 속임 비율이 DECEIVE_CHANCE 근처이고, 속일 때는 다른 종류", () => {
     const rng = createRng(4);
     const ctx = { ...EMPTY_CONTEXT, flags: ["chest:seen", "found:sunken_light", "found:gull_cave"] };
     let total = 0;
     let deceived = 0;
     for (let i = 0; i < N; i++) {
       for (const c of rollChoices(rng, ctx)) {
+        expect(Object.keys(SCENE_WEIGHTS)).toContain(c.kind);
+        if (c.hintKind === "walk") continue;
         total++;
         if (c.kind !== c.hintKind) deceived++;
-        expect(Object.keys(SCENE_WEIGHTS)).toContain(c.kind);
       }
     }
     expect(Math.abs(deceived / total - DECEIVE_CHANCE)).toBeLessThan(0.01);
+  });
+
+  it("조용한 길은 일반 속임 대신 낮·밤 전용 확률로 전투만 벌어지고, 직전 전투 후엔 막힌다", () => {
+    const rng = createRng(7);
+    const flags = ["chest:seen", "found:sunken_light", "found:gull_cave"];
+    const measure = (night: boolean) => {
+      let walks = 0;
+      let battles = 0;
+      for (let i = 0; i < N; i++) {
+        for (const c of rollChoices(rng, { since: {}, lastHints: [], region: "harbor", flags, night })) {
+          if (c.hintKind !== "walk") continue;
+          walks++;
+          expect(c.kind === "walk" || c.kind === "battle").toBe(true);
+          if (c.kind === "battle") battles++;
+        }
+      }
+      return battles / walks;
+    };
+    expect(Math.abs(measure(false) - WALK_BATTLE_DAY)).toBeLessThan(0.015);
+    expect(Math.abs(measure(true) - WALK_BATTLE_NIGHT)).toBeLessThan(0.015);
   });
 
   it("사슬 시작 이벤트·숨은 장소 샛길·진행 중 의뢰 대상 단서는 속이지 않는다", () => {
@@ -187,7 +228,7 @@ describe("이벤트 빈도·중복 방지와 조용한 길", () => {
 
   it("1회성 이벤트는 seenEvents 에 남으면 영구 제외되고, 반복 이벤트는 쿨다운 뒤 다시 나온다", () => {
     const rng = createRng(41);
-    const seen = { smugglers: 1, net: 1, sailor: 2, gambler: 3, wounded: 10, well: 10 };
+    const seen = { smugglers: 1, net: 1, sailor: 2, gambler: 3, wounded: 10, well: 10, snare_line: 10 };
     // 모든 일반 이벤트가 1회성 소진 또는 쿨다운이면 event 가 아예 나오지 않는다
     for (let i = 0; i < 1000; i++) {
       for (const c of rollChoices(rng, { since: {}, lastHints: [], region: "harbor", flags: harborDone, seen, step: 10 + EVENT_COOLDOWN - 1 })) {
@@ -195,14 +236,14 @@ describe("이벤트 빈도·중복 방지와 조용한 길", () => {
         expect(c.kind).not.toBe("event");
       }
     }
-    // 쿨다운이 지나면 반복 가능한 wounded·well 만 다시 나오고, 1회성 net·sailor·gambler 는 나오지 않는다
+    // 쿨다운이 지나면 반복 가능한 wounded·well·snare_line 만 다시 나오고, 1회성 net·sailor·gambler 는 나오지 않는다
     const rolled = new Set<string>();
     for (let i = 0; i < 2000; i++) {
       for (const c of rollChoices(rng, { since: {}, lastHints: [], region: "harbor", flags: harborDone, seen, step: 10 + EVENT_COOLDOWN })) {
         if (c.kind === "event") rolled.add(c.eventId!);
       }
     }
-    expect(rolled).toEqual(new Set(["wounded", "well"]));
+    expect(rolled).toEqual(new Set(["wounded", "well", "snare_line"]));
   });
 
   it("조용한 길(walk)을 고르면 별도 화면 없이 바로 한 걸음 전진하고, 가끔 사소한 발견이 붙는다", () => {

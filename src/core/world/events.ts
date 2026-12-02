@@ -3,11 +3,12 @@
 // 결과가 전투로 이어지면 play-event.ts 가 전투를 연다 (enemy 가 있으면 그 적).
 // 표식 (03 G1): 이벤트는 만나기만 해도(marks), 결과로(effect.mark) 표식을 남긴다. 고를 거리는 표식에 따라 숨는다(when).
 
-import type { Amount, EventDef, EventEffect, EventOption } from "../../data/events/types";
+import type { Amount, EventDef, EventEffect, EventOption, EventOutcome } from "../../data/events/types";
 import { itemDef } from "../../data/items";
 import { mark, meets } from "./flags";
 import type { Rng } from "../infra/rng";
 import type { Player } from "../character/player";
+import { skillCheckChance, type SkillId } from "../character/skills";
 
 /** 처음 문장: 기본 문장 + 표식에 맞는 덧붙임 */
 export function introOf(ev: EventDef, flags: readonly string[]): string[] {
@@ -30,8 +31,14 @@ export function canChoose(opt: EventOption, p: Player): boolean {
   return true;
 }
 
+function pickOutcome(list: readonly EventOutcome[], rng: Rng): EventOutcome {
+  const total = list.reduce((s, o) => s + o.weight, 0);
+  let roll = rng.next() * total;
+  return list.find((o) => (roll -= o.weight) < 0) ?? list[list.length - 1];
+}
+
 /**
- * index 번 고를 거리를 고른다. player 를 직접 바꾸고, 보여줄 문장과 전투 여부를 돌려준다.
+ * index 번 고를 거리를 고른다. player 를 직접 바꾸고, 보여줄 문장과 전투 여부·기술 연습을 돌려준다.
  * 고를 수 없으면 null.
  */
 export function resolveOption(
@@ -40,17 +47,24 @@ export function resolveOption(
   p: Player,
   rng: Rng,
   flags: string[] = [],
-): { lines: string[]; battle: boolean; enemy?: string; trust?: number; effect: EventEffect } | null {
+): { lines: string[]; battle: boolean; enemy?: string; trust?: number; effect: EventEffect; train: Partial<Record<SkillId, number>> } | null {
   const opt = ev.options[index];
   if (!opt || !canChoose(opt, p) || !meets(opt.when, flags)) return null;
-  const total = opt.outcomes.reduce((s, o) => s + o.weight, 0);
-  let roll = rng.next() * total;
-  const outcome = opt.outcomes.find((o) => (roll -= o.weight) < 0) ?? opt.outcomes[opt.outcomes.length - 1];
+  const train: Partial<Record<SkillId, number>> = {};
+  let outcome: EventOutcome;
+  if (opt.check && opt.outcomes.length >= 2) {
+    const c = opt.check;
+    const ok = rng.next() < skillCheckChance(p, c.skill, c.base, c.perSkill);
+    train[c.skill] = ok ? (c.practiceOk ?? 3) : (c.practiceFail ?? 1);
+    outcome = ok ? opt.outcomes[0] : pickOutcome(opt.outcomes.slice(1), rng);
+  } else {
+    outcome = pickOutcome(opt.outcomes, rng);
+  }
   const lines = [...outcome.text];
   const summary = applyEffect(outcome.effect ?? {}, p, rng);
   if (summary) lines.push(summary);
   if (outcome.effect?.mark) mark(flags, ...outcome.effect.mark);
-  return { lines, battle: outcome.effect?.battle === true, enemy: outcome.effect?.enemy, trust: outcome.effect?.trust, effect: outcome.effect ?? {} };
+  return { lines, battle: outcome.effect?.battle === true, enemy: outcome.effect?.enemy, trust: outcome.effect?.trust, effect: outcome.effect ?? {}, train };
 }
 
 /** 효과를 적용하고 "체력 +8 · 골드 -5" 같은 요약 문장을 돌려준다. 바뀐 게 없으면 빈 문자열 */

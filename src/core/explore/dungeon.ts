@@ -118,6 +118,7 @@ export function newDungeon(
   const pool = unseen.length > 0 ? unseen : eligible;
   const eventRoom = pool.length > 0 && rng.next() < DUNGEON_EVENT_CHANCE ? rng.pick(ids.filter((id) => id !== boss)) : -1;
   const picked = eventRoom >= 0 ? rng.pick(pool) : undefined;
+  let hasShelter = false;
   for (const id of ids) {
     const room = d.rooms[id];
     if (id === boss) {
@@ -125,17 +126,23 @@ export function newDungeon(
       Object.assign(room, { kind: "chief", hint: rng.pick(ROOM_HINTS.battle) });
       continue;
     }
-    Object.assign(room, id === eventRoom && picked ? { kind: "event", eventId: picked.id, hint: rng.pick(picked.hints) } : randomContent(rng));
+    const content =
+      id === eventRoom && picked
+        ? { kind: "event" as const, eventId: picked.id, hint: rng.pick(picked.hints) }
+        : randomContent(rng, !hasShelter);
+    if (content.kind === "shelter") hasShelter = true;
+    Object.assign(room, content);
     if (!room.children.length) room.chest = rng.next() < TRAP_CHANCE ? "trapped" : "plain";
   }
   return d;
 }
 
-function randomContent(rng: Rng): RoomContent {
-  const kinds = keysOf(ROOM_WEIGHTS);
+function randomContent(rng: Rng, allowShelter: boolean): RoomContent {
+  const allKinds = keysOf(ROOM_WEIGHTS);
+  const kinds = allowShelter ? allKinds : allKinds.filter((k) => k !== "shelter");
   let roll = rng.int(1, kinds.reduce((sum, kind) => sum + ROOM_WEIGHTS[kind], 0));
   const kind = kinds.find((key) => (roll -= ROOM_WEIGHTS[key]) <= 0)!;
-  const hintKind = rng.next() < DECEIVE_CHANCE ? rng.pick(kinds.filter((key) => key !== kind)) : kind;
+  const hintKind = rng.next() < DECEIVE_CHANCE ? rng.pick(allKinds.filter((key) => key !== kind)) : kind;
   return { kind, hint: rng.pick(ROOM_HINTS[hintKind]), deceives: hintKind !== kind ? true : undefined };
 }
 

@@ -8,7 +8,6 @@ import type { Player } from "../../core/character/player";
 import { sceneCtx, sceneOdds, trickOf } from "../../core/combat/scene-odds";
 import { sneakChance } from "../../core/character/skills";
 import type { GameState } from "../../core/state";
-import { isNight } from "../../core/explore/time";
 import { itemDef } from "../../data/items";
 import { WEAVES } from "../../data/letters";
 import { RUNES } from "../../data/runes";
@@ -28,7 +27,7 @@ export function battleChoices(c: ChoiceList, s: GameState, p: Player, ui: UiStat
     const e = b.enemy;
     // 확률은 개발 모드에서만 보인다
     const ctx = sceneCtx(s);
-    const odds = ui.devMode ? sceneOdds(b, p, isNight(s), ctx) : {};
+    const odds = ui.devMode ? sceneOdds(b, p, ctx) : {};
     const tag = (a: BattleAction) => {
       const o = odds[a];
       if (!o) return "";
@@ -74,7 +73,7 @@ export function battleChoices(c: ChoiceList, s: GameState, p: Player, ui: UiStat
   // 우두머리가 아직 나를 못 봤다 (턴제). 확률은 개발 모드에서만 보인다
   if (s.battle?.opening) {
     const e = s.battle.enemy;
-    const pctVal = Math.round(sneakChance(p, isNight(s)) * 100);
+    const pctVal = Math.round(sneakChance(p) * 100);
     const pct = ui.devMode ? ` <span class="dim debug">[${pctVal}%]</span>` : "";
     note(s.battle.chief ? SNEAK_TEXT.chiefNotice(e.name) : SNEAK_TEXT.notice(e.name));
     if (!s.battle.chief) add(SNEAK_TEXT.sneakLabel + pct, () => h.play((g) => g.act("sneak")));

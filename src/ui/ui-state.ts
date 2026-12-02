@@ -1,6 +1,7 @@
 // 화면만의 상태(UiState)와 화면이 게임·세션에 알리는 손잡이(Handlers, 구현은 ui/handlers.ts) 모양.
 
 import type { Game } from "../core/game";
+import type { SaveSlotId, SaveStore } from "../core/infra/save";
 import type { GameState } from "../core/state";
 import type { RegionId } from "../data/regions";
 import type { FxEvent } from "./fx";
@@ -8,6 +9,7 @@ import type { FxEvent } from "./fx";
 export type OverlayView = "powers" | "gear" | "log" | "journal";
 export type BagCategory = "all" | "gear" | "use" | "misc";
 export type ArtView = "scene" | "map";
+export type TitleView = "menu" | "save" | "load";
 /** 마을 기본 탭: 출발(0) · 마을(1) · 이야기(2) 중 마을이 기본 */
 export const DEFAULT_TOWN_TAB = 1;
 
@@ -44,8 +46,12 @@ export interface Handlers {
   onPrologueBack(): void;
   /** 한 문장씩 넘기기 */
   onNextLine(): void;
-  /** 마지막 저장에서 이어 한다 (처음 화면, 죽은 뒤) */
-  onContinue(): void;
+  /** 메인 화면 하위 보기 전환(기본·저장·불러오기) */
+  onTitleView(view: TitleView): void;
+  /** 지정한 수동 저장 칸(0~2)에 현재 상태를 저장한다 */
+  onSaveSlot(slot: 0 | 1 | 2): void;
+  /** 지정한 저장 칸(자동 또는 수동 0~2)에서 이어 한다 */
+  onLoadSlot(id: SaveSlotId): void;
   /** 전투 중 옛 글자 목록 열기/닫기 (03 G9) */
   onWordMenu(open: boolean): void;
   /** 개발용 바로 시작 */
@@ -115,10 +121,14 @@ export interface UiState {
   devMode: boolean;
   /** 처음 화면 */
   title: boolean;
+  /** 메인 화면 하위 보기(기본 메뉴 / 저장 칸 / 불러오기 칸) */
+  titleView: TitleView;
+  /** 방금 수동 저장했을 때의 짧은 알림 문구 */
+  saveNotice: string | null;
   /** 새로 시작 전 세계 도입 카드 인덱스 (null 이면 아님) */
   prologueStep: number | null;
   /** 플레이 도중 메인 화면으로 나왔는지 */
   pausedInGame: boolean;
-  /** 저장이 있나 (죽은 뒤 이어 하기 버튼) */
-  hasSave: boolean;
+  /** 현재 저장 칸 상태(자동 1칸 + 수동 3칸) */
+  saves: SaveStore;
 }

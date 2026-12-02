@@ -13,7 +13,8 @@ import { introOf, resolveOption } from "../world/events";
 import { mark } from "../world/flags";
 import { leaveToRoad, sceneDone } from "../flow";
 import { learnLetters } from "../character/letters";
-import { checkDeath, noteClue, type Run } from "../run";
+import type { SkillId } from "../character/skills";
+import { checkDeath, noteClue, practice, type Run } from "../run";
 import type { EventDef } from "../../data/events/types";
 
 export interface EventActions {
@@ -50,6 +51,7 @@ export function eventActions(run: Run): EventActions {
       if (!result) return;
       state.event = null;
       state.story = result.lines;
+      for (const [skill, n] of Object.entries(result.train) as [SkillId, number][]) practice(run, skill, n);
       // 이르사가 본다 (03 G7): 권한 것을 따랐나, 약한 자·약속에 걸린 선택인가, 모닥불 장면의 마음
       // 깎이는 선택이면 그쪽 반응만 (따르지 않은 것까지 겹쳐 반응하지 않게)
       const deed = ev.options[index].deed;

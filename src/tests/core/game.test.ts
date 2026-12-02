@@ -173,7 +173,7 @@ describe("한 판", () => {
     expect(a.state).toEqual(b.state);
   });
 
-  it("같은 종류가 연달아 벌어지지 않는다 (시드 100개)", () => {
+  it("조용한 길(walk) 외에는 같은 종류가 연달아 벌어지지 않는다 (시드 100개)", () => {
     for (let seed = 1; seed <= 100; seed++) {
       const g = sturdy(seed);
       let last = null;
@@ -185,7 +185,7 @@ describe("한 판", () => {
         }
         const i = n % g.state.choices.length;
         const kind = g.state.choices[i].kind;
-        expect(kind).not.toBe(last);
+        if (kind !== "walk") expect(kind).not.toBe(last);
         g.choose(i);
         last = kind;
       }

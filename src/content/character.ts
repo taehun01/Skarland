@@ -43,7 +43,7 @@ export const SKILL_NAMES: Record<SkillId, string> = {
   block: "방어",
   destruction: "파괴",
   restoration: "회복",
-  sneak: "은신",
+  sneak: "기민함",
   speech: "흥정",
 };
 

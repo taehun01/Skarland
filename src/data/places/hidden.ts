@@ -23,7 +23,7 @@ export const HIDDEN_PLACES: readonly PlaceDef[] = [
     region: "harbor",
     hidden: true,
     hint: "데드타이드 코브로 가는 곁길",
-    enter: ["갈매기 똥으로 하얀 바위 밑, 파도가 판 굴이 있다. 굴 안쪽에 배 한 척이 이물부터 처박혀 있다.", "뱃전에 글자가 반쯤 남아 있다. '그레이 걸'."],
+    enter: ["갈매기 똥으로 하얀 바위 밑, 파도가 판 굴이 있다. 굴 안쪽에 배 한 척이 이물부터 처박혀 있다.", "뱃전에 글자가 반쯤 남아 있다. '아이언킬'."],
     rooms: [["gc_wreck"]],
     chiefs: [
       {
@@ -35,7 +35,7 @@ export const HIDDEN_PLACES: readonly PlaceDef[] = [
     ],
     reward: { gold: 12, item: "captain_blade" },
     done: ["place:gull_cave"],
-    log: "데드타이드 코브에서 '그레이 걸'의 선장실을 열었다.",
+    log: "데드타이드 코브에서 '아이언킬'의 선장실을 열었다.",
   },
   {
     id: "struck_pine",

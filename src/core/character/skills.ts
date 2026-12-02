@@ -1,5 +1,5 @@
 // 기술과 레벨 (F4). 쓰는 만큼 기술이 오르고, 기술이 오른 횟수를 모아 레벨이 오른다.
-// 기술 6개: 무기술(공격), 방어(방어력), 파괴(공격 룬), 회복(치유 룬), 은신(몰래 지나가기·기습), 흥정(사고팔기).
+// 기술 6개: 무기술(공격), 방어(방어력), 파괴(공격 룬), 회복(치유 룬), 기민함(몰래·기습·도망·회피·덫·이벤트), 흥정(사고팔기).
 // 레벨이 오르면 체력·기력·마력 중 하나를 고른다. 기력을 고르면 들 수 있는 무게도 는다.
 // 적은 플레이어 레벨에 맞춰 강해진다 (enemy.ts makeEnemy). 숫자는 모두 [임시값].
 
@@ -91,13 +91,31 @@ export const destructionBonus = (p: Player) => Math.floor(above(p, "destruction"
 /** 회복: 2 오를 때마다 치유량 +1 */
 export const restorationBonus = (p: Player) => Math.floor(above(p, "restoration") / 2);
 
-/** [임시값] 은신 성공 확률: 기본 + 은신 1당 + 밤 보너스, 무거운 갑옷이면 크게 깎인다 */
-const SNEAK = { base: 0.35, perSkill: 0.03, heavy: 0.2, night: 0.1, min: 0.05, max: 0.9 };
+/** [임시값] 기민함 판정 확률(몰래·기습·도망·덫 해체): 기본 + 기민함 1당, 무거운 갑옷이면 크게 깎인다 */
+export const SNEAK = { base: 0.35, perSkill: 0.03, heavy: 0.2, min: 0.05, max: 0.9 };
 
-export function sneakChance(p: Player, night = false): number {
-  const heavy = p.armor !== null && itemDef(p.armor).heavy === true;
-  const c = SNEAK.base + SNEAK.perSkill * above(p, "sneak") + (night ? SNEAK.night : 0) - (heavy ? SNEAK.heavy : 0);
+/** [임시값] 턴제 전투 회피 확률: 기본 + 기민함 1당, 무거운 갑옷이면 크게 깎인다 */
+export const DODGE = { base: 0.05, perSkill: 0.008, heavy: 0.08, min: 0.02, max: 0.22 };
+
+/** 무거운 갑옷을 입고 있나 */
+export function heavyArmor(p: Player): boolean {
+  return p.armor !== null && itemDef(p.armor).heavy === true;
+}
+
+export function sneakChance(p: Player): number {
+  const c = SNEAK.base + SNEAK.perSkill * above(p, "sneak") - (heavyArmor(p) ? SNEAK.heavy : 0);
   return Math.min(SNEAK.max, Math.max(SNEAK.min, c));
+}
+
+export function dodgeChance(p: Player): number {
+  const c = DODGE.base + DODGE.perSkill * above(p, "sneak") - (heavyArmor(p) ? DODGE.heavy : 0);
+  return Math.min(DODGE.max, Math.max(DODGE.min, c));
+}
+
+/** 이벤트 선택지의 기술 판정 확률 (기민함이면 무거운 갑옷 페널티도 같이 적용) */
+export function skillCheckChance(p: Player, skill: SkillId, base: number, perSkill: number): number {
+  const penalty = skill === "sneak" && heavyArmor(p) ? SNEAK.heavy : 0;
+  return Math.min(SNEAK.max, Math.max(SNEAK.min, base + perSkill * above(p, skill) - penalty));
 }
 
 /** [임시값] 흥정: 1당 살 때 1% 싸지고(최대 30%), 팔 때 0.5%씩 더 받는다 (기본 35%, 최대 60%. F8에서 골드가 너무 남아 낮췄다) */

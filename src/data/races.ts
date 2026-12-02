@@ -62,7 +62,7 @@ export const RACES: Record<RaceId, RaceDef> = {
   wolfblood: {
     id: "wolfblood",
     name: "울프본",
-    desc: "보름달이면 늑대가 되는 혈통의 사냥꾼. 기력이 많고 소리 없이 움직인다. 사람들이 경계한다.",
+    desc: "보름달이면 늑대가 되는 혈통의 사냥꾼. 기력이 많고 몸놀림이 날렵하다. 사람들이 경계한다.",
     hp: 0,
     stamina: 5,
     magicka: 0,

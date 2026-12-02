@@ -3,7 +3,18 @@
 import { describe, expect, it } from "vitest";
 import { newGame, resumeGame } from "../../core/game";
 import { innPrice } from "../../core/actions/town";
-import { deserialize, SAVE_VERSION, serialize } from "../../core/infra/save";
+import {
+  canManualSave,
+  deserialize,
+  filledSaveEntries,
+  hasAnySave,
+  SAVE_VERSION,
+  savePlaceLabel,
+  serialize,
+  type SaveStore,
+} from "../../core/infra/save";
+import { newDungeon } from "../../core/explore/dungeon";
+import { createRng } from "../../core/infra/rng";
 import { stepOnce } from "../testkit";
 import type { GameState } from "../../core/state";
 
@@ -111,5 +122,36 @@ describe("이어 하기", () => {
     r.state.player.gold = innPrice(1);
     r.inn();
     expect(more.length).toBe(1);
+  });
+
+  it("자동 1칸 + 수동 3칸을 구분해 읽고, 자유 행동 상태에서만 수동 저장을 허용한다", () => {
+    const g = newGame(11);
+    expect(canManualSave(g.state)).toEqual({ ok: true });
+    expect(savePlaceLabel(g.state)).toBe("프로스트비크");
+
+    g.openShop();
+    expect(canManualSave(g.state).ok).toBe(false);
+    g.leaveShop();
+
+    g.depart("pines");
+    expect(canManualSave(g.state)).toEqual({ ok: true });
+    expect(savePlaceLabel(g.state)).toContain("파인쉐이드");
+    const roadResume = resumeGame(g.state, 22, {}, true);
+    expect(roadResume.state.story.join(" ")).toContain("길 위");
+
+    g.state.dungeon = newDungeon(createRng(5), "harbor");
+    expect(canManualSave(g.state)).toEqual({ ok: true });
+    expect(savePlaceLabel(g.state)).toBe("해적 소굴");
+    const dungeonResume = resumeGame(g.state, 33, {}, false);
+    expect(dungeonResume.state.story.join(" ")).toContain("통로");
+
+    g.state.dead = true;
+    expect(canManualSave(g.state).ok).toBe(false);
+
+    const autoFile = deserialize(serialize(newGame(1).state, 100, "auto"))!;
+    const manualFile = deserialize(serialize(newGame(2).state, 200, "manual"))!;
+    const store: SaveStore = { auto: autoFile, manual: [null, manualFile, null] };
+    expect(hasAnySave(store)).toBe(true);
+    expect(filledSaveEntries(store).map((e) => e.id)).toEqual(["auto", 1]);
   });
 });

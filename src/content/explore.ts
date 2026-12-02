@@ -137,7 +137,10 @@ export const WEATHER_TEXT = {
 export const CAMP_TEXT = {
   enter: "바람을 피할 만한 곳이다. 마른 나뭇가지도 조금 있다.",
   campfireLabel: "모닥불을 피우고 쉰다",
-  campfire: (heal: number) => `모닥불 곁에서 잠깐 눈을 붙였다. 숨이 고르게 돌아온다. 체력 +${heal}`,
+  campfire: (heal: number, st = 0, mp = 0) => {
+    const gains = [`체력 +${heal}`, ...(st > 0 ? [`기력 +${st}`] : []), ...(mp > 0 ? [`마력 +${mp}`] : [])];
+    return `불 곁에서 잠깐 눈을 붙였다. 숨이 한결 돌아온다. ${gains.join(" · ")}`;
+  },
 };
 
 /** 조용한 길(walk)을 걸었을 때의 지역별 이동 지문 */

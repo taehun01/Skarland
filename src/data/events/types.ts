@@ -4,6 +4,7 @@
 import type { RegionId } from "../regions";
 import type { ItemId } from "../items";
 import type { LetterId } from "../letters";
+import type { SkillId } from "../../core/character/skills";
 import type { FlagCond } from "../../core/world/flags";
 
 /** 고정값 또는 [최소, 최대] 범위 */
@@ -75,6 +76,8 @@ export interface EventOption {
   deed?: Deed;
   /** 형제단이 보는 선택인가 (./types.ts BarrowDeed) */
   barrow?: BarrowDeed;
+  /** 기술 판정. 있으면 outcomes[0]을 성공, 나머지를 실패(가중치)로 가르고 해당 기술이 오른다 */
+  check?: { skill: SkillId; base: number; perSkill: number; practiceOk?: number; practiceFail?: number };
   outcomes: EventOutcome[];
 }
 

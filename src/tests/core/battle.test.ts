@@ -98,20 +98,28 @@ describe("행동", () => {
     expect(empty.hp).toBe(20);
   });
 
-  it("도망: 성공 비율이 FLEE_CHANCE 근처, 성공하면 안 맞고 실패하면 맞는다", () => {
+  it("도망: 성공 비율이 FLEE_CHANCE 이상(기민함 반영), 성공하면 안 맞고 실패하면 맞거나 회피한다", () => {
     const rng = createRng(5);
     let fled = 0;
+    let hurt = 0;
+    let dodged = 0;
     const N = 10_000;
     for (let i = 0; i < N; i++) {
       const p = player();
       const r = battleTurn(battle(), p, "flee", rng);
+      expect(r.train.sneak).toBeGreaterThan(0);
       if (r.outcome === "fled") {
         fled++;
         expect(p.hp).toBe(20);
+      } else if (p.hp < 20) {
+        hurt++;
       } else {
-        expect(p.hp).toBeLessThan(20);
+        dodged++;
+        expect(r.train.sneak).toBeGreaterThan(1);
       }
     }
     expect(Math.abs(fled / N - FLEE_CHANCE)).toBeLessThan(0.02);
+    expect(hurt).toBeGreaterThan(0);
+    expect(dodged).toBeGreaterThan(0);
   });
 });

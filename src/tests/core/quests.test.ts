@@ -5,7 +5,7 @@ import { itemDef } from "../../data/items";
 import { UNIQUE_QUESTS } from "../../data/quests";
 import { REGIONS, REGION_IDS } from "../../data/regions";
 import { newGame, type Game } from "../../core/game";
-import { distance } from "../../core/explore/travel";
+import { distance, roadBetween } from "../../core/explore/travel";
 import { BOARD_SIZE, checkDeliveries, completable, MAX_QUESTS, onChief, onKill, questProgress, questTitle, rollQuest, turnIn, type Quest } from "../../core/world/quests";
 import { createRng } from "../../core/infra/rng";
 import { fightOnce, lastOption } from "../testkit";
@@ -50,7 +50,7 @@ describe("게시판", () => {
     const high = rollQuest(createRng(5), "harbor", 10, 1);
     expect(high.kind).toBe(low.kind);
     expect(high.reward.gold).toBeGreaterThan(low.reward.gold);
-    expect(distance("harbor", "plateau")).toBe(14 + 12);
+    expect(distance("harbor", "plateau")).toBe(roadBetween("harbor", "bones")!.steps + roadBetween("bones", "plateau")!.steps);
   });
 
   it("마을에 닿을 때마다 게시판이 새로 붙는다", () => {
