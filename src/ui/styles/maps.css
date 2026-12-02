@@ -1,0 +1,163 @@
+/* 도트 세계 지도 오버레이 가독성 (낮/밤 일러스트 지형 PNG 위에서 공통 어두운 명판+윤곽선 유지) */
+.art.is-map[data-map-day="1"] {
+  --map-shadow: #06120b;
+  --map-road: #b3d3ac;
+  --map-road-reach: #ffe282;
+  --map-dist-bg: #0f2216;
+  --map-dist-stroke: #60906a;
+  --map-dist-reach: #fff5c2;
+  --map-node-bg: #0f2216;
+  --map-node-stroke: #79a87e;
+  --map-node-here: #1c3b27;
+  --map-node-reach: #ffe282;
+  --map-node-hover: #244930;
+  --map-title: #e2f2d6;
+  --map-text: #e2f2d6;
+  --map-sub: #cbe4bf;
+  --map-spot-fill: #e8b648;
+  --map-spot-stroke: #fff5c2;
+  --map-spot-done: #60906a;
+}
+
+/* 도트 세계 지도 스타일 */
+.map .road-shadow { fill: none; stroke: #06120b; stroke-width: 6; opacity: 0.82; }
+.map .road { fill: none; stroke: #96bf95; stroke-width: 2.5; stroke-dasharray: 6 4; opacity: 0.88; }
+.map .road.reachable { stroke: #e8b648; opacity: 0.96; }
+.map .road.active { stroke: #fff5c2; stroke-dasharray: none; opacity: 1; }
+.map .dist-bg { fill: #0a180f; stroke: #4b7b57; stroke-width: 1.5; }
+.map .dist-bg.reachable { stroke: #e8b648; }
+.map .dist-bg.active { stroke: #fff5c2; fill: #1c3b27; }
+.map .dist { fill: #b3d3ac; font-size: 11px; text-anchor: middle; }
+.map .dist.reachable { fill: #ffe282; font-weight: bold; }
+.map .dist.active { fill: #fff5c2; font-weight: bold; }
+.map .node-bg { fill: #0f2216; stroke: #79a87e; stroke-width: 2; }
+.map .node-bg.here { stroke: #e8b648; fill: #1c3b27; }
+.map .node-bg.reachable { stroke: #cbe4bf; }
+.map .node-ring { fill: none; stroke: #ffe282; stroke-width: 1.5; stroke-dasharray: 4 3; opacity: 0.92; }
+.map .node-reach-ring { fill: none; stroke: #e2f2d6; stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.78; }
+.map .map-node.reachable { cursor: pointer; }
+.map .map-node.reachable:hover .node-bg,
+.map .map-node.reachable:focus-visible .node-bg { stroke: #ffe282; fill: #244930; }
+.map .map-node.reachable:hover .label { text-decoration: underline; fill: #ffe282; }
+.map .label {
+  fill: #e2f2d6;
+  font-size: 13px;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #06120b;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.map .label.here { font-weight: bold; fill: #ffe282; }
+.map .sublabel {
+  fill: #b3d3ac;
+  font-size: 10px;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #06120b;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.map .map-title { fill: #e2f2d6; font-size: 12px; letter-spacing: 0.14em; }
+.map .me { fill: var(--cursor-bg); }
+.map .spot path:last-of-type { fill: #e8b648; stroke: #fff5c2; stroke-width: 1; }
+.map .spot.done path:last-of-type { fill: #60906a; stroke: #b3d3ac; }
+.map .spot.clickable { cursor: pointer; }
+.map .spot.clickable:hover path:last-of-type { fill: #fff5c2; }
+
+.map-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 5px var(--pad-x);
+  background: var(--bg-surface);
+  border-top: 1px solid var(--divider-soft);
+  font-size: var(--font-xs);
+}
+
+.map-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.legend-hint { color: var(--text); }
+.legend-spots { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.legend-spot.done,
+.legend-spot-tag.done { opacity: 0.6; }
+.legend-spot-tag { color: var(--text); }
+
+/* 길 위 여정 진행 바 */
+.travel-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px var(--pad-x);
+  background: var(--bg-surface);
+  border-top: 1px solid var(--divider-soft);
+  font-size: var(--font-xs);
+}
+.travel-end { white-space: nowrap; }
+.travel-track {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  padding: 0 4px;
+}
+.travel-track::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 50%;
+  height: 1px;
+  background: var(--divider);
+  transform: translateY(-50%);
+}
+.step-dot {
+  position: relative;
+  z-index: 1;
+  width: 7px;
+  height: 7px;
+  background: var(--bg-frame);
+  border: 1px solid var(--divider);
+}
+.step-dot.done { background: var(--dim); border-color: var(--dim); }
+.step-dot.now {
+  width: 9px;
+  height: 9px;
+  background: var(--cursor-bg);
+  border: 1px solid var(--text-hi);
+}
+.travel-num { font-size: var(--font-xs); min-width: 28px; text-align: right; }
+
+/* 던전 지도: PC·모바일 모두 토글 없이 항상 표시 + 지도에 맞춰 세로 크기 자동 확장 (스크롤바 없음) */
+.dungeon-map-panel {
+  display: block;
+  padding: 6px var(--pad-x);
+  background: var(--bg-surface);
+  border-top: 1px solid var(--divider-soft);
+  overflow: visible;
+}
+
+.dungeon-map { color: var(--dim); }
+.dungeon-map > svg { display: block; max-width: 100%; height: auto; }
+.dungeon-map-link-wall { stroke: #06120b; stroke-width: 6; fill: none; }
+.dungeon-map-link { stroke: #4b7b57; stroke-width: 2; fill: none; }
+.dungeon-map-link.is-unvisited { stroke: var(--dim); stroke-dasharray: 4 3; opacity: 0.72; }
+.dungeon-map-tile { fill: #0f2216; stroke: #4b7b57; stroke-width: 1.5; }
+.dungeon-map-room.is-unvisited .dungeon-map-tile {
+  fill: #0a180f;
+  stroke: #3b6948;
+  stroke-dasharray: 3 2;
+  opacity: 0.82;
+}
+.dungeon-map-room.is-chief .dungeon-map-tile { stroke: #78c2d4; stroke-width: 1.5; }
+.dungeon-map-room.is-current .dungeon-map-tile { stroke: #e8b648; fill: #152e1e; stroke-width: 1.5; }

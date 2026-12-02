@@ -1,21 +1,22 @@
 // 게임 화면 그리기: E 레이아웃(좁은 한 열)의 상단 상태줄(아군·이르사), 고정 장면/지도·상시 던전 지도, 스크롤 지문·선택지, 보조 화면(기술·가방·기록·일지).
 // 상태를 읽어 DOM 을 통째로 다시 그린다 (텍스트 게임이라 이 정도로 충분). 키 조작은 keys.ts.
 
-import { PLACE_TEXT, OPENING_TEXT, TIME_TEXT, TRAVEL_TEXT, WEATHER_TEXT } from "../content/text";
-import { overloaded } from "../core/player";
+import { PLACE_TEXT, TIME_TEXT, TRAVEL_TEXT, WEATHER_TEXT } from "../content/explore";
+import { OPENING_TEXT } from "../content/world";
+import { overloaded } from "../core/character/player";
 import { screenOpen, type GameState } from "../core/state";
-import { isDarkUi, isNight } from "../core/time";
+import { isDarkUi, isNight } from "../core/explore/time";
 import { OPENING_START } from "../data/opening";
 import { placeById } from "../data/places";
 import { REGIONS, type RegionId } from "../data/regions";
-import { sceneSvg } from "./art";
-import { renderChoices } from "./choices";
-import { dungeonMap } from "./dungeon-map";
+import { sceneSvg } from "./art/scene";
+import { renderChoices } from "./choices/choices";
+import { dungeonMap } from "./art/dungeon-map";
 import { travelBarHtml, where, allyLine, enemyHud } from "./hud";
-import { renderSubscreen } from "./side-panel";
+import { renderSubscreen } from "./side/panel";
 import type { HistoryEntry, Handlers, UiState } from "./ui-state";
 import { choiceHtml, button, small, choiceTextOf, pct, meter } from "./widgets";
-import { mapLegendHtml, mapSvg } from "./world-map";
+import { mapLegendHtml, mapSvg } from "./art/world-map";
 
 const LOW_RATIO = 0.3;
 

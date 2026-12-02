@@ -8,7 +8,7 @@
 // 글자: 오프닝 뒤로 거인 뼈의 흠집이 눈에 걸리지만, 읽히는 글자라고 처음 알아채는 것은 m_fragment 다.
 //   첫 장 끝(m_fallen)에서 불·멈춤을 익혀 불타는 족쇄를 엮는다 (data/letters.ts).
 
-import type { FlagCond } from "../core/flags";
+import type { FlagCond } from "../core/world/flags";
 import type { RegionId } from "./regions";
 import type { BarrowDeed, Deed } from "./events/types";
 import type { LetterId } from "./letters";

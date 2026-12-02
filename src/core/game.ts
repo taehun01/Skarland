@@ -6,17 +6,17 @@
 // - 저장 (F6): 마을에 닿을 때·여관에서 잘 때·마을 장면이 끝날 때 hooks.onSave 를 부른다 (core/save.ts).
 // 화면과 분리된 순수 로직이라 테스트와 밸런스 시뮬레이션에서 그대로 돌릴 수 있다.
 
-import { RESUME_TEXT } from "../content/text";
+import { RESUME_TEXT } from "../content/world";
 import { arrive, nextStep } from "./flow";
-import { bagActions, type BagActions } from "./play-bag";
-import { battleActions, type BattleActions } from "./play-battle";
-import { dungeonActions, type DungeonActions } from "./play-dungeon";
-import { eventActions, type EventActions } from "./play-event";
-import { roadActions, type RoadActions } from "./play-road";
-import { enterScene, storyActions, type StoryActions } from "./play-story";
-import { townActions, type TownActions } from "./play-town";
-import { tradeActions, type TradeActions } from "./play-trade";
-import { createRng } from "./rng";
+import { bagActions, type BagActions } from "./actions/bag";
+import { battleActions, type BattleActions } from "./actions/battle";
+import { dungeonActions, type DungeonActions } from "./actions/dungeon";
+import { eventActions, type EventActions } from "./actions/event";
+import { roadActions, type RoadActions } from "./actions/road";
+import { enterScene, storyActions, type StoryActions } from "./actions/story";
+import { townActions, type TownActions } from "./actions/town";
+import { tradeActions, type TradeActions } from "./actions/trade";
+import { createRng } from "./infra/rng";
 import { newState, screenOpen, type GameState } from "./state";
 import { START_REGION } from "../data/regions";
 import type { GameHooks, Run } from "./run";

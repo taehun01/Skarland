@@ -1,0 +1,163 @@
+/* 키보드 선택 행 (가방·기술·일지) */
+.kbd-row.selected {
+  border-color: var(--border);
+  background: var(--bg-hover);
+}
+.kbd-row.selected .cursor-slot {
+  color: var(--text-hi);
+}
+
+.panel-alert {
+  margin: 8px 0 0;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-hi);
+  font-size: var(--font-xs);
+}
+
+.panel-section { margin-bottom: 12px; }
+.panel-section:last-child { margin-bottom: 0; }
+
+.panel-heading {
+  margin: 0 0 6px;
+  font-size: var(--font-xs);
+  font-weight: normal;
+  color: var(--dim);
+  border-bottom: 1px solid var(--divider-soft);
+  padding-bottom: 3px;
+  letter-spacing: 0.04em;
+}
+
+.panel-subheading {
+  margin: 8px 0 5px;
+  font-size: var(--font-xs);
+  font-weight: normal;
+  color: var(--dim);
+}
+
+.equip-slot,
+.item,
+.ally-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 6px 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--divider-soft);
+}
+
+.equip-slot { margin-bottom: 5px; }
+.equip-info { min-width: 0; flex: 1; }
+.equip-info strong { font-weight: normal; color: var(--text-hi); }
+
+.items { display: flex; flex-direction: column; gap: 5px; }
+.item-main { min-width: 0; flex: 1; }
+.item-head { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.item-name { color: var(--text-hi); }
+.item-desc { color: var(--dim); font-size: var(--font-xs); margin-top: 2px; line-height: 1.45; }
+.item-actions { display: flex; gap: 4px; flex-shrink: 0; }
+
+.quest-item { border-style: dashed; }
+.named-item { border-left: 3px solid var(--border); }
+.letter-item { border-left: 3px solid var(--divider); }
+
+.mini {
+  font: inherit;
+  font-size: var(--font-xs);
+  color: var(--text);
+  background: var(--bg-surface);
+  border: 1px solid var(--divider);
+  padding: 2px 7px;
+  cursor: pointer;
+}
+.mini:hover:not(:disabled) {
+  border-color: var(--border);
+  background: var(--bg-hover);
+  color: var(--text-hi);
+}
+.mini:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.mini.active {
+  background: var(--cursor-bg);
+  color: var(--cursor-fg);
+  border-color: var(--cursor-bg);
+}
+
+.subscreen .sub-tab.kbd-focus,
+.subscreen .sub-tab.kbd-focus:hover:not(:disabled),
+.subscreen .bag-cat.kbd-focus,
+.subscreen .bag-cat.kbd-focus:hover,
+.subscreen .mini.kbd-focus,
+.subscreen .mini.kbd-focus:hover:not(:disabled) {
+  background: var(--cursor-bg);
+  color: var(--cursor-fg);
+  border-color: var(--cursor-bg);
+}
+
+.subscreen .sub-tab.kbd-focus .dot-badge {
+  background: var(--cursor-fg);
+}
+
+.empty-note { margin: 4px 0; }
+
+.skill-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.skill-cell {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--divider-soft);
+}
+.skill-cell strong { font-weight: normal; color: var(--text-hi); }
+
+.ally-card { flex-direction: column; gap: 2px; }
+
+.journal p { margin: 4px 0; }
+.journal .past { color: var(--dim); font-size: var(--font-xs); }
+.journal .clue { color: var(--text); font-size: var(--font-xs); }
+.journal .clue.main { color: var(--text-hi); }
+.journal .faction { color: var(--text-hi); font-size: var(--font-xs); }
+
+.quest-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 5px 7px;
+  margin-bottom: 4px;
+  background: var(--bg-surface);
+  border: 1px solid var(--divider-soft);
+}
+.quest-row-text { flex: 1; min-width: 0; }
+
+/* 기록 보조 화면 */
+.story-log {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.log-entry {
+  display: flex;
+  gap: 8px;
+  color: var(--dim);
+  padding-bottom: 6px;
+  border-bottom: 1px dashed var(--divider-soft);
+}
+.log-entry.latest { color: var(--text); }
+.log-entry:last-child { border-bottom: 0; padding-bottom: 0; }
+.log-idx { color: var(--dim); font-size: var(--font-xs); min-width: 30px; }
+.log-body { min-width: 0; flex: 1; }
+.log-entry p { margin: 0 0 3px; }
+.log-choice {
+  margin-top: 4px !important;
+  padding: 2px 6px;
+  background: var(--bg-surface);
+  border-left: 2px solid var(--border);
+  color: var(--text-hi);
+  font-size: var(--font-xs);
+}
+.log-choice-mark { margin-right: 5px; }

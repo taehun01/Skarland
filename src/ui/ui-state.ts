@@ -6,9 +6,7 @@ import type { RegionId } from "../data/regions";
 import type { FxEvent } from "./fx";
 
 export type OverlayView = "powers" | "gear" | "log" | "journal";
-export const OVERLAY_ORDER: readonly OverlayView[] = ["powers", "gear", "log", "journal"];
 export type BagCategory = "all" | "gear" | "use" | "misc";
-export const BAG_CATEGORIES: readonly BagCategory[] = ["all", "gear", "use", "misc"];
 export type ArtView = "scene" | "map";
 /** 마을 기본 탭: 출발(0) · 마을(1) · 이야기(2) 중 마을이 기본 */
 export const DEFAULT_TOWN_TAB = 1;

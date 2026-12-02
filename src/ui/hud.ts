@@ -1,9 +1,10 @@
 // 머리줄·장면 칸의 작은 표시: 지금 위치, 길 진행 막대, 싸움 중 적 상태와 이르사 줄.
 
-import { enemyStatus, TRAVEL_TEXT } from "../content/text";
-import type { Battle } from "../core/battle";
+import { enemyStatus } from "../content/combat";
+import { TRAVEL_TEXT } from "../content/explore";
+import type { Battle } from "../core/combat/battle";
 import type { GameState } from "../core/state";
-import type { Travel } from "../core/travel";
+import type { Travel } from "../core/explore/travel";
 import { IRSA_TEXT } from "../data/irsa/lines";
 import { sagaScene } from "../data/main";
 import { openingScene } from "../data/opening";

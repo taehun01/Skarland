@@ -2,8 +2,8 @@
 // 세계관 설명은 docs/world/README.md 종족. 숫자는 모두 [임시값].
 
 import type { RuneId } from "./runes";
-import type { SkillId } from "../core/skills";
-import { keysOf } from "../core/keys";
+import type { SkillId } from "../core/character/skills";
+import { keysOf } from "../core/infra/keys";
 
 /** 종족 4개 (data/races.ts) */
 export type RaceId = "northman" | "halfgiant" | "snowelf" | "wolfblood";

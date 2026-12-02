@@ -2,9 +2,9 @@
 // 여러 문장이 한 턴에 나올 때는 현재 보고 있는 문장(story[idx])에 맞는 이펙트만 해당 타이밍에 발동한다.
 // src/core/ 에는 UI 상태 필드를 두지 않고, src/ui/ 와 src/main.ts 안에서만 처리한다.
 
-import { activeClues } from "../core/clues";
-import { knownLetters } from "../core/letters";
-import { pendingLevels } from "../core/skills";
+import { activeClues } from "../core/world/clues";
+import { knownLetters } from "../core/character/letters";
+import { pendingLevels } from "../core/character/skills";
 import type { GameState } from "../core/state";
 
 export interface StateSnapshot {

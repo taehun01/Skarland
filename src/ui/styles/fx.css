@@ -1,0 +1,122 @@
+/* ── 단색 연출 FX (피해·회복 표시가 충분히 읽히도록 지속 시간 확보) ── */
+.fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.fx-hurt-flash {
+  position: absolute;
+  inset: 0;
+  background: rgba(184, 216, 178, 0.28);
+  box-shadow: inset 0 0 0 3px var(--text-hi);
+  animation: hurtFlash 340ms steps(3) forwards;
+}
+@keyframes hurtFlash {
+  0% { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+
+.stage.fx-hurt { animation: stageShake 240ms steps(4); }
+.stage.fx-heal { animation: stageHeal 400ms ease-out; }
+.stage.fx-hit .enemy-sprite { animation: enemyHit 360ms steps(1, end); }
+.stage.fx-levelup { animation: stagePulse 640ms steps(4); }
+.stage.fx-word { animation: stagePulse 520ms steps(4); }
+
+@keyframes stageShake {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+  75% { transform: translateX(-2px); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes stageHeal {
+  0% { box-shadow: inset 0 0 18px rgba(184, 216, 178, 0.45); }
+  100% { box-shadow: none; }
+}
+
+@keyframes enemyHit {
+  0% { transform: translate(10px, -4px); filter: brightness(2.6); opacity: 1; }
+  16% { transform: translate(-9px, 2px); filter: brightness(0.6); opacity: 0.25; }
+  32% { transform: translate(8px, -2px); filter: brightness(2.2); opacity: 1; }
+  48% { transform: translate(-6px, 1px); filter: brightness(1); opacity: 0.3; }
+  64% { transform: translate(4px, -1px); filter: brightness(1.6); opacity: 1; }
+  80% { transform: translate(-2px, 0px); filter: brightness(1); opacity: 0.7; }
+  100% { transform: translate(0px, 0px); filter: brightness(1); opacity: 1; }
+}
+
+@keyframes stagePulse {
+  0%, 50% { box-shadow: inset 0 0 0 2px var(--text-hi); }
+  100% { box-shadow: none; }
+}
+
+.fx-float {
+  position: absolute;
+  font-size: var(--font-sm);
+  line-height: 1.35;
+  padding: 1px 6px;
+  background: var(--bg-page);
+  color: var(--text-hi);
+  border: 1px solid var(--border);
+  animation: floatUp 1450ms ease-out forwards;
+}
+.fx-float.hurt {
+  left: 14%;
+  bottom: 16%;
+  background: var(--bg-page);
+  color: var(--text-hi);
+  border-color: var(--border);
+}
+.fx-float.heal {
+  left: 14%;
+  bottom: 16%;
+  background: var(--cursor-bg);
+  color: var(--cursor-fg);
+  border-color: var(--cursor-bg);
+}
+.fx-float.enemy-dmg { right: 20%; top: 22%; }
+
+@keyframes floatUp {
+  0% { opacity: 0; transform: translateY(6px); }
+  12% { opacity: 1; transform: translateY(0); }
+  72% { opacity: 1; transform: translateY(-6px); }
+  100% { opacity: 0; transform: translateY(-16px); }
+}
+
+.fx-banner {
+  position: absolute;
+  top: 10px;
+  padding: 3px 12px;
+  font-size: var(--font-sm);
+  letter-spacing: 0.08em;
+  background: var(--cursor-bg);
+  color: var(--cursor-fg);
+  border: 1px solid var(--text-hi);
+  animation: bannerPop 1450ms ease-out forwards;
+}
+@keyframes bannerPop {
+  0% { opacity: 0; transform: translateY(-6px); }
+  12%, 78% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+
+.meter.fx-flash-hurt .meter-track,
+.meter.fx-flash-heal .meter-track {
+  animation: barMonoFlash 320ms steps(2);
+}
+.hud-level.fx-pulse {
+  animation: levelMonoPulse 520ms steps(3);
+}
+@keyframes barMonoFlash {
+  0% { border-color: var(--text-hi); }
+  100% { border-color: var(--divider); }
+}
+@keyframes levelMonoPulse {
+  0%, 50% { background: var(--cursor-bg); color: var(--cursor-fg); }
+  100% { background: transparent; color: var(--text); }
+}

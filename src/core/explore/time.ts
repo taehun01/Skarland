@@ -1,0 +1,37 @@
+// 낮밤 순환. 걸음이 쌓이면 낮과 밤이 바뀌고, 여관·형제단 숙소에서 자면 아침(낮)으로 돌아온다.
+// 밤에는 은신 확률이 오르고 길 위 전투 비중이 소폭 높아진다.
+
+import type { GameState } from "../state";
+
+/** 낮밤 시간대 */
+type TimeOfDay = "day" | "night";
+
+/** [임시값] 낮·밤 각각 몇 걸음인가 */
+export const DAY_STEPS = 6;
+/** [임시값] 야영 모닥불로 쉬면 흐르는 걸음 수 */
+export const CAMP_STEPS = 3;
+
+const CYCLE = DAY_STEPS * 2;
+
+/** clock → 낮 또는 밤 */
+function timeOfDay(clock: number): TimeOfDay {
+  const pos = ((clock % CYCLE) + CYCLE) % CYCLE;
+  return pos < DAY_STEPS ? "day" : "night";
+}
+
+export function isNight(clockOrState: number | Pick<GameState, "clock">): boolean {
+  const clock = typeof clockOrState === "number" ? clockOrState : clockOrState.clock;
+  return timeOfDay(clock) === "night";
+}
+
+/** 한 걸음(또는 steps 걸음) 뒤의 clock */
+export function advanceClock(clock: number, steps = 1): number {
+  return (((clock + steps) % CYCLE) + CYCLE) % CYCLE;
+}
+
+/** UI를 다크 모드로 그릴지: 던전·고분·오프닝(해안 절벽 제외)은 늘 다크, 바깥 길·마을은 밤에만 다크 */
+export function isDarkUi(s: Pick<GameState, "clock" | "dungeon" | "opening">): boolean {
+  if (s.opening) return s.opening.scene !== "out";
+  if (s.dungeon !== null) return true;
+  return isNight(s.clock);
+}

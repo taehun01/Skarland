@@ -4,7 +4,7 @@
 // 이르사: 짧고 낮은 말, 존댓말도 반말도 아닌 애매한 말씨, 주인공을 "너"라고 부른다. 생각할 때 핀 끝을 엄지로 문지른다.
 // 연애라는 말은 쓰지 않는다 (docs/world/people.md, docs/world/story-main.md).
 
-import { josa } from "../../content/text";
+import { josa } from "../../content/format";
 
 type ByStage = readonly [string, string, string];
 

@@ -1,0 +1,114 @@
+/* 07. 텍스트 어드벤처 UI — 오리지널 E 시안의 좁은 한 열, 얇은 테두리, 어두운 녹색 픽셀 톤, 반전 커서. */
+
+:root {
+  /* 공통 어두운 녹색 픽셀 팔레트 (낮·밤·던전과 무관하게 항상 유지) */
+  --bg-page: #0a110c;
+  --bg-frame: #0e1710;
+  --bg-surface: #132016;
+  --bg-hover: #1a2c1e;
+  --border: #96b692;
+  --divider: #587456;
+  --divider-soft: #2c402c;
+  --text: #d6ebd0;
+  --text-hi: #edf8e9;
+  --dim: #7f9d7d;
+  --cursor-bg: #b8d8b2;
+  --cursor-fg: #0a110c;
+  --cursor-dim: #243b25;
+
+  /* 체력·기력·마력 바 색상 통일 (초록톤) */
+  --meter: #b8d8b2;
+  --hp: var(--meter);
+  --st: var(--meter);
+  --mp: var(--meter);
+  --track-bg: #080e09;
+
+  /* 도트 세계 지도 (기본 어두운 톤) */
+  --map-shadow: #09100b;
+  --map-road: #556b58;
+  --map-road-reach: #8fb890;
+  --map-dist-bg: #0f1a12;
+  --map-dist-stroke: #49614a;
+  --map-dist-reach: #d6ebd0;
+  --map-node-bg: #122016;
+  --map-node-stroke: #7a9c78;
+  --map-node-here: #1e3322;
+  --map-node-reach: #b8d8b2;
+  --map-node-hover: #253d29;
+  --map-title: #7f9d7d;
+  --map-text: #d6ebd0;
+  --map-sub: #8ea98c;
+  --map-spot-fill: #d6ebd0;
+  --map-spot-stroke: #0a110c;
+  --map-spot-done: #556b58;
+
+  /* 고정 레이아웃 크기 */
+  --frame-w: 600px;
+  --font-base: 15px;
+  --font-sm: 13px;
+  --font-xs: 11px;
+  --font-lg: 18px;
+  --font-title: 26px;
+  --pad-x: 16px;
+  --pad-y: 10px;
+  --gap: 8px;
+  --meter-w: 44px;
+  --meter-h: 8px;
+
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg-page);
+  color: var(--text);
+  overflow: hidden;
+}
+
+body {
+  font-family: "Galmuri11", "DungGeunMo", ui-monospace, monospace;
+  font-size: var(--font-base);
+  line-height: 1.6;
+  -webkit-font-smoothing: none;
+}
+
+#app {
+  height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  padding: 12px;
+}
+
+/* 좁은 한 열 E 프레임 */
+.frame {
+  width: min(100%, var(--frame-w));
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-frame);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.frame-divider {
+  border-top: 1px solid var(--divider);
+  margin: var(--pad-y) 0;
+}
+
+/* 공유 계약 텍스트 클래스: 보조색에 기대지 않고 밝기·기호·위계로 구분 */
+.dim { color: var(--dim); }
+.gold { color: var(--text-hi); }
+.st { color: var(--border); }
+.mp { color: var(--border); }
+.quest { color: var(--text-hi); }
+.ally { color: var(--text-hi); }
+.enemy { color: var(--text-hi); }
+.dungeon { color: var(--text-hi); }
+.skill { color: var(--text-hi); }
+.skill::before { content: "▲ "; }
+.heavy { color: var(--text-hi); text-decoration: underline; }

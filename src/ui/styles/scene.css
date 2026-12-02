@@ -1,0 +1,158 @@
+/* ── 고정 장면 / 지도 영역 ── */
+.stage {
+  flex: 0 0 auto;
+  border-bottom: 1px solid var(--divider);
+  background: var(--bg-page);
+}
+
+.art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 320 / 110;
+  background: var(--bg-page);
+  image-rendering: pixelated;
+  overflow: hidden;
+}
+
+.art.is-map {
+  aspect-ratio: 640 / 280;
+}
+
+.map-layer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-page);
+}
+
+.map-bg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  user-select: none;
+  pointer-events: none;
+}
+
+.map.map-overlay {
+  position: relative;
+  z-index: 1;
+}
+
+.art.theme-fade .scene-svg,
+.art.theme-fade .scene-layer {
+  animation: themeFadeIn 420ms ease;
+}
+@keyframes themeFadeIn {
+  0% { opacity: 0.4; }
+  100% { opacity: 1; }
+}
+
+.scene-layer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-page);
+}
+
+.scene-bg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  user-select: none;
+  pointer-events: none;
+}
+
+.scene-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.scene-svg,
+.map {
+  display: block;
+  width: 100%;
+  height: 100%;
+  shape-rendering: crispEdges;
+}
+
+/* 07.5 픽셀아트 배경 오버레이 움직임 (불빛 깜빡임 · 굴뚝 연기 · 계단식 눈 내림 · 입김) */
+.scene-win-glow {
+  animation: winGlowFlicker 2.4s steps(1, end) infinite;
+}
+@keyframes winGlowFlicker {
+  0%, 100% { opacity: 1; }
+  22% { opacity: 0.42; }
+  45% { opacity: 0.9; }
+  68% { opacity: 0.28; }
+  84% { opacity: 0.78; }
+}
+
+.scene-smoke-puff {
+  opacity: 0.55;
+  animation: smokeDrift 6.6s steps(16, end) infinite;
+}
+@keyframes smokeDrift {
+  0% { transform: translate(0px, 2px); opacity: 0; }
+  14% { transform: translate(2px, -3px); opacity: 0.66; }
+  60% { transform: translate(10px, -14px); opacity: 0.46; }
+  100% { transform: translate(18px, -26px); opacity: 0; }
+}
+
+.scene-snow-a {
+  animation: snowFallA 10s steps(3, end) infinite;
+}
+.scene-snow-b {
+  animation: snowFallB 9s steps(4, end) infinite;
+}
+.scene-snow-c {
+  animation: snowFallC 11s steps(3, end) infinite;
+}
+.scene-snow-d {
+  animation: snowFallD 10.5s steps(3, end) infinite;
+}
+@keyframes snowFallA {
+  0% { transform: translate(0px, -6px); }
+  16% { transform: translate(9px, 14px); }
+  33% { transform: translate(4px, 34px); }
+  50% { transform: translate(17px, 54px); }
+  66% { transform: translate(12px, 74px); }
+  83% { transform: translate(26px, 94px); }
+  100% { transform: translate(34px, 114px); }
+}
+@keyframes snowFallB {
+  0% { transform: translate(0px, -6px); }
+  25% { transform: translate(14px, 24px); }
+  50% { transform: translate(24px, 54px); }
+  75% { transform: translate(38px, 84px); }
+  100% { transform: translate(48px, 114px); }
+}
+@keyframes snowFallC {
+  0% { transform: translate(0px, -6px); }
+  16% { transform: translate(12px, 14px); }
+  33% { transform: translate(-4px, 34px); }
+  50% { transform: translate(14px, 54px); }
+  66% { transform: translate(0px, 74px); }
+  83% { transform: translate(16px, 94px); }
+  100% { transform: translate(6px, 114px); }
+}
+@keyframes snowFallD {
+  0% { transform: translate(0px, -6px); }
+  20% { transform: translate(-8px, 18px); }
+  40% { transform: translate(2px, 42px); }
+  60% { transform: translate(-12px, 66px); }
+  80% { transform: translate(-4px, 90px); }
+  100% { transform: translate(-18px, 114px); }
+}

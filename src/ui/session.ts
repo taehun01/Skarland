@@ -1,12 +1,12 @@
 // 화면 한 판의 묶음: 지금 게임과 화면 상태, 장면 구간·최근 기록·연출을 고치고 다시 그리는 순서. main.ts 가 하나 만든다.
 
 import { newGame, resumeGame, type Game } from "../core/game";
-import { randomSeed } from "../core/rng";
+import { randomSeed } from "../core/infra/rng";
 import type { GameHooks } from "../core/run";
 import type { GameState } from "../core/state";
-import { isDarkUi } from "../core/time";
+import { isDarkUi } from "../core/explore/time";
 import { diffFx, EMPTY_FX, fxForLine, storyKeyOf, takeSnapshot, type FxEvent, type StateSnapshot } from "./fx";
-import { syncCursor } from "./keys";
+import { syncCursor } from "./input/cursor";
 import { render } from "./render";
 import { readDevMode, readSave, writeSave } from "./storage";
 import { renderPrologue, renderTitle } from "./title";

@@ -1,18 +1,18 @@
 // 한 판의 게임 상태 모양(GameState)과 새 판의 첫 상태. 저장은 이 모양을 그대로 적는다 (core/save.ts).
 
 import { OPENING_START } from "../data/opening";
-import { newPlayer, type Player } from "./player";
+import { newPlayer, type Player } from "./character/player";
 import { START_REGION, type RegionId } from "../data/regions";
-import type { SceneKind, Choice } from "./choices";
+import type { SceneKind, Choice } from "./explore/choices";
 import type { ItemId } from "../data/items";
-import type { Battle } from "./battle";
-import type { Dungeon } from "./dungeon";
-import type { Companion } from "./companion";
-import type { Brotherhood } from "./brotherhood";
-import type { Quest } from "./quests";
-import type { Travel } from "./travel";
+import type { Battle } from "./combat/battle";
+import type { Dungeon } from "./explore/dungeon";
+import type { Companion } from "./world/companion";
+import type { Brotherhood } from "./world/brotherhood";
+import type { Quest } from "./world/quests";
+import type { Travel } from "./explore/travel";
 import type { RaceId } from "../data/races";
-import type { Weather } from "./weather";
+import type { Weather } from "./explore/weather";
 
 export interface GameState {
   seed: number;

@@ -2,7 +2,7 @@
 // 값(price)은 살 때 가격이고, 팔면 값의 일부를 받는다 (core/items.ts SELL_RATE).
 // 숫자는 모두 [임시값]. 이 파일만 고치면 물건을 더하고 빼고 바꿀 수 있다. 쓰는 효과는 core/items.ts.
 
-import { keysOf } from "../core/keys";
+import { keysOf } from "../core/infra/keys";
 
 /** quest: 배달 의뢰 물건 (F5). 버리거나 팔면 그 의뢰가 실패한다 */
 export type ItemKind = "use" | "weapon" | "armor" | "junk" | "quest";

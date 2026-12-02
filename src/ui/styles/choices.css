@@ -1,0 +1,241 @@
+/* ── 스크롤 영역: 지문과 선택지를 함께 스크롤 ── */
+.scroll-pane {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--pad-y) var(--pad-x) calc(var(--pad-y) * 1.8);
+}
+
+.scroll-pane::-webkit-scrollbar,
+.subscreen-body::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.scroll-pane::-webkit-scrollbar-track,
+.subscreen-body::-webkit-scrollbar-track {
+  background: var(--bg-frame);
+}
+.scroll-pane::-webkit-scrollbar-thumb,
+.subscreen-body::-webkit-scrollbar-thumb {
+  background: var(--divider);
+}
+
+/* 전투 적 HUD (적 정보만 표시 — 이르사는 상단 아군 HUD 에 분리) */
+.battle-hud {
+  padding: 6px 8px;
+  margin-bottom: var(--pad-y);
+  background: var(--bg-surface);
+  border: 1px solid var(--divider);
+  font-size: var(--font-sm);
+}
+.enemy-hud-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  flex-wrap: wrap;
+}
+.enemy-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.status-tags { display: flex; gap: 5px; flex-wrap: wrap; }
+.status-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: var(--font-xs);
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  background: var(--bg-frame);
+  color: var(--text-hi);
+}
+
+/* 지문 영역 */
+.story {
+  min-height: 44px;
+  font-size: var(--font-base);
+  line-height: 1.65;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+.story p { margin: 0; }
+.story-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--font-xs);
+  padding-top: 4px;
+}
+.story-next-cue {
+  color: var(--text-hi);
+}
+.story.fx-new .story-line { animation: lineIn 140ms ease-out both; }
+@keyframes lineIn {
+  from { opacity: 0.3; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 가로 선택지 카테고리 탭 (마을: 출발 / 마을 / 이야기) */
+.choice-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding-bottom: 7px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--divider-soft);
+}
+
+.tab-key {
+  font-size: var(--font-xs);
+  padding: 0 3px;
+  user-select: none;
+}
+
+.choice-tab {
+  font: inherit;
+  font-size: var(--font-xs);
+  color: var(--dim);
+  background: transparent;
+  border: 1px solid var(--divider-soft);
+  padding: 2px 8px;
+  cursor: pointer;
+}
+
+.choice-tab:hover {
+  color: var(--text);
+  border-color: var(--divider);
+}
+
+.choice-tab.active {
+  background: var(--cursor-bg);
+  color: var(--cursor-fg);
+  border-color: var(--cursor-bg);
+}
+
+/* 선택지 목록: 번호·아이콘 없이 글만, 커서 줄은 ▶ + 반전 배경 */
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.choice-note {
+  margin: 2px 0 6px;
+  font-size: var(--font-sm);
+}
+
+.choice {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  width: 100%;
+  font: inherit;
+  font-size: var(--font-base);
+  line-height: 1.5;
+  text-align: left;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  padding: 5px 8px;
+  cursor: pointer;
+}
+
+.choice:focus-visible {
+  outline: 1px solid var(--border);
+  outline-offset: -1px;
+}
+
+/* 선택지 안의 비용·보상 태그(기력·마력·골드): 본문과 글자색·크기·얇은 테두리로 분명히 구분 */
+.choice .st,
+.choice .mp,
+.choice .gold {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 0 5px;
+  font-size: var(--font-xs);
+  line-height: 1.45;
+  color: var(--dim);
+  background: var(--bg-surface);
+  border: 1px solid var(--divider);
+  vertical-align: baseline;
+}
+
+.choice.selected {
+  background: var(--cursor-bg);
+  color: var(--cursor-fg);
+}
+
+.choice.selected .dim,
+.choice.selected .equip-diff,
+.choice.selected .diff-down {
+  color: var(--cursor-dim);
+}
+
+.choice.selected .st,
+.choice.selected .mp,
+.choice.selected .gold {
+  color: var(--cursor-dim);
+  background: rgba(10, 17, 12, 0.12);
+  border-color: var(--cursor-dim);
+}
+
+.choice.selected .quest,
+.choice.selected .ally,
+.choice.selected .diff-up {
+  color: var(--cursor-fg);
+}
+
+.choice:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.choice:disabled:hover,
+.choice:disabled.selected {
+  background: transparent;
+  color: var(--text);
+}
+
+.cursor-slot {
+  display: inline-block;
+  width: 1.1em;
+  flex-shrink: 0;
+  visibility: hidden;
+  text-align: center;
+}
+
+.choice.selected .cursor-slot,
+.kbd-row.selected .cursor-slot {
+  visibility: visible;
+}
+
+.choice.selected .cursor-slot {
+  color: var(--cursor-fg);
+}
+
+.choice-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.choice-reason {
+  flex-shrink: 0;
+  margin-left: 8px;
+  font-size: var(--font-xs);
+  color: var(--dim);
+  white-space: nowrap;
+}
+.choice-reason::before { content: "["; }
+.choice-reason::after { content: "]"; }
+
+/* 장비 비교 증감 */
+.equip-diff { font-size: var(--font-xs); color: var(--dim); }
+.diff-up { color: var(--text-hi); }
+.diff-down { color: var(--dim); }

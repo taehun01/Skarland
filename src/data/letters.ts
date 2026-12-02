@@ -5,7 +5,7 @@
 // - 룬과 겹치지 않게: 룬은 마력으로 몇 번이고 쏘는 불길·서리·치유, 글자는 싸움마다 한 번 크게 판을 바꾸는 것.
 // 익힌 글자는 표식 letter:<id> 로 남는다. 세기 숫자는 core/letters.ts 의 [임시값].
 
-import { keysOf } from "../core/keys";
+import { keysOf } from "../core/infra/keys";
 
 export type LetterId = "fire" | "stop" | "blood" | "breath";
 

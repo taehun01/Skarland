@@ -1,18 +1,19 @@
 // 장면 사이의 흐름: 마을에 닿기, 길 위 다음 걸음, 장면(전투·이벤트)이 끝난 뒤 어디로 가나.
 
-import { TRAVEL_TEXT } from "../content/text";
+import { TRAVEL_TEXT } from "../content/explore";
 import { MAIN_LEVEL, SAGA_TRIGGER } from "../data/main";
 import { arriveLines, REGIONS, type RegionId } from "../data/regions";
-import { eliteReady, rollChoices } from "./choices";
-import { onArrive, onDeed } from "./companion";
-import { rollStock } from "./items";
-import { roomDone } from "./play-dungeon";
-import { enterSaga } from "./play-story";
-import { postBoard, turnIn } from "./quests";
+import { eliteReady, rollChoices } from "./explore/choices";
+import { onDeed } from "./world/companion";
+import { onArrive } from "./world/companion-ops";
+import { rollStock } from "./character/items";
+import { roomDone } from "./actions/dungeon";
+import { enterSaga } from "./actions/story";
+import { postBoard, turnIn } from "./world/quests";
 import { markBeat, tier, type Run } from "./run";
-import { isNight } from "./time";
-import { regionAt } from "./travel";
-import { changeWeather } from "./weather";
+import { isNight } from "./explore/time";
+import { regionAt } from "./explore/travel";
+import { changeWeather } from "./explore/weather";
 
 /** 마을에 닿았다 (처음 시작, 도착, 되돌아와 도착). initial 이 true 면 첫 도착이라 날씨 변화 지문을 붙이지 않는다 */
 export function arrive(run: Run, region: RegionId, initial = false) {

@@ -1,14 +1,17 @@
 // 한 판을 돌리는 문맥(상태·난수·바깥 알림)과, 여러 행동 파일(play-*.ts)이 함께 쓰는 화면 판정·공용 처리.
 
-import { BAG_TEXT, DEATH, DECEIVED, ITEM_TEXT, QUEST_TEXT } from "../content/text";
-import { activeClues } from "./clues";
-import { onDeed, onStep } from "./companion";
-import { CHARM_REVIVE, gearTier } from "./items";
-import { overloaded, regen, type Player } from "./player";
-import { checkDeliveries } from "./quests";
-import { train, type SkillId } from "./skills";
-import { advanceClock } from "./time";
-import type { Rng } from "./rng";
+import { BAG_TEXT, ITEM_TEXT } from "../content/character";
+import { DEATH } from "../content/combat";
+import { DECEIVED } from "../content/explore";
+import { QUEST_TEXT } from "../content/world";
+import { activeClues } from "./world/clues";
+import { onDeed, onStep } from "./world/companion";
+import { CHARM_REVIVE, gearTier } from "./character/items";
+import { overloaded, regen, type Player } from "./character/player";
+import { checkDeliveries } from "./world/quests";
+import { train, type SkillId } from "./character/skills";
+import { advanceClock } from "./explore/time";
+import type { Rng } from "./infra/rng";
 import { screenOpen, type GameState } from "./state";
 
 /** 게임 밖(화면)에 알리는 일 */

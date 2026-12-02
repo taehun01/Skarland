@@ -1,0 +1,149 @@
+/* ── 보조 화면 (기술 · 가방 · 기록 · 일지) ── */
+.subscreen {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-frame);
+}
+
+.subscreen-nav {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px var(--pad-x);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--divider);
+}
+
+.subscreen-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.subscreen-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sub-tab {
+  display: inline-flex;
+  align-items: center;
+  font: inherit;
+  font-size: var(--font-xs);
+  color: var(--dim);
+  background: transparent;
+  border: 1px solid var(--divider-soft);
+  padding: 2px 8px;
+  cursor: pointer;
+}
+
+.sub-tab:hover:not(:disabled) {
+  color: var(--text);
+  border-color: var(--divider);
+}
+
+.sub-tab.active {
+  background: var(--bg-hover);
+  color: var(--text-hi);
+  border-color: var(--border);
+}
+
+.sub-tab:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.subscreen-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--pad-y) var(--pad-x) calc(var(--pad-y) * 2);
+  font-size: var(--font-sm);
+}
+
+/* 가방 상단 공격·방어 요약 (박스 없이 깔끔하게 다듬은 한 줄) */
+.combat-line {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 2px 2px 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--divider-soft);
+  font-size: var(--font-sm);
+}
+
+.combat-stat strong {
+  font-weight: normal;
+  font-size: var(--font-base);
+  color: var(--text-hi);
+  margin-left: 4px;
+}
+
+.combat-sep {
+  color: var(--divider);
+}
+
+/* 가방 SkyUI식 카테고리 탭 */
+.bag-cats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--divider-soft);
+}
+
+.bag-cat {
+  font: inherit;
+  font-size: var(--font-xs);
+  color: var(--dim);
+  background: transparent;
+  border: 1px solid var(--divider-soft);
+  padding: 1px 7px;
+  cursor: pointer;
+}
+
+.bag-cat:hover {
+  color: var(--text);
+  border-color: var(--divider);
+}
+
+.bag-cat.active {
+  background: var(--bg-hover);
+  color: var(--text-hi);
+  border-color: var(--border);
+}
+
+/* 가방 하단 고정 골드·무게 분리 바 */
+.bag-footer-wrap {
+  flex: 0 0 auto;
+  padding: 7px var(--pad-x) 8px;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--divider);
+}
+
+.bag-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: var(--font-sm);
+}
+
+.bag-meta strong {
+  font-weight: normal;
+  color: var(--text-hi);
+  margin-left: 4px;
+}
+

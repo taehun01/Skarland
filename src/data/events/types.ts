@@ -4,7 +4,7 @@
 import type { RegionId } from "../regions";
 import type { ItemId } from "../items";
 import type { LetterId } from "../letters";
-import type { FlagCond } from "../../core/flags";
+import type { FlagCond } from "../../core/world/flags";
 
 /** 고정값 또는 [최소, 최대] 범위 */
 export type Amount = number | [number, number];

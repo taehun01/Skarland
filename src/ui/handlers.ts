@@ -1,7 +1,7 @@
 // 화면 버튼이 부르는 손잡이: 화면 상태만 바꾸는 것(메뉴·탭·넘기기)과 게임을 움직이는 것(session.run/keep 으로 감싼다).
 
-import { RESUME_TEXT } from "../content/text";
-import { newCompanion } from "../core/companion";
+import { RESUME_TEXT } from "../content/world";
+import { newCompanion } from "../core/world/companion";
 import type { Session } from "./session";
 import { writeDevMode, writeSave } from "./storage";
 import type { Handlers } from "./ui-state";

@@ -1,0 +1,201 @@
+/* ── 상단 상태줄 (고정, 아군 정보) ── */
+.hud {
+  flex: 0 0 auto;
+  border-bottom: 1px solid var(--divider);
+  background: var(--bg-frame);
+}
+
+.hud-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: calc(var(--pad-y) * 0.7) var(--pad-x);
+}
+
+.hud-top {
+  border-bottom: 1px solid var(--divider-soft);
+}
+
+.hud-top:last-child {
+  border-bottom: 0;
+}
+
+.hud-loc {
+  font-size: var(--font-base);
+  color: var(--text-hi);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.hud-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  font-size: var(--font-sm);
+}
+
+.hud-time,
+.hud-level {
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.hud-time::after,
+.hud-level::after {
+  content: "|";
+  margin-left: 8px;
+  color: var(--divider);
+}
+
+.hud-nav-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hud-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: inherit;
+  font-size: var(--font-xs);
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--divider);
+  padding: 1px 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.hud-btn:hover,
+.hud-btn:focus-visible {
+  border-color: var(--border);
+  background: var(--bg-hover);
+  color: var(--text-hi);
+  outline: none;
+}
+
+.hud-btn.active {
+  background: var(--cursor-bg);
+  color: var(--cursor-fg);
+  border-color: var(--cursor-bg);
+}
+
+.hud-btn.active .dot-badge {
+  background: var(--cursor-fg);
+}
+
+/* 새 변화 알림 점 */
+.dot-badge {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 4px;
+  background: var(--text-hi);
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.hud-stats {
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding-top: calc(var(--pad-y) * 0.58);
+  padding-bottom: calc(var(--pad-y) * 0.62);
+  font-size: var(--font-sm);
+}
+
+.hud-meters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+/* 체력·기력·마력: 초록톤 통일 + 일정 수준(30%) 이하일 때 해당 바·수치만 깜빡임 */
+.meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--font-sm);
+  white-space: nowrap;
+}
+
+.meter-label {
+  color: var(--text);
+}
+
+.meter-track {
+  width: var(--meter-w);
+  height: var(--meter-h);
+  background: var(--track-bg);
+  border: 1px solid var(--divider);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.meter-fill {
+  height: 100%;
+  transition: width 160ms steps(8);
+}
+
+.meter.hp .meter-fill { background: var(--hp); }
+.meter.hp .meter-val { color: var(--hp); }
+.meter.st .meter-fill { background: var(--st); }
+.meter.st .meter-val { color: var(--st); }
+.meter.mp .meter-fill { background: var(--mp); }
+.meter.mp .meter-val { color: var(--mp); }
+
+.meter-val {
+  font-size: var(--font-xs);
+  min-width: 34px;
+}
+
+.meter.low .meter-track,
+.meter.low .meter-val {
+  animation: meterLowBlink 1.5s steps(1, end) infinite;
+}
+
+@keyframes meterLowBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.75; }
+}
+
+/* 전투 시 동료 이르사 줄 (적 HUD 와 분리해 아군 상단 상태줄 아래에 배치) */
+.hud-ally {
+  padding-top: 4px;
+  padding-bottom: 5px;
+  border-top: 1px solid var(--divider-soft);
+  background: var(--bg-surface);
+  font-size: var(--font-xs);
+}
+
+.hud-ally p {
+  margin: 0;
+}
+
+/* 저체력·과적·이르사 지침 경고 */
+.hud-flags {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.hud-flag {
+  font-size: var(--font-xs);
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  color: var(--text-hi);
+  background: var(--bg-surface);
+  white-space: nowrap;
+}
+
+.hud-flag.flag-lowhp {
+  background: var(--cursor-bg);
+  color: var(--cursor-fg);
+  border-color: var(--cursor-bg);
+}

@@ -1,61 +1,68 @@
 # 코드 지도
 
-작업 전에 이 표에서 열 파일을 고른다. 파일마다 첫 줄 주석이 역할이다. import 는 늘 정의 파일을 바로 가리킨다(모아 내보내는 파일 없음).
-숫자를 고칠 때는 `[임시값]` 을 Grep 한다. 게임 안 글은 `content/text.ts`(공통)와 `data/`(지역·이벤트·장소마다)에 있다.
+작업 전에 이 표에서 열 파일만 고른다. 파일 첫 줄 주석이 역할이고, 모든 프로덕션 파일은 300줄 이하로 유지한다.
+import는 정의 파일을 직접 가리킨다(데이터 배열 조합 레지스트리 외 배럴 파일 없음).
+밸런스 숫자를 찾을 때는 `[임시값]`을 Grep한다. 공통 글은 `content/`, 지역·이벤트·장소 글은 `data/`에 있다.
 
 ## 자주 하는 작업 → 열 파일
 
 | 작업 | 열 파일 (최대 3) | 메모 |
 | --- | --- | --- |
-| 새 이벤트 (길·던전·마을 장면) | `data/events/<지역>.ts` | 형식은 `data/events/types.ts`. 새 것은 파일 끝에 (순서가 시드 결과를 바꾼다). 길·던전 이벤트는 `irsa`(이르사 한마디)도 같이 |
-| 새 적 | `data/regions.ts`, `data/foes.ts` | 지역 적은 `enemies`, 이벤트 전용은 `STORY_ENEMIES`. 넷째 줄과 `FOE_KINDS`(상태 묘사)는 foes. 그림은 `ui/art-enemy.ts`(없으면 사람 모양) |
-| 적의 넷째 줄 바꾸기 | `data/foes.ts` | 틀(cost·check·cond)은 그대로, 판정은 `core/scene.ts` |
-| 새 장면 싸움 행동 | `core/scene.ts`, `ui/choices-battle.ts`, `content/text.ts` | `SceneAction` 에 이름, `sceneTurn` 에 판정, `SCENE_TEXT` 에 글 |
-| 새 우두머리 | `data/bosses.ts`, `data/regions.ts` 또는 `data/places.ts`, `data/foes.ts` | 약점·고유 행동·힌트는 bosses, 나오는 곳은 던전 `chief`/`heirs` 나 장소 `chief`, 상태 묘사는 `FOE_KINDS` |
-| 새 아이템 | `data/items.ts` | `ITEMS`·`DROPS`. 새 쓰기 효과면 `core/items.ts` `useItem`, 아이콘은 `ui/icons.ts` |
-| 새 고정·숨은 장소 | `data/places.ts`, `data/events/<지역>.ts` | 방 장면은 이벤트. 그림은 `ui/art-scenes.ts` (`src/assets/scenes/`) |
-| 새 화면 (마을 시설 같은 장면 하나) | `core/state.ts`, `core/play-town.ts`, `ui/choices-town.ts` | 상태 칸·`newState`·`screenOpen` / `TownActions` 에 들어가기·행동 / 선택지는 `h.play((g) => g.새행동())`. 그림은 `ui/art.ts` |
-| 저장 형식 변경 | `core/state.ts`, `core/save.ts`, `core/save.test.ts` | `SAVE_VERSION` 올리고 `migrate` 에 옛 저장 옮기기, 모양 확인 |
-| 길·거리 | `data/regions.ts` | `ROADS`, `START_REGION` |
-| 던전 구조 (06) | `core/dungeon.ts`, `core/play-dungeon.ts`, `ui/choices-dungeon.ts` | 생성·`Dungeon` 타입 / 진행 / 갈림길 선택지. 던전 지도는 `ui/dungeon-map.ts` |
+| 새 이벤트 (길·사슬·숨은 장소) | `data/events/<지역>/{field,chain,hidden}.ts`, `data/events/types.ts` | 새 항목은 파일 끝에(순서가 시드 결과를 바꾼다). `registry.ts` 배열 순서 유지 |
+| 새 형제단 장면·의뢰 | `data/events/brotherhood/{hall,missions}.ts` | 회관 로직은 `core/world/brotherhood.ts` |
+| 새 적 | `data/regions-defs.ts`, `data/foes-low.ts` 또는 `foes-high.ts`, `data/foes.ts` | `STORY_ENEMIES`는 `data/regions.ts`, 상태 묘사는 `FOE_KINDS`, 그림은 `ui/art/enemies/` |
+| 적의 넷째 줄 바꾸기 | `data/foes-low.ts` 또는 `data/foes-high.ts` | 틀(cost·check·cond) 판정은 `core/combat/scene-odds.ts` |
+| 일반 싸움 장면 수정 | `core/combat/scene.ts`, `core/combat/scene-odds.ts`, `content/combat.ts` | 선택지는 `ui/choices/battle.ts` |
+| 우두머리·턴제 전투 수정 | `core/combat/battle.ts`, `core/combat/boss-turn.ts`, `data/bosses.ts` | 정예는 `data/elites.ts`, 출현은 `data/regions-defs.ts`·`data/places/` |
+| 새 아이템 | `data/items.ts`, `core/character/items.ts` | 상점 선택지는 `ui/choices/shop.ts`, 한 줄 표시는 `ui/item-label.ts` |
+| 새 고정·숨은 장소 | `data/places/{types,chains,hidden,special}.ts`, `data/events/<지역>/` | 레지스트리·조회는 `data/places.ts`, 그림은 `ui/art/scenes/registry.ts` |
+| 새 화면 (마을 시설 등) | `core/state.ts`, `core/actions/town.ts`, `ui/choices/town.ts` | `GameState`·`screenOpen` / `TownActions` / 그림은 `ui/art/scene.ts` |
+| 저장 형식 변경 | `core/state.ts`, `core/infra/save.ts`, `tests/core/save.test.ts` | `SAVE_VERSION` 올리고 모양 검사 갱신(개발 중 구버전 마이그레이션 없음) |
+| 길·거리 | `data/regions.ts` | `ROADS`, `START_REGION`. 길 계산은 `core/explore/travel.ts` |
+| 던전 구조 | `core/explore/dungeon.ts`, `core/actions/dungeon.ts`, `ui/choices/dungeon.ts` | 던전 지도는 `ui/art/dungeon-map.ts` |
+| 동료 이르사 | `core/world/companion.ts`, `core/world/companion-ops.ts`, `data/irsa/` | 도트 실루엣은 `ui/art/scenes/sprites.ts` |
+| 의뢰·게시판·일지 | `core/world/quests.ts`, `data/quests.ts`, `ui/side/journal.ts` | 게시판 선택지는 `ui/choices/town.ts` |
+| 룬·옛 글자·기술 | `core/character/{magic,letters,skills}.ts`, `data/{runes,letters}.ts` | 보조 화면은 `ui/side/powers.ts`, 공통 글은 `content/character.ts` |
+| 낮밤·날씨 | `core/explore/{time,weather}.ts`, `ui/art/scenes/weather.ts` | 애니메이션 CSS는 `ui/styles/weather.css`, 글은 `content/explore.ts` |
+| 오프닝·메인 이야기 | `data/opening.ts`, `data/main.ts`, `core/actions/story.ts` | 장면 그림 매핑은 `ui/art/scene.ts`, 프롤로그는 `ui/title.ts` |
+| 스타일(CSS) 수정 | `ui/styles/<영역>.css` | `base`·`hud`·`scene`·`weather`·`maps`·`choices`·`fx`·`side`·`side-list`·`screens` |
 
-## core/ — 화면과 떨어진 규칙 (테스트·시뮬레이션이 그대로 돌린다)
+## core/ — 화면과 떨어진 순수 게임 규칙
 
-- `game.ts` 입구: `newGame`·`resumeGame`, `Game` = `state` + 화면별 `*Actions` 를 모은 것
-- `state.ts` `GameState` 모양, 새 판 첫 상태, 다른 화면이 열렸나(`screenOpen`)
-- `run.ts` 한 판의 문맥(`Run`: 상태·난수·hooks)과 공용 판정(마을인가·길 위인가·막혔나·죽었나·한 걸음)
-- `flow.ts` 장면 사이 흐름: 마을 도착, 다음 걸음, 장면 끝
-- `play-*.ts` 화면별 행동(인터페이스와 구현이 한 파일): `town` 마을 · `road` 길 · `battle` 싸움 뒤처리 · `event` 이벤트 · `dungeon` 던전 진행 · `trade` 상점·룬새김이 · `bag` 짐·레벨업 · `story` 오프닝·메인 장면
-- `choices.ts` 길 위 선택지 뽑기와 `Choice` · `dungeon.ts` 던전·고정 장소 생성과 `Dungeon` · `travel.ts` 길 걷기 계산
-- `battle.ts` 턴제 한 턴(우두머리·정예) · `scene.ts` 일반 싸움 장면 · `enemy.ts` 적 만들기와 세기
-- `player.ts` 플레이어 수치 · `skills.ts` 기술·레벨 · `magic.ts` 룬 · `letters.ts` 옛 글자 · `items.ts` 물건 쓰기·값·진열·전리품
-- `events.ts` 이벤트 결과 풀이 · `quests.ts` 의뢰 · `companion.ts` 이르사 · `brotherhood.ts` 형제단 · `talk.ts` 소문 · `clues.ts` 실마리
-- `flags.ts` 표식 · `time.ts` 낮밤 · `weather.ts` 눈 날씨 · `rng.ts` 난수 · `save.ts` 저장 형식과 옛 버전 옮기기 · `keys.ts` 타입 있는 `keysOf`
-- `testkit.ts` 테스트 도우미(판 진행, `testPlayer`·`fixedRng`·`atTown`·`walkInto`) · `*.test.ts` 영역별 테스트
+- **루트**: `game.ts`(입구·조립) · `state.ts`(`GameState`·`newState`·`screenOpen`) · `run.ts`(`Run` 문맥·공용 판정) · `flow.ts`(마을 도착·다음 걸음·장면 끝)
+- **`actions/`** 화면별 행동(인터페이스+구현): `town.ts` · `road.ts` · `battle.ts` · `event.ts` · `dungeon.ts` · `trade.ts` · `bag.ts` · `story.ts`
+- **`combat/`** 전투·적: `battle.ts`(턴제 본체) · `boss-turn.ts`(우두머리·적 차례·약점) · `scene.ts`(장면 싸움 실행) · `scene-odds.ts`(장면 확률·넷째 줄) · `enemy.ts`(적 생성·스케일)
+- **`character/`** 플레이어·성장·장비: `player.ts` · `skills.ts` · `items.ts` · `magic.ts`(룬) · `letters.ts`(옛 글자)
+- **`explore/`** 길·던전·환경: `travel.ts` · `choices.ts`(길 위 선택지 뽑기) · `dungeon.ts`(방 트리·고정 장소) · `time.ts`(낮밤) · `weather.ts`(눈 날씨)
+- **`world/`** 이야기·세력·동료: `events.ts` · `quests.ts` · `brotherhood.ts` · `companion.ts`(이르사 상태·신뢰·호감) · `companion-ops.ts`(이르사 전투·마을·여정) · `talk.ts`(소문) · `clues.ts`(실마리) · `flags.ts`(표식)
+- **`infra/`** 기반 유틸: `save.ts` · `rng.ts` · `keys.ts`
 
-## data/ — 글·숫자·목록 (로직 없음, 찾기 함수만)
+## content/ — 화면 공통 글
 
-- `regions.ts` 지역·길 단서·적·던전 우두머리·`ROADS` · `places.ts` 고정·숨은 장소 · `foes.ts` 적 넷째 줄·종류 · `bosses.ts` 우두머리 약점 · `elites.ts` 정예
-- `events/` 이벤트: `registry.ts` 모음과 찾기, `types.ts` 형식, 나머지는 지역·던전·형제단별 데이터
-- `items.ts` 물건 · `runes.ts` 룬 · `races.ts` 종족 · `letters.ts` 옛 글자 · `quests.ts` 고유 의뢰·배달품 · `rumors.ts` 소문 · `clues.ts` 실마리
-- `opening.ts` 오프닝 장면 · `main.ts` 메인 첫 장 장면 · `irsa/` 이르사의 말·반응·모닥불 장면
+- `format.ts` 조사(`josa`)·결정적 변주(`vary`)
+- `explore.ts` 던전·여행·마을·낮밤·날씨·야영·숨은 장소 글
+- `combat.ts` 전투·은신·장면 싸움·우두머리·적 상태·죽음 글
+- `character.ts` 아이템·상점·룬·기술·레벨·짐·옛 글자 글
+- `world.ts` 처음 화면·프롤로그·의뢰·일지·형제단·메인 글
 
-## content/
+## data/ — 글·숫자·목록 (로직 없음, 조회 함수만)
 
-- `text.ts` 화면 공통 글과 조사(`josa`), 적 상태 묘사
+- **지역·적**: `regions.ts`(타입·길·조회) · `regions-defs.ts`(4개 지역 정의) · `foes.ts`(타입·`FOE_KINDS`·병합) · `foes-low.ts` · `foes-high.ts` · `bosses.ts` · `elites.ts`
+- **장소**: `places.ts`(레지스트리·조회) · `places/{types,chains,hidden,special}.ts`
+- **이벤트**: `events/registry.ts`(모음·조회) · `events/types.ts` · `events/common.ts` · `events/dungeon.ts` · `events/{harbor,pines,bones,plateau}/{field,chain,hidden}.ts` · `events/brotherhood/{hall,missions}.ts`
+- **기타**: `items.ts` · `runes.ts` · `races.ts` · `letters.ts` · `quests.ts` · `clues.ts` · `rumors.ts` + `rumors/{harbor-pines,bones-plateau}.ts` · `opening.ts` · `main.ts` · `irsa/{camp,lines,reactions}.ts`
 
 ## ui/ — 브라우저 화면
 
-- `session.ts` 화면 한 판(게임·화면 상태·장면 구간·다시 그리기) · `handlers.ts` 버튼 손잡이(`play`/`keep` + 화면 전용) · `keys.ts` 키 조작
-- `ui-state.ts` `UiState`·`Handlers` 모양 · `storage.ts` localStorage(저장 칸·개발 모드)
-- `render.ts` 게임 화면 틀 · `title.ts` 처음 화면·프롤로그 · `hud.ts` 위치·길 막대·적 상태
-- `choices.ts` 선택지 칸 고르기 → `choices-battle` · `choices-shop` · `choices-town` · `choices-dungeon`
-- `side-panel.ts` 보조 화면 틀 → `side-gear` · `side-powers` · `side-journal`
-- `art.ts` 장면 그림 고르기 → `art-scenes`(07.5 하이브리드 PNG+오버레이) · `art-story`(처음 화면·프롤로그) · `art-enemy`(적 스프라이트)
-- `world-map.ts` 세계 지도 · `dungeon-map.ts` 던전 가로 지도 · `icons.ts` 아이콘 · `fx.ts` 연출 비교 · `widgets.ts` 버튼·선택지 목록·막대 · `item-label.ts` 물건 한 줄 글
-- `style.css` 모양
+- **루트**: `session.ts`(화면 한 판·렌더 루프) · `ui-state.ts`(`UiState`·`Handlers`) · `handlers.ts` · `storage.ts`(localStorage) · `render.ts` · `title.ts` · `hud.ts` · `fx.ts` · `widgets.ts` · `item-label.ts` · `style.css`(CSS 진입점)
+- **`choices/`** 선택지: `choices.ts`(분기) · `battle.ts` · `dungeon.ts` · `shop.ts` · `town.ts`
+- **`side/`** Tab 보조 화면: `panel.ts`(틀) · `gear.ts` · `powers.ts` · `journal.ts`
+- **`input/`** 조작: `cursor.ts`(선택지·2차원 커서 이동) · `keys.ts`(키 바인딩)
+- **`art/`** 도트 그림·지도: `scene.ts`(장면 선택) · `story.ts`(타이틀·프롤로그) · `pixel.ts`(공용 픽셀맵 SVG) · `world-map.ts` · `dungeon-map.ts` · `scenes/{weather,sprites,registry}.ts` · `enemies/{maps-beasts,maps-foes,render-beasts,render-foes,enemy}.ts`
+- **`styles/`** CSS 모듈: `base.css` · `hud.css` · `scene.css` · `weather.css` · `maps.css` · `choices.css` · `fx.css` · `side.css` · `side-list.css` · `screens.css`
 
 ## 그 밖
 
-- `main.ts` 브라우저 입구 (세션·손잡이·키를 잇는다)
-- `sim/` 밸런스 시뮬레이션: `bot.ts` 봇, `run.ts` 판 돌리기와 표, `balance.sim.test.ts` (`npm run sim`)
+- `main.ts` 브라우저 진입점
+- `sim/` 밸런스 시뮬레이션 (`npm run sim`): `bot.ts`(전투·길·던전) · `bot-town.ts`(마을·상점·회관) · `run.ts`(단일 판 실행) · `report.ts`(표 출력) · `balance.sim.test.ts`
+- `tests/` 단위·통합 테스트 (`npm test`): `testkit.ts` · `core/*.test.ts` · `ui/art.test.ts`

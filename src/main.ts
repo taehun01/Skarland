@@ -1,7 +1,7 @@
 // 브라우저 입구: 화면 세션을 만들고 손잡이·키 조작을 이어 첫 화면을 그린다.
 
 import { makeHandlers } from "./ui/handlers";
-import { bindKeys } from "./ui/keys";
+import { bindKeys } from "./ui/input/keys";
 import { createSession } from "./ui/session";
 
 const app = document.querySelector<HTMLDivElement>("#app")!;

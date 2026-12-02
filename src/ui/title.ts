@@ -1,11 +1,11 @@
 // 처음 화면(이어 하기·새로 시작)과 새로 시작 전 프롤로그 카드 화면.
 
-import { RESUME_TEXT } from "../content/text";
-import type { SaveFile } from "../core/save";
+import { RESUME_TEXT } from "../content/world";
+import type { SaveFile } from "../core/infra/save";
 import type { GameState } from "../core/state";
 import { REGIONS } from "../data/regions";
-import { sceneSvg } from "./art";
-import { prologueArtSvg, titleArtSvg } from "./art-story";
+import { sceneSvg } from "./art/scene";
+import { prologueArtSvg, titleArtSvg } from "./art/story";
 import type { Handlers } from "./ui-state";
 import { button, choiceHtml } from "./widgets";
 
