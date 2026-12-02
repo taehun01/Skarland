@@ -70,7 +70,7 @@ export function sceneSvg(s: GameState): string {
   const withIrsa = s.companion?.mode === "with" && !s.opening && !s.battle;
   const irsaDown = Boolean(s.companion?.down);
   const night = isNight(s);
-  const ctx = { night, showTraveler: !s.battle, withIrsa, irsaDown };
+  const ctx = { night, weather: s.weather, showTraveler: !s.battle, withIrsa, irsaDown };
 
   const battleLayer = s.battle ? enemySpriteSvg(s.battle) : "";
   const stillLayer =

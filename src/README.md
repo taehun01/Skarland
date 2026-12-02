@@ -30,7 +30,7 @@
 - `battle.ts` 턴제 한 턴(우두머리·정예) · `scene.ts` 일반 싸움 장면 · `enemy.ts` 적 만들기와 세기
 - `player.ts` 플레이어 수치 · `skills.ts` 기술·레벨 · `magic.ts` 룬 · `letters.ts` 옛 글자 · `items.ts` 물건 쓰기·값·진열·전리품
 - `events.ts` 이벤트 결과 풀이 · `quests.ts` 의뢰 · `companion.ts` 이르사 · `brotherhood.ts` 형제단 · `talk.ts` 소문 · `clues.ts` 실마리
-- `flags.ts` 표식 · `time.ts` 낮밤 · `rng.ts` 난수 · `save.ts` 저장 형식과 옛 버전 옮기기 · `keys.ts` 타입 있는 `keysOf`
+- `flags.ts` 표식 · `time.ts` 낮밤 · `weather.ts` 눈 날씨 · `rng.ts` 난수 · `save.ts` 저장 형식과 옛 버전 옮기기 · `keys.ts` 타입 있는 `keysOf`
 - `testkit.ts` 테스트 도우미(판 진행, `testPlayer`·`fixedRng`·`atTown`·`walkInto`) · `*.test.ts` 영역별 테스트
 
 ## data/ — 글·숫자·목록 (로직 없음, 찾기 함수만)

@@ -33,7 +33,7 @@ export function renderTitle(
         <section class="story title-screen">${RESUME_TEXT.titleLines.map((l) => `<p>${l}</p>`).join("")}</section>
         <div class="frame-divider"></div>
         <section class="choices"></section>
-        <div class="key-guide dim">WASD 이동 · E 선택 · Tab 가방 · M 지도 · Esc 메인</div>
+        <div class="key-guide dim">WASD 이동 · E 선택 · Tab 메뉴 · M 지도 · Esc 메인</div>
       </div>
     </div>
   `;

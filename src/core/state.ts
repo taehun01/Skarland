@@ -12,6 +12,7 @@ import type { Brotherhood } from "./brotherhood";
 import type { Quest } from "./quests";
 import type { Travel } from "./travel";
 import type { RaceId } from "../data/races";
+import type { Weather } from "./weather";
 
 export interface GameState {
   seed: number;
@@ -23,6 +24,8 @@ export interface GameState {
   step: number;
   /** 낮밤 시계 (core/time.ts: DAY_STEPS 걸음마다 낮↔밤, 여관 취침 시 0(낮)) */
   clock: number;
+  /** 지금 지역의 눈 날씨 (core/weather.ts: 맑음·잔눈·눈보라·눈폭풍) */
+  weather: Weather;
   player: Player;
   /** 마지막으로 머문 마을. 길 위에 있어도 떠난 곳을 기억한다 */
   at: RegionId;
@@ -85,6 +88,7 @@ export function newState(seed: number, race: RaceId | null): GameState {
     saga: null,
     step: 0,
     clock: 0,
+    weather: "snow",
     player: newPlayer(race ?? "northman", race === null),
     at: START_REGION,
     travel: null,

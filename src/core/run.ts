@@ -24,6 +24,8 @@ export interface Run {
   state: GameState;
   p: Player;
   rng: Rng;
+  /** 날씨 전용 난수 (전투·이벤트 등 본편 시드 재현성을 흔들지 않게 분리) */
+  weatherRng: Rng;
   hooks: GameHooks;
 }
 

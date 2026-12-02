@@ -1,7 +1,7 @@
 // 게임 화면 그리기: E 레이아웃(좁은 한 열)의 상단 상태줄(아군·이르사), 고정 장면/지도·상시 던전 지도, 스크롤 지문·선택지, 보조 화면(기술·가방·기록·일지).
 // 상태를 읽어 DOM 을 통째로 다시 그린다 (텍스트 게임이라 이 정도로 충분). 키 조작은 keys.ts.
 
-import { PLACE_TEXT, OPENING_TEXT, TIME_TEXT, TRAVEL_TEXT } from "../content/text";
+import { PLACE_TEXT, OPENING_TEXT, TIME_TEXT, TRAVEL_TEXT, WEATHER_TEXT } from "../content/text";
 import { overloaded } from "../core/player";
 import { screenOpen, type GameState } from "../core/state";
 import { isDarkUi, isNight } from "../core/time";
@@ -103,7 +103,7 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
 
   const bagBtnHtml = `<button type="button" class="hud-btn bag-btn${ui.overlay !== null ? " active" : ""}" aria-expanded="${
     ui.overlay !== null
-  }" title="가방·보조 화면 (Tab)">${beforeRace ? "기록" : "가방"}${hasBadge ? `<span class="dot-badge" aria-label="새 변화"></span>` : ""}</button>`;
+  }" title="메뉴·보조 화면 (Tab)">${beforeRace ? "기록" : "메뉴"}${hasBadge ? `<span class="dot-badge" aria-label="새 변화"></span>` : ""}</button>`;
 
   const mapBtnHtml = canMap
     ? `<button type="button" class="hud-btn map-btn${showMap && ui.overlay === null ? " active" : ""}" title="세계 지도 (M)">지도</button>`
@@ -213,7 +213,7 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
             ? `<section class="dev-panel" aria-label="개발 디버그">
                 <div class="dev-panel-head">
                   <span class="dev-panel-title">[개발]</span>
-                  <span class="dim">시드 ${s.seed} · ${s.step}걸음 · 시각 ${s.clock}${devEnemyInfo}</span>
+                  <span class="dim">시드 ${s.seed} · ${s.step}걸음 · 시각 ${s.clock} · 날씨 ${WEATHER_TEXT.label[vs.weather]}${devEnemyInfo}</span>
                 </div>
                 <div class="debug flags">표식: ${s.flags.length ? s.flags.join(" · ") : "없음"}</div>
                 <div class="dev-panel-actions"></div>

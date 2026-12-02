@@ -23,14 +23,26 @@ describe("저장 형식", () => {
     expect(file.state).toEqual(g.state);
   });
 
-  it("옛 버전(v5) 저장은 clock 을 0(낮)으로 고쳐 읽는다", () => {
+  it("옛 버전(v5) 저장은 clock 을 0(낮), weather 를 snow 로 고쳐 읽는다", () => {
     const g = newGame(1);
     const oldState = structuredClone(g.state) as Partial<GameState>;
     delete oldState.clock;
+    delete oldState.weather;
     const v5 = JSON.stringify({ version: 5, savedAt: 99, state: oldState });
     const loaded = deserialize(v5)!;
     expect(loaded.version).toBe(SAVE_VERSION);
     expect(loaded.state.clock).toBe(0);
+    expect(loaded.state.weather).toBe("snow");
+  });
+
+  it("옛 버전(v7) 저장은 weather 를 snow 로 고쳐 읽는다", () => {
+    const g = newGame(1);
+    const oldState = structuredClone(g.state) as Partial<GameState>;
+    delete oldState.weather;
+    const v7 = JSON.stringify({ version: 7, savedAt: 101, state: oldState });
+    const loaded = deserialize(v7)!;
+    expect(loaded.version).toBe(SAVE_VERSION);
+    expect(loaded.state.weather).toBe("snow");
   });
 
   it("버전이 다르거나 깨진 저장은 읽지 않는다", () => {

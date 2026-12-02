@@ -14,7 +14,9 @@ import { restoreAll } from "./player";
 import { MAX_QUESTS, takeQuest } from "./quests";
 import { blocked, inHall, inTown, tier, walk, type Run } from "./run";
 import { hasTalk, talk } from "./talk";
+import { isNight } from "./time";
 import { roadBetween } from "./travel";
+import { changeWeather } from "./weather";
 
 /** [임시값] 여관 가격 (전부 회복): 기본값에 레벨 1 위로 한 레벨마다 더한다 (F8: 골드가 너무 남아서) */
 const INN_PRICE = { base: 10, perLevel: 3 };
@@ -52,7 +54,7 @@ export interface TownActions {
 }
 
 export function townActions(run: Run): TownActions {
-  const { state, p, rng, hooks } = run;
+  const { state, p, rng, weatherRng, hooks } = run;
   return {
     inn() {
       if (!inTown(run)) return;
@@ -65,7 +67,8 @@ export function townActions(run: Run): TownActions {
       p.gold -= price;
       restoreAll(p);
       state.clock = 0;
-      state.story = [TOWN_TEXT.slept(name, price), ...onInn(state)];
+      const weatherLine = changeWeather(state, weatherRng, state.at);
+      state.story = [TOWN_TEXT.slept(name, price), ...(weatherLine ? [weatherLine] : []), ...onInn(state)];
       hooks.onSave?.(state);
     },
 
@@ -87,7 +90,9 @@ export function townActions(run: Run): TownActions {
       // 곁길: 들어가면 한 걸음, 나오면 떠난 마을에 닿는다 (같은 마을로 가는 짧은 길)
       state.travel = { from: state.at, to: state.at, total: 1, walked: 1 };
       state.townStock = [];
+      const wasNight = isNight(state);
       walk(run);
+      if (wasNight !== isNight(state)) changeWeather(state, weatherRng, state.at, true);
       state.dungeon = newPlace(placeId, state.flags, rng);
       state.story = [PLACE_TEXT.left(REGIONS[state.at].town), ...(state.dungeon.hollow ? [PLACE_TEXT.hollowEnter(place.name)] : place.enter)];
     },
@@ -108,6 +113,7 @@ export function townActions(run: Run): TownActions {
       if (!inHall(run) || !canUse(state, RANK_FREE_REST)) return;
       restoreAll(p);
       state.clock = 0;
+      changeWeather(state, weatherRng, state.at, true);
       state.story = [BROTHER_TEXT.slept, ...onInn(state)];
       hooks.onSave?.(state);
     },

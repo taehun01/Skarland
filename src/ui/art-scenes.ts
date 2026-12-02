@@ -42,10 +42,12 @@ import sagaRumorPng from "../assets/scenes/saga-rumor.png";
 import shopRunePng from "../assets/scenes/shop-rune.png";
 import shopTownPng from "../assets/scenes/shop-town.png";
 import titleSkarlandPng from "../assets/scenes/title-skarland.png";
+import type { Weather } from "../core/weather";
 import type { RegionId } from "../data/regions";
 
 export interface SceneOverlayContext {
   night: boolean;
+  weather: Weather;
   showTraveler: boolean;
   withIrsa: boolean;
   irsaDown: boolean;
@@ -88,8 +90,12 @@ function pixelRows(rows: readonly string[], pal: PixelPalette, ox: number, oy: n
 
 // ── 잔잔한 환경 오버레이 ──
 
-/** 픽셀아트 감각으로 바람·지그재그를 타며 계단식 낙하하는 도트 눈송이 */
-export function snowOverlay(night: boolean, variant: "town" | "road" = "road"): string {
+/** 픽셀아트 감각으로 바람·지그재그를 타며 계단식 낙하하는 도트 눈송이 (맑음·잔눈·눈보라·눈폭풍) */
+export function snowOverlay(night: boolean, variant: "town" | "road" = "road", weather: Weather = "snow"): string {
+  if (weather === "clear") return "";
+  if (weather === "blizzard") return blizzardOverlay(night);
+  if (weather === "snowstorm") return snowstormOverlay(night);
+
   // [x, size(2=2x2 사각, 3=3x3 십자), path(a=우사선지그재그, b=바람우쏠림, c=넓은팔랑임, d=약한역풍), duration(s), delay(s)]
   const flakes: readonly [number, 2 | 3, "a" | "b" | "c" | "d", number, number][] =
     variant === "town"
@@ -138,7 +144,150 @@ export function snowOverlay(night: boolean, variant: "town" | "road" = "road"): 
       return `<rect class="scene-snow ${cls}" x="${x}" y="0" width="2" height="2" fill="${fill}" style="${style}"/>`;
     })
     .join("");
-  return `<g class="overlay-snow" opacity="${baseOpacity}" aria-hidden="true">${items}</g>`;
+  return `<g class="overlay-snow overlay-snow-light" opacity="${baseOpacity}" aria-hidden="true">${items}</g>`;
+}
+
+/** 사선 바람을 타고 눈발이 가로지르는 눈보라 오버레이 */
+function blizzardOverlay(night: boolean): string {
+  // [x, size(1=2x1 작은알갱이, 2=2x2 굵은점, 3=사선눈줄기), path(a=강사선, b=급사선, c=거친돌풍), duration(s), delay(s)]
+  // 사선 우측 이동을 감안해 x 를 음수(-110)부터 시작해 왼쪽 모서리까지 빈틈없이 채운다
+  const flakes: readonly [number, 1 | 2 | 3, "a" | "b" | "c", number, number][] = [
+    [-110, 3, "b", 2.1, -0.3],
+    [-92, 2, "a", 2.5, -1.6],
+    [-76, 1, "c", 2.9, -0.9],
+    [-58, 3, "a", 2.2, -1.9],
+    [-42, 2, "b", 2.0, -0.5],
+    [-26, 1, "a", 2.8, -2.2],
+    [-10, 3, "c", 2.3, -1.1],
+    [4, 2, "b", 1.9, -0.2],
+    [18, 1, "a", 2.7, -1.8],
+    [32, 3, "a", 2.1, -0.7],
+    [46, 2, "c", 2.6, -2.0],
+    [60, 1, "b", 2.4, -1.3],
+    [74, 3, "b", 1.8, -0.4],
+    [88, 2, "a", 2.5, -1.7],
+    [102, 1, "c", 3.0, -0.8],
+    [116, 3, "a", 2.0, -1.5],
+    [130, 2, "b", 2.2, -0.1],
+    [144, 1, "a", 2.8, -2.3],
+    [158, 3, "c", 2.3, -1.0],
+    [172, 2, "b", 1.9, -1.6],
+    [186, 1, "a", 2.6, -0.6],
+    [200, 3, "a", 2.1, -1.9],
+    [214, 2, "c", 2.5, -0.3],
+    [228, 1, "b", 2.4, -1.4],
+    [242, 3, "b", 1.9, -0.8],
+    [256, 2, "a", 2.7, -2.1],
+    [270, 1, "c", 2.9, -1.2],
+    [284, 3, "a", 2.0, -0.5],
+    [298, 2, "b", 2.2, -1.7],
+    [-84, 2, "c", 2.4, -2.1],
+    [-34, 3, "b", 1.9, -1.3],
+    [24, 2, "a", 2.3, -0.9],
+    [94, 3, "c", 2.2, -1.8],
+    [152, 2, "b", 2.0, -0.7],
+    [222, 3, "a", 2.1, -1.4],
+    [276, 2, "c", 2.6, -0.2],
+  ];
+
+  // 바람 결을 보여 주는 얇은 가로·사선 돌풍 줄기 [x, y, w, duration(s), delay(s)]
+  const gusts: readonly [number, number, number, number, number][] = [
+    [-60, 16, 16, 1.8, -0.4],
+    [-40, 38, 22, 1.5, -1.1],
+    [-80, 62, 18, 1.9, -0.7],
+    [-50, 84, 20, 1.6, -1.4],
+    [-30, 98, 14, 1.7, -0.2],
+  ];
+
+  const baseOpacity = night ? 0.86 : 0.72;
+  const bright = night ? "#e8fbff" : "#f4fcf0";
+  const mid = night ? "#cbe4bf" : "#e2f2d6";
+  const veil = night ? "#bceef7" : "#edf8e6";
+
+  const items = flakes
+    .map(([x, sz, path, dur, delay]) => {
+      const cls = `scene-blizzard-${path}`;
+      const style = `animation-duration:${dur}s;animation-delay:${delay}s`;
+      if (sz === 3) {
+        return `<g class="scene-snow ${cls}" style="${style}"><rect x="${x}" y="0" width="2" height="1" fill="${bright}"/><rect x="${x + 1}" y="1" width="2" height="1" fill="${bright}"/></g>`;
+      }
+      if (sz === 2) {
+        return `<rect class="scene-snow ${cls}" x="${x}" y="0" width="2" height="2" fill="${bright}" style="${style}"/>`;
+      }
+      return `<rect class="scene-snow ${cls}" x="${x}" y="0" width="2" height="1" fill="${mid}" opacity="0.72" style="${style}"/>`;
+    })
+    .join("");
+
+  const windItems = gusts
+    .map(
+      ([x, y, w, dur, delay]) =>
+        `<rect class="scene-snow scene-blizzard-wind" x="${x}" y="${y}" width="${w}" height="1" fill="${veil}" opacity="0.28" style="animation-duration:${dur}s;animation-delay:${delay}s"/>`
+    )
+    .join("");
+
+  return `<g class="overlay-snow overlay-snow-blizzard" opacity="${baseOpacity}" aria-hidden="true"><rect x="0" y="0" width="320" height="110" fill="${veil}" opacity="${night ? 0.08 : 0.1}"/>${windItems}${items}</g>`;
+}
+
+/** 사선 강풍과 굵고 빽빽한 눈발이 화면을 휘몰아치는 눈폭풍 오버레이 */
+function snowstormOverlay(night: boolean): string {
+  // 강한 우사선 이동(최대 +230px)을 감안해 x 를 -210 부터 330 까지 160개 눈발로 촘촘히 채운다
+  const STORM_FLAKE_COUNT = 160;
+  const paths = ["a", "b", "c"] as const;
+  const sizes = [4, 2, 3, 1, 3, 2, 4, 3, 1, 2] as const;
+
+  // 화면을 가로지르는 빠른 돌풍 눈안개 줄기 [x, y, w, h, opacity, duration(s), delay(s)]
+  const gusts: readonly [number, number, number, number, number, number, number][] = [
+    [-90, 5, 32, 1, 0.44, 0.85, -0.15],
+    [-70, 12, 46, 2, 0.36, 0.72, -0.48],
+    [-110, 19, 36, 1, 0.5, 0.92, -0.29],
+    [-50, 26, 28, 1, 0.52, 0.68, -0.41],
+    [-60, 33, 52, 2, 0.34, 0.78, -0.64],
+    [-100, 40, 38, 1, 0.48, 0.88, -0.07],
+    [-80, 47, 48, 2, 0.38, 0.74, -0.52],
+    [-120, 54, 34, 1, 0.46, 0.95, -0.33],
+    [-85, 61, 30, 1, 0.5, 0.7, -0.11],
+    [-70, 68, 46, 2, 0.36, 0.8, -0.69],
+    [-95, 75, 40, 1, 0.46, 0.84, -0.24],
+    [-65, 82, 50, 2, 0.35, 0.76, -0.57],
+    [-115, 89, 34, 1, 0.48, 0.9, -0.38],
+    [-75, 96, 44, 2, 0.36, 0.75, -0.19],
+    [-90, 102, 32, 1, 0.44, 0.86, -0.61],
+    [-55, 106, 28, 1, 0.46, 0.71, -0.04],
+  ];
+
+  const baseOpacity = night ? 0.96 : 0.9;
+  const bright = night ? "#f0fcff" : "#ffffff";
+  const mid = night ? "#d6f0e4" : "#edf8e6";
+  const veil = night ? "#bceef7" : "#edf8e6";
+
+  let items = "";
+  for (let i = 0; i < STORM_FLAKE_COUNT; i++) {
+    const x = -210 + Math.round((i / STORM_FLAKE_COUNT) * 540) + ((i * 7) % 11) - 5;
+    const path = paths[(i * 5 + 1) % 3];
+    const sz = sizes[(i * 3 + 2) % sizes.length];
+    const dur = Number((0.72 + ((i * 37) % 17) * 0.04).toFixed(2));
+    const delay = Number((-((((i * 53 + 11) % 100) / 100) * dur)).toFixed(2));
+    const cls = `scene-storm-${path}`;
+    const style = `animation-duration:${dur}s;animation-delay:${delay}s`;
+    if (sz === 4) {
+      items += `<g class="scene-snow ${cls}" style="${style}"><rect x="${x}" y="0" width="2" height="1" fill="${bright}"/><rect x="${x + 2}" y="1" width="2" height="1" fill="${bright}"/><rect x="${x + 4}" y="2" width="2" height="1" fill="${mid}"/></g>`;
+    } else if (sz === 3) {
+      items += `<g class="scene-snow ${cls}" style="${style}"><rect x="${x}" y="0" width="2" height="1" fill="${bright}"/><rect x="${x + 2}" y="1" width="2" height="1" fill="${bright}"/></g>`;
+    } else if (sz === 2) {
+      items += `<rect class="scene-snow ${cls}" x="${x}" y="0" width="2" height="2" fill="${bright}" style="${style}"/>`;
+    } else {
+      items += `<rect class="scene-snow ${cls}" x="${x}" y="0" width="2" height="1" fill="${mid}" opacity="0.82" style="${style}"/>`;
+    }
+  }
+
+  const windItems = gusts
+    .map(
+      ([x, y, w, h, op, dur, delay]) =>
+        `<rect class="scene-snow scene-storm-wind" x="${x}" y="${y}" width="${w}" height="${h}" fill="${veil}" opacity="${op}" style="animation-duration:${dur}s;animation-delay:${delay}s"/>`
+    )
+    .join("");
+
+  return `<g class="overlay-snow overlay-snow-storm" opacity="${baseOpacity}" aria-hidden="true"><rect class="scene-snow scene-storm-veil" x="0" y="0" width="320" height="110" fill="${veil}" opacity="${night ? 0.14 : 0.18}"/>${windItems}${items}</g>`;
 }
 
 /** 굴뚝 위 도트 연기 흐름 (조금 더 도톰한 픽셀 구름 뭉치) */
@@ -447,7 +596,7 @@ function campSceneOverlay(ctx: SceneOverlayContext): string {
       ${pointGlowOverlay(198, 72, 22, 14, false, "2.1s")}
       ${seated}
     </g>
-    ${snowOverlay(ctx.night, "road")}
+    ${snowOverlay(ctx.night, "road", ctx.weather)}
   `;
 }
 
@@ -457,7 +606,7 @@ function roadShopSceneOverlay(ctx: SceneOverlayContext): string {
       ${ctx.night ? pointGlowOverlay(214, 36, 14, 14, false, "2.5s") : ""}
       ${pointGlowOverlay(260, 82, 16, 12, false, "2.0s")}
     </g>
-    ${snowOverlay(ctx.night, "road")}
+    ${snowOverlay(ctx.night, "road", ctx.weather)}
   `;
 }
 
@@ -506,7 +655,7 @@ function makeTownOverlay(region: RegionId) {
   return (ctx: SceneOverlayContext): string => `
     ${ctx.night ? warmWindowsGlow(spec.windows) : ""}
     ${chimneySmoke(spec.chimney[0], spec.chimney[1], ctx.night)}
-    ${snowOverlay(ctx.night, "town")}
+    ${snowOverlay(ctx.night, "town", ctx.weather)}
   `;
 }
 
@@ -523,7 +672,7 @@ function makeRoadOverlay(region: RegionId) {
     const walkers = ctx.showTraveler
       ? `${ctx.withIrsa ? irsaDotSprite(pos.irsa[0], pos.irsa[1], ctx.irsaDown, ctx.night) : ""}${travelerDotSprite(pos.traveler[0], pos.traveler[1], ctx.night)}`
       : "";
-    return `${walkers}${snowOverlay(ctx.night, "road")}`;
+    return `${walkers}${snowOverlay(ctx.night, "road", ctx.weather)}`;
   };
 }
 
@@ -564,14 +713,14 @@ const HYBRID_SCENES: Record<string, HybridSceneDef> = {
   },
   "dungeon:plateau": { bg: dungeonPlateauPng, overlay: () => pointGlowOverlay(160, 18, 28, 12, true, "3.0s") },
 
-  // 고정·숨은 장소 3곳
+  // 고정·숨은 장소 3곳 (야외 장소는 현재 날씨 반영)
   "place:sunken_light": {
     bg: placeSunkenLightPng,
-    overlay: () => `${pointGlowOverlay(224, 24, 16, 10, false, "2.2s")}${snowOverlay(true, "town")}`,
+    overlay: (ctx) => `${pointGlowOverlay(224, 24, 16, 10, false, "2.2s")}${snowOverlay(true, "town", ctx.weather)}`,
   },
   "place:struck_pine": {
     bg: placeStruckPinePng,
-    overlay: () => `${pointGlowOverlay(161, 84, 12, 14, true, "2.1s")}${snowOverlay(true, "road")}`,
+    overlay: (ctx) => `${pointGlowOverlay(161, 84, 12, 14, true, "2.1s")}${snowOverlay(true, "road", ctx.weather)}`,
   },
   "place:skull_rift": {
     bg: placeSkullRiftPng,

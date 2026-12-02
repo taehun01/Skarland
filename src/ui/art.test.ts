@@ -68,6 +68,36 @@ describe("07.5 전체 하이브리드 장면(마을·길·던전·실내·이야
     expect(irsaDown).toContain("scene-breath");
   });
 
+  it("눈 날씨(맑음·잔눈·눈보라·눈폭풍)에 따라 야외 장면 오버레이가 달라지고 실내는 영향을 받지 않는다", () => {
+    const clearTown = sceneSvg(baseState({ at: "harbor", here: "harbor", weather: "clear" }));
+    const snowTown = sceneSvg(baseState({ at: "pines", here: "pines", weather: "snow" }));
+    const blizzardRoad = sceneSvg(
+      baseState({
+        at: "plateau",
+        here: "plateau",
+        weather: "blizzard",
+        travel: { from: "bones", to: "plateau", walked: 4, total: 6 },
+      })
+    );
+    const stormRoad = sceneSvg(
+      baseState({
+        at: "plateau",
+        here: "plateau",
+        weather: "snowstorm",
+        travel: { from: "bones", to: "plateau", walked: 4, total: 6 },
+      })
+    );
+    const indoorShop = sceneSvg(baseState({ shop: { town: true, stock: [] }, weather: "snowstorm" }));
+
+    expect(clearTown).not.toContain("overlay-snow");
+    expect(snowTown).toContain("overlay-snow-light");
+    expect(blizzardRoad).toContain("overlay-snow-blizzard");
+    expect(blizzardRoad).toContain("scene-blizzard-wind");
+    expect(stormRoad).toContain("overlay-snow-storm");
+    expect(stormRoad).toContain("scene-storm-wind");
+    expect(indoorShop).not.toContain("overlay-snow");
+  });
+
   it("던전 4곳·고정 장소 3곳·실내 3곳·야영·길가 상인·메인/프롤로그/오프닝/이야기 모두 하이브리드 PNG로 렌더한다", () => {
     const rng = createRng(7);
     for (const region of REGION_IDS) {

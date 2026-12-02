@@ -474,6 +474,89 @@ body {
   100% { transform: translate(-18px, 114px); }
 }
 
+/* 눈보라: 강한 사선 돌풍 낙하와 수평·사선 바람 결 */
+.scene-blizzard-a {
+  animation: blizzardFallA 2.2s steps(6, end) infinite;
+}
+.scene-blizzard-b {
+  animation: blizzardFallB 1.9s steps(6, end) infinite;
+}
+.scene-blizzard-c {
+  animation: blizzardFallC 2.5s steps(6, end) infinite;
+}
+.scene-blizzard-wind {
+  animation: blizzardWind 1.7s steps(5, end) infinite;
+}
+@keyframes blizzardFallA {
+  0% { transform: translate(0px, -8px); }
+  25% { transform: translate(32px, 24px); }
+  50% { transform: translate(66px, 56px); }
+  75% { transform: translate(98px, 86px); }
+  100% { transform: translate(132px, 118px); }
+}
+@keyframes blizzardFallB {
+  0% { transform: translate(0px, -8px); }
+  25% { transform: translate(40px, 24px); }
+  50% { transform: translate(82px, 56px); }
+  75% { transform: translate(122px, 86px); }
+  100% { transform: translate(162px, 118px); }
+}
+@keyframes blizzardFallC {
+  0% { transform: translate(0px, -8px); }
+  25% { transform: translate(28px, 22px); }
+  50% { transform: translate(52px, 54px); }
+  75% { transform: translate(84px, 84px); }
+  100% { transform: translate(112px, 118px); }
+}
+@keyframes blizzardWind {
+  0% { transform: translate(0px, -4px); opacity: 0; }
+  15% { opacity: 0.34; }
+  80% { opacity: 0.24; }
+  100% { transform: translate(420px, 28px); opacity: 0; }
+}
+
+/* 눈폭풍: 빠르고 거센 사선 강풍 낙하와 돌풍 눈안개 */
+.scene-storm-a {
+  animation: stormFallA 1.05s steps(12, end) infinite;
+}
+.scene-storm-b {
+  animation: stormFallB 0.85s steps(12, end) infinite;
+}
+.scene-storm-c {
+  animation: stormFallC 1.25s steps(10, end) infinite;
+}
+.scene-storm-wind {
+  animation: stormWind 0.82s steps(10, end) infinite;
+}
+.scene-storm-veil {
+  animation: stormVeil 2.6s steps(4, end) infinite;
+}
+@keyframes stormFallA {
+  0% { transform: translate(0px, -10px); }
+  100% { transform: translate(185px, 120px); }
+}
+@keyframes stormFallB {
+  0% { transform: translate(0px, -10px); }
+  100% { transform: translate(230px, 120px); }
+}
+@keyframes stormFallC {
+  0% { transform: translate(0px, -10px); }
+  35% { transform: translate(62px, 32px); }
+  70% { transform: translate(118px, 76px); }
+  100% { transform: translate(168px, 120px); }
+}
+@keyframes stormWind {
+  0% { transform: translate(0px, -6px); opacity: 0; }
+  12% { opacity: 0.48; }
+  78% { opacity: 0.34; }
+  100% { transform: translate(450px, 38px); opacity: 0; }
+}
+@keyframes stormVeil {
+  0%, 100% { opacity: 0.12; }
+  40% { opacity: 0.22; }
+  70% { opacity: 0.15; }
+}
+
 .scene-spark {
   animation: sparkRise 2.2s steps(1, end) infinite;
 }

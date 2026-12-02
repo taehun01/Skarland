@@ -35,7 +35,7 @@ export function enterScene(run: Run, id: string, prefix: string[] = []) {
     state.opening = null;
     state.clock = 0;
     state.story = [...prefix];
-    arrive(run, START_REGION);
+    arrive(run, START_REGION, true);
     return;
   }
   const sc = openingScene(id);
