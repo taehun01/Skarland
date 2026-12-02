@@ -1,4 +1,5 @@
-// 장면 칸 도트 그림 고르기 (A2): 지금 상태(오프닝·이야기·야영·회관·상점·던전·길·마을)에 맞는 배경과 싸우는 적을 겹친다.
+// 장면 칸 도트 그림 고르기: 지금 상태(오프닝·이야기·야영·회관·상점·던전·길·마을)에 맞는 배경과 싸우는 적을 겹친다.
+// 07.5 하이브리드 장면(art-scenes.ts)에 등록된 장면은 PNG 배경 + SVG 오버레이로, 미등록 장면은 기존 SVG 로 폴백한다.
 
 import type { GameState } from "../core/state";
 import { isNight } from "../core/time";
@@ -10,9 +11,19 @@ import { REGIONS } from "../data/regions";
 import { dungeonBg } from "./art-dungeon";
 import { enemySpriteSvg } from "./art-enemy";
 import { wrapSvg } from "./art-parts";
-import { roadBg, campBg, roadShopBg } from "./art-road";
+import { roadBg } from "./art-road";
+import {
+  campOverlay,
+  dungeonSceneKey,
+  lookupHybridScene,
+  ROAD_BG_BY_REGION,
+  roadSceneKey,
+  roadShopOverlay,
+  townSceneKey,
+  wrapHybridScene,
+} from "./art-scenes";
 import { openingBg, sagaBg } from "./art-story";
-import { townBg, townShopBg, runeShopBg, hallBg } from "./art-town";
+import { townBg } from "./art-town";
 
 /** 야영 모닥불 장면인가 (일반 야영 + 이르사 모닥불 대화 이벤트 포함) */
 function isCampScene(s: GameState): boolean {
@@ -46,39 +57,78 @@ export function sceneCaption(s: GameState): string {
   return `마을 · ${REGIONS[s.at].town}`;
 }
 
-/** 현재 게임 상태에 맞는 도트 장면 SVG */
+function openingHybridKey(scene: string): string {
+  if (scene === "hold") return "opening:hold";
+  if (scene === "wreck") return "opening:wreck";
+  if (scene === "ice") return "opening:ice";
+  if (scene === "out") return "opening:out";
+  return "dungeon:bones";
+}
+
+function sagaHybridKey(scene: string): string {
+  if (scene === "m_rumor") return "saga:rumor";
+  if (scene === "m_fallen" || scene === "m_choice" || scene === "m_ledger") return "saga:giant_bone";
+  return "interior:hall";
+}
+
+/** 현재 게임 상태에 맞는 도트 장면 마크업 (하이브리드 PNG+SVG 또는 폴백 SVG) */
 export function sceneSvg(s: GameState): string {
-  let bg = "";
   const label = sceneCaption(s);
   const withIrsa = s.companion?.mode === "with" && !s.opening && !s.battle;
   const irsaDown = Boolean(s.companion?.down);
   const night = isNight(s);
-
-  if (s.opening) {
-    bg = openingBg(s.opening.scene);
-  } else if (s.saga) {
-    bg = sagaBg(s.saga.scene);
-  } else if (isCampScene(s)) {
-    bg = campBg(s.here, withIrsa, irsaDown, night);
-  } else if (s.hall) {
-    bg = hallBg();
-  } else if (s.runeShop) {
-    bg = runeShopBg();
-  } else if (s.shop) {
-    bg = s.shop.town ? townShopBg() : roadShopBg(s.here, night);
-  } else if (s.dungeon) {
-    bg = dungeonBg(s.dungeon.region, s.dungeon.place);
-  } else if (s.travel) {
-    bg = roadBg(s.here, !s.battle, withIrsa, irsaDown, night);
-  } else {
-    bg = townBg(s.at, night);
-  }
+  const ctx = { night, showTraveler: !s.battle, withIrsa, irsaDown };
 
   const battleLayer = s.battle ? enemySpriteSvg(s.battle) : "";
   const stillLayer =
     s.battle?.still && s.battle.still > 0
-      ? `<rect x="4" y="4" width="312" height="102" fill="none" stroke="#8fd4ff" stroke-width="2" stroke-dasharray="8 6" opacity="0.7"/>`
+      ? `<rect x="4" y="4" width="312" height="102" fill="none" stroke="#78c2d4" stroke-width="2" stroke-dasharray="8 6" opacity="0.78"/>`
       : "";
+  const extra = `${battleLayer}${stillLayer}`;
 
-  return wrapSvg(`${bg}${battleLayer}${stillLayer}`, label);
+  if (s.opening) {
+    const hybrid = lookupHybridScene(openingHybridKey(s.opening.scene));
+    if (hybrid) return wrapHybridScene(hybrid.bg, `${hybrid.overlay(ctx)}${extra}`, label);
+    return wrapSvg(`${openingBg(s.opening.scene)}${extra}`, label);
+  }
+  if (s.saga) {
+    const hybrid = lookupHybridScene(sagaHybridKey(s.saga.scene));
+    if (hybrid) return wrapHybridScene(hybrid.bg, `${hybrid.overlay(ctx)}${extra}`, label);
+    return wrapSvg(`${sagaBg(s.saga.scene)}${extra}`, label);
+  }
+  if (isCampScene(s)) {
+    const bgUrl = night ? ROAD_BG_BY_REGION[s.here].night : ROAD_BG_BY_REGION[s.here].day;
+    return wrapHybridScene(bgUrl, `${campOverlay(ctx)}${extra}`, label);
+  }
+  if (s.hall) {
+    const hybrid = lookupHybridScene("interior:hall");
+    if (hybrid) return wrapHybridScene(hybrid.bg, `${hybrid.overlay(ctx)}${extra}`, label);
+  }
+  if (s.runeShop) {
+    const hybrid = lookupHybridScene("interior:rune");
+    if (hybrid) return wrapHybridScene(hybrid.bg, `${hybrid.overlay(ctx)}${extra}`, label);
+  }
+  if (s.shop) {
+    if (s.shop.town) {
+      const hybrid = lookupHybridScene("interior:shop");
+      if (hybrid) return wrapHybridScene(hybrid.bg, `${hybrid.overlay(ctx)}${extra}`, label);
+    } else {
+      const bgUrl = night ? ROAD_BG_BY_REGION[s.here].night : ROAD_BG_BY_REGION[s.here].day;
+      return wrapHybridScene(bgUrl, `${roadShopOverlay(ctx)}${extra}`, label);
+    }
+  }
+  if (s.dungeon) {
+    const hybrid = lookupHybridScene(dungeonSceneKey(s.dungeon.region, s.dungeon.place));
+    if (hybrid) return wrapHybridScene(hybrid.bg, `${hybrid.overlay(ctx)}${extra}`, label);
+    return wrapSvg(`${dungeonBg(s.dungeon.region, s.dungeon.place)}${extra}`, label);
+  }
+  if (s.travel) {
+    const hybrid = lookupHybridScene(roadSceneKey(s.here, night));
+    if (hybrid) return wrapHybridScene(hybrid.bg, `${hybrid.overlay(ctx)}${extra}`, label);
+    return wrapSvg(`${roadBg(s.here, !s.battle, withIrsa, irsaDown, night)}${extra}`, label);
+  }
+
+  const hybrid = lookupHybridScene(townSceneKey(s.at, night));
+  if (hybrid) return wrapHybridScene(hybrid.bg, `${hybrid.overlay({ ...ctx, showTraveler: false })}${extra}`, label);
+  return wrapSvg(`${townBg(s.at, night)}${extra}`, label);
 }

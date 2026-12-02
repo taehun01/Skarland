@@ -1,14 +1,20 @@
-// 다녀온 방과 그 갈래의 미탐색 다음 방(점선)을 펼치는 가로 지도. 미탐색 방은 내용 아이콘 없이 점선 칸으로만 보인다.
+// 다녀온 방과 그 갈래의 미탐색 다음 방(점선)을 펼치는 가로 던전 지도 (07.5 녹색+포인트 도트 아이콘 리뉴얼).
 
 import type { Dungeon } from "../core/dungeon";
 
 const ICONS = {
-  battle: '<path d="M10 2h2v4L6 12l-2-2 6-6zM2 9l5 5-2 2-5-5z" fill="#b8d8b2"/>',
+  // 싸움: 교차된 강철 검 + 호박빛 코등이
+  battle:
+    '<path d="M11 2h3v3L6 13H3v-3z" fill="#cbe4bf"/><path d="M2 2h3l8 8v3h-3L2 5z" fill="#96bf95"/><rect x="3" y="10" width="3" height="2" fill="#e8b648"/><rect x="10" y="10" width="3" height="2" fill="#e8b648"/>',
+  // 우두머리: 뿔 달린 해골 + 차가운 푸른 눈빛
   chief:
-    '<path d="M4 2h8v2h2v6h-2v2h-1v3H9v-2H7v2H5v-3H4v-2H2V4h2z" fill="#edf8e9"/><rect x="4" y="6" width="3" height="2" fill="#0e1710"/><rect x="9" y="6" width="3" height="2" fill="#0e1710"/><rect x="7" y="9" width="2" height="2" fill="#0e1710"/>',
-  event: '<path d="M3 2h7v2h2v4H9v3H6V7h3V5H3zM6 13h3v3H6z" fill="#96b692"/>',
+    '<rect x="2" y="1" width="2" height="4" fill="#96bf95"/><rect x="12" y="1" width="2" height="4" fill="#96bf95"/><path d="M4 3h8v2h2v5h-2v2h-1v3H9v-2H7v2H5v-3H4v-2H2V5h2z" fill="#e2f2d6"/><rect x="4" y="6" width="3" height="2" fill="#78c2d4"/><rect x="9" y="6" width="3" height="2" fill="#78c2d4"/><rect x="7" y="9" width="2" height="2" fill="#0a180f"/>',
+  // 이벤트: 어둠 속 호박빛 등불
+  event:
+    '<rect x="6" y="1" width="4" height="2" fill="#79a87e"/><rect x="4" y="3" width="8" height="9" fill="#2e573b"/><rect x="6" y="5" width="4" height="5" fill="#e8b648"/><rect x="7" y="6" width="2" height="3" fill="#fff5c2"/><rect x="5" y="12" width="6" height="2" fill="#79a87e"/>',
+  // 쉼터: 따뜻한 모닥불
   shelter:
-    '<path d="M7 1h2v4h2v3h2v4H3V8h2V5h2z" fill="#88c684"/><path d="M7 7h2v2h2v3H5V9h2z" fill="#d6ebd0"/><path d="M2 14h12v2H2z" fill="#587456"/>',
+    '<path d="M7 1h2v3h2v3h2v5H3V7h2V4h2z" fill="#bd8630"/><path d="M7 4h2v3h2v4H5V7h2z" fill="#e8b648"/><rect x="7" y="7" width="2" height="3" fill="#fff5c2"/><rect x="2" y="13" width="12" height="2" fill="#546642"/>',
 } as const;
 
 const LABELS = { battle: "싸움", chief: "우두머리", event: "이벤트", shelter: "쉼터" };

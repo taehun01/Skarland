@@ -2,10 +2,15 @@
 
 import { dungeonBg } from "./art-dungeon";
 import { wrapSvg, daySky, nightSky, snowDots, mountains, pineTree, giantRibs, campfire } from "./art-parts";
+import { lookupHybridScene, wrapHybridScene } from "./art-scenes";
 import { hallBg } from "./art-town";
+
+const EMPTY_CTX = { night: true, showTraveler: false, withIrsa: false, irsaDown: false };
 
 /** 처음 화면용 스카르란드 전경 도트 배너 */
 export function titleArtSvg(): string {
+  const hybrid = lookupHybridScene("story:title");
+  if (hybrid) return wrapHybridScene(hybrid.bg, hybrid.overlay(EMPTY_CTX), "스카르란드 전경");
   return wrapSvg(`
     ${nightSky(true)}
     ${mountains("#1b2336", "#314261")}
@@ -22,6 +27,10 @@ export function titleArtSvg(): string {
 
 /** 새로 시작 프롤로그 도입 카드별 도트 일러스트 (0: 스카르란드, 1: 서리 바다와 죄수선, 2: 선창 사다리와 등불) */
 export function prologueArtSvg(step: number): string {
+  const labels = ["겨울의 스카르란드", "유빙 사이를 가는 죄수선", "배 밑창으로 내려가는 사다리"];
+  const idx = Math.max(0, Math.min(2, step));
+  const hybrid = lookupHybridScene(`story:prologue:${idx}`);
+  if (hybrid) return wrapHybridScene(hybrid.bg, hybrid.overlay(EMPTY_CTX), labels[idx]);
   if (step === 0) {
     return wrapSvg(`
       ${nightSky(true)}

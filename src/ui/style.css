@@ -335,12 +335,40 @@ body {
   aspect-ratio: 640 / 210;
 }
 
-.art.theme-fade .scene-svg {
+.art.theme-fade .scene-svg,
+.art.theme-fade .scene-layer {
   animation: themeFadeIn 420ms ease;
 }
 @keyframes themeFadeIn {
   0% { opacity: 0.4; }
   100% { opacity: 1; }
+}
+
+.scene-layer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-page);
+}
+
+.scene-bg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  user-select: none;
+  pointer-events: none;
+}
+
+.scene-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 
 .scene-svg,
@@ -359,27 +387,76 @@ body {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.78; }
 }
-.enemy-sprite.unaware { opacity: 0.88; }
 
-/* 낮 세계 지도 SVG 내부 가독성 보정 (UI 프레임은 어두운 녹색 유지) */
+/* 07.5 절제된 배경 오버레이 움직임 (지문·선택지 읽기를 방해하지 않는 느린 호흡) */
+.scene-win-glow {
+  animation: winGlowFlicker 4s steps(3) infinite;
+}
+@keyframes winGlowFlicker {
+  0%, 100% { opacity: 0.96; }
+  35% { opacity: 0.72; }
+  68% { opacity: 0.88; }
+}
+
+.scene-smoke-puff {
+  opacity: 0.4;
+  animation: smokeDrift 7.2s linear infinite;
+}
+@keyframes smokeDrift {
+  0% { transform: translate(0px, 2px); opacity: 0; }
+  14% { transform: translate(2px, -2px); opacity: 0.48; }
+  60% { transform: translate(9px, -13px); opacity: 0.34; }
+  100% { transform: translate(16px, -24px); opacity: 0; }
+}
+
+.scene-snow-a {
+  animation: snowFallA 12s linear infinite;
+}
+.scene-snow-b {
+  animation: snowFallB 13s linear infinite;
+}
+@keyframes snowFallA {
+  0% { transform: translate(0px, -14px); opacity: 0; }
+  10% { opacity: 1; }
+  86% { opacity: 1; }
+  100% { transform: translate(10px, 102px); opacity: 0; }
+}
+@keyframes snowFallB {
+  0% { transform: translate(0px, -14px); opacity: 0; }
+  10% { opacity: 1; }
+  86% { opacity: 1; }
+  100% { transform: translate(-8px, 102px); opacity: 0; }
+}
+
+.scene-breath {
+  animation: breathPulse 3.2s steps(3) infinite;
+}
+@keyframes breathPulse {
+  0%, 100% { opacity: 0.18; }
+  50% { opacity: 0.72; }
+}
+
+.enemy-sprite.unaware { filter: brightness(0.92); }
+
+/* 낮 세계 지도 SVG 내부 가독성 보정 (07.5 연녹색 낮 팔레트, UI 프레임은 어두운 녹색 유지) */
 .art.is-map[data-map-day="1"] {
-  --map-shadow: #c2bba9;
-  --map-road: #686d78;
-  --map-road-reach: #244a32;
-  --map-dist-bg: #f3efe4;
-  --map-dist-stroke: #7a7467;
-  --map-dist-reach: #1b3826;
-  --map-node-bg: #f3efe4;
-  --map-node-stroke: #4c5952;
-  --map-node-here: #e4edd9;
-  --map-node-reach: #1f472e;
-  --map-node-hover: #d8e8cd;
-  --map-title: #3d4740;
-  --map-text: #162119;
-  --map-sub: #424d45;
-  --map-spot-fill: #274a35;
-  --map-spot-stroke: #f3efe4;
-  --map-spot-done: #858a82;
+  --map-shadow: #98b892;
+  --map-road: #4b6e52;
+  --map-road-reach: #1c472b;
+  --map-dist-bg: #d9ebd2;
+  --map-dist-stroke: #4b7b57;
+  --map-dist-reach: #102b19;
+  --map-node-bg: #d9ebd2;
+  --map-node-stroke: #3b6948;
+  --map-node-here: #e2f2d6;
+  --map-node-reach: #1c472b;
+  --map-node-hover: #cbe4bf;
+  --map-title: #1c3b27;
+  --map-text: #0f2216;
+  --map-sub: #2e573b;
+  --map-spot-fill: #bd8630;
+  --map-spot-stroke: #e2f2d6;
+  --map-spot-done: #60906a;
 }
 
 /* 도트 세계 지도 스타일 */
@@ -402,9 +479,25 @@ body {
 .map .map-node.reachable:hover .node-bg,
 .map .map-node.reachable:focus-visible .node-bg { stroke: var(--map-text); fill: var(--map-node-hover); }
 .map .map-node.reachable:hover .label { text-decoration: underline; }
-.map .label { fill: var(--map-text); font-size: 13px; text-anchor: middle; }
+.map .label {
+  fill: var(--map-text);
+  font-size: 13px;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--map-shadow);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
 .map .label.here { font-weight: bold; }
-.map .sublabel { fill: var(--map-sub); font-size: 10px; text-anchor: middle; }
+.map .sublabel {
+  fill: var(--map-sub);
+  font-size: 10px;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--map-shadow);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+}
 .map .map-title { fill: var(--map-title); font-size: 12px; letter-spacing: 0.14em; }
 .map .me { fill: var(--cursor-bg); }
 .map .spot path { fill: var(--map-spot-fill); stroke: var(--map-spot-stroke); stroke-width: 1; }
@@ -1291,6 +1384,10 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .scene-svg .flame,
+  .scene-win-glow,
+  .scene-smoke-puff,
+  .scene-snow,
+  .scene-breath,
   .story.fx-new .story-line,
   .stage.fx-hurt,
   .stage.fx-heal,

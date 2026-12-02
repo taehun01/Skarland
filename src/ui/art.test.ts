@@ -1,0 +1,137 @@
+// 07.5 전체 하이브리드 장면(마을·길·던전·고정 장소·실내·야영·이야기·메인/프롤로그), 적 스프라이트, 지도 단위 테스트.
+
+import { describe, expect, it } from "vitest";
+import type { Companion } from "../core/companion";
+import { newDungeon } from "../core/dungeon";
+import { createRng } from "../core/rng";
+import { newState } from "../core/state";
+import type { GameState } from "../core/state";
+import { REGION_IDS } from "../data/regions";
+import { sceneSvg } from "./art";
+import { enemySpriteSvg } from "./art-enemy";
+import { prologueArtSvg, titleArtSvg } from "./art-story";
+import { dungeonMap } from "./dungeon-map";
+import { mapSvg } from "./world-map";
+
+function irsa(down: boolean): Companion {
+  return { mode: "with", town: "pines", hp: down ? 0 : 20, maxHp: 20, down, pouch: 1, trust: 5, warned: 0, steps: 4, battles: 1, amends: 0 };
+}
+
+function baseState(patch: Partial<GameState> = {}): GameState {
+  const s = newState(1, "northman");
+  s.opening = null;
+  s.at = "pines";
+  s.here = "pines";
+  s.clock = 0; // 낮 (0~5 낮, 6~11 밤)
+  return { ...s, ...patch };
+}
+
+describe("07.5 전체 하이브리드 장면(마을·길·던전·실내·이야기)", () => {
+  it("4개 지역 마을과 길 모두 낮/밤 하이브리드 PNG+SVG로 렌더한다", () => {
+    for (const region of REGION_IDS) {
+      for (const clock of [1, 8]) {
+        const town = sceneSvg(baseState({ at: region, here: region, clock }));
+        expect(town).toContain('class="scene-layer"');
+        expect(town).toContain('class="scene-bg"');
+        expect(town).toContain("overlay-smoke");
+        expect(town).toContain("overlay-snow");
+        if (region !== "plateau") {
+          if (clock >= 6) expect(town).toContain("overlay-windows");
+          else expect(town).not.toContain("overlay-windows");
+        }
+
+        const road = sceneSvg(
+          baseState({
+            at: region,
+            here: region,
+            clock,
+            travel: { from: "harbor", to: region, walked: 2, total: 6 },
+          })
+        );
+        expect(road).toContain('class="scene-layer"');
+        expect(road).toContain("player-sprite");
+        expect(road).toContain("overlay-snow");
+      }
+    }
+  });
+
+  it("솔그늘 길에서 나그네·이르사(동행/지침)가 배경에 녹아드는 부드러운 톤으로 표시된다", () => {
+    const travel = { from: "harbor" as const, to: "pines" as const, walked: 3, total: 6 };
+    const withIrsaDay = sceneSvg(baseState({ here: "pines", travel, clock: 2, companion: irsa(false) }));
+    const irsaDown = sceneSvg(baseState({ here: "pines", travel, clock: 8, companion: irsa(true) }));
+
+    expect(withIrsaDay).toContain("player-sprite");
+    expect(withIrsaDay).toContain("ally-sprite");
+    // 낮에는 순검정(#06120b) 외곽선 대신 숲 그림자(#1c3b27) 사용
+    expect(withIrsaDay).toContain("#1c3b27");
+    expect(irsaDown).toContain("ally-sprite down");
+    expect(irsaDown).toContain("scene-breath");
+  });
+
+  it("던전 4곳·고정 장소 3곳·실내 3곳·야영·길가 상인·메인/프롤로그/오프닝/이야기 모두 하이브리드 PNG로 렌더한다", () => {
+    const rng = createRng(7);
+    for (const region of REGION_IDS) {
+      const dun = sceneSvg(baseState({ at: region, here: region, dungeon: newDungeon(rng, region) }));
+      expect(dun).toContain('class="scene-layer"');
+    }
+    for (const place of ["sunken_light", "struck_pine", "skull_rift"] as const) {
+      const d = newDungeon(rng, "pines");
+      d.place = place;
+      expect(sceneSvg(baseState({ dungeon: d }))).toContain('class="scene-layer"');
+    }
+    expect(sceneSvg(baseState({ camp: true }))).toContain("overlay-camp");
+    expect(sceneSvg(baseState({ shop: { town: true, stock: [] } }))).toContain('class="scene-layer"');
+    expect(sceneSvg(baseState({ shop: { town: false, stock: [] } }))).toContain("overlay-road-shop");
+    expect(sceneSvg(baseState({ runeShop: true }))).toContain('class="scene-layer"');
+    expect(sceneSvg(baseState({ hall: true }))).toContain('class="scene-layer"');
+    expect(titleArtSvg()).toContain('class="scene-layer"');
+    for (const step of [0, 1, 2]) expect(prologueArtSvg(step)).toContain('class="scene-layer"');
+    for (const sc of ["hold", "wreck", "ice", "out", "sleeper"]) {
+      expect(sceneSvg(baseState({ opening: { scene: sc } }))).toContain('class="scene-layer"');
+    }
+    for (const sc of ["m_rumor", "m_fallen", "m_choice"]) {
+      expect(sceneSvg(baseState({ saga: { scene: sc } }))).toContain('class="scene-layer"');
+    }
+  });
+
+  it("전체 적 원형과 정예/우두머리 변형이 서로 구분되고 상태이상 연출이 동작한다", () => {
+    const ids = ["crows", "wolf", "bear", "bandit", "black_bear", "troll", "icehorn_troll", "wisp", "draugr", "bone_armored", "rope_toralf", "mimic"];
+    const sprites = ids.map((id) =>
+      enemySpriteSvg({
+        enemy: { id, name: id, hp: 20, maxHp: 20, atk: 5, def: 1, gold: [4, 8] },
+      })
+    );
+    expect(new Set(sprites).size).toBe(ids.length);
+
+    const travel = { from: "harbor" as const, to: "pines" as const, walked: 4, total: 6 };
+    const fxScene = sceneSvg(
+      baseState({
+        here: "pines",
+        travel,
+        battle: {
+          enemy: { id: "black_bear", name: "귀 찢긴 검은 곰", hp: 26, maxHp: 26, atk: 6, def: 1, gold: [6, 12] },
+          elite: true,
+          frozen: 1,
+          still: 1,
+        },
+      })
+    );
+    expect(fxScene).not.toContain("player-sprite");
+    expect(fxScene).toContain("#c95a3c");
+    expect(fxScene).toContain("#78c2d4");
+    expect(fxScene).toContain("#bceef7");
+  });
+
+  it("세계 지도(낮/밤)와 던전 지도가 07.5 녹색+포인트 팔레트로 정상 렌더한다", () => {
+    const dayMap = mapSvg(baseState({ clock: 1 }), true);
+    const nightMap = mapSvg(baseState({ clock: 8 }), true);
+    expect(dayMap).toContain('class="map"');
+    expect(dayMap).toContain("#bfd6b8");
+    expect(nightMap).toContain("#0d1a12");
+    expect(nightMap).toContain("#488fa0"); // 밤 오로라
+
+    const dMap = dungeonMap(newDungeon(createRng(3), "pines"));
+    expect(dMap).toContain("dungeon-map");
+    expect(dMap).toContain("#e8b648"); // 07.5 포인트 색 아이콘
+  });
+});

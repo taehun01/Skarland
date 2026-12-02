@@ -50,8 +50,8 @@
 - `ui-state.ts` `UiState`·`Handlers` 모양 · `storage.ts` localStorage(저장 칸·개발 모드)
 - `render.ts` 게임 화면 틀 · `title.ts` 처음 화면·프롤로그 · `hud.ts` 위치·길 막대·적 상태
 - `choices.ts` 선택지 칸 고르기 → `choices-battle` · `choices-shop` · `choices-town` · `choices-dungeon`
-- `side-panel.ts` 오른쪽 패널 틀 → `side-gear` · `side-powers` · `side-journal`
-- `art.ts` 장면 그림 고르기 → `art-parts`(공통 조각) · `art-town` · `art-road` · `art-dungeon` · `art-story` · `art-enemy`
+- `side-panel.ts` 보조 화면 틀 → `side-gear` · `side-powers` · `side-journal`
+- `art.ts` 장면 그림 고르기 → `art-scenes`(07.5 하이브리드 PNG+오버레이) · `art-parts`(공통 조각) · `art-town` · `art-road` · `art-dungeon` · `art-story` · `art-enemy`
 - `world-map.ts` 세계 지도 · `dungeon-map.ts` 던전 가로 지도 · `icons.ts` 아이콘 · `fx.ts` 연출 비교 · `widgets.ts` 버튼·선택지 목록·막대 · `item-label.ts` 물건 한 줄 글
 - `style.css` 모양
 
