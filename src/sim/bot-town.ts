@@ -1,4 +1,4 @@
-// 시뮬레이션 봇의 마을·형제단 회관·상점·경로 선택 로직.
+// 시뮬레이션 봇의 마을·브라더후드 회관·상점·경로 선택 로직.
 
 import { innPrice } from "../core/actions/town";
 import { buyPrice } from "../core/character/items";

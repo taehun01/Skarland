@@ -1,4 +1,4 @@
-// 서리항 길 위 이벤트.
+// 프로스트비크 길 위 이벤트.
 
 import type { EventDef } from "../types";
 
@@ -65,7 +65,7 @@ export const HARBOR_FIELD_EVENTS: readonly EventDef[] = [
     ],
     // 무엇을 고르든 궤짝을 본 것은 남는다 (사슬의 시작)
     marks: ["chest:seen"],
-    // [임시값] 이르사 사슬 시작: 처음 서리항 길에 나섰을 때 거의 반드시 마주치도록 높은 우선 확률을 둔다
+    // [임시값] 이르사 사슬 시작: 처음 프로스트비크 길에 나섰을 때 거의 반드시 마주치도록 높은 우선 확률을 둔다
     boost: { weight: 12, until: "chest:seen", priority: 0.7 },
     irsa: {
       pick: 1,

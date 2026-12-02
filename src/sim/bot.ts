@@ -34,7 +34,7 @@ export function botStep(g: Game, rng: Rng, opts: BotOptions = {}) {
   const hpRate = p.hp / p.maxHp;
 
   if (pendingLevels(p) > 0 && !s.battle && !s.event) {
-    // 눈요정은 마력, 나머지는 체력·기력을 번갈아
+    // 아이스엘프는 마력, 나머지는 체력·기력을 번갈아
     const stat = p.race === "snowelf" ? (p.level % 2 ? "mp" : "hp") : p.level % 2 ? "hp" : "st";
     g.levelUp(stat);
     return;

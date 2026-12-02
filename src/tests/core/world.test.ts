@@ -356,13 +356,13 @@ describe("저장 (03 G6)", () => {
     expect(back.state.brotherhood?.rank).toBe(1);
   });
 
-  it("형제단 상태가 저장·불러오기에서 그대로 남는다", () => {
+  it("브라더후드 상태가 저장·불러오기에서 그대로 남는다", () => {
     const g = at("bones", ["brother:trial_done"]);
     g.openHall();
     g.visit("bro_trial_report");
     g.answer(0);
     const back = deserialize(serialize(g.state))!;
     expect(back.state.brotherhood?.rank).toBe(1);
-    expect(placeById("seven_stones").name).toBe("일곱 돌 봉분");
+    expect(placeById("seven_stones").name).toBe("세븐스톤 배로우");
   });
 });

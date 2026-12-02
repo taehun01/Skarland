@@ -1,4 +1,4 @@
-// 서리항 숨은 장소 샛길과 방 이벤트.
+// 프로스트비크 숨은 장소 샛길과 방 이벤트.
 
 import type { EventDef } from "../types";
 
@@ -24,7 +24,7 @@ export const HARBOR_HIDDEN_EVENTS: readonly EventDef[] = [
       },
       {
         label: "자리를 기억해 두고 간다",
-        outcomes: [{ weight: 1, text: ["기운 등대의 방향을 눈에 담아 둔다. 서리항에서 다시 오면 된다."] }],
+        outcomes: [{ weight: 1, text: ["기운 등대의 방향을 눈에 담아 둔다. 프로스트비크에서 다시 오면 된다."] }],
       },
     ],
   },
@@ -48,7 +48,7 @@ export const HARBOR_HIDDEN_EVENTS: readonly EventDef[] = [
       },
       {
         label: "자리를 기억해 두고 간다",
-        outcomes: [{ weight: 1, text: ["하얀 바위 모양을 눈에 담아 둔다. 서리항에서 다시 오면 된다."] }],
+        outcomes: [{ weight: 1, text: ["하얀 바위 모양을 눈에 담아 둔다. 프로스트비크에서 다시 오면 된다."] }],
       },
     ],
   },
@@ -98,12 +98,12 @@ export const HARBOR_HIDDEN_EVENTS: readonly EventDef[] = [
     ],
   },
 
-  // ── 숨은 장소: 갈매기 바위 해식굴 (data/places.ts gull_cave) ──
+  // ── 숨은 장소: 데드타이드 코브 (data/places.ts gull_cave) ──
   {
     id: "gc_wreck",
     place: "scene",
     region: "harbor",
-    hints: ["굴에 처박힌 '회색 갈매기'호"],
+    hints: ["굴에 처박힌 '그레이 걸'호"],
     intro: [
       "배 위로 기어오르자 갑판이 기울어 있다. 돛대는 부러져 굴 천장에 걸렸다. 갑판에 밧줄로 묶인 짐이 그대로다.",
       "선장실 쪽에서 물 떨어지는 소리가 규칙적으로 들린다. 누가 걷는 소리 같기도 하다.",

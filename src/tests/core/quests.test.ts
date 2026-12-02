@@ -145,7 +145,7 @@ describe("해내고 마치기", () => {
     expect(q.progress).toBe(0);
     onChief(g.state, "bones", REGIONS.bones.dungeon.chief);
     expect(q.progress).toBe(1);
-    expect(questProgress(q)).toContain("서리항");
+    expect(questProgress(q)).toContain("프로스트비크");
   });
 
   it("배달: 목적지 마을에 닿으면 끝나고 물건이 빠진다", () => {

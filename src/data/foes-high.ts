@@ -1,4 +1,4 @@
-// 뼈의 골짜기·하얀 고원·특수 적의 넷째 줄과 맞서기 결과 글.
+// 본베일·윈드워치·특수 적의 넷째 줄과 맞서기 결과 글.
 
 import type { Foe } from "./foes";
 
@@ -24,7 +24,7 @@ export const FOES_HIGH: Record<string, Foe> = {
     },
   },
 
-  // ── 하얀 고원: 빙하 ──
+  // ── 윈드워치: 빙하 ──
   snow_wolf: {
     trick: {
       kind: "cost",
@@ -68,7 +68,7 @@ export const FOES_HIGH: Record<string, Foe> = {
   wisp: {
     trick: {
       kind: "cond",
-      label: "눈요정 옛말로 달랜다",
+      label: "아이스엘프 옛말로 달랜다",
       needs: { race: "snowelf" },
       base: 0.75,
       pushed: 0.1,
@@ -98,14 +98,14 @@ export const FOES_HIGH: Record<string, Foe> = {
       pushed: 0.2,
       end: "won",
       text: {
-        clean: "치유 룬의 빛이 닿자 밧줄로 이은 뼈마디가 스르르 풀린다. 뼈잇는 자가 제 뼈 무더기에 깔려 쓰러진다.",
-        hurt: "이음매가 반쯤 풀린 채로 뼈잇는 자가 덤빈다. 한 대 맞고서야 뼈가 무너져 내린다.",
-        pushed: "빛이 밧줄에 막힌다. 뼈잇는 자가 비틀거리며 다가온다.",
+        clean: "치유 룬의 빛이 닿자 밧줄로 이은 뼈마디가 스르르 풀린다. 본바인더가 제 뼈 무더기에 깔려 쓰러진다.",
+        hurt: "이음매가 반쯤 풀린 채로 본바인더가 덤빈다. 한 대 맞고서야 뼈가 무너져 내린다.",
+        pushed: "빛이 밧줄에 막힌다. 본바인더가 비틀거리며 다가온다.",
       },
     },
     fight: {
       clean: "밧줄로 이은 뼈 팔이 휘둘리기 전에 이음매를 끊었다.",
-      hurt: "끊어도 다시 묶는다. 몇 번을 끊고서야 뼈잇는 자가 무너진다.",
+      hurt: "끊어도 다시 묶는다. 몇 번을 끊고서야 본바인더가 무너진다.",
       pushed: "거인 뼈를 이은 팔이 옆구리를 후려친다.",
     },
   },

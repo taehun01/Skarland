@@ -1,4 +1,4 @@
-// 하얀 고원 사슬(회그니·울음 빙벽) 이벤트.
+// 윈드워치 사슬(회그니·위핑월 얼음굴) 이벤트.
 
 import type { EventDef } from "../types";
 
@@ -14,7 +14,7 @@ export const PLATEAU_CHAIN_EVENTS: readonly EventDef[] = [
     intro: [
       "초소 봉화대 밑, 늙은이 하나가 장작을 쌓으며 혼잣말로 이름을 부른다. 하나, 둘, 열둘까지 세고 다시 처음부터.",
       "편지를 보이자 회그니의 손이 멈춘다. 오래 읽는다. \"…토르스테인 글씨야. 사십 년 전 겨울, 내가 이 봉화를 지피고 그 사람들을 떠나보냈지. 아무도 안 돌아왔어.\"",
-      "\"울음 빙벽. 북쪽 빙하 끝, 바람이 불면 벽이 우는 데야. 그 밑에 얼음굴이 있다고 들었어. 들어가 본 사람은 없고.\"",
+      "\"위핑월. 북쪽 빙하 끝, 바람이 불면 벽이 우는 데야. 그 밑에 얼음굴이 있다고 들었어. 들어가 본 사람은 없고.\"",
     ],
     options: [
       {
@@ -38,7 +38,7 @@ export const PLATEAU_CHAIN_EVENTS: readonly EventDef[] = [
             weight: 1,
             text: [
               "회그니가 말없이 주머니를 턴다. 동전이 몇 닢 안 된다. 그는 편지를 품에 넣고 한 번 쓰다듬는다.",
-              "\"얼음 다리를 건너면 반나절 빨라. 빙하 끝 울음 빙벽까지. …다리가 버틸지는 모르지만.\"",
+              "\"얼음 다리를 건너면 반나절 빨라. 빙하 끝 위핑월까지. …다리가 버틸지는 모르지만.\"",
             ],
             effect: { gold: 12, mark: ["patrol:hogni", "patrol:sold"] },
           },
@@ -51,7 +51,7 @@ export const PLATEAU_CHAIN_EVENTS: readonly EventDef[] = [
             weight: 1,
             text: [
               "회그니의 눈이 가늘어진다. \"…봉급.\" 그가 장작 하나를 불 속에 던진다.",
-              "\"북쪽 빙하 끝, 울음 빙벽이다. 가 봐. 죽은 사람 돈을 세러 가는 거라면, 거기서 그 사람들이 너를 셀 거다.\"",
+              "\"북쪽 빙하 끝, 위핑월이다. 가 봐. 죽은 사람 돈을 세러 가는 거라면, 거기서 그 사람들이 너를 셀 거다.\"",
             ],
             effect: { mark: ["patrol:hogni", "patrol:greedy"] },
           },
@@ -64,7 +64,7 @@ export const PLATEAU_CHAIN_EVENTS: readonly EventDef[] = [
     ],
   },
 
-  // ── 사슬: 울음 빙벽 얼음굴 (고정 장소 data/places.ts 의 weeping_wall) ──
+  // ── 사슬: 위핑월 얼음굴 (고정 장소 data/places.ts 의 weeping_wall) ──
   {
     id: "ww_gate_greedy",
     place: "scene",
@@ -177,7 +177,7 @@ export const PLATEAU_CHAIN_EVENTS: readonly EventDef[] = [
             weight: 1,
             text: [
               "주머니와 장부를 품에 넣었다. 얼음굴을 나서자 바람이 더는 울지 않는다.",
-              "바람막이 초소에서 회그니가 주머니를 받아 든다. 한참 장부만 본다. \"…열둘. 다 있군.\" 그날 밤 봉화가 오래 탄다.",
+              "윈드워치에서 회그니가 주머니를 받아 든다. 한참 장부만 본다. \"…열둘. 다 있군.\" 그날 밤 봉화가 오래 탄다.",
             ],
             effect: { mark: ["patrol:returned"] },
           },

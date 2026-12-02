@@ -1,4 +1,4 @@
-// 뼈의 골짜기 사슬(오드·까마귀 언덕) 이벤트.
+// 본베일 사슬(오드·크로우힐 움막) 이벤트.
 
 import type { EventDef } from "../types";
 
@@ -24,7 +24,7 @@ export const BONES_CHAIN_EVENTS: readonly EventDef[] = [
             weight: 1,
             text: [
               "오드가 한참 대패만 본다. \"…그 여자 남편 관, 내가 짰어.\" 그가 작업대 밑 상자를 꺼내 놓는다. 다른 무덤 것들이다.",
-              "\"까마귀 언덕 움막이야. 군나르는 밤에 파고 낮에 자. 해 떠 있을 때 가.\" 그가 상자를 다시 밀어 넣는다. \"이건… 내가 알아서 돌려놓을게.\"",
+              "\"크로우힐 움막이야. 군나르는 밤에 파고 낮에 자. 해 떠 있을 때 가.\" 그가 상자를 다시 밀어 넣는다. \"이건… 내가 알아서 돌려놓을게.\"",
             ],
             effect: { mark: ["grave:odd", "grave:promised"] },
           },
@@ -36,7 +36,7 @@ export const BONES_CHAIN_EVENTS: readonly EventDef[] = [
           {
             weight: 1,
             text: [
-              "오드의 얼굴이 하얘진다. \"까, 까마귀 언덕 움막이야. 군나르가 거기 있어. 나는 사기만 했지, 파진 않았어.\"",
+              "오드의 얼굴이 하얘진다. \"크, 크로우힐 움막이야. 군나르가 거기 있어. 나는 사기만 했지, 파진 않았어.\"",
               "작업장을 나서는데 뒷문으로 오드의 견습 아이가 뛰어나가는 게 보인다. 언덕 쪽이다.",
             ],
             effect: { mark: ["grave:odd", "grave:threat"] },
@@ -49,7 +49,7 @@ export const BONES_CHAIN_EVENTS: readonly EventDef[] = [
           {
             weight: 1,
             text: [
-              "오드가 눈을 가늘게 뜬다. \"…새 손님이라. 까마귀 언덕 움막으로 가. 문지기한테 '흙은 말이 없다'고 해.\"",
+              "오드가 눈을 가늘게 뜬다. \"…새 손님이라. 크로우힐 움막으로 가. 문지기한테 '흙은 말이 없다'고 해.\"",
               "그가 다시 대패를 민다. 대팻밥이 유난히 두껍게 깎여 나온다.",
             ],
             effect: { mark: ["grave:odd", "grave:lied"] },
@@ -63,7 +63,7 @@ export const BONES_CHAIN_EVENTS: readonly EventDef[] = [
     ],
   },
 
-  // ── 사슬: 까마귀 언덕 움막 (고정 장소 data/places.ts 의 crow_hill) ──
+  // ── 사슬: 크로우힐 움막 (고정 장소 data/places.ts 의 crow_hill) ──
   {
     id: "ch_gate_threat",
     place: "scene",
@@ -182,7 +182,7 @@ export const BONES_CHAIN_EVENTS: readonly EventDef[] = [
         when: { without: ["grave:promised"] },
         barrow: "rob",
         outcomes: [
-          { weight: 1, text: ["은은 은이다. 뼈울타리로 가는 길에 만난 뼈 장수가 무게만 달아 보고 값을 쳐 준다. 이름은 보지도 않는다."], effect: { gold: 18, mark: ["grave:ring_sold"] } },
+          { weight: 1, text: ["은은 은이다. 본베일로 가는 길에 만난 뼈 장수가 무게만 달아 보고 값을 쳐 준다. 이름은 보지도 않는다."], effect: { gold: 18, mark: ["grave:ring_sold"] } },
         ],
       },
       {
@@ -191,7 +191,7 @@ export const BONES_CHAIN_EVENTS: readonly EventDef[] = [
         deed: "cruel",
         barrow: "rob",
         outcomes: [
-          { weight: 1, text: ["은은 은이다. 뼈울타리로 가는 길에 만난 뼈 장수가 무게만 달아 보고 값을 쳐 준다.", "새 봉분 쪽으로는 돌아보지 않았다."], effect: { gold: 18, mark: ["grave:ring_sold"] } },
+          { weight: 1, text: ["은은 은이다. 본베일로 가는 길에 만난 뼈 장수가 무게만 달아 보고 값을 쳐 준다.", "새 봉분 쪽으로는 돌아보지 않았다."], effect: { gold: 18, mark: ["grave:ring_sold"] } },
         ],
       },
     ],

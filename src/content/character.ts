@@ -8,7 +8,7 @@ export const ITEM_TEXT = {
   bomb: (name: string, dmg: number) => `기름 단지에 불을 붙여 ${josa(name, "을/를")} 향해 던졌다. (${dmg})`,
   smoke: "연기 주머니를 터뜨리고, 연기 속으로 몸을 숨겨 빠져나왔다.",
   whetstone: (atk: number) => `숫돌에 날을 세웠다. 공격 +${atk}`,
-  heart: (n: number) => `심장석을 가슴에 대자 돌이 녹아 살 속으로 스며든다. 최대 체력 +${n}`,
+  heart: (n: number) => `하트스톤을 가슴에 대자 돌이 녹아 살 속으로 스며든다. 최대 체력 +${n}`,
   charm: (hp: number) => `뼈 부적이 가루가 되어 흩어지고, 무너지던 몸이 버텨 냈다. 체력 ${hp}`,
 };
 

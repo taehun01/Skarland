@@ -1,15 +1,15 @@
-// 고분지기 형제단 의뢰 장소 장면.
+// 배로우워든 브라더후드 의뢰 장소 장면.
 
 import type { EventDef } from "../types";
 
 export const BROTHERHOOD_MISSION_EVENTS: readonly EventDef[] = [
-  // ── 시험: 일곱 돌 봉분 (data/places.ts seven_stones). 아직 들지 않았으니 털어도 자리 점수는 없다 (대신 표식이 남는다) ──
+  // ── 시험: 세븐스톤 배로우 (data/places.ts seven_stones). 아직 들지 않았으니 털어도 자리 점수는 없다 (대신 표식이 남는다) ──
   {
     id: "ss_ring",
     place: "scene",
     region: "bones",
     hints: ["쓰러진 선 돌"],
-    intro: ["쓰러진 선 돌 둘레에 껴묻거리가 흩어져 있다. 도굴꾼이 파다 만 구멍도 있다. 망자가 깬 것은 그 탓이다.", "봉분 흙이 숨 쉬듯 들썩인다."],
+    intro: ["쓰러진 선 돌 둘레에 껴묻거리가 흩어져 있다. 도굴꾼이 파다 만 구멍도 있다. 드라우거가 깬 것은 그 탓이다.", "봉분 흙이 숨 쉬듯 들썩인다."],
     options: [
       {
         label: "쓰러진 돌을 바로 세운다",
@@ -36,7 +36,7 @@ export const BROTHERHOOD_MISSION_EVENTS: readonly EventDef[] = [
       {
         label: "봉분 입구를 막아 선다",
         barrow: "keep",
-        outcomes: [{ weight: 1, text: ["먼저 기어 나온 망자가 녹슨 칼을 든다."], effect: { battle: true, enemy: "draugr" } }],
+        outcomes: [{ weight: 1, text: ["먼저 기어 나온 드라우거가 녹슨 칼을 든다."], effect: { battle: true, enemy: "draugr" } }],
       },
       {
         label: "갈라진 틈에 흙을 퍼 덮어 다시 봉한다",
@@ -49,7 +49,7 @@ export const BROTHERHOOD_MISSION_EVENTS: readonly EventDef[] = [
     ],
   },
 
-  // ── 둘째 의뢰: 삽자루 골 야영지 (data/places.ts robber_camp) ──
+  // ── 둘째 의뢰: 더스트피트 캠프 (data/places.ts robber_camp) ──
   {
     id: "rc_edge",
     place: "scene",
@@ -93,9 +93,9 @@ export const BROTHERHOOD_MISSION_EVENTS: readonly EventDef[] = [
         outcomes: [{ weight: 1, text: ["아이가 맨발로 골짜기 아래로 뛰어간다. 삽은 두고 갔다."] }],
       },
       {
-        label: "묶어 두고 형제단에 넘긴다",
+        label: "묶어 두고 브라더후드에 넘긴다",
         barrow: "keep",
-        outcomes: [{ weight: 1, text: ["아이 손목을 천막 줄로 묶어 말뚝에 매어 두었다. 형제단이 데려가 무덤 흙 덮는 일부터 시킬 것이다."] }],
+        outcomes: [{ weight: 1, text: ["아이 손목을 천막 줄로 묶어 말뚝에 매어 두었다. 브라더후드가 데려가 무덤 흙 덮는 일부터 시킬 것이다."] }],
       },
       {
         label: "베어 버린다",
@@ -113,11 +113,11 @@ export const BROTHERHOOD_MISSION_EVENTS: readonly EventDef[] = [
     hints: ["저울이 놓인 창고 앞방"],
     intro: [
       "앞방에 저울이 놓여 있고, 장부 든 서기가 앉아 있다. 당신 차림을 훑더니 목소리를 낮춘다.",
-      "\"형제단 사람이지? 우리 다 알아. 아직 안 판 고분 자리 몇 곳만 알려 주면, 울릭 나리가 섭섭지 않게 쳐 줄 거야.\"",
+      "\"브라더후드 사람이지? 우리 다 알아. 아직 안 판 배로우 자리 몇 곳만 알려 주면, 울릭 나리가 섭섭지 않게 쳐 줄 거야.\"",
     ],
     options: [
       {
-        label: "고분 자리 몇 곳을 팔아넘긴다",
+        label: "배로우 자리 몇 곳을 팔아넘긴다",
         barrow: "rob",
         outcomes: [{ weight: 1, text: ["서기가 장부에 무언가 적고 동전 주머니를 내민다. \"현명하군. 안으로 들어가. 나리가 기다려.\""], effect: { gold: 20 } }],
       },
@@ -138,7 +138,7 @@ export const BROTHERHOOD_MISSION_EVENTS: readonly EventDef[] = [
     place: "scene",
     region: "bones",
     hints: ["누런 뼈 더미"],
-    intro: ["창고 안쪽에 거인 뼈 조각이 사람 키보다 높게 쌓여 있다. 조각마다 숯으로 값이 적혀 있다.", "어느 고분, 어느 비탈에서 떼어 왔는지 적힌 것도 있다."],
+    intro: ["창고 안쪽에 거인 뼈 조각이 사람 키보다 높게 쌓여 있다. 조각마다 숯으로 값이 적혀 있다.", "어느 배로우, 어느 비탈에서 떼어 왔는지 적힌 것도 있다."],
     options: [
       {
         label: "값나가 보이는 뼈 하나를 챙긴다",
@@ -148,7 +148,7 @@ export const BROTHERHOOD_MISSION_EVENTS: readonly EventDef[] = [
       {
         label: "떼어 온 자리가 적힌 조각을 골라 둔다",
         barrow: "keep",
-        outcomes: [{ weight: 1, text: ["자리가 적힌 조각들을 따로 쌓아 두었다. 형제단이 제자리에 돌려놓을 것이다."] }],
+        outcomes: [{ weight: 1, text: ["자리가 적힌 조각들을 따로 쌓아 두었다. 브라더후드가 제자리에 돌려놓을 것이다."] }],
       },
     ],
   },

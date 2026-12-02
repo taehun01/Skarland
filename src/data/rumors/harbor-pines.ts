@@ -1,9 +1,9 @@
-// 서리항·송진골 마을 소문과 인물 한마디.
+// 프로스트비크·파인쉐이드 마을 소문과 인물 한마디.
 
 import type { RumorDef } from "../rumors";
 
 export const HARBOR_PINES_RUMORS: readonly RumorDef[] = [
-  // ── 서리항: 다시 찾아간 사람들 ──
+  // ── 프로스트비크: 다시 찾아간 사람들 ──
   {
     town: "harbor",
     person: "bran",
@@ -36,7 +36,7 @@ export const HARBOR_PINES_RUMORS: readonly RumorDef[] = [
     text: "토르발이 저울 너머로 눈을 가늘게 뜬다. \"벌써 다 달아 준 얘기야. 같은 말을 두 번 달면 값이 줄지.\"",
   },
 
-  // ── 서리항: 내가 한 일에 대한 소문 ──
+  // ── 프로스트비크: 내가 한 일에 대한 소문 ──
   {
     town: "harbor",
     needs: ["opening:dragged"],
@@ -65,7 +65,7 @@ export const HARBOR_PINES_RUMORS: readonly RumorDef[] = [
     town: "harbor",
     needs: ["chest:paid"],
     without: ["chest:done"],
-    text: "토르발이 웬일로 '젖은 닻'에서 술을 돌렸다. 무게가 딱 맞는 장사를 했다나.",
+    text: "토르발이 웬일로 '블랙 앵커'에서 술을 돌렸다. 무게가 딱 맞는 장사를 했다나.",
   },
   {
     town: "harbor",
@@ -100,14 +100,14 @@ export const HARBOR_PINES_RUMORS: readonly RumorDef[] = [
     text: "브란이 요즘 술을 줄였다. 아침마다 부두에 나와 들어오는 배를 센다.",
   },
 
-  // ── 서리항: 아무 때나 도는 소문 ──
+  // ── 프로스트비크: 아무 때나 도는 소문 ──
   { town: "harbor", text: "어부 하나가 투덜댄다. 올겨울은 유빙이 일찍 내려와 그물이 세 번이나 찢겼다고." },
   { town: "harbor", text: "부두 일꾼들이 소금값 얘기를 한다. 영주들이 왕좌 다툼에 쓸 돈을 소금 세로 걷는다는 것이다." },
-  { town: "harbor", text: "여관 주인이 잔을 닦으며 말한다. 솔그늘 숲길에 올해 늑대가 부쩍 늘었다고." },
-  { town: "harbor", text: "누가 낮게 말한다. 뼈울타리 쪽 고분에서 밤마다 삽질 소리가 난다고. 망자가 판 건 아닐 거라고." },
+  { town: "harbor", text: "여관 주인이 잔을 닦으며 말한다. 파인쉐이드 숲길에 올해 늑대가 부쩍 늘었다고." },
+  { town: "harbor", text: "누가 낮게 말한다. 본베일 쪽 배로우에서 밤마다 삽질 소리가 난다고. 드라우거가 판 건 아닐 거라고." },
   { town: "harbor", text: "늙은 선원이 말한다. 가라앉은 죄수선 얘기는 아무도 꺼내지 않는다고. 어느 영주가 띄운 배였는지 다들 아니까." },
 
-  // ═══ 송진골 (솔그늘, 03 G4) ═══
+  // ═══ 파인쉐이드 (03 G4) ═══
   // ── 다시 찾아간 사람들 ──
   {
     town: "pines",
@@ -120,7 +120,7 @@ export const HARBOR_PINES_RUMORS: readonly RumorDef[] = [
     town: "pines",
     person: "einar",
     needs: ["quest:einar", "biter:done"],
-    text: "에이나르가 숲 쪽을 오래 본다. \"베른 일 들었어. 그 사람 덫은 늘 깨끗했지. 늑대혈족이라고 다 늑대는 아니야.\"",
+    text: "에이나르가 숲 쪽을 오래 본다. \"베른 일 들었어. 그 사람 덫은 늘 깨끗했지. 울프본이라고 다 늑대는 아니야.\"",
   },
   {
     town: "pines",
@@ -163,7 +163,7 @@ export const HARBOR_PINES_RUMORS: readonly RumorDef[] = [
     town: "pines",
     needs: ["biter:mob"],
     without: ["biter:done"],
-    text: "벌목꾼들이 도끼날을 간다. 누가 앞장만 서 주면 송진 움막을 태우러 가겠다고.",
+    text: "벌목꾼들이 도끼날을 간다. 누가 앞장만 서 주면 블랙파인 롯지를 태우러 가겠다고.",
   },
   {
     town: "pines",
@@ -173,7 +173,7 @@ export const HARBOR_PINES_RUMORS: readonly RumorDef[] = [
   {
     town: "pines",
     needs: ["biter:killed"],
-    text: "검은 송진 움막이 비었다고 한다. 벌목꾼들은 이제 숲에 마음 놓고 들어간다. 사냥꾼들은 그렇게 말하지 않는다.",
+    text: "블랙파인 롯지가 비었다고 한다. 벌목꾼들은 이제 숲에 마음 놓고 들어간다. 사냥꾼들은 그렇게 말하지 않는다.",
   },
   {
     town: "pines",
@@ -183,13 +183,13 @@ export const HARBOR_PINES_RUMORS: readonly RumorDef[] = [
   {
     town: "pines",
     needs: ["found:struck_pine"],
-    text: "늙은 사냥꾼이 말한다. 벼락 맞은 신목 자리를 아는 외지인이 생겼다고. 거기 바친 도끼는 아무나 뽑지 못한다고.",
+    text: "늙은 사냥꾼이 말한다. 선더파인 자리를 아는 외지인이 생겼다고. 거기 바친 도끼는 아무나 뽑지 못한다고.",
   },
   // 이르사의 고향: 집안 이야기는 소문으로만 살짝 비친다 (사슬은 없다)
   {
     town: "pines",
     needs: ["irsa:joined"],
-    text: "여관 주인이 낮게 말한다. 솔그늘 옛 영주가 저택 문에 새 문장이 걸렸다고. 옛 문장은 누가 칼로 긁어냈다고.",
+    text: "여관 주인이 낮게 말한다. 파인쉐이드 옛 영주가 저택 문에 새 문장이 걸렸다고. 옛 문장은 누가 칼로 긁어냈다고.",
   },
   {
     town: "pines",
@@ -199,6 +199,6 @@ export const HARBOR_PINES_RUMORS: readonly RumorDef[] = [
   // ── 아무 때나 도는 소문 ──
   { town: "pines", text: "벌목꾼 하나가 투덜댄다. 영주가 바뀔 때마다 벌목세도 바뀐다고. 올해만 두 번째라고." },
   { town: "pines", text: "사냥꾼들이 말한다. 올겨울 곰들이 늦게 잠들었다고. 버려진 광산 쪽은 가지 말라고." },
-  { town: "pines", text: "여관 '송진 단지'의 주인이 송진 술을 권한다. 목이 타는데 몸은 데워진다." },
+  { town: "pines", text: "여관 '파인 배럴'의 주인이 송진 술을 권한다. 목이 타는데 몸은 데워진다." },
   { town: "pines", text: "누가 말한다. 숲속 신목들에 뼈 방울을 다는 건 숲이 사람을 기억하라는 뜻이라고." },
 ];

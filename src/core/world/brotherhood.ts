@@ -1,11 +1,11 @@
-// 고분지기 형제단 (03 G6). 데이터는 data/events/brotherhood.ts, 장소는 data/places.ts.
+// 배로우워든 브라더후드 (03 G6). 데이터는 data/events/brotherhood.ts, 장소는 data/places.ts.
 // - 시험을 마치고 회관에서 자리를 받으면 든다 (state.brotherhood 가 생긴다).
-// - 자리: 1 문지기(회관 숙소 공짜) · 2 봉분지기(형제단 무기고 할인) · 3 고분지기(이름 있는 물건, 장면이 준다).
-// - 숨은 자리 점수: 고분을 털거나 거인 뼈를 떼어 가는 선택(barrow: "rob")에 깎이고, 무덤을 지키는 선택(keep)에 조금 오른다.
+// - 자리: 1 게이트워든(회관 숙소 공짜) · 2 케른워든(브라더후드 무기고 할인) · 3 배로우워든(이름 있는 물건, 장면이 준다).
+// - 숨은 자리 점수: 배로우를 털거나 거인 뼈를 떼어 가는 선택(barrow: "rob")에 깎이고, 무덤을 지키는 선택(keep)에 조금 오른다.
 //   바닥에 닿으면 쫓겨나 자리의 좋은 점을 잃는다. 쫓겨난 뒤 지키는 일을 쌓으면 회관에서 다시 받아 준다.
 // - 들기 전의 선택은 자리 점수를 바꾸지 않는다 (시험 중에 털면 표식이 남아 처음 점수가 낮다).
 // - 자리 의뢰의 조건 (03 G10): 다음 자리 의뢰는 레벨과 든 뒤 무덤을 지킨 일 수가 차야 받는다. 모자라면 아슬라크가 기다리라고 한다.
-//   — 시뮬레이션에서 봇이 무작위로 골라도 거의 다 고분지기가 되어서.
+//   — 시뮬레이션에서 봇이 무작위로 골라도 거의 다 배로우워든이 되어서.
 
 import { BROTHER_NEED_TEXT, BROTHER_TEXT } from "../../content/world";
 import { hallScenes } from "../../data/events/registry";
@@ -14,11 +14,11 @@ import { mark } from "./flags";
 import type { GameState } from "../state";
 
 /**
- * 고분지기 형제단 (03 G6, core/brotherhood.ts). 시험을 마치고 들어가면 생긴다.
- * standing 은 숨은 자리 점수: 고분을 털면 깎이고 무덤을 지키면 오른다. 바닥에 닿으면 쫓겨난다(out).
+ * 배로우워든 브라더후드 (03 G6, core/brotherhood.ts). 시험을 마치고 들어가면 생긴다.
+ * standing 은 숨은 자리 점수: 배로우를 털면 깎이고 무덤을 지키면 오른다. 바닥에 닿으면 쫓겨난다(out).
  */
 export interface Brotherhood {
-  /** 1 문지기 · 2 봉분지기 · 3 고분지기 */
+  /** 1 게이트워든 · 2 케른워든 · 3 배로우워든 */
   rank: number;
   standing: number;
   out: boolean;
@@ -30,17 +30,17 @@ export interface Brotherhood {
 
 /** [임시값] 자리 점수: 처음, 시험 중에 털었으면 처음, 한도, 털면, 지키면. 쫓겨난 뒤 다시 받아 주는 좋은 일 수와 그때 점수 */
 export const STANDING = { start: 3, robbedStart: 2, max: 5, rob: -1, keep: 1, back: 3, backAt: 2 };
-/** [임시값] 형제단 무기고 할인, 진열할 장비 수 */
+/** [임시값] 브라더후드 무기고 할인, 진열할 장비 수 */
 export const ARMORY = { discount: 0.25, gear: 4 };
 
-/** [임시값] 자리 의뢰를 받는 조건: 둘째 의뢰(봉분지기로 가는 길)·셋째 의뢰(고분지기로 가는 길) */
+/** [임시값] 자리 의뢰를 받는 조건: 둘째 의뢰(케른워든으로 가는 길)·셋째 의뢰(배로우워든으로 가는 길) */
 export const RANK_NEEDS: Readonly<Record<2 | 3, { level: number; kept: number }>> = { 2: { level: 6, kept: 2 }, 3: { level: 9, kept: 4 } };
 
 export const RANK_FREE_REST = 1;
 export const RANK_ARMORY = 2;
 
 /** 자리 이름 (0 은 아직 안 듦) */
-const RANK_NAMES = ["", "문지기", "봉분지기", "고분지기"] as const;
+const RANK_NAMES = ["", "게이트워든", "케른워든", "배로우워든"] as const;
 
 /** 자리의 좋은 점을 쓸 수 있나 */
 export function canUse(s: GameState, rank: number): boolean {

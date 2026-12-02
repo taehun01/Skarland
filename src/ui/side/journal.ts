@@ -1,4 +1,4 @@
-// 보조 화면 "일지": 메인 이야기 줄, 실마리, 형제단 자리, 맡은 의뢰(키보드 포기 가능), 지난 일.
+// 보조 화면 "일지": 메인 이야기 줄, 실마리, 브라더후드 자리, 맡은 의뢰(키보드 포기 가능), 지난 일.
 
 import { BROTHER_TEXT, QUEST_TEXT, MAIN_TEXT } from "../../content/world";
 import { factionLine, nextRankNeed } from "../../core/world/brotherhood";

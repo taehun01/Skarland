@@ -61,9 +61,9 @@ export interface GameState {
   flags: string[];
   /** 동료 (03 G7). 아직 만나지 않았으면 null */
   companion: Companion | null;
-  /** 고분지기 형제단 (03 G6). 아직 들지 않았으면 null */
+  /** 배로우워든 브라더후드 (03 G6). 아직 들지 않았으면 null */
   brotherhood: Brotherhood | null;
-  /** 뼈울타리 형제단 회관 안에 있다 (03 G6) */
+  /** 본베일 브라더후드 회관 안에 있다 (03 G6) */
   hall: boolean;
   /** 지금까지 끝낸 의뢰 수와 쓰러뜨린 우두머리 수 (일지 밖 집계, 시뮬레이션도 본다) */
   tally: { questsDone: number; chiefs: number; elites?: number };

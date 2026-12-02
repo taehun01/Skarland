@@ -72,7 +72,7 @@ export function renderChoices(box: HTMLElement, s: GameState, p: Player, ui: UiS
 
   if (s.runeShop) return runeShopChoices(c, p, h);
 
-  // 형제단 회관 (03 G6)
+  // 브라더후드 회관 (03 G6)
   if (s.hall && !s.event) return hallChoices(c, s, p, h);
 
   if (s.event) {

@@ -45,7 +45,7 @@ describe("데이터 (03 G8)", () => {
     for (const p of PLACES) if (p.saga) expect(() => sagaScene(p.saga!)).not.toThrow();
   });
 
-  it("무릎뼈 고분은 방이 셋이다", () => {
+  it("블리크본 배로우는 방이 셋이다", () => {
     expect(placeById("knee_barrow").rooms.length).toBe(3);
   });
 });
@@ -66,17 +66,17 @@ describe("메인 첫 장 (03 G8)", () => {
     expect(activeClues(g.state.flags).some((c) => c.includes("아슬라크"))).toBe(true);
   });
 
-  it("뼈울타리에서 아슬라크를 찾아가면 형제단이 아니어도 만나 주고, 흠집이 처음 글자로 읽힌다", () => {
+  it("본베일에서 아슬라크를 찾아가면 브라더후드가 아니어도 만나 주고, 흠집이 처음 글자로 읽힌다", () => {
     const g = at("bones", ["main:rumor"]);
     expect(g.state.brotherhood).toBeNull();
     g.beginSaga("aslak");
     expect(g.state.saga?.scene).toBe("m_aslak");
-    expect(g.state.story.join("")).toContain("형제단 사람이 아니다");
+    expect(g.state.story.join("")).toContain("브라더후드 사람이 아니다");
     g.sagaChoose(0);
     expect(g.state.story.join("")).toContain("글자다");
     pickSaga(g, "글자다");
     expect(g.state.story.join("")).toContain("흠집을 읽는 자");
-    pickSaga(g, "무릎뼈 고분으로");
+    pickSaga(g, "블리크본 배로우로");
     expect(g.state.saga).toBeNull();
     expect(g.state.flags).toContain("main:aslak");
     // 다른 마을에서는 찾아갈 수 없다
@@ -97,9 +97,9 @@ describe("메인 첫 장 (03 G8)", () => {
     expect(wovenOf(g.state.flags)).toEqual(["shackle"]);
     g.sagaChoose(0);
     expect(g.state.saga?.scene).toBe("m_choice");
-    pickSaga(g, release ? "놓아준다" : "형제단에 넘긴다");
+    pickSaga(g, release ? "놓아준다" : "브라더후드에 넘긴다");
     expect(g.state.saga?.scene).toBe("m_ledger");
-    expect(g.state.story.join("")).toContain(release ? "바람막이 초소" : "밧줄로 묶었다");
+    expect(g.state.story.join("")).toContain(release ? "윈드워치" : "밧줄로 묶었다");
     expect(g.state.story.join("")).toContain("빙하로");
     g.sagaChoose(0);
     expect(g.state.saga).toBeNull();
@@ -108,7 +108,7 @@ describe("메인 첫 장 (03 G8)", () => {
     return g;
   }
 
-  it("무릎뼈 고분의 부두목을 쓰러뜨리면 글자를 읽고, 넘기면 표식이 남는다", () => {
+  it("블리크본 배로우의 부두목을 쓰러뜨리면 글자를 읽고, 넘기면 표식이 남는다", () => {
     const g = toBoss(false);
     expect(g.state.flags).toContain("main:handed");
     expect(g.state.flags).not.toContain("main:released");

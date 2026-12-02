@@ -28,7 +28,7 @@ export interface RaceDef {
 export const RACES: Record<RaceId, RaceDef> = {
   northman: {
     id: "northman",
-    name: "북방인",
+    name: "노르드",
     desc: "이 땅의 주인. 키 크고 단단하며 추위에 강하다. 체력이 많고 무기를 잘 다룬다.",
     hp: 5,
     stamina: 0,
@@ -39,7 +39,7 @@ export const RACES: Record<RaceId, RaceDef> = {
   },
   halfgiant: {
     id: "halfgiant",
-    name: "반거인",
+    name: "요툰킨",
     desc: "거인의 피가 섞인 크고 느린 사람. 체력이 아주 많고 짐을 많이 들지만, 기력이 적다.",
     hp: 10,
     stamina: -3,
@@ -50,8 +50,8 @@ export const RACES: Record<RaceId, RaceDef> = {
   },
   snowelf: {
     id: "snowelf",
-    name: "눈요정",
-    desc: "하얀 고원의 창백하고 가는 요정. 몸은 약하지만 마력이 많고, 불꽃 룬을 지니고 태어난다.",
+    name: "아이스엘프",
+    desc: "윈드워치 설원의 창백하고 가는 요정. 몸은 약하지만 마력이 많고, 불꽃 룬을 지니고 태어난다.",
     hp: -3,
     stamina: 0,
     magicka: 10,
@@ -61,7 +61,7 @@ export const RACES: Record<RaceId, RaceDef> = {
   },
   wolfblood: {
     id: "wolfblood",
-    name: "늑대혈족",
+    name: "울프본",
     desc: "보름달이면 늑대가 되는 혈통의 사냥꾼. 기력이 많고 소리 없이 움직인다. 사람들이 경계한다.",
     hp: 0,
     stamina: 5,

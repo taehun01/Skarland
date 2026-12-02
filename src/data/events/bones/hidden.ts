@@ -1,4 +1,4 @@
-// 뼈의 골짜기 숨은 장소와 메인 무릎뼈 고분 이벤트.
+// 본베일 숨은 장소와 메인 블리크본 배로우 이벤트.
 
 import type { EventDef } from "../types";
 
@@ -24,7 +24,7 @@ export const BONES_HIDDEN_EVENTS: readonly EventDef[] = [
       },
       {
         label: "자리를 기억해 두고 간다",
-        outcomes: [{ weight: 1, text: ["갈비뼈가 몇 대인지 세어 두었다. 뼈울타리에서 다시 오면 된다."] }],
+        outcomes: [{ weight: 1, text: ["갈비뼈가 몇 대인지 세어 두었다. 본베일에서 다시 오면 된다."] }],
       },
     ],
   },
@@ -48,12 +48,12 @@ export const BONES_HIDDEN_EVENTS: readonly EventDef[] = [
       },
       {
         label: "자리를 기억해 두고 간다",
-        outcomes: [{ weight: 1, text: ["쓰러진 돌의 방향을 눈에 담아 둔다. 뼈울타리에서 다시 오면 된다."] }],
+        outcomes: [{ weight: 1, text: ["쓰러진 돌의 방향을 눈에 담아 둔다. 본베일에서 다시 오면 된다."] }],
       },
     ],
   },
 
-  // ── 숨은 장소: 거인 갈비 굴 (data/places.ts rib_hollow). 흠집 난 거인 뼈 장면 (G9 자리) ──
+  // ── 숨은 장소: 요툰립 동굴 (data/places.ts rib_hollow). 흠집 난 거인 뼈 장면 (G9 자리) ──
   {
     id: "rh_rib",
     place: "scene",
@@ -88,7 +88,7 @@ export const BONES_HIDDEN_EVENTS: readonly EventDef[] = [
     ],
   },
 
-  // ── 숨은 장소: 이름 없는 왕의 봉분 (data/places.ts nameless_king). 흠집 난 거인 뼈 장면 ──
+  // ── 숨은 장소: 할로우 크라운 배로우 (data/places.ts nameless_king). 흠집 난 거인 뼈 장면 ──
   {
     id: "nk_door",
     place: "scene",
@@ -134,7 +134,7 @@ export const BONES_HIDDEN_EVENTS: readonly EventDef[] = [
     ],
   },
 
-  // ── 다 본 거인 갈비 굴에 첫 장을 마친 뒤 다시 오면 (03 G9, data/places.ts letter) ──
+  // ── 다 본 요툰립 동굴에 첫 장을 마친 뒤 다시 오면 (03 G9, data/places.ts letter) ──
   {
     id: "rh_letter",
     place: "scene",
@@ -142,7 +142,7 @@ export const BONES_HIDDEN_EVENTS: readonly EventDef[] = [
     needs: ["main:done"],
     without: ["letter:blood"],
     hints: ["두 획이 또렷한 갈비뼈 기둥"],
-    intro: ["전에 왔던 갈비 굴이다. 흠집 난 기둥은 그대로 서 있다.", "이제는 흠집이 아니다. 기둥 한가운데, 아래로 흘러내리는 두 획이 또렷하다. 글자다."],
+    intro: ["전에 왔던 요툰립 동굴이다. 흠집 난 기둥은 그대로 서 있다.", "이제는 흠집이 아니다. 기둥 한가운데, 아래로 흘러내리는 두 획이 또렷하다. 글자다."],
     options: [
       {
         label: "흘러내리는 글자를 읽는다",
@@ -155,7 +155,7 @@ export const BONES_HIDDEN_EVENTS: readonly EventDef[] = [
     ],
   },
 
-  // ── 메인 첫 장: 무릎뼈 고분 (03 G8, data/places.ts knee_barrow) ──
+  // ── 메인 첫 장: 블리크본 배로우 (03 G8, data/places.ts knee_barrow) ──
   {
     id: "kb_gate",
     place: "scene",
@@ -181,7 +181,7 @@ export const BONES_HIDDEN_EVENTS: readonly EventDef[] = [
       },
       {
         label: "망꾼을 깨워 무리가 몇인지 묻는다",
-        outcomes: [{ weight: 1, text: ["망꾼이 눈을 뜨자마자 칼부터 뽑는다. \"형제단 개냐!\""], effect: { battle: true, enemy: "bonejoiner" } }],
+        outcomes: [{ weight: 1, text: ["망꾼이 눈을 뜨자마자 칼부터 뽑는다. \"브라더후드 개냐!\""], effect: { battle: true, enemy: "bonejoiner" } }],
       },
     ],
   },
@@ -192,7 +192,7 @@ export const BONES_HIDDEN_EVENTS: readonly EventDef[] = [
     hints: ["망치 소리가 울리는 무덤방"],
     intro: [
       "무덤방 벽감마다 관이 열려 있다. 껴묻거리는 바닥에 쏟아 둔 채 거인 뼈만 골라 갔다. 사람 뼈는 한쪽 구석에 버려져 있다.",
-      "구석 기둥에 젊은 사내 하나가 묶여 있다. 목에 형제단 나무패가 걸렸고, 입에 재갈이 물렸다.",
+      "구석 기둥에 젊은 사내 하나가 묶여 있다. 목에 브라더후드 나무패가 걸렸고, 입에 재갈이 물렸다.",
     ],
     irsa: {
       pick: 0,
@@ -228,7 +228,7 @@ export const BONES_HIDDEN_EVENTS: readonly EventDef[] = [
       {
         label: "쏟아진 껴묻거리를 챙긴다",
         barrow: "rob",
-        outcomes: [{ weight: 1, text: ["금팔찌 하나와 은고리 몇 개. 뼈잇는 자들은 정말로 이런 데 관심이 없다.", "기둥의 사내가 당신을 노려본다."], effect: { gold: [10, 16] } }],
+        outcomes: [{ weight: 1, text: ["금팔찌 하나와 은고리 몇 개. 본바인더는 정말로 이런 데 관심이 없다.", "기둥의 사내가 당신을 노려본다."], effect: { gold: [10, 16] } }],
       },
     ],
   },

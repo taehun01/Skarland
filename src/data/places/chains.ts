@@ -1,10 +1,10 @@
-// 네 지역 사슬 고정 장소(소금 창고·검은 송진 움막·울음 빙벽·까마귀 언덕).
+// 네 지역 사슬 고정 장소(소금 창고·블랙파인 롯지·위핑월 얼음굴·크로우힐 움막).
 
 import { BERN, GUNNAR, KNUT, THORSTEIN, type PlaceDef } from "./types";
 
 export const CHAIN_PLACES: readonly PlaceDef[] = [
   {
-    // 서리항 첫 사슬 "귀한 집 살림 궤짝"의 끝 (docs/world/story-chains.md). 토르발에게 길을 들어야 나온다
+    // 프로스트비크 첫 사슬 "귀한 집 살림 궤짝"의 끝 (docs/world/story-chains.md). 토르발에게 길을 들어야 나온다
     id: "salt_store",
     name: "버려진 소금 창고",
     region: "harbor",
@@ -56,16 +56,16 @@ export const CHAIN_PLACES: readonly PlaceDef[] = [
     ending: "salt_end",
   },
 
-  // ── 솔그늘 사슬 "사람을 무는 늑대" (docs/world/story-chains.md). 시그리드에게 길을 들어야 나온다 ──
+  // ── 파인쉐이드 사슬 "사람을 무는 늑대" (docs/world/story-chains.md). 시그리드에게 길을 들어야 나온다 ──
   {
     id: "resin_lodge",
-    name: "검은 송진 움막",
+    name: "블랙파인 롯지",
     region: "pines",
     needs: ["biter:sigrid"],
     without: ["biter:done"],
-    hint: "솔숲 깊이 검은 송진 움막으로 빠지는 샛길",
+    hint: "솔숲 깊이 블랙파인 롯지로 빠지는 샛길",
     enter: [
-      "샛길이 끝나는 곳에 송진으로 이음매를 메운 통나무 움막이 있다. 송진이 오래되어 벽이 검다.",
+      "샛길이 끝나는 곳에 검은 소나무 통나무로 이음매를 메운 움막이 있다. 송진이 오래되어 벽이 검다.",
       "시그리드가 말한 곳이다. 움막 둘레의 눈에 늑대 발자국과 사람 발자국이 뒤섞여 있다.",
     ],
     rooms: [["resin_gate_mob", "resin_gate_paid", "resin_gate_promised"], ["resin_den"]],
@@ -101,18 +101,18 @@ export const CHAIN_PLACES: readonly PlaceDef[] = [
     ],
     reward: { gold: 20, item: "grey_cloak" },
     done: ["biter:done"],
-    log: "검은 송진 움막에서 사람을 무는 늑대, 베른을 쓰러뜨렸다.",
+    log: "블랙파인 롯지에서 사람을 무는 늑대, 베른을 쓰러뜨렸다.",
     ending: "biter_end",
   },
 
-  // ── 하얀 고원 사슬 "얼음 속의 옛 순찰대". 회그니에게 길을 들어야 나온다 ──
+  // ── 윈드워치 사슬 "얼음 속의 옛 순찰대". 회그니에게 길을 들어야 나온다 ──
   {
     id: "weeping_wall",
-    name: "울음 빙벽 얼음굴",
+    name: "위핑월 얼음굴",
     region: "plateau",
     needs: ["patrol:hogni"],
     without: ["patrol:done"],
-    hint: "빙하 끝 울음 빙벽으로 빠지는 샛길",
+    hint: "빙하 끝 위핑월로 빠지는 샛길",
     enter: [
       "빙하 끝, 높다란 얼음 벽이 바람을 받아 낮게 운다. 사람 목소리 같다.",
       "회그니가 말한 곳이다. 벽 밑동에 얼음굴 입구가 검게 벌어져 있다.",
@@ -150,18 +150,18 @@ export const CHAIN_PLACES: readonly PlaceDef[] = [
     ],
     reward: { gold: 15, item: "frost_oath" },
     done: ["patrol:done"],
-    log: "울음 빙벽에서 옛 순찰대장 토르스테인을 잠재웠다.",
+    log: "위핑월 얼음굴에서 옛 순찰대장 토르스테인을 잠재웠다.",
     ending: "ww_end",
   },
 
-  // ── 뼈의 골짜기 사슬 "과부의 반지". 오드에게 길을 들어야 나온다 ──
+  // ── 본베일 사슬 "과부의 반지". 오드에게 길을 들어야 나온다 ──
   {
     id: "crow_hill",
-    name: "까마귀 언덕 움막",
+    name: "크로우힐 움막",
     region: "bones",
     needs: ["grave:odd"],
     without: ["grave:done"],
-    hint: "까마귀 언덕의 도굴꾼 움막으로 빠지는 샛길",
+    hint: "크로우힐의 도굴꾼 움막으로 빠지는 샛길",
     enter: [
       "까마귀 떼가 앉은 언덕 비탈에, 봉분을 반쯤 파고 들어앉힌 움막이 있다. 문 옆에 삽이 줄지어 기대 서 있다.",
       "오드가 말한 곳이다.",
@@ -199,7 +199,7 @@ export const CHAIN_PLACES: readonly PlaceDef[] = [
     ],
     reward: { gold: 15, item: "grave_mail" },
     done: ["grave:done"],
-    log: "까마귀 언덕 움막에서 도굴꾼 삽날 군나르를 쓰러뜨렸다.",
+    log: "크로우힐 움막에서 도굴꾼 삽날 군나르를 쓰러뜨렸다.",
     ending: "ch_end",
   },
 ];

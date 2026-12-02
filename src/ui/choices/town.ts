@@ -1,4 +1,4 @@
-// 마을 선택지: 형제단 회관 안, 게시판, 지도(떠날 곳·곁길), 마을 가로 카테고리 탭(출발 / 마을 / 이야기).
+// 마을 선택지: 브라더후드 회관 안, 게시판, 지도(떠날 곳·곁길), 마을 가로 카테고리 탭(출발 / 마을 / 이야기).
 
 import { BROTHER_TEXT, QUEST_TEXT } from "../../content/world";
 import { PLACE_TEXT, TOWN_TEXT, TRAVEL_TEXT } from "../../content/explore";

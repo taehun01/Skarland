@@ -1,4 +1,4 @@
-// 고정 오프닝 (F7). 죄수선 → 난파 → 무너진 고분(튜토리얼) → 서리항. docs/world/README.md 오프닝.
+// 고정 오프닝 (F7). 죄수선 → 난파 → 무너진 배로우(튜토리얼) → 프로스트비크. docs/world/README.md 오프닝.
 // 장면마다 글과 고를 거리가 있고, 싸움이 있는 장면은 싸움이 끝나야(이기든 달아나든 몰래 지나가든) 다음 장면으로 간다.
 // 오프닝 안에서는 죽지 않는다: 쓰러지면 이르사가 끌어내고 다음 장면으로 이어진다 (core/opening.ts).
 // 무작위 없이 매번 같다. 숫자는 [임시값].
@@ -38,10 +38,10 @@ export interface OpeningScene {
   options: readonly OpeningOption[];
 }
 
-/** 튜토리얼 고분의 망자들. 레벨 1 기준이고 지역 적보다 조금 약하다 */
-const SLEEPER: EnemyDef = { id: "tut_sleeper", name: "잠든 망자", maxHp: 8, atk: 3, def: 0, gold: [2, 4], weight: 0 };
-const DOORWARD: EnemyDef = { id: "tut_doorward", name: "문을 막은 망자", maxHp: 10, atk: 3, def: 1, gold: [3, 5], weight: 0 };
-const KEEPER: EnemyDef = { id: "tut_keeper", name: "고분지기", maxHp: 16, atk: 4, def: 1, gold: [10, 15], weight: 0 };
+/** 튜토리얼 배로우의 드라우거들. 레벨 1 기준이고 지역 적보다 조금 약하다 */
+const SLEEPER: EnemyDef = { id: "tut_sleeper", name: "잠든 드라우거", maxHp: 8, atk: 3, def: 0, gold: [2, 4], weight: 0 };
+const DOORWARD: EnemyDef = { id: "tut_doorward", name: "문을 막은 드라우거", maxHp: 10, atk: 3, def: 1, gold: [3, 5], weight: 0 };
+const KEEPER: EnemyDef = { id: "tut_keeper", name: "배로우 수호자", maxHp: 16, atk: 4, def: 1, gold: [10, 15], weight: 0 };
 
 export const OPENING_START = "hold";
 
@@ -58,10 +58,10 @@ export const OPENING_SCENES: readonly OpeningScene[] = [
       "\"다음. 이름은 관심 없다. 어디서 굴러먹던 놈이냐.\"",
     ],
     options: [
-      { label: "\"북방인이다. 이 땅에서 났다.\"", next: "wreck", race: "northman" },
-      { label: "\"반거인이다. 뼈의 골짜기에서 왔다.\"", next: "wreck", race: "halfgiant" },
-      { label: "\"눈요정이다. 하얀 고원에서 내려왔다.\"", next: "wreck", race: "snowelf" },
-      { label: "\"늑대혈족이다.\" (사람들이 움찔한다)", next: "wreck", race: "wolfblood" },
+      { label: "\"노르드다. 이 땅에서 났다.\"", next: "wreck", race: "northman" },
+      { label: "\"요툰킨이다. 본베일에서 왔다.\"", next: "wreck", race: "halfgiant" },
+      { label: "\"아이스엘프다. 윈드워치에서 내려왔다.\"", next: "wreck", race: "snowelf" },
+      { label: "\"울프본이다.\" (사람들이 움찔한다)", next: "wreck", race: "wolfblood" },
     ],
   },
   {
@@ -172,11 +172,11 @@ export const OPENING_SCENES: readonly OpeningScene[] = [
     id: "out",
     place: "해안 절벽",
     lines: [
-      "무너진 틈으로 기어 나오자 바람이 얼굴을 때린다. 해안을 따라 멀리 연기 기둥 몇 개가 보인다. 서리항이다.",
+      "무너진 틈으로 기어 나오자 바람이 얼굴을 때린다. 해안을 따라 멀리 연기 기둥 몇 개가 보인다. 프로스트비크다.",
       "부두 어귀까지 같이 걸었다. 경비 초소의 깃발이 보이자 이르사가 걸음을 멈춘다. 그리고 처음으로 당신을 똑바로 본다.",
       "\"빚은 나중에 갚을게.\" 처음 듣는 목소리다. 그녀는 머리핀을 쥔 손을 한 번 들어 보이고, 부두로 들어가는 장작 수레들 틈에 섞여 사라진다.",
     ],
-    options: [{ label: "서리항으로 들어간다", next: "end" }],
+    options: [{ label: "프로스트비크로 들어간다", next: "end" }],
   },
 ];
 

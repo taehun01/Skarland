@@ -49,7 +49,7 @@ export const ELITES: Record<RegionId, EliteDef> = {
   },
   bones: {
     id: "bone_armored",
-    name: "거인 뼈 갑옷의 망자",
+    name: "거인 뼈 갑옷의 드라우거",
     maxHp: 24,
     atk: 5,
     def: 3,
@@ -57,10 +57,10 @@ export const ELITES: Record<RegionId, EliteDef> = {
     weight: 0,
     weak: "power",
     move: "brace",
-    sign: "무거운 것이 끌린 자국이 고분 쪽에서 길까지 이어져 있다",
-    spot: "거인 갈비뼈를 깎아 두른 망자가 천천히 길을 막아선다. 어느 고분에서 나왔는지 아무도 모른다.",
+    sign: "무거운 것이 끌린 자국이 배로우 쪽에서 길까지 이어져 있다",
+    spot: "거인 갈비뼈를 깎아 두른 드라우거가 천천히 길을 막아선다. 어느 배로우에서 나왔는지 아무도 모른다.",
     hint: "뼈 갑옷은 단단하지만 이음매가 낡았다. 묵직하게 치면 금이 갈 것 같다.",
-    warn: "망자가 뼈 갑옷 속으로 몸을 웅크린다.",
+    warn: "드라우거가 뼈 갑옷 속으로 몸을 웅크린다.",
   },
   plateau: {
     id: "icehorn_troll",

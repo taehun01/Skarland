@@ -1,4 +1,4 @@
-// 솔그늘 숨은 장소 샛길과 방 이벤트.
+// 파인쉐이드 숨은 장소 샛길과 방 이벤트.
 
 import type { EventDef } from "../types";
 
@@ -27,7 +27,7 @@ export const PINES_HIDDEN_EVENTS: readonly EventDef[] = [
       },
       {
         label: "자리를 기억해 두고 간다",
-        outcomes: [{ weight: 1, text: ["표식이 난 소나무를 눈에 담아 둔다. 송진골에서 다시 오면 된다."] }],
+        outcomes: [{ weight: 1, text: ["표식이 난 소나무를 눈에 담아 둔다. 파인쉐이드에서 다시 오면 된다."] }],
       },
     ],
   },
@@ -54,12 +54,12 @@ export const PINES_HIDDEN_EVENTS: readonly EventDef[] = [
       },
       {
         label: "자리를 기억해 두고 간다",
-        outcomes: [{ weight: 1, text: ["바퀴 자국이 갈라지는 바위를 눈에 담아 둔다. 송진골에서 다시 오면 된다."] }],
+        outcomes: [{ weight: 1, text: ["바퀴 자국이 갈라지는 바위를 눈에 담아 둔다. 파인쉐이드에서 다시 오면 된다."] }],
       },
     ],
   },
 
-  // ── 숨은 장소: 벼락 맞은 신목 (data/places.ts struck_pine) ──
+  // ── 숨은 장소: 선더파인 (data/places.ts struck_pine) ──
   {
     id: "sp_heart",
     place: "scene",
@@ -85,7 +85,7 @@ export const PINES_HIDDEN_EVENTS: readonly EventDef[] = [
     ],
   },
 
-  // ── 숨은 장소: 숯쟁이 가마터 (data/places.ts kiln) ──
+  // ── 숨은 장소: 애쉬우드 가마터 (data/places.ts kiln) ──
   {
     id: "kl_yard",
     place: "scene",

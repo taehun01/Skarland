@@ -70,12 +70,12 @@ export function arriveLines(region: RegionId, flags: readonly string[]): string[
 
 /**
  * 이야기 장면에서만 나오는 적 (길·던전에서 무작위로 나오지 않는다). 지역 적 목록에 넣으면 의뢰 뽑기가 달라져서 따로 둔다.
- * - 뼈잇는 자: 메인 첫 장의 무리 (03 G8, 무릎뼈 고분)
+ * - 본바인더: 메인 첫 장의 무리 (03 G8, 블리크본 배로우)
  * - 녹슨 기사·이빨 상자: 던전 이벤트(data/events/dungeon.ts)에서 깨어나는 것. 지역 적을 뽑으면 갑옷이 밀수꾼이 되어서 따로 둔다
  */
 const STORY_ENEMIES: readonly EnemyDef[] = [
-  { id: "bonejoiner", name: "뼈잇는 자", maxHp: 12, atk: 6, def: 1, gold: [5, 9], weight: 0 },
-  // [임시값] 세기는 지역 적 평균쯤 (고분 망자·까마귀 떼 사이)
+  { id: "bonejoiner", name: "본바인더", maxHp: 12, atk: 6, def: 1, gold: [5, 9], weight: 0 },
+  // [임시값] 세기는 지역 적 평균쯤 (드라우거·까마귀 떼 사이)
   { id: "rusted_knight", name: "녹슨 기사", maxHp: 14, atk: 5, def: 2, gold: [8, 14], weight: 0 },
   { id: "mimic", name: "이빨 상자", maxHp: 10, atk: 5, def: 1, gold: [6, 12], weight: 0 },
 ];
@@ -108,7 +108,7 @@ export interface Road {
   steps: number;
 }
 
-/** 서리항–솔그늘–뼈의 골짜기–하얀 고원, 그리고 서리항–뼈의 골짜기 해안 길 (docs/world/regions.md) */
+/** 프로스트비크–파인쉐이드–본베일–윈드워치, 그리고 프로스트비크–본베일 해안 길 (docs/world/regions.md) */
 export const ROADS: readonly Road[] = [
   { a: "harbor", b: "pines", steps: 9 },
   { a: "pines", b: "bones", steps: 11 },

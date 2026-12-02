@@ -39,7 +39,7 @@ function sceneCaption(s: GameState): string {
   if (s.opening) return `서막 · ${openingScene(s.opening.scene).place}`;
   if (s.saga) return `이야기 · ${sagaScene(s.saga.scene).place ?? REGIONS[s.at].town}`;
   if (isCampScene(s)) return `야영 · ${REGIONS[s.here].name}`;
-  if (s.hall) return `뼈울타리 · 형제단 회관`;
+  if (s.hall) return `본베일 · 브라더후드 회관`;
   if (s.shop) return s.shop.town ? `${REGIONS[s.at].town} · 상점` : `${REGIONS[s.here].name} · 떠돌이 상인`;
   if (s.runeShop) return `${REGIONS[s.at].town} · 룬새김이`;
   if (s.dungeon) {

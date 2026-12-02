@@ -18,12 +18,12 @@
 | 새 세션 / 현재 할 일 파악 | `docs/README.md`, `docs/goals/` 진행 중 파일 | 진행 중 목표가 없으면 `docs/open-questions.md`, 코드 작업은 `src/README.md` 함께 |
 | 탐험·지도·날씨·던전·마을·의뢰·저장·오프닝 | `docs/systems/exploration.md` | 규칙·흐름만 (지명·설정은 `world/regions.md`) |
 | 전투·성장·자원·룬·장비·옛 글자 규칙 | `docs/systems/combat.md` | 수치는 코드 `[임시값]`·`playtests/` |
-| 사슬·숨은 장소·형제단·이르사·메인 진행 틀 | `docs/systems/narrative.md` | 이야기 내용·대사는 `world/story-*.md` |
+| 사슬·숨은 장소·브라더후드·이르사·메인 진행 틀 | `docs/systems/narrative.md` | 이야기 내용·대사는 `world/story-*.md` |
 | 화면·조작·연출·도트 그림 기준 | `docs/systems/ui-art.md` | 배경 후처리 스크립트는 `scripts/pixel-art/README.md` |
 | 게임 내 글쓰기(톤·종족·지명·던전·숨은 장소) | `docs/world/README.md`, `docs/world/regions.md` | 종족 표는 `world/README.md`에 포함 |
 | 인물 대사·말투·버릇 검수 | `docs/world/people.md` | 모든 고정 인물의 목소리 기준 |
-| 메인 이야기·옛 글자 서사·형제단·이르사 배경 | `docs/world/story-main.md` | 큰 줄기와 떡밥 |
-| 지역별 사슬 이야기·분기·보상 | `docs/world/story-chains.md` | 서리항·솔그늘·하얀 고원·뼈의 골짜기 |
+| 메인 이야기·옛 글자 서사·브라더후드·이르사 배경 | `docs/world/story-main.md` | 큰 줄기와 떡밥 |
+| 지역별 사슬 이야기·분기·보상 | `docs/world/story-chains.md` | 프로스트비크·파인쉐이드·윈드워치·본베일 |
 | 미결정 사항·밸런스 과제 확인 | `docs/open-questions.md`, `playtests/` | 정해지면 해당 문서로 옮기고 삭제 |
 
 ## 문서 배치 원칙 (사실 하나는 한 문서에만)

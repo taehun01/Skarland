@@ -1,4 +1,4 @@
-// 처음 화면·프롤로그·의뢰·일지·형제단·메인 이야기 공통 글.
+// 처음 화면·프롤로그·의뢰·일지·브라더후드·메인 이야기 공통 글.
 
 import { josa } from "./format";
 
@@ -22,7 +22,7 @@ export const RESUME_TEXT = {
     {
       caption: "서막 · 서리 바다",
       lines: [
-        "한겨울 바다는 유빙으로 막혀 가는데, 죄수들을 실은 배 한 척이 서리항을 향해 북쪽으로 거슬러 오른다.",
+        "한겨울 바다는 유빙으로 막혀 가는데, 죄수들을 실은 배 한 척이 프로스트비크를 향해 북쪽으로 거슬러 오른다.",
         "배 밑창엔 쇠사슬에 묶인 자들이 웅크려 있다. 당신도 그중 하나다.",
       ],
     },
@@ -79,29 +79,29 @@ export const OPENING_TEXT = {
 };
 
 export const BROTHER_TEXT = {
-  hallButton: "고분지기 형제단 회관에 들른다",
+  hallButton: "배로우워든 브라더후드 회관에 들른다",
   hallFirst: "갈비뼈 대들보 아래 화로 하나. 벽에 형제들의 이름패가 빼곡하다. 낯선 얼굴을 보고 몇이 고개를 든다.",
-  hallTrial: "형제 하나가 턱으로 남쪽을 가리킨다. 일곱 돌 봉분은 아직 지켜지지 않았다.",
+  hallTrial: "형제 하나가 턱으로 남쪽을 가리킨다. 세븐스톤 배로우는 아직 지켜지지 않았다.",
   hallTrialDone: "화로 앞의 아슬라크가 고개를 든다. 능선 일을 들었다는 얼굴이다.",
   hallMember: (rank: string) => `형제들이 고개를 끄덕여 맞는다. ${rank}의 자리가 화로 가에 있다.`,
-  hallOut: "문지기가 문을 막아선다. \"형제단은 무덤을 턴 사람을 들이지 않는다.\" 안쪽에서 아무도 고개를 들지 않는다.",
-  hallOutOpen: "문지기가 잠깐 망설이다 옆으로 비켜선다. 골짜기에서 들리는 얘기가 있다는 얼굴이다.",
-  rest: "형제단 숙소에서 쉰다 <span class=\"dim\">(공짜)</span>",
-  slept: "형제단 숙소의 거친 모포 아래에서 잤다. 무덤을 지키는 사람들의 코 고는 소리가 이상하게 든든하다.",
-  armory: "형제단 무기고를 연다 <span class=\"dim\">(싸게 산다)</span>",
+  hallOut: "게이트워든이 문을 막아선다. \"브라더후드는 무덤을 턴 사람을 들이지 않는다.\" 안쪽에서 아무도 고개를 들지 않는다.",
+  hallOutOpen: "게이트워든이 잠깐 망설이다 옆으로 비켜선다. 골짜기에서 들리는 얘기가 있다는 얼굴이다.",
+  rest: "브라더후드 숙소에서 쉰다 <span class=\"dim\">(공짜)</span>",
+  slept: "브라더후드 숙소의 거친 모포 아래에서 잤다. 무덤을 지키는 사람들의 코 고는 소리가 이상하게 든든하다.",
+  armory: "브라더후드 무기고를 연다 <span class=\"dim\">(싸게 산다)</span>",
   armoryEnter: "무기고 형제가 열쇠를 돌린다. \"무덤 앞에서만 뽑아라. 값은 그 약속이다.\"",
   leave: "회관을 나선다",
   left: "회관 문을 나섰다. 골짜기 바람에 흙냄새가 섞여 있다.",
-  ranked: (rank: string) => `<span class="quest">형제단 자리: ${rank}</span>`,
-  back: (rank: string) => `<span class="quest">형제단에 다시 들었다. 자리는 그대로 ${rank}다.</span>`,
-  warn: "<span class=\"quest\">이 일은 형제단 귀에 들어갈 것이다.</span>",
-  lastWarn: "<span class=\"quest\">형제단 귀에 또 들어갈 것이다. 다음은 없을지 모른다.</span>",
-  expelled: "<span class=\"quest\">형제단이 이 일을 알았다. 회관 문은 이제 닫혔다.</span>",
+  ranked: (rank: string) => `<span class="quest">브라더후드 자리: ${rank}</span>`,
+  back: (rank: string) => `<span class="quest">브라더후드에 다시 들었다. 자리는 그대로 ${rank}이다.</span>`,
+  warn: "<span class=\"quest\">이 일은 브라더후드 귀에 들어갈 것이다.</span>",
+  lastWarn: "<span class=\"quest\">브라더후드 귀에 또 들어갈 것이다. 다음은 없을지 모른다.</span>",
+  expelled: "<span class=\"quest\">브라더후드가 이 일을 알았다. 회관 문은 이제 닫혔다.</span>",
   title: "세력",
-  lineTrial: "고분지기 형제단: 시험 중 (뼈의 골짜기 남쪽 능선의 일곱 돌 봉분)",
-  lineTrialDone: "고분지기 형제단: 시험을 마쳤다. 뼈울타리 회관에 알리러 가자.",
-  line: (rank: string, eye: string) => `고분지기 형제단: ${rank} · ${eye}`,
-  lineOut: (rank: string) => `고분지기 형제단: 쫓겨났다 (자리는 ${rank}로 남아 있다). 무덤을 지키는 일을 쌓으면 다시 받아 줄지 모른다.`,
+  lineTrial: "배로우워든 브라더후드: 시험 중 (본베일 남쪽 능선의 세븐스톤 배로우)",
+  lineTrialDone: "배로우워든 브라더후드: 시험을 마쳤다. 본베일 회관에 알리러 가자.",
+  line: (rank: string, eye: string) => `배로우워든 브라더후드: ${rank} · ${eye}`,
+  lineOut: (rank: string) => `배로우워든 브라더후드: 쫓겨났다 (자리는 ${josa(rank, "으로/로")} 남아 있다). 무덤을 지키는 일을 쌓으면 다시 받아 줄지 모른다.`,
   eyeGood: "형제들이 믿는다",
   eyeFair: "형제들이 지켜본다",
   eyeBad: "형제들이 미심쩍어한다",

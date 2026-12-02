@@ -9,7 +9,7 @@ import는 정의 파일을 직접 가리킨다(데이터 배열 조합 레지스
 | 작업 | 열 파일 (최대 3) | 메모 |
 | --- | --- | --- |
 | 새 이벤트 (길·사슬·숨은 장소) | `data/events/<지역>/{field,chain,hidden}.ts`, `data/events/types.ts` | 새 항목은 파일 끝에(순서가 시드 결과를 바꾼다). `registry.ts` 배열 순서 유지 |
-| 새 형제단 장면·의뢰 | `data/events/brotherhood/{hall,missions}.ts` | 회관 로직은 `core/world/brotherhood.ts` |
+| 새 브라더후드 장면·의뢰 | `data/events/brotherhood/{hall,missions}.ts` | 회관 로직은 `core/world/brotherhood.ts` |
 | 새 적 | `data/regions-defs.ts`, `data/foes-low.ts` 또는 `foes-high.ts`, `data/foes.ts` | `STORY_ENEMIES`는 `data/regions.ts`, 상태 묘사는 `FOE_KINDS`, 그림은 `ui/art/enemies/` |
 | 적의 넷째 줄 바꾸기 | `data/foes-low.ts` 또는 `data/foes-high.ts` | 틀(cost·check·cond) 판정은 `core/combat/scene-odds.ts` |
 | 일반 싸움 장면 수정 | `core/combat/scene.ts`, `core/combat/scene-odds.ts`, `content/combat.ts` | 선택지는 `ui/choices/battle.ts` |
@@ -43,7 +43,7 @@ import는 정의 파일을 직접 가리킨다(데이터 배열 조합 레지스
 - `explore.ts` 던전·여행·마을·낮밤·날씨·야영·숨은 장소 글
 - `combat.ts` 전투·은신·장면 싸움·우두머리·적 상태·죽음 글
 - `character.ts` 아이템·상점·룬·기술·레벨·짐·옛 글자 글
-- `world.ts` 처음 화면·프롤로그·의뢰·일지·형제단·메인 글
+- `world.ts` 처음 화면·프롤로그·의뢰·일지·브라더후드·메인 글
 
 ## data/ — 글·숫자·목록 (로직 없음, 조회 함수만)
 

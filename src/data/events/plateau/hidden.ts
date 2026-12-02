@@ -1,4 +1,4 @@
-// 하얀 고원 숨은 장소 샛길과 방 이벤트.
+// 윈드워치 숨은 장소 샛길과 방 이벤트.
 
 import type { EventDef } from "../types";
 
@@ -24,7 +24,7 @@ export const PLATEAU_HIDDEN_EVENTS: readonly EventDef[] = [
       },
       {
         label: "자리를 기억해 두고 간다",
-        outcomes: [{ weight: 1, text: ["호수를 둘러싼 바위 모양을 눈에 담아 둔다. 바람막이 초소에서 다시 오면 된다."] }],
+        outcomes: [{ weight: 1, text: ["호수를 둘러싼 바위 모양을 눈에 담아 둔다. 윈드워치에서 다시 오면 된다."] }],
       },
     ],
   },
@@ -48,12 +48,12 @@ export const PLATEAU_HIDDEN_EVENTS: readonly EventDef[] = [
       },
       {
         label: "자리를 기억해 두고 간다",
-        outcomes: [{ weight: 1, text: ["틈 위에 돌을 세 개 쌓아 표시해 두었다. 바람막이 초소에서 다시 오면 된다."] }],
+        outcomes: [{ weight: 1, text: ["틈 위에 돌을 세 개 쌓아 표시해 두었다. 윈드워치에서 다시 오면 된다."] }],
       },
     ],
   },
 
-  // ── 숨은 장소: 얼어붙은 호수의 오두막 (data/places.ts ice_lake) ──
+  // ── 숨은 장소: 프로스트미어 오두막 (data/places.ts ice_lake) ──
   {
     id: "il_hut",
     place: "scene",
@@ -78,7 +78,7 @@ export const PLATEAU_HIDDEN_EVENTS: readonly EventDef[] = [
     ],
   },
 
-  // ── 숨은 장소: 빙하 틈의 거인 두개골 (data/places.ts skull_rift). 흠집 난 거인 뼈 장면 (G9 자리) ──
+  // ── 숨은 장소: 스컬 리프트 (data/places.ts skull_rift). 흠집 난 거인 뼈 장면 (G9 자리) ──
   {
     id: "sr_skull",
     place: "scene",

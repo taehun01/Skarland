@@ -78,20 +78,20 @@ export function report(runs: RunResult[]): string {
   const chains = runs.map((r) => r.chainDone).filter((x): x is number => x !== null);
   const seen = runs.map((r) => r.chainSeen).filter((x): x is number => x !== null);
   out.push(`| 길 위 밀수꾼을 만난 판 / 만난 걸음 (중간값) | ${pct(seen.length, n)} / ${median(seen)} |`);
-  out.push(`| 서리항 사슬을 끝낸 판 / 끝낸 걸음 (중간값) | ${pct(chains.length, n)} / ${median(chains)} |`);
-  for (const [k, name] of [["biter", "솔그늘"], ["patrol", "하얀 고원"], ["grave", "뼈의 골짜기"]] as const) {
+  out.push(`| 프로스트비크 사슬을 끝낸 판 / 끝낸 걸음 (중간값) | ${pct(chains.length, n)} / ${median(chains)} |`);
+  for (const [k, name] of [["biter", "파인쉐이드"], ["patrol", "윈드워치"], ["grave", "본베일"]] as const) {
     const done = runs.map((r) => r.chains[k]).filter((x): x is number => x !== null);
     out.push(`| ${name} 사슬을 끝낸 판 / 끝낸 걸음 (중간값) | ${pct(done.length, n)} / ${median(done)} |`);
   }
   out.push(`| 판당 찾은 숨은 장소 / 다 본 곳 (평균, 8곳 중) | ${avg(runs.map((r) => r.found)).toFixed(1)} / ${avg(runs.map((r) => r.cleared)).toFixed(1)} |`);
   const joinedB = runs.map((r) => r.joinedAt).filter((x): x is number => x !== null);
-  out.push(`| 형제단에 든 판 / 든 걸음 (중간값) | ${pct(joinedB.length, n)} / ${median(joinedB)} |`);
-  out.push(`| 끝날 때 형제단 자리 0 / 1 / 2 / 3 | ${[0, 1, 2, 3].map((k) => pct(runs.filter((r) => r.rank === k).length, n)).join(" / ")} |`);
-  out.push(`| 형제단에서 쫓겨난 적이 있는 판 / 끝날 때 쫓겨나 있는 판 | ${pct(runs.filter((r) => r.expelled).length, n)} / ${pct(runs.filter((r) => r.outAtEnd).length, n)} |`);
+  out.push(`| 브라더후드에 든 판 / 든 걸음 (중간값) | ${pct(joinedB.length, n)} / ${median(joinedB)} |`);
+  out.push(`| 끝날 때 브라더후드 자리 0 / 1 / 2 / 3 | ${[0, 1, 2, 3].map((k) => pct(runs.filter((r) => r.rank === k).length, n)).join(" / ")} |`);
+  out.push(`| 브라더후드에서 쫓겨난 적이 있는 판 / 끝날 때 쫓겨나 있는 판 | ${pct(runs.filter((r) => r.expelled).length, n)} / ${pct(runs.filter((r) => r.outAtEnd).length, n)} |`);
   const nums = (xs: (number | null)[]) => xs.filter((x): x is number => x !== null);
   const r2 = nums(runs.map((r) => r.rankAt[0]));
   const r3 = nums(runs.map((r) => r.rankAt[1]));
-  out.push(`| 봉분지기 / 고분지기가 된 걸음 (중간값) | ${median(r2)} / ${median(r3)} |`);
+  out.push(`| 케른워든 / 배로우워든이 된 걸음 (중간값) | ${median(r2)} / ${median(r3)} |`);
   const rumor = nums(runs.map((r) => r.main.rumor));
   const aslak = nums(runs.map((r) => r.main.aslak));
   const done = nums(runs.map((r) => r.main.done));

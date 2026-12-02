@@ -3,6 +3,7 @@
 
 import { REGIONS, ROADS, type RegionId } from "../../data/regions";
 import { PLACES, foundFlag, knownPlaces, placeDone } from "../../data/places";
+import { josa } from "../../content/format";
 import { neighbors } from "../../core/explore/travel";
 import { isDarkUi } from "../../core/explore/time";
 import type { GameState } from "../../core/state";
@@ -18,7 +19,7 @@ const POS: Record<RegionId, [number, number]> = {
   plateau: [512, 72],
 };
 
-/** 해안 길(서리항–뼈의 골짜기) 베지어 제어점: 남쪽 피오르 해안선을 따라 굽는다 */
+/** 해안 길(프로스트비크–본베일) 베지어 제어점: 남쪽 피오르 해안선을 따라 굽는다 */
 const COAST_CTRL: [number, number] = [290, 260];
 
 export function mapSvg(s: GameState, canDepart = false): string {
@@ -61,7 +62,7 @@ export function mapSvg(s: GameState, canDepart = false): string {
       <g class="map-node${here ? " here" : ""}${isReachable ? " reachable" : ""}"${
         isReachable ? ` data-depart="${id}" role="button" tabindex="0"` : ""
       }>
-        ${isReachable ? `<title>${REGIONS[id].name}으로 출발</title>` : ""}
+        ${isReachable ? `<title>${josa(REGIONS[id].name, "으로/로")} 출발</title>` : ""}
         ${here ? `<rect x="${x - 16}" y="${y - 16}" width="32" height="32" class="node-ring"/>` : ""}
         ${isReachable ? `<rect x="${x - 16}" y="${y - 16}" width="32" height="32" class="node-reach-ring"/>` : ""}
         <!-- 픽셀 문장 프레임 (어두운 외곽선 + 2px 테두리 + 모서리 鋲) -->

@@ -9,7 +9,7 @@ import type { GameState } from "../state";
 /** 눈 날씨 4단계: 맑음(눈 없음) · 잔눈 · 눈보라 · 눈폭풍 */
 export type Weather = "clear" | "snow" | "blizzard" | "snowstorm";
 
-/** [임시값] 지역별 눈 날씨 확률 (합 = 1). 서리항은 눈보라·눈폭풍 없음, 눈폭풍은 하얀 고원 전용, 하얀 고원은 맑음 없음 */
+/** [임시값] 지역별 눈 날씨 확률 (합 = 1). 프로스트비크는 눈보라·눈폭풍 없음, 눈폭풍은 윈드워치 전용, 윈드워치는 맑음 없음 */
 export const REGION_WEATHER: Record<RegionId, Readonly<Record<Weather, number>>> = {
   harbor: { clear: 0.55, snow: 0.45, blizzard: 0, snowstorm: 0 },
   pines: { clear: 0.3, snow: 0.5, blizzard: 0.2, snowstorm: 0 },

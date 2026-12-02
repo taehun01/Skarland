@@ -110,12 +110,12 @@ describe("말 섞기 (서리항)", () => {
   it("마을 버튼으로 듣는다", () => {
     const g = sturdy(1);
     g.talk();
-    expect(g.state.story[0]).toContain("젖은 닻");
+    expect(g.state.story[0]).toContain("블랙 앵커");
     expect(g.state.story.length).toBeGreaterThanOrEqual(3);
   });
 });
 
-describe("서리항 사슬: 귀한 집 살림 궤짝", () => {
+describe("프로스트비크 사슬: 귀한 집 살림 궤짝", () => {
   it("길 위에서 밀수꾼을 만나기만 해도 사슬이 시작되고 실마리가 적힌다", () => {
     expect(eventById("smugglers").marks).toContain("chest:seen");
     const g = sturdy(1);

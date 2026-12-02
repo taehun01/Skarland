@@ -1,4 +1,4 @@
-// 네 지역(서리항·솔그늘·뼈의 골짜기·하얀 고원)의 마을·단서·적·던전 정의.
+// 네 지역(프로스트비크·파인쉐이드·본베일·윈드워치)의 마을·단서·적·던전 정의.
 
 import type { RegionDef, RegionId } from "./regions";
 
@@ -6,12 +6,12 @@ import type { RegionDef, RegionId } from "./regions";
 export const REGIONS: Record<RegionId, RegionDef> = {
   harbor: {
     id: "harbor",
-    name: "서리항",
-    town: "서리항",
-    inn: "젖은 닻",
+    name: "프로스트비크",
+    town: "프로스트비크",
+    inn: "블랙 앵커",
     arrive: [
-      "서리항에 닿았다. 생선 비린내와 타르 냄새가 뒤섞인다.",
-      "부두마다 배가 묶여 있고, 여관 '젖은 닻' 굴뚝에서 연기가 오른다.",
+      "프로스트비크에 닿았다. 생선 비린내와 타르 냄새가 뒤섞인다.",
+      "부두마다 배가 묶여 있고, 여관 '블랙 앵커' 굴뚝에서 연기가 오른다.",
     ],
     arriveIf: [
       { needs: ["chief:pirate_chief"], text: "절벽 소굴 얘기를 꺼내는 사람이 줄었다. 선원들이 밤에도 혼자 부두를 건넌다." },
@@ -99,19 +99,19 @@ export const REGIONS: Record<RegionId, RegionDef> = {
 
   pines: {
     id: "pines",
-    name: "솔그늘",
-    town: "송진골",
-    inn: "송진 단지",
+    name: "파인쉐이드",
+    town: "파인쉐이드",
+    inn: "파인 배럴",
     arrive: [
-      "솔그늘의 송진골에 닿았다. 사방이 소나무고, 옷에 송진 냄새가 금세 밴다.",
-      "통나무를 쌓아 둔 공터 옆에 여관 '송진 단지'가 있다.",
+      "파인쉐이드에 닿았다. 사방이 소나무고, 옷에 송진 냄새가 금세 밴다.",
+      "통나무를 쌓아 둔 공터 옆에 여관 '파인 배럴'이 있다.",
     ],
     arriveIf: [
       { needs: ["chief:mother_bear"], text: "광산 쪽 길에 다시 수레 자국이 났다. 늙은 곰 얘기는 이제 술자리 자랑거리다." },
       { needs: ["biter:spared"], text: "벌목꾼들이 가끔 북쪽 숲을 돌아본다. 사람을 무는 늑대 얘기는 이제 낮게만 오간다." },
       { needs: ["biter:killed"], text: "해 진 뒤에도 사람들이 숲길을 다닌다. 무두장이 집 틀에는 요즘 늑대 가죽이 걸리지 않는다." },
     ],
-    depart: "송진골을 벗어나자 소나무가 하늘을 덮는다.",
+    depart: "파인쉐이드를 벗어나자 소나무가 하늘을 덮는다.",
     hints: {
       battle: ["나무 사이로 낮은 으르렁 소리", "길에 화살 하나가 꽂혀 있다", "부러진 가지가 아직 흔들린다"],
       walk: [
@@ -154,19 +154,19 @@ export const REGIONS: Record<RegionId, RegionDef> = {
 
   bones: {
     id: "bones",
-    name: "뼈의 골짜기",
-    town: "뼈울타리",
-    inn: "갈비뼈 지붕",
+    name: "본베일",
+    town: "본베일",
+    inn: "본 하스",
     arrive: [
-      "뼈의 골짜기 마을 뼈울타리에 닿았다. 집 기둥 몇 개는 나무가 아니라 누런 뼈다.",
-      "여관 '갈비뼈 지붕'에서 고분 이야기가 낮게 오간다.",
+      "본베일에 닿았다. 집 기둥 몇 개는 나무가 아니라 누런 뼈다.",
+      "여관 '본 하스'에서 배로우 이야기가 낮게 오간다.",
     ],
     arriveIf: [
       { needs: ["grave:ring_returned"], text: "새 봉분 앞에 마른 꽃 한 줌이 놓여 있다. 과부가 다녀간 모양이다." },
-      { needs: ["brother:rank1"], text: "길에서 마주친 사람들이 당신 앞에서 고개를 조금 숙인다. 형제단 사람에게 하는 인사다." },
-      { needs: ["main:done"], text: "밧줄 끄는 소리에 고개를 드는 사람이 줄었다. 다들 이제 고원 쪽 하늘을 본다." },
+      { needs: ["brother:rank1"], text: "길에서 마주친 사람들이 당신 앞에서 고개를 조금 숙인다. 브라더후드 사람에게 하는 인사다." },
+      { needs: ["main:done"], text: "밧줄 끄는 소리에 고개를 드는 사람이 줄었다. 다들 이제 윈드워치 쪽 하늘을 본다." },
     ],
-    depart: "뼈울타리를 나선다. 봉분들이 길 양옆으로 줄지어 있다.",
+    depart: "본베일을 나선다. 봉분들이 길 양옆으로 줄지어 있다.",
     hints: {
       battle: ["봉분 하나가 파헤쳐져 있다", "누런 뼈 사이로 발소리", "삽 긁는 소리가 멎었다"],
       walk: [
@@ -180,19 +180,19 @@ export const REGIONS: Record<RegionId, RegionDef> = {
       ],
       rest: ["거인 갈비뼈가 지붕처럼 덮인 자리", "바람 막힌 바위 그늘", "누가 쌓다 만 돌담"],
       shop: ["뼈 장신구를 늘어놓은 좌판", "등짐 진 뼈 장수", "멀리 수레바퀴 소리"],
-      dungeon: ["봉분 옆구리에 돌문이 나 있다", "무너진 고분 입구에서 찬 숨이 새어 나온다", "돌계단에 닳은 무늬가 새겨져 있다"],
+      dungeon: ["봉분 옆구리에 돌문이 나 있다", "무너진 배로우 입구에서 찬 숨이 새어 나온다", "돌계단에 닳은 무늬가 새겨져 있다"],
     },
     enemies: [
       { id: "robber", name: "무덤 도굴꾼", maxHp: 8, atk: 4, def: 0, gold: [3, 6], weight: 50 },
-      { id: "draugr", name: "고분 망자", maxHp: 15, atk: 4, def: 2, gold: [4, 8], weight: 25 },
+      { id: "draugr", name: "드라우거", maxHp: 15, atk: 4, def: 2, gold: [4, 8], weight: 25 },
       { id: "collector", name: "뼈 수집꾼", maxHp: 7, atk: 7, def: 0, gold: [6, 10], weight: 25 },
     ],
     dungeon: {
-      name: "고분",
-      enter: ["돌문을 밀고 고분 안으로 내려간다. 공기가 차고 오래됐다.", "무덤길이 둘로 갈린다."],
+      name: "배로우",
+      enter: ["돌문을 밀고 배로우 안으로 내려간다. 공기가 차고 오래됐다.", "무덤길이 둘로 갈린다."],
       chief: {
         id: "barrow_warrior",
-        name: "고분의 옛 전사",
+        name: "배로우의 옛 전사",
         maxHp: 18,
         atk: 5,
         def: 1,
@@ -200,7 +200,7 @@ export const REGIONS: Record<RegionId, RegionDef> = {
         weight: 0,
         intro: [
           "가장 안쪽 관 뚜껑이 밀려나 있다.",
-          "녹슨 투구를 쓴 망자가 천천히 일어나 도끼 자루를 쥔다. 눈구멍에 푸른 빛이 돈다.",
+          "녹슨 투구를 쓴 드라우거가 천천히 일어나 도끼 자루를 쥔다. 눈구멍에 푸른 빛이 돈다.",
         ],
         won: "옛 전사가 무릎을 꿇고, 뼈마디가 하나씩 흩어진다.",
       },
@@ -209,12 +209,12 @@ export const REGIONS: Record<RegionId, RegionDef> = {
 
   plateau: {
     id: "plateau",
-    name: "하얀 고원",
-    town: "바람막이 초소",
-    inn: "푸른 불",
+    name: "윈드워치",
+    town: "윈드워치",
+    inn: "콜드 엠버",
     arrive: [
-      "하얀 고원의 바람막이 초소에 닿았다. 돌벽 몇 겹 뒤에 사람들이 웅크리고 산다.",
-      "하늘에 오로라가 걸려 있다. 여관이라 부르기 민망한 돌움막 '푸른 불'이 하나 있다.",
+      "윈드워치에 닿았다. 돌벽 몇 겹 뒤에 사람들이 웅크리고 산다.",
+      "하늘에 오로라가 걸려 있다. 여관이라 부르기 민망한 돌움막 '콜드 엠버'가 하나 있다.",
     ],
     arriveIf: [
       { needs: ["chief:old_troll"], text: "순찰병들이 얼음 동굴 쪽 길에도 횃불을 세웠다. 트롤 울음이 한동안 들리지 않는다." },

@@ -33,7 +33,7 @@ export type Game = { readonly state: GameState } & StoryActions &
   DungeonActions;
 
 /**
- * 새 판. race 를 주면 오프닝 없이 그 종족으로 서리항에서 시작하고 (테스트·개발용), null 이면 오프닝부터.
+ * 새 판. race 를 주면 오프닝 없이 그 종족으로 프로스트비크에서 시작하고 (테스트·개발용), null 이면 오프닝부터.
  */
 export function newGame(seed: number, race: RaceId | null = "northman", hooks: GameHooks = {}): Game {
   const run = makeRun(newState(seed, race), seed, hooks);
