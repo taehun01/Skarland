@@ -20,6 +20,7 @@ import { logPast, onChief, onPlaceChief } from "./quests";
 import { atFork, blocked, checkDeath, markBeat, noteClue, noteDeceived, practice, tier, walk, type Run } from "./run";
 import { sneakChance } from "./skills";
 import { advanceClock, CAMP_STEPS, isNight } from "./time";
+import { changeWeather } from "./weather";
 
 export interface DungeonActions {
   /** 현재 방에서 index 번째 문으로 간다. */
@@ -125,7 +126,7 @@ export function chiefDone(run: Run) {
 }
 
 export function dungeonActions(run: Run): DungeonActions {
-  const { state, p, rng } = run;
+  const { state, p, rng, weatherRng } = run;
   const canMove = () => !state.dead && atFork(run);
 
   function backRoom() {
@@ -157,7 +158,9 @@ export function dungeonActions(run: Run): DungeonActions {
       }
 
       room.visited = true;
+      const wasNight = isNight(state);
       walk(run);
+      if (wasNight !== isNight(state)) changeWeather(state, weatherRng, d.region, true);
       switch (room.kind) {
         case "chief":
           state.story = [];
@@ -199,7 +202,9 @@ export function dungeonActions(run: Run): DungeonActions {
       const heal = Math.min(p.maxHp - p.hp, Math.ceil(p.maxHp * CAMPFIRE_HEAL));
       p.hp += heal;
       regen(p, p.maxSt, p.maxMp);
+      const wasNight = isNight(state);
       state.clock = advanceClock(state.clock, CAMP_STEPS);
+      if (wasNight !== isNight(state)) changeWeather(state, weatherRng, state.dungeon!.region, true);
       state.story = [CAMP_TEXT.campfire(heal)];
     },
     openDungeonChest() {

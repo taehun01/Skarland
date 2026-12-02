@@ -12,16 +12,22 @@ import { postBoard, turnIn } from "./quests";
 import { markBeat, tier, type Run } from "./run";
 import { isNight } from "./time";
 import { regionAt } from "./travel";
+import { changeWeather } from "./weather";
 
-/** 마을에 닿았다 (처음 시작, 도착, 되돌아와 도착) */
-export function arrive(run: Run, region: RegionId) {
-  const { state, p, rng, hooks } = run;
+/** 마을에 닿았다 (처음 시작, 도착, 되돌아와 도착). initial 이 true 면 첫 도착이라 날씨 변화 지문을 붙이지 않는다 */
+export function arrive(run: Run, region: RegionId, initial = false) {
+  const { state, p, rng, weatherRng, hooks } = run;
+  const prevHere = state.here;
   state.at = region;
   state.here = region;
   state.travel = null;
   state.choices = [];
   state.townStock = rollStock(rng, true, tier(run));
+  let weatherLine: string | null = null;
+  if (initial) changeWeather(state, weatherRng, region, true);
+  else if (prevHere !== region) weatherLine = changeWeather(state, weatherRng, region);
   state.story.push(...arriveLines(region, state.flags));
+  if (weatherLine) state.story.push(weatherLine);
   state.story.push(...onArrive(state, region, rng));
   // 고유 의뢰를 마치면 약속을 지킨 것으로 이르사가 본다
   const kept = state.uniqueDone.length;
@@ -38,7 +44,7 @@ export function arrive(run: Run, region: RegionId) {
 
 /** 다음 걸음. 길을 다 걸었으면 도착, 아니면 그 걸음 지역의 선택지 */
 export function nextStep(run: Run) {
-  const { state, p, rng } = run;
+  const { state, p, rng, weatherRng } = run;
   const t = state.travel;
   if (!t) return;
   if (t.walked >= t.total) {
@@ -47,7 +53,12 @@ export function nextStep(run: Run) {
     arrive(run, t.to);
     return;
   }
+  const prevHere = state.here;
   state.here = regionAt(t, t.walked);
+  if (prevHere !== state.here) {
+    const line = changeWeather(state, weatherRng, state.here);
+    if (line) state.story.push(line);
+  }
   state.choices = rollChoices(rng, {
     since: state.since,
     lastHints: state.lastHints,

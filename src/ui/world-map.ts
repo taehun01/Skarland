@@ -1,4 +1,4 @@
-// 북방 도트 지도 (A2 + 아이디어 4: 클릭 출발 인터랙션과 숨은 장소 범례).
+// 북방 도트 지도 (07.5 하이브리드 PNG 지형 + 인터랙티브 SVG 오버레이, 좌표·지명·경로·클릭 출발 규칙 유지).
 // 위치는 그림용일 뿐이고, 실제 거리는 data/regions.ts ROADS 가 정한다.
 
 import { REGIONS, ROADS, type RegionId } from "../data/regions";
@@ -7,37 +7,47 @@ import { neighbors } from "../core/travel";
 import { isDarkUi } from "../core/time";
 import type { GameState } from "../core/state";
 import { keysOf } from "../core/keys";
+import worldMapDayPng from "../assets/scenes/world-map-day.png";
+import worldMapNightPng from "../assets/scenes/world-map-night.png";
 
-/** 그림 위 자리 (viewBox 640×210) */
+/** 그림 위 자리 (viewBox 640×280 — 320×140 지형 PNG 의 2배 좌표계) */
 const POS: Record<RegionId, [number, number]> = {
-  harbor: [86, 146],
-  pines: [236, 76],
-  bones: [404, 144],
-  plateau: [556, 62],
+  harbor: [128, 176],
+  pines: [246, 104],
+  bones: [452, 184],
+  plateau: [512, 72],
 };
+
+/** 해안 길(서리항–뼈의 골짜기) 베지어 제어점: 남쪽 피오르 해안선을 따라 굽는다 */
+const COAST_CTRL: [number, number] = [290, 260];
 
 export function mapSvg(s: GameState, canDepart = false): string {
   const dark = isDarkUi(s);
-  const terrain = drawTerrain(dark);
+  const bgUrl = dark ? worldMapNightPng : worldMapDayPng;
   const reachable = new Set<RegionId>(canDepart ? neighbors(s.at).map((n) => n.to) : []);
 
   const roads = ROADS.map((r) => {
     const [x1, y1] = POS[r.a];
     const [x2, y2] = POS[r.b];
-    // 서리항–뼈의 골짜기 해안 길은 아래로 휘어 그린다
     const coast = (r.a === "harbor" && r.b === "bones") || (r.a === "bones" && r.b === "harbor");
-    const mx = (x1 + x2) / 2;
-    const my = coast ? Math.max(y1, y2) + 34 : (y1 + y2) / 2;
-    const path = coast ? `M${x1} ${y1} Q${mx} ${my + 16} ${x2} ${y2}` : `M${x1} ${y1} L${x2} ${y2}`;
+    const mx = coast ? Math.round(0.25 * x1 + 0.5 * COAST_CTRL[0] + 0.25 * x2) : Math.round((x1 + x2) / 2);
+    const my = coast ? Math.round(0.25 * y1 + 0.5 * COAST_CTRL[1] + 0.25 * y2) : Math.round((y1 + y2) / 2);
+    const path = coast
+      ? `M${x1} ${y1} Q${COAST_CTRL[0]} ${COAST_CTRL[1]} ${x2} ${y2}`
+      : `M${x1} ${y1} L${x2} ${y2}`;
     const active =
       s.travel && ((s.travel.from === r.a && s.travel.to === r.b) || (s.travel.from === r.b && s.travel.to === r.a));
     const canWalk = canDepart && (r.a === s.at || r.b === s.at);
-    const badgeY = coast ? my + 6 : my - 10;
+    const cls = active ? " active" : canWalk ? " reachable" : "";
+    const badgeY = coast ? my + 4 : my + 4;
     return `
       <path d="${path}" class="road-shadow"/>
-      <path d="${path}" class="road${active ? " active" : canWalk ? " reachable" : ""}"/>
-      <rect x="${mx - 12}" y="${badgeY - 11}" width="24" height="14" class="dist-bg${active ? " active" : canWalk ? " reachable" : ""}"/>
-      <text x="${mx}" y="${badgeY}" class="dist${active ? " active" : canWalk ? " reachable" : ""}">${r.steps}</text>
+      <path d="${path}" class="road${cls}"/>
+      <g class="dist-badge${cls}">
+        <rect x="${mx - 12}" y="${badgeY - 12}" width="24" height="15" class="dist-bg${cls}"/>
+        <rect x="${mx - 11}" y="${badgeY - 11}" width="22" height="1" fill="#4b7b57" opacity="0.45"/>
+        <text x="${mx}" y="${badgeY - 1}" class="dist${cls}">${r.steps}</text>
+      </g>
     `;
   }).join("");
 
@@ -46,38 +56,107 @@ export function mapSvg(s: GameState, canDepart = false): string {
     const here = !s.travel && s.at === id;
     const isReachable = reachable.has(id);
     const icon = regionIcon(id, x, y, here);
-    const labelY = y + 28;
+    const labelY = y + 29;
     return `
       <g class="map-node${here ? " here" : ""}${isReachable ? " reachable" : ""}"${
         isReachable ? ` data-depart="${id}" role="button" tabindex="0"` : ""
       }>
         ${isReachable ? `<title>${REGIONS[id].name}으로 출발</title>` : ""}
-        ${here ? `<rect x="${x - 13}" y="${y - 13}" width="26" height="26" class="node-ring"/>` : ""}
-        ${isReachable ? `<rect x="${x - 14}" y="${y - 14}" width="28" height="28" class="node-reach-ring"/>` : ""}
-        <rect x="${x - 10}" y="${y - 10}" width="20" height="20" class="node-bg${here ? " here" : ""}${isReachable ? " reachable" : ""}"/>
+        ${here ? `<rect x="${x - 16}" y="${y - 16}" width="32" height="32" class="node-ring"/>` : ""}
+        ${isReachable ? `<rect x="${x - 16}" y="${y - 16}" width="32" height="32" class="node-reach-ring"/>` : ""}
+        <!-- 픽셀 문장 프레임 (어두운 외곽선 + 2px 테두리 + 모서리 鋲) -->
+        <rect x="${x - 13}" y="${y - 13}" width="26" height="26" fill="#06120b" opacity="0.86"/>
+        <rect x="${x - 12}" y="${y - 12}" width="24" height="24" class="node-bg${here ? " here" : ""}${isReachable ? " reachable" : ""}"/>
+        <rect x="${x - 10}" y="${y - 10}" width="20" height="1" fill="#4b7b57" opacity="0.45"/>
+        <rect x="${x - 11}" y="${y - 11}" width="2" height="2" fill="${here ? "#e8b648" : isReachable ? "#cbe4bf" : "#60906a"}"/>
+        <rect x="${x + 9}" y="${y - 11}" width="2" height="2" fill="${here ? "#e8b648" : isReachable ? "#cbe4bf" : "#60906a"}"/>
+        <rect x="${x - 11}" y="${y + 9}" width="2" height="2" fill="${here ? "#e8b648" : isReachable ? "#cbe4bf" : "#60906a"}"/>
+        <rect x="${x + 9}" y="${y + 9}" width="2" height="2" fill="${here ? "#e8b648" : isReachable ? "#cbe4bf" : "#60906a"}"/>
         ${icon}
         <text x="${x}" y="${labelY}" class="label${here ? " here" : ""}${isReachable ? " reachable" : ""}">${REGIONS[id].name}</text>
         ${REGIONS[id].town !== REGIONS[id].name ? `<text x="${x}" y="${labelY + 13}" class="sublabel">${REGIONS[id].town}</text>` : ""}
-        ${isReachable ? `<rect x="${x - 36}" y="${y - 16}" width="72" height="54" fill="transparent"/>` : ""}
+        ${isReachable ? `<rect x="${x - 38}" y="${y - 18}" width="76" height="58" fill="transparent"/>` : ""}
       </g>
     `;
   }).join("");
 
+  const frameStroke = dark ? "#2e573b" : "#3b6948";
+  const frameInner = dark ? "#152e1e" : "#79a87e";
+
   return `
-    <svg viewBox="0 0 640 210" class="map" role="img" aria-label="스카르란드 지도">
-      ${terrain}
-      ${roads}
-      ${nodes}
-      ${spots(s, canDepart)}
-      ${traveler(s)}
-      <g class="compass" transform="translate(596, 168)">
-        <rect x="-14" y="-14" width="28" height="28" fill="${dark ? "#121622" : "#f2eee4"}" stroke="${dark ? "#363d54" : "#8c8577"}" stroke-width="2"/>
-        <path d="M0 -10 L3 0 L0 10 L-3 0 Z" fill="${dark ? "#6f7a99" : "#6c768a"}"/>
-        <path d="M0 -10 L3 0 L-3 0 Z" fill="${dark ? "#e0ad48" : "#9c6610"}"/>
-        <text x="0" y="-17" text-anchor="middle" fill="${dark ? "#928da3" : "#4a4e5c"}" font-size="10">N</text>
-      </g>
-      <text x="16" y="22" class="map-title">스카르란드</text>
-    </svg>
+    <div class="map-layer">
+      <img class="map-bg" src="${bgUrl}" alt="" decoding="sync" draggable="false"/>
+      <svg viewBox="0 0 640 280" class="map map-overlay" role="img" aria-label="스카르란드 지도">
+        ${dark ? auroraShimmerOverlay() : ""}
+        <!-- 내곽 픽셀 지도 테두리 장식 -->
+        <rect x="3" y="3" width="634" height="274" fill="none" stroke="${frameStroke}" stroke-width="1" opacity="0.72"/>
+        <rect x="6" y="6" width="628" height="268" fill="none" stroke="${frameInner}" stroke-width="1" opacity="0.35"/>
+        <!-- 4모서리 도트 장식 -->
+        <rect x="3" y="3" width="5" height="5" fill="${frameStroke}" opacity="0.85"/>
+        <rect x="632" y="3" width="5" height="5" fill="${frameStroke}" opacity="0.85"/>
+        <rect x="3" y="272" width="5" height="5" fill="${frameStroke}" opacity="0.85"/>
+        <rect x="632" y="272" width="5" height="5" fill="${frameStroke}" opacity="0.85"/>
+        ${roads}
+        ${nodes}
+        ${spots(s, canDepart)}
+        ${traveler(s)}
+        <!-- 우하단 도트 나침반 -->
+        ${compassRose(596, 238, dark)}
+        <!-- 좌상단 지도 제목 명패 -->
+        <g class="map-cartouche">
+          <rect x="12" y="11" width="96" height="22" fill="#06120b" opacity="0.82"/>
+          <rect x="13" y="12" width="94" height="20" fill="#0f2216" opacity="0.92" stroke="#4b7b57" stroke-width="1"/>
+          <rect x="15" y="14" width="2" height="2" fill="#79a87e"/>
+          <rect x="103" y="14" width="2" height="2" fill="#79a87e"/>
+          <rect x="15" y="28" width="2" height="2" fill="#79a87e"/>
+          <rect x="103" y="28" width="2" height="2" fill="#79a87e"/>
+          <text x="60" y="26" text-anchor="middle" class="map-title">스카르란드</text>
+        </g>
+      </svg>
+    </div>
+  `;
+}
+
+/** 밤 지도 우상단 오로라 숨결 오버레이 (부드러운 원형 빛 번짐 + 작은 별 반짝임) */
+function auroraShimmerOverlay(): string {
+  return `
+    <defs>
+      <radialGradient id="map-aurora-glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#78c2d4" stop-opacity="0.34"/>
+        <stop offset="55%" stop-color="#488fa0" stop-opacity="0.16"/>
+        <stop offset="100%" stop-color="#488fa0" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <g class="scene-win-glow" style="animation-duration:3.4s" aria-hidden="true">
+      <rect x="500" y="-8" width="144" height="52" fill="url(#map-aurora-glow)"/>
+    </g>
+  `;
+}
+
+/** 우하단 8방위 도트 나침반 장식 */
+function compassRose(cx: number, cy: number, dark: boolean): string {
+  const plate = dark ? "#0a180f" : "#0f2216";
+  const ring = "#4b7b57";
+  const sub = "#60906a";
+  const north = "#e8b648";
+  const tip = "#fff5c2";
+  const txt = "#cbe4bf";
+  return `
+    <g class="compass" transform="translate(${cx}, ${cy})" aria-hidden="true">
+      <rect x="-18" y="-18" width="36" height="36" fill="#06120b" opacity="0.82"/>
+      <rect x="-16" y="-16" width="32" height="32" fill="${plate}" opacity="0.92" stroke="${ring}" stroke-width="1.5"/>
+      <rect x="-13" y="-13" width="26" height="26" fill="none" stroke="${sub}" stroke-width="1" opacity="0.45"/>
+      <!-- 대각 보조 방위 -->
+      <line x1="-8" y1="-8" x2="8" y2="8" stroke="${sub}" stroke-width="1" opacity="0.5"/>
+      <line x1="8" y1="-8" x2="-8" y2="8" stroke="${sub}" stroke-width="1" opacity="0.5"/>
+      <!-- 동서 축 -->
+      <polygon points="-12,0 0,-2.5 12,0 0,2.5" fill="${sub}" opacity="0.8"/>
+      <!-- 남북 바늘 (북쪽 호박빛 강조) -->
+      <polygon points="0,-12 3.5,0 0,12 -3.5,0" fill="${sub}"/>
+      <polygon points="0,-12 3.5,0 -3.5,0" fill="${north}"/>
+      <rect x="-1" y="-1" width="2" height="2" fill="${tip}"/>
+      <text x="0" y="-21" text-anchor="middle" fill="${txt}" stroke="#06120b" stroke-width="2.5" paint-order="stroke" font-size="10">N</text>
+    </g>
   `;
 }
 
@@ -106,88 +185,50 @@ export function mapLegendHtml(s: GameState, canDepart: boolean): string {
   return `<div class="map-legend">${hint}${spotsHtml}</div>`;
 }
 
-/** 북방 지형 도트 배경: 찬 바다, 침엽수림, 거인 뼈 골짜기, 빙하 설산과 오로라 */
-function drawTerrain(dark: boolean): string {
-  const trees = [
-    [164, 48], [182, 42], [198, 54], [214, 38], [268, 44], [286, 52],
-    [176, 86], [194, 98], [264, 94], [292, 82], [312, 62],
-  ]
-    .map(
-      ([x, y]) =>
-        `<rect x="${x}" y="${y - 8}" width="4" height="4" fill="${dark ? "#233730" : "#436e5c"}"/>` +
-        `<rect x="${x - 2}" y="${y - 4}" width="8" height="4" fill="${dark ? "#1d2f2a" : "#355c4c"}"/>` +
-        `<rect x="${x - 4}" y="${y}" width="12" height="4" fill="${dark ? "#182723" : "#294a3d"}"/>` +
-        `<rect x="${x}" y="${y + 4}" width="4" height="3" fill="${dark ? "#2a221d" : "#5e4636"}"/>`
-    )
-    .join("");
-
-  const peaks = [
-    [470, 52, 44], [504, 38, 52], [588, 46, 46], [534, 30, 40],
-  ]
-    .map(
-      ([x, y, h]) =>
-        `<polygon points="${x},${y} ${x - h / 2},${y + h} ${x + h / 2},${y + h}" fill="${dark ? "#232c3f" : "#6c7f99"}"/>` +
-        `<polygon points="${x},${y} ${x - h / 5},${y + h * 0.42} ${x + h / 5},${y + h * 0.42}" fill="${dark ? "#8fb3d9" : "#f5f9fc"}" opacity="${dark ? "0.5" : "0.9"}"/>`
-    )
-    .join("");
-
-  const ribs = [
-    [358, 126], [372, 118], [442, 126], [462, 134], [434, 166],
-  ]
-    .map(
-      ([x, y]) =>
-        `<rect x="${x}" y="${y}" width="4" height="14" fill="${dark ? "#5d584e" : "#877f72"}"/>` +
-        `<rect x="${x + 4}" y="${y - 4}" width="8" height="4" fill="${dark ? "#736c5f" : "#a39a8b"}"/>` +
-        `<rect x="${x + 12}" y="${y}" width="4" height="10" fill="${dark ? "#5d584e" : "#877f72"}"/>`
-    )
-    .join("");
-
-  const waves = [
-    [18, 174], [52, 188], [94, 192], [140, 184], [190, 196], [244, 194], [296, 188],
-  ]
-    .map(([x, y]) => `<rect x="${x}" y="${y}" width="16" height="2" fill="${dark ? "#2b4560" : "#b8d4e8"}"/>`)
-    .join("");
-
-  const aurora = dark
-    ? `
-      <rect x="464" y="8" width="140" height="6" fill="#3a8a7a" opacity="0.28"/>
-      <rect x="488" y="14" width="120" height="5" fill="#5bc0b8" opacity="0.22"/>
-      <rect x="518" y="19" width="90" height="4" fill="#7eb4e0" opacity="0.18"/>
-    `
-    : "";
-
-  return `
-    <!-- 대지 베이스 -->
-    <rect x="0" y="0" width="640" height="210" fill="${dark ? "#151924" : "#dfd9cc"}"/>
-    <!-- 북동부 고원 설원 지대 -->
-    <polygon points="410,0 640,0 640,124 470,108 424,62" fill="${dark ? "#1c2435" : "#e6eef5"}"/>
-    ${aurora}
-    <!-- 솔그늘 숲 지대 -->
-    <rect x="138" y="24" width="194" height="92" fill="${dark ? "#152122" : "#c6d6c8"}" opacity="${dark ? "0.7" : "0.75"}"/>
-    <!-- 뼈의 골짜기 분지 -->
-    <rect x="338" y="102" width="176" height="84" fill="${dark ? "#1c1b22" : "#d1cabd"}" opacity="0.75"/>
-    <!-- 남서쪽 찬 바다 (도트 계단 해안선) -->
-    <path d="M0 120 L48 120 L48 136 L72 136 L72 162 L134 162 L134 176 L286 176 L286 188 L356 188 L356 210 L0 210 Z" fill="${dark ? "#111e2e" : "#7fa5c4"}"/>
-    <path d="M0 120 L48 120 L48 136 L72 136 L72 162 L134 162 L134 176 L286 176 L286 188 L356 188" fill="none" stroke="${dark ? "#2c435a" : "#557d9e"}" stroke-width="3"/>
-    ${waves}
-    ${peaks}
-    ${trees}
-    ${ribs}
-  `;
-}
-
+/** 지역별 16×16 도트 문장 아이콘 (어두운 초록 명판 위에서 뚜렷하게 읽히는 실루엣) */
 function regionIcon(id: RegionId, x: number, y: number, here: boolean): string {
-  const c = here ? "#e0ad48" : "#98b8db";
+  const c = here ? "#e8b648" : "#b3d3ac";
+  const hi = here ? "#fff5c2" : "#e2f2d6";
+  const lo = here ? "#bd8630" : "#60906a";
   if (id === "harbor") {
-    return `<rect x="${x - 6}" y="${y + 2}" width="12" height="3" fill="${c}"/><rect x="${x - 1}" y="${y - 6}" width="2" height="8" fill="${c}"/><rect x="${x + 1}" y="${y - 5}" width="4" height="4" fill="#ebe4d5"/>`;
+    // 범선 + 작은 등불
+    return (
+      `<rect x="${x - 8}" y="${y + 3}" width="16" height="3" fill="${c}"/>` +
+      `<rect x="${x - 6}" y="${y + 6}" width="12" height="2" fill="${lo}"/>` +
+      `<rect x="${x - 1}" y="${y - 8}" width="2" height="11" fill="${c}"/>` +
+      `<rect x="${x + 1}" y="${y - 7}" width="5" height="3" fill="${hi}"/>` +
+      `<rect x="${x + 1}" y="${y - 4}" width="6" height="4" fill="${c}"/>` +
+      `<rect x="${x - 6}" y="${y}" width="3" height="2" fill="#e8b648"/>`
+    );
   }
   if (id === "pines") {
-    return `<rect x="${x - 1}" y="${y - 6}" width="2" height="3" fill="${c}"/><rect x="${x - 4}" y="${y - 3}" width="8" height="3" fill="${c}"/><rect x="${x - 6}" y="${y}" width="12" height="3" fill="${c}"/><rect x="${x - 1}" y="${y + 3}" width="2" height="3" fill="#9a7a5c"/>`;
+    // 눈 얹힌 큰 소나무
+    return (
+      `<rect x="${x - 1}" y="${y - 8}" width="2" height="2" fill="${hi}"/>` +
+      `<rect x="${x - 3}" y="${y - 6}" width="6" height="3" fill="${hi}"/>` +
+      `<rect x="${x - 5}" y="${y - 3}" width="10" height="3" fill="${c}"/>` +
+      `<rect x="${x - 7}" y="${y}" width="14" height="4" fill="${c}"/>` +
+      `<rect x="${x - 2}" y="${y + 4}" width="4" height="4" fill="${lo}"/>`
+    );
   }
   if (id === "bones") {
-    return `<rect x="${x - 6}" y="${y - 3}" width="3" height="9" fill="${c}"/><rect x="${x + 3}" y="${y - 3}" width="3" height="9" fill="${c}"/><rect x="${x - 5}" y="${y - 6}" width="10" height="3" fill="${c}"/>`;
+    // 거인 갈비뼈 아치
+    return (
+      `<rect x="${x - 7}" y="${y - 2}" width="3" height="10" fill="${c}"/>` +
+      `<rect x="${x + 4}" y="${y - 2}" width="3" height="10" fill="${c}"/>` +
+      `<rect x="${x - 6}" y="${y - 5}" width="12" height="3" fill="${hi}"/>` +
+      `<rect x="${x - 4}" y="${y - 7}" width="8" height="2" fill="${hi}"/>` +
+      `<rect x="${x - 2}" y="${y + 2}" width="4" height="6" fill="#06120b"/>`
+    );
   }
-  return `<rect x="${x - 5}" y="${y}" width="10" height="6" fill="${c}"/><rect x="${x - 3}" y="${y - 3}" width="6" height="3" fill="${c}"/><rect x="${x - 2}" y="${y - 6}" width="4" height="3" fill="#e0ad48"/>`;
+  // plateau: 돌초소 + 서리빛 봉화
+  return (
+    `<rect x="${x - 7}" y="${y + 1}" width="14" height="7" fill="${c}"/>` +
+    `<rect x="${x - 5}" y="${y - 2}" width="10" height="3" fill="${hi}"/>` +
+    `<rect x="${x - 2}" y="${y + 4}" width="4" height="4" fill="#06120b"/>` +
+    `<rect x="${x - 2}" y="${y - 7}" width="4" height="4" fill="#78c2d4"/>` +
+    `<rect x="${x - 1}" y="${y - 6}" width="2" height="2" fill="#bceef7"/>`
+  );
 }
 
 /** 찾은 숨은 장소 (03 G5): 지역 곁에 작은 마름모. 현재 지역이면 클릭으로 곁길 출발 */
@@ -198,13 +239,13 @@ function spots(s: GameState, canDepart: boolean): string {
       return PLACES.filter((p) => p.hidden && p.region === id)
         .map((p, i) => {
           if (!s.flags.includes(foundFlag(p.id))) return "";
-          const cx = x + (i === 0 ? -24 : 24);
+          const cx = x + (i === 0 ? -26 : 26);
           const cy = y - 18;
           const done = placeDone(p, s.flags);
           const clickable = canDepart && id === s.at;
           return `<g class="spot${done ? " done" : ""}${clickable ? " clickable" : ""}"${
             clickable ? ` data-sidetrip="${p.id}" role="button" tabindex="0"` : ""
-          }><title>${p.name}${done ? " (완료)" : ""}${clickable ? " — 클릭해 곁길" : ""}</title><path d="M${cx} ${cy - 5} L${cx + 5} ${cy} L${cx} ${cy + 5} L${cx - 5} ${cy} Z"/></g>`;
+          }><title>${p.name}${done ? " (완료)" : ""}${clickable ? " — 클릭해 곁길" : ""}</title><path d="M${cx} ${cy - 7} L${cx + 7} ${cy} L${cx} ${cy + 7} L${cx - 7} ${cy} Z" fill="#06120b" opacity="0.85"/><path d="M${cx} ${cy - 5} L${cx + 5} ${cy} L${cx} ${cy + 5} L${cx - 5} ${cy} Z"/></g>`;
         })
         .join("");
     })
@@ -222,16 +263,16 @@ function traveler(s: GameState): string {
   let y = y1 + (y2 - y1) * f;
   const coast = (t.from === "harbor" && t.to === "bones") || (t.from === "bones" && t.to === "harbor");
   if (coast) {
-    const cx = (x1 + x2) / 2;
-    const cy = Math.max(y1, y2) + 50;
+    const [cx, cy] = COAST_CTRL;
     x = (1 - f) ** 2 * x1 + 2 * (1 - f) * f * cx + f ** 2 * x2;
     y = (1 - f) ** 2 * y1 + 2 * (1 - f) * f * cy + f ** 2 * y2;
   }
   return `
     <g class="me-marker" transform="translate(${Math.round(x)}, ${Math.round(y)})">
-      <rect x="-7" y="-7" width="14" height="14" fill="#10121a" opacity="0.8"/>
-      <rect x="-5" y="-5" width="10" height="10" class="me"/>
-      <rect x="-2" y="-2" width="4" height="4" fill="#fff4d2"/>
+      <rect x="-8" y="-8" width="16" height="16" fill="#06120b" opacity="0.9"/>
+      <rect x="-6" y="-6" width="12" height="12" fill="#bd8630"/>
+      <rect x="-4" y="-4" width="8" height="8" fill="#e8b648"/>
+      <rect x="-2" y="-2" width="4" height="4" fill="#fff5c2"/>
     </g>
   `;
 }

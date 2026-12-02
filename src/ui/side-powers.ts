@@ -1,4 +1,4 @@
-// 오른쪽 패널 "기술·힘" 탭: 기술 수치, 새긴 룬, 옛 글자와 엮은 능력, 동료 칸.
+// 보조 화면 "기술": 기술 수치, 새긴 룬(키보드 사용 가능), 옛 글자와 엮은 능력, 동료 칸.
 
 import { SKILL_NAMES, WORD_TEXT } from "../content/text";
 import { knownLetters, wovenOf } from "../core/letters";
@@ -8,7 +8,6 @@ import { IRSA_TEXT } from "../data/irsa/lines";
 import { LETTERS, WEAVES } from "../data/letters";
 import { REGIONS } from "../data/regions";
 import { RUNES } from "../data/runes";
-import { iconSvg, runeIcon } from "./icons";
 import type { Handlers } from "./ui-state";
 import { small } from "./widgets";
 
@@ -36,26 +35,37 @@ export function renderPowersTab(body: HTMLElement, s: GameState, h: Handlers, fi
   rlist.className = "items";
   p.runes.forEach((id, i) => {
     const r = RUNES[id];
+    const canCast = Boolean(r.field && field && p.mp >= r.cost);
     const row = document.createElement("div");
-    row.className = "item";
+    row.className = `item${canCast ? " kbd-row" : ""}`;
+    if (canCast) row.dataset.kbdRow = "item";
+    row.insertAdjacentHTML("afterbegin", `<span class="cursor-slot" aria-hidden="true">${canCast ? "▶" : ""}</span>`);
     const main = document.createElement("div");
     main.className = "item-main";
     main.innerHTML = `
-      <div class="item-head">${iconSvg(runeIcon(id), "item-icon")}<span class="item-name">${r.name}</span> <span class="mp">마력 ${r.cost}</span></div>
+      <div class="item-head"><span class="item-name">◆ ${r.name}</span> <span class="dim">마력 -${r.cost}</span></div>
       <div class="item-desc">${r.desc}</div>
     `;
     const acts = document.createElement("div");
     acts.className = "item-actions";
-    if (r.field && field)
-      acts.append(
-        small("쓰기", () => {
-          h.onRecordChoice(`${r.name} 사용`);
-          h.keep((g) => g.cast(i));
-        })
-      );
+    if (r.field && field) {
+      const btn = small("쓰기", () => {
+        h.onRecordChoice(`${r.name} 사용`);
+        h.keep((g) => g.cast(i));
+      });
+      if (p.mp < r.cost) {
+        btn.disabled = true;
+        btn.title = "마력 부족";
+      } else {
+        btn.dataset.kbdCell = "1";
+        btn.dataset.primaryAction = "1";
+      }
+      acts.append(btn);
+    }
     row.append(main, acts);
     rlist.append(row);
   });
+  if (p.runes.length === 0) rlist.innerHTML = `<p class="dim empty-note">새긴 룬이 없다.</p>`;
   runeSec.append(rlist);
   body.append(runeSec);
 
@@ -72,7 +82,7 @@ export function renderPowersTab(body: HTMLElement, s: GameState, h: Handlers, fi
       row.className = "item letter-item";
       row.innerHTML = `
         <div class="item-main">
-          <div class="item-head">${iconSvg("letter", "item-icon")}<span class="gold">${def.name}</span></div>
+          <div class="item-head"><span class="item-name">◎ ${def.name}</span></div>
           <div class="item-desc">${def.shape}</div>
         </div>
       `;
@@ -94,7 +104,7 @@ export function renderPowersTab(body: HTMLElement, s: GameState, h: Handlers, fi
         row.className = "item named-item";
         row.innerHTML = `
           <div class="item-main">
-            <div class="item-head">${iconSvg("word", "item-icon")}<span class="item-name">${w.name}</span> <span class="dim">${w.pair.map((l) => LETTERS[l].name).join(" + ")}</span></div>
+            <div class="item-head"><span class="item-name">★ ${w.name}</span> <span class="dim">${w.pair.map((l) => LETTERS[l].name).join(" + ")}</span></div>
             <div class="item-desc">${w.desc}</div>
           </div>
         `;
@@ -115,7 +125,7 @@ export function renderPowersTab(body: HTMLElement, s: GameState, h: Handlers, fi
       c.mode === "with" ? (c.down ? IRSA_TEXT.slotDown : IRSA_TEXT.slotWith) : c.mode === "waiting" ? IRSA_TEXT.slotWaiting(town) : IRSA_TEXT.slotLeft(town);
     allySec.innerHTML += `
       <div class="ally-card">
-        <div class="item-head">${iconSvg("ally", "item-icon")}<span class="ally">${IRSA_TEXT.name}</span> <span class="dim">${text}</span></div>
+        <div class="item-head"><span class="ally">◇ ${IRSA_TEXT.name}</span> <span class="dim">${text}</span></div>
         ${c.mode === "with" ? `<div class="item-desc">체력 ${c.hp}/${c.maxHp} · 약 주머니 ${c.pouch}</div>` : ""}
       </div>
     `;

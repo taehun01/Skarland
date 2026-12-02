@@ -1,11 +1,11 @@
 // 화면 조각 도우미: 선택지 버튼과 목록, 작은 버튼, 수치 막대, 기록용 글 뽑기.
 
-import { iconSvg, type IconId } from "./icons";
 import type { Handlers } from "./ui-state";
 
-/** 선택지 버튼 안쪽 HTML: 커서 자리 + (아이콘) + 글 */
-export function choiceHtml(label: string, icon?: IconId): string {
-  return `<span class="cursor-slot">${iconSvg("cursor", "cursor-icon")}</span>${icon ? iconSvg(icon, "choice-icon") : ""}<span class="choice-text">${label}</span>`;
+/** 선택지 버튼 안쪽 HTML: 커서 자리(▶) + 글 + (비활성 이유) */
+export function choiceHtml(label: string, reason?: string): string {
+  const why = reason ? `<span class="choice-reason">${escapeHtml(reason)}</span>` : "";
+  return `<span class="cursor-slot" aria-hidden="true">▶</span><span class="choice-text">${label}</span>${why}`;
 }
 
 export function button(html: string, onClick: () => void): HTMLButtonElement {
@@ -17,7 +17,7 @@ export function button(html: string, onClick: () => void): HTMLButtonElement {
   return b;
 }
 
-/** 짐 칸의 작은 버튼 */
+/** 짐 칸·보조 화면의 작은 버튼 */
 export function small(label: string, onClick: () => void): HTMLButtonElement {
   const b = document.createElement("button");
   b.type = "button";
@@ -29,7 +29,7 @@ export function small(label: string, onClick: () => void): HTMLButtonElement {
 
 /** 선택지 목록에 버튼·안내 줄·묶음을 더한다. 고르면 최근 기록에 남길 글을 먼저 알린다 */
 export interface ChoiceList {
-  add(label: string, onClick: () => void, disabled?: boolean, icon?: IconId): void;
+  add(label: string, onClick: () => void, disabled?: boolean, reason?: string): void;
   note(html: string): void;
   /** 제목이 붙은 묶음 (마을 선택지 그룹). 묶음 안에 더하는 목록을 돌려준다 */
   group(title: string): ChoiceList;
@@ -37,9 +37,9 @@ export interface ChoiceList {
 
 export function choiceList(box: HTMLElement, h: Handlers): ChoiceList {
   return {
-    add(label, onClick, disabled = false, icon: IconId = "event") {
+    add(label, onClick, disabled = false, reason?: string) {
       const chosen = choiceTextOf(label);
-      const b = button(choiceHtml(label, icon), () => {
+      const b = button(choiceHtml(label, disabled ? reason : undefined), () => {
         h.onRecordChoice(chosen);
         onClick();
       });
@@ -62,12 +62,12 @@ export function choiceList(box: HTMLElement, h: Handlers): ChoiceList {
   };
 }
 
-/** 선택지 HTML 에서 긴 부가 설명(.dim, .equip-diff)을 빼고 기록용 핵심 텍스트만 뽑는다 */
+/** 선택지 HTML 에서 긴 부가 설명(.dim, .equip-diff, .choice-reason)을 빼고 기록용 핵심 텍스트만 뽑는다 */
 export function choiceTextOf(html: string): string {
   const el = document.createElement("div");
   el.innerHTML = html;
   const full = (el.textContent ?? "").replace(/\s+/g, " ").trim();
-  el.querySelectorAll(".dim, .equip-diff").forEach((n) => n.remove());
+  el.querySelectorAll(".dim, .equip-diff, .choice-reason").forEach((n) => n.remove());
   const core = (el.textContent ?? "").replace(/\s+/g, " ").trim();
   return core || full;
 }

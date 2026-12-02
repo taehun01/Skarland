@@ -89,7 +89,7 @@ const ARRIVING: Record<string, string> = {
 
 /** 마을 (F1 임시 마을. 게시판은 F5) */
 export const TOWN_TEXT = {
-  inn: (name: string, price: number) => `여관 '${name}'에서 묵는다 <span class="gold">${price}골드</span> <span class="dim">(체력·기력·마력 전부 회복)</span>`,
+  inn: (name: string, price: number) => `여관 '${name}'에서 묵는다 <span class="gold">${price}골드</span>`,
   slept: (name: string, price: number) => `'${name}'의 짚 침대에서 푹 잤다. 몸이 다 풀렸다. 골드 -${price}`,
   innPoor: "주인이 고개를 젓는다. 돈이 모자란다.",
   shop: "상인에게 간다",
@@ -298,10 +298,42 @@ export const TIME_TEXT = {
   campToNight: "불 곁에서 쉬는 사이 해가 져 밤이 내렸다.",
 };
 
+/** 눈 날씨 표시와 변화 안내 */
+export const WEATHER_TEXT = {
+  label: {
+    clear: "맑음",
+    snow: "잔눈",
+    blizzard: "눈보라",
+    snowstorm: "눈폭풍",
+  },
+  change: {
+    clear: {
+      snow: "하늘이 흐려지더니 눈송이가 하나둘 떨어지기 시작한다.",
+      blizzard: "매서운 돌풍과 함께 사선으로 눈보라가 몰아친다.",
+      snowstorm: "하늘이 순식간에 하얗게 잠기며 거센 눈폭풍이 덮쳐 온다.",
+    },
+    snow: {
+      clear: "흩날리던 눈발이 잦아들고 하늘이 트였다.",
+      blizzard: "바람이 거세지며 눈발이 사선으로 몰아치는 눈보라로 변한다.",
+      snowstorm: "돌풍이 울부짖으며 잔눈이 순식간에 앞을 가리는 눈폭풍으로 바뀐다.",
+    },
+    blizzard: {
+      clear: "몰아치던 눈보라가 멎고 차가운 하늘이 드러났다.",
+      snow: "거센 바람이 한풀 꺾이며 눈보라가 잔잔한 눈발로 잦아든다.",
+      snowstorm: "바람이 한층 사나워지며 눈보라가 시야를 삼키는 눈폭풍으로 커진다.",
+    },
+    snowstorm: {
+      clear: "휘몰아치던 눈폭풍이 거짓말처럼 멎고 찬 하늘이 열렸다.",
+      snow: "폭풍 같은 바람이 가라앉으며 거친 눈발이 잔잔한 눈으로 바뀐다.",
+      blizzard: "가장 거센 돌풍은 지나갔지만, 매서운 눈보라가 여전히 사선으로 들이친다.",
+    },
+  },
+} as const;
+
 /** 전투 시작 전 은신 (F4). 길과 던전에서 적을 만나면 먼저 고른다 */
 export const SNEAK_TEXT = {
   sneakLabel: "몰래 지나간다",
-  ambushLabel: (cost: number) => `기습한다 <span class="st">기력 ${cost}</span>`,
+  ambushLabel: (cost: number) => `기습한다 <span class="st">기력 -${cost}</span>`,
   ambushNoStamina: "숨이 차서 기습할 수 없다. 기력이 모자란다.",
   fightLabel: (gain: number) => `맞선다 <span class="st">기력 +${gain}</span>`,
   notice: (name: string) => `${josa(name, "은/는")} 아직 당신을 보지 못했다.`,
@@ -331,10 +363,10 @@ export const SNEAK_TEXT = {
 /** 일반 싸움 장면 (05 S1, core/scene.ts). 확률은 보이지 않는다 */
 export const SCENE_TEXT = {
   sneakLabel: "몰래 지나간다",
-  ambushLabel: (cost: number) => `먼저 덮친다 <span class="st">기력 ${cost}</span>`,
+  ambushLabel: (cost: number) => `먼저 덮친다 <span class="st">기력 -${cost}</span>`,
   fightLabel: (gain: number) => `맞선다 <span class="st">기력 +${gain}</span>`,
   pressLabel: "밀어붙인다",
-  fleeLabel: (cost: number) => `물러선다 <span class="st">기력 ${cost}</span>`,
+  fleeLabel: (cost: number) => `물러선다 <span class="st">기력 -${cost}</span>`,
   runeLabel: "룬을 쓴다",
   itemLabel: "아이템을 쓴다",
   ambushNoStamina: "숨이 차서 덮칠 수 없다. 기력이 모자란다.",
@@ -348,8 +380,8 @@ export const SCENE_TEXT = {
     [
       p.gold ? `<span class="gold">골드 ${p.gold}</span>` : "",
       p.item ? `<span class="dim">${p.item}</span>` : "",
-      p.st ? `<span class="st">기력 ${p.st}</span>` : "",
-      p.mp ? `<span class="mp">마력 ${p.mp}</span>` : "",
+      p.st ? `<span class="st">기력 -${p.st}</span>` : "",
+      p.mp ? `<span class="mp">마력 -${p.mp}</span>` : "",
     ]
       .filter(Boolean)
       .join(" "),
@@ -487,7 +519,7 @@ export const QUEST_TEXT = {
   boardEmpty: "남은 쪽지가 없다.",
   boardBack: "게시판에서 물러난다",
   full: (max: number) => `이미 의뢰를 ${max}개 맡았다. 하나를 끝내거나 포기해야 더 받을 수 있다.`,
-  reward: (gold: number, item: string | null) => `<span class="gold">${gold}골드</span>${item ? ` + ${item}` : ""}`,
+  reward: (gold: number, item: string | null) => `<span class="gold">${gold}골드${item ? ` + ${item}` : ""}</span>`,
   // 의뢰 제목
   hunt: (region: string, enemy: string, n: number) => `${region}의 ${enemy} ${n}마리를 처치`,
   deliver: (item: string, town: string) => `${josa(item, "을/를")} ${town}에 전달`,
@@ -540,7 +572,7 @@ export const OPENING_TEXT = {
 
 export const CAMP_TEXT = {
   enter: "바람을 피할 만한 곳이다. 마른 나뭇가지도 조금 있다.",
-  campfireLabel: `모닥불을 피우고 쉰다 <span class="dim">(체력 조금, 기력·마력 전부)</span>`,
+  campfireLabel: "모닥불을 피우고 쉰다",
   campfire: (heal: number) => `모닥불 곁에서 잠깐 눈을 붙였다. 숨이 고르게 돌아온다. 체력 +${heal}`,
 };
 
@@ -584,7 +616,7 @@ export const BROTHER_TEXT = {
   hallMember: (rank: string) => `형제들이 고개를 끄덕여 맞는다. ${rank}의 자리가 화로 가에 있다.`,
   hallOut: "문지기가 문을 막아선다. \"형제단은 무덤을 턴 사람을 들이지 않는다.\" 안쪽에서 아무도 고개를 들지 않는다.",
   hallOutOpen: "문지기가 잠깐 망설이다 옆으로 비켜선다. 골짜기에서 들리는 얘기가 있다는 얼굴이다.",
-  rest: "형제단 숙소에서 쉰다 <span class=\"dim\">(공짜 · 체력·기력·마력 전부 회복)</span>",
+  rest: "형제단 숙소에서 쉰다 <span class=\"dim\">(공짜)</span>",
   slept: "형제단 숙소의 거친 모포 아래에서 잤다. 무덤을 지키는 사람들의 코 고는 소리가 이상하게 든든하다.",
   armory: "형제단 무기고를 연다 <span class=\"dim\">(싸게 산다)</span>",
   armoryEnter: "무기고 형제가 열쇠를 돌린다. \"무덤 앞에서만 뽑아라. 값은 그 약속이다.\"",

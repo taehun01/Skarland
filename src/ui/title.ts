@@ -4,7 +4,6 @@ import { RESUME_TEXT } from "../content/text";
 import type { SaveFile } from "../core/save";
 import type { GameState } from "../core/state";
 import { REGIONS } from "../data/regions";
-import type { IconId } from "./icons";
 import { sceneSvg } from "./art";
 import { prologueArtSvg, titleArtSvg } from "./art-story";
 import type { Handlers } from "./ui-state";
@@ -20,28 +19,39 @@ export function renderTitle(
 ): void {
   const art = pausedInGame && currentState ? sceneSvg(currentState) : titleArtSvg();
   root.innerHTML = `
-    <div class="title-wrap">
-      <div class="stage title-stage">
+    <div class="frame title-frame">
+      <header class="hud">
+        <div class="hud-row">
+          <span class="hud-loc">◆ 스카르란드</span>
+          ${pausedInGame ? `<span class="dim">진행 중</span>` : ""}
+        </div>
+      </header>
+      <section class="stage">
         <div class="art">${art}</div>
+      </section>
+      <div class="scroll-pane">
+        <section class="story title-screen">${RESUME_TEXT.titleLines.map((l) => `<p>${l}</p>`).join("")}</section>
+        <div class="frame-divider"></div>
+        <section class="choices"></section>
+        <div class="key-guide dim">WASD 이동 · E 선택 · Tab 메뉴 · M 지도 · Esc 메인</div>
       </div>
-      <section class="story title-screen">${RESUME_TEXT.titleLines.map((l) => `<p>${l}</p>`).join("")}</section>
-      <section class="choices"></section>
-      <div class="key-guide dim">W/S 이동 · E 선택${pausedInGame ? " · Esc 돌아가기" : ""}</div>
     </div>
   `;
   const box = root.querySelector<HTMLElement>(".choices")!;
-  const addTitle = (label: string, icon: IconId, onClick: () => void) => {
-    box.append(button(choiceHtml(label, icon), onClick));
+  const addTitle = (label: string, onClick: () => void) => {
+    const b = button(choiceHtml(label), onClick);
+    box.append(b);
+    return b;
   };
   if (pausedInGame) {
-    addTitle("진행 중인 여행으로 돌아간다", "back", h.onResumeCurrent);
+    addTitle("진행 중인 여행으로 돌아간다", h.onResumeCurrent);
   }
   if (save) {
     const s = save.state;
     const when = new Date(save.savedAt).toLocaleString("ko-KR", { dateStyle: "short", timeStyle: "short" });
-    addTitle(`${RESUME_TEXT.continue} ${RESUME_TEXT.savedAt(REGIONS[s.at].town, s.player.level, when)}`, "camp", h.onContinue);
+    addTitle(`${RESUME_TEXT.continue} ${RESUME_TEXT.savedAt(REGIONS[s.at].town, s.player.level, when)}`, h.onContinue);
   }
-  addTitle(RESUME_TEXT.newGame, "road", h.onStartPrologue);
+  addTitle(RESUME_TEXT.newGame, h.onStartPrologue);
 }
 
 /** 새로 시작 전 짧은 세계 도입(프롤로그) 카드 화면 */
@@ -55,30 +65,34 @@ export function renderPrologue(root: HTMLElement, step: number, h: Handlers): vo
     .join("");
 
   root.innerHTML = `
-    <div class="title-wrap prologue-wrap">
-      <div class="stage title-stage">
-        <div class="stage-bar">
-          <span class="stage-caption">${card.caption}</span>
+    <div class="frame prologue-frame">
+      <header class="hud">
+        <div class="hud-row">
+          <span class="hud-loc">◆ ${card.caption}</span>
           <div class="prologue-progress" aria-label="${idx + 1} / ${cards.length}">
             ${dots}
             <span class="dim">${idx + 1} / ${cards.length}</span>
           </div>
         </div>
+      </header>
+      <section class="stage">
         <div class="art">${prologueArtSvg(idx)}</div>
-      </div>
-      <section class="story prologue-screen fx-new">
-        ${card.lines.map((l) => `<p>${l}</p>`).join("")}
       </section>
-      <section class="choices"></section>
-      <div class="key-guide dim">E 다음</div>
+      <div class="scroll-pane">
+        <section class="story prologue-screen fx-new">
+          ${card.lines.map((l) => `<p>${l}</p>`).join("")}
+        </section>
+        <div class="frame-divider"></div>
+        <section class="choices"></section>
+      </div>
     </div>
   `;
   const box = root.querySelector<HTMLElement>(".choices")!;
-  const addBtn = (label: string, onClick: () => void, icon?: IconId) => {
-    box.append(button(choiceHtml(label, icon), onClick));
+  const addBtn = (label: string, onClick: () => void) => {
+    box.append(button(choiceHtml(label), onClick));
   };
   if (isLast) {
-    addBtn(RESUME_TEXT.prologueBegin, h.onRestart, "road");
+    addBtn(RESUME_TEXT.prologueBegin, h.onRestart);
   } else {
     addBtn(`${RESUME_TEXT.prologueNext} <span class="dim">(${idx + 1}/${cards.length})</span>`, h.onPrologueNext);
   }

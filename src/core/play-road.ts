@@ -13,7 +13,8 @@ import { openEvent } from "./play-event";
 import { regen } from "./player";
 import { blocked, noteDeceived, onRoad, tier, walk, type Run } from "./run";
 import { advanceClock, CAMP_STEPS, isNight } from "./time";
-import { reverse } from "./travel";
+import { regionAt, reverse } from "./travel";
+import { changeWeather } from "./weather";
 import { keysOf } from "./keys";
 
 /** [임시값] 모닥불 회복 비율 (최대 체력 기준) */
@@ -29,7 +30,7 @@ export interface RoadActions {
 }
 
 export function roadActions(run: Run): RoadActions {
-  const { state, p, rng } = run;
+  const { state, p, rng, weatherRng } = run;
   return {
     choose(index) {
       if (!onRoad(run)) return;
@@ -72,8 +73,12 @@ export function roadActions(run: Run): RoadActions {
           enterDungeon(run, choice.placeId);
       }
       if (choice.kind !== choice.hintKind) noteDeceived(run);
-      if (wasNight !== nowNight && choice.kind !== "dungeon") {
-        state.story.unshift(nowNight ? TIME_TEXT.toNight : TIME_TEXT.toDay);
+      if (wasNight !== nowNight) {
+        const weatherLine = changeWeather(state, weatherRng, state.here, choice.kind === "dungeon");
+        if (choice.kind !== "dungeon") {
+          if (weatherLine) state.story.unshift(weatherLine);
+          state.story.unshift(nowNight ? TIME_TEXT.toNight : TIME_TEXT.toDay);
+        }
       }
     },
 
@@ -94,10 +99,22 @@ export function roadActions(run: Run): RoadActions {
       const nowNight = isNight(state);
       onCampfire(state);
       state.story = [CAMP_TEXT.campfire(heal)];
-      if (wasNight !== nowNight) state.story.push(nowNight ? TIME_TEXT.campToNight : TIME_TEXT.campToDay);
       state.camp = false;
       // 이르사와 함께면 단계마다 한 번 모닥불 장면이 있다. 장면이 끝나면 다음 걸음
       const scene = campScene(state);
+      const crossesRegion =
+        !scene &&
+        state.travel !== null &&
+        state.travel.walked < state.travel.total &&
+        regionAt(state.travel, state.travel.walked) !== state.here;
+      if (wasNight !== nowNight) {
+        state.story.push(nowNight ? TIME_TEXT.campToNight : TIME_TEXT.campToDay);
+        // 같은 턴에 바로 다른 지역으로 넘어가면 nextStep 에서 새 지역 확률로 한 번만 갱신한다
+        if (!crossesRegion) {
+          const weatherLine = changeWeather(state, weatherRng, state.here);
+          if (weatherLine) state.story.push(weatherLine);
+        }
+      }
       if (scene) openEvent(run, eventById(scene), state.story);
       else nextStep(run);
     },

@@ -22,6 +22,7 @@ export function makeHandlers(s: Session): Handlers {
     onOpenTitle() {
       ui.title = true;
       ui.prologueStep = null;
+      ui.overlay = null;
       ui.pausedInGame = !s.game.state.dead;
       ui.cursor = 0;
       drawUiOnly();
@@ -77,16 +78,6 @@ export function makeHandlers(s: Session): Handlers {
         s.draw();
       }
     },
-    onSkipLines() {
-      const beat = s.currentBeat();
-      const last = Math.max(0, beat.lines.length - 1);
-      if (ui.storyIndex < last) {
-        ui.storyIndex = last;
-        ui.cursor = 0;
-        ui.fx = s.lineFx(ui.storyIndex);
-        s.draw();
-      }
-    },
     onContinue: run(() => s.continueSaved(s.game.state.dead)),
     onSkipOpening: run(() => {
       s.resetUiMemory();
@@ -120,22 +111,31 @@ export function makeHandlers(s: Session): Handlers {
       ui.cursor = 0;
       drawUiOnly();
     },
-    onSideTab(tab) {
-      ui.sideTab = tab;
-      if (tab === "powers") ui.badges.powers = false;
-      if (tab === "journal") ui.badges.journal = false;
+    onOverlay(view) {
+      ui.overlay = view;
+      if (view === "powers") ui.badges.powers = false;
+      if (view === "journal") ui.badges.journal = false;
+      ui.cursor = 0;
+      ui.subRow = 0;
+      ui.subCol = -1;
+      ui.subSnap = "nav";
+      drawUiOnly();
+    },
+    onBagCategory(cat) {
+      ui.bagCategory = cat;
+      ui.cursor = 0;
+      ui.subCol = -1;
+      ui.subSnap = "cats";
+      drawUiOnly();
+    },
+    onTownTab(index) {
+      ui.townTab = Math.max(0, index);
+      ui.cursor = 0;
       drawUiOnly();
     },
     onArtView(view) {
       ui.artView = view;
-      drawUiOnly();
-    },
-    onLogOpen(open) {
-      ui.logOpen = open;
-      drawUiOnly();
-    },
-    onDungeonMap(open) {
-      ui.dungeonMapOpen = open;
+      if (view === "map") ui.overlay = null;
       drawUiOnly();
     },
     onMapMenu(open) {

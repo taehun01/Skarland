@@ -4,6 +4,7 @@
 
 import { syncCompanion } from "./companion";
 import type { GameState } from "./state";
+import { isWeather } from "./weather";
 
 /** 상태 모양이 바뀌면 올린다. 옛 버전은 migrate 로 고쳐 읽고, 모르는 버전은 읽지 않는다.
  *  1 → 2 (03 G1): 표식 칸(flags)이 생겼다. 옛 저장은 빈 표식으로 읽는다
@@ -11,8 +12,9 @@ import type { GameState } from "./state";
  *  3 → 4 (03 G6): 형제단 칸(brotherhood)과 회관 화면(hall)이 생겼다. 옛 저장은 아직 안 든 모습으로 읽는다
  *  4 → 5 (03 G8·G10): 메인 이야기 장면 칸(saga)과 형제단의 지킨 일 수(brotherhood.kept)가 생겼다. 옛 저장은 장면 없이, 지킨 일 0 으로 읽는다
  *  5 → 6: 낮밤 시계 칸(clock)이 생겼다. 옛 저장은 낮(0)으로 읽는다
- *  6 → 7: 던전이 방 트리로 바뀌었다. 옛 던전은 입구 밖에서 이어 간다 */
-export const SAVE_VERSION = 7;
+ *  6 → 7: 던전이 방 트리로 바뀌었다. 옛 던전은 입구 밖에서 이어 간다
+ *  7 → 8: 눈 날씨 칸(weather)이 생겼다. 옛 저장은 잔눈("snow")으로 읽는다 */
+export const SAVE_VERSION = 8;
 
 /** 옛 버전 상태를 지금 모양으로 고친다 */
 function migrate(version: number, s: Partial<GameState>): void {
@@ -39,6 +41,9 @@ function migrate(version: number, s: Partial<GameState>): void {
     s.saga = null;
     s.choices = [];
   }
+  if (version < 8) {
+    s.weather = "snow";
+  }
 }
 
 export interface SaveFile {
@@ -64,7 +69,7 @@ export function deserialize(text: string | null): SaveFile | null {
     migrate(v, s);
     file.version = SAVE_VERSION;
     // 최소한의 모양 확인: 이게 없으면 게임을 이어 갈 수 없다
-    if (!s.player || typeof s.player.hp !== "number" || !s.at || !Array.isArray(s.quests) || !s.tally || !Array.isArray(s.flags) || s.companion === undefined || s.brotherhood === undefined || s.saga === undefined || typeof s.clock !== "number") return null;
+    if (!s.player || typeof s.player.hp !== "number" || !s.at || !Array.isArray(s.quests) || !s.tally || !Array.isArray(s.flags) || s.companion === undefined || s.brotherhood === undefined || s.saga === undefined || typeof s.clock !== "number" || !isWeather(s.weather)) return null;
     return file as SaveFile;
   } catch {
     return null;

@@ -38,7 +38,7 @@ export type Game = { readonly state: GameState } & StoryActions &
 export function newGame(seed: number, race: RaceId | null = "northman", hooks: GameHooks = {}): Game {
   const run = makeRun(newState(seed, race), seed, hooks);
   if (run.state.opening) enterScene(run, run.state.opening.scene);
-  else arrive(run, START_REGION);
+  else arrive(run, START_REGION, true);
   return assemble(run);
 }
 
@@ -59,7 +59,7 @@ export function resumeGame(saved: GameState, seed: number, hooks: GameHooks = {}
 }
 
 function makeRun(state: GameState, seed: number, hooks: GameHooks): Run {
-  return { state, p: state.player, rng: createRng(seed), hooks };
+  return { state, p: state.player, rng: createRng(seed), weatherRng: createRng((seed ^ 0x57454154) >>> 0), hooks };
 }
 
 function assemble(run: Run): Game {

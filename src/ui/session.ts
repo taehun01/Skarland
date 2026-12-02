@@ -10,7 +10,7 @@ import { syncCursor } from "./keys";
 import { render } from "./render";
 import { readDevMode, readSave, writeSave } from "./storage";
 import { renderPrologue, renderTitle } from "./title";
-import type { Handlers, HistoryEntry, StoryBeat, UiState } from "./ui-state";
+import { DEFAULT_TOWN_TAB, type Handlers, type HistoryEntry, type StoryBeat, type UiState } from "./ui-state";
 
 const MAX_HISTORY = 14;
 
@@ -86,14 +86,17 @@ export function createSession(app: HTMLElement, fixedSeed: number | null): Sessi
     mapMenu: false,
     sellMenu: false,
     boardMenu: false,
-    sideTab: "gear",
+    overlay: null,
+    bagCategory: "all",
+    townTab: DEFAULT_TOWN_TAB,
     artView: "scene",
-    logOpen: false,
-    dungeonMapOpen: false,
     beats: buildBeats(game.state.story, captured),
     beatIndex: 0,
     storyIndex: 0,
     cursor: 0,
+    subRow: 0,
+    subCol: -1,
+    subSnap: null,
     history: [],
     badges: { powers: false, journal: false },
     fx: { ...EMPTY_FX, storyChanged: true, seq: fxSeq },
@@ -130,13 +133,17 @@ export function createSession(app: HTMLElement, fixedSeed: number | null): Sessi
       s.pendingChoice = null;
       captured = [];
       ui.history = [];
-      ui.logOpen = false;
-      ui.dungeonMapOpen = false;
+      ui.overlay = null;
+      ui.bagCategory = "all";
+      ui.townTab = DEFAULT_TOWN_TAB;
       ui.artView = "scene";
       ui.beats = [];
       ui.beatIndex = 0;
       ui.storyIndex = 0;
       ui.cursor = 0;
+      ui.subRow = 0;
+      ui.subCol = -1;
+      ui.subSnap = null;
       ui.badges = { powers: false, journal: false };
     },
 
@@ -157,7 +164,12 @@ export function createSession(app: HTMLElement, fixedSeed: number | null): Sessi
       ui.wordMenu = false;
       ui.mapMenu = false;
       ui.boardMenu = false;
+      ui.overlay = null;
+      ui.townTab = DEFAULT_TOWN_TAB;
       ui.cursor = 0;
+      ui.subRow = 0;
+      ui.subCol = -1;
+      ui.subSnap = null;
       commitGameChange();
     },
 
@@ -181,7 +193,6 @@ export function createSession(app: HTMLElement, fixedSeed: number | null): Sessi
       const dark = inPrologue || (ui.title && !ui.pausedInGame) ? true : isDarkUi(viewState);
       const themeChanged = lastDark !== null && lastDark !== dark;
       lastDark = dark;
-      document.documentElement.dataset.theme = dark ? "dark" : "light";
       const h = s.handlers!;
       if (inPrologue) renderPrologue(app, ui.prologueStep!, h);
       else if (ui.title) renderTitle(app, save, ui.pausedInGame, viewState, h);
@@ -214,7 +225,6 @@ export function createSession(app: HTMLElement, fixedSeed: number | null): Sessi
   /** 게임 상태를 바꾼 뒤 직전 스냅샷과 비교해 히스토리·구간·연출·탭 알림을 갱신하고 다시 그린다 */
   function commitGameChange() {
     const next = s.game.state;
-    if (!next.dungeon && !captured.some((beat) => beat.view.dungeon)) ui.dungeonMapOpen = false;
     const fx = diffFx(prevSnap, next, ++fxSeq);
     const nextKey = storyKeyOf(next.story);
     if (prevSnap && prevSnap.seed === next.seed && prevSnap.storyKey && prevSnap.storyKey !== nextKey) {
@@ -234,8 +244,8 @@ export function createSession(app: HTMLElement, fixedSeed: number | null): Sessi
     }
     captured = [];
     s.pendingChoice = null;
-    if (fx.powersChanged && ui.sideTab !== "powers") ui.badges.powers = true;
-    if (fx.journalChanged && ui.sideTab !== "journal") ui.badges.journal = true;
+    if (fx.powersChanged && ui.overlay !== "powers") ui.badges.powers = true;
+    if (fx.journalChanged && ui.overlay !== "journal") ui.badges.journal = true;
     turnFx = fx;
     const beat = s.currentBeat();
     ui.fx = fxForBeatLine(ui.beatIndex, beat.lines, ui.storyIndex, fxSeq);
