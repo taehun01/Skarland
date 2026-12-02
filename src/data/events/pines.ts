@@ -1,5 +1,5 @@
 // 솔그늘 이벤트 (region: "pines"). 지역 설정은 docs/world/regions.md.
-// 길 이벤트 + 사슬 "사람을 무는 늑대"의 마을 장면·검은 송진 움막 장면 (docs/world/story.md, data/places.ts)
+// 길 이벤트 + 사슬 "사람을 무는 늑대"의 마을 장면·검은 송진 움막 장면 (docs/world/story-chains.md, data/places.ts)
 // + 숨은 장소 둘(벼락 맞은 신목, 숯쟁이 가마터)의 샛길과 방 장면 (03 G5).
 // 사슬 표식: biter:seen(덫 사냥꾼에게 들음) → biter:sigrid + mob/paid/promised → biter:done → biter:spared / biter:killed.
 // 솔그늘은 이르사의 고향이다. 길 위 한마디에서만 집안 이야기를 살짝 비친다 (사슬은 없다).

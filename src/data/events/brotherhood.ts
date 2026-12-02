@@ -1,4 +1,4 @@
-// 고분지기 형제단 (03 G6, docs/world/story.md). 뼈울타리 회관 안의 장면(hall)과 세력 의뢰 셋의 고정 장소 장면.
+// 고분지기 형제단 (03 G6, docs/world/story-main.md). 뼈울타리 회관 안의 장면(hall)과 세력 의뢰 셋의 고정 장소 장면.
 // 의뢰: 시험(망자, seven_stones) → 도굴꾼 무리(robber_camp) → 뼈 장수(bone_market). 무리(메인) 이야기는 넣지 않는다.
 // 표식: brother:trial → brother:trial_done → (자리 1) brother:rank1 → brother:t2 → brother:t2_done → brother:rank2
 //   → brother:t3 → brother:t3_done → brother:rank3. 자리를 올리는 것은 결과의 rank, 쫓겨난 뒤 돌아오는 것은 rejoin.

@@ -1,5 +1,5 @@
 // 뼈의 골짜기 이벤트 (region: "bones"). 지역 설정은 docs/world/regions.md.
-// 길 이벤트 + 사슬 "과부의 반지"의 마을 장면·까마귀 언덕 장면 (docs/world/story.md, data/places.ts)
+// 길 이벤트 + 사슬 "과부의 반지"의 마을 장면·까마귀 언덕 장면 (docs/world/story-chains.md, data/places.ts)
 // + 숨은 장소 둘(거인 갈비 굴, 이름 없는 왕의 봉분)의 샛길과 방 장면 (03 G5).
 // 사슬 표식: grave:seen(과부에게 들음) → grave:odd + promised/threat/lied → grave:done → grave:ring_returned / grave:ring_sold.
 // 형제단(03 G6) 장면은 ./brotherhood.ts. 여기서는 고분을 털거나 지키는 선택에 barrow 를 붙인다.

@@ -1,5 +1,5 @@
 // 서리항 이벤트 (region: "harbor"). 지역 설정은 docs/world/regions.md.
-// 길 이벤트 + 첫 사슬 "귀한 집 살림 궤짝"의 마을 장면·소금 창고 장면 (docs/world/story.md, data/places.ts).
+// 길 이벤트 + 첫 사슬 "귀한 집 살림 궤짝"의 마을 장면·소금 창고 장면 (docs/world/story-chains.md, data/places.ts).
 // 사슬 표식: chest:seen(궤짝을 봄) → chest:torval + threat/paid/lied(장물아비에게 길을 들음) → chest:done(창고를 텀)
 //   → chest:book_returned / chest:book_kept, irsa:joined.
 // 숨은 장소 둘(가라앉은 등대, 갈매기 바위 해식굴)의 샛길과 방 장면 (03 G5)은 끝에 있다.

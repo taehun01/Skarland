@@ -1,4 +1,4 @@
-// 메인 이야기 첫 장 (03 G8, docs/world/story.md). 고정 장면 틀은 오프닝(data/opening.ts)과 같다: 장면마다 글과 고를 거리,
+// 메인 이야기 첫 장 (03 G8, docs/world/story-main.md). 고정 장면 틀은 오프닝(data/opening.ts)과 같다: 장면마다 글과 고를 거리,
 // 고르면 다음 장면으로 가고 "end" 면 장면 틀이 닫힌다. 처리하는 쪽은 core/play-story.ts (state.saga).
 // 흐름: 계기(레벨이 MAIN_LEVEL 을 넘은 뒤 어느 마을에든 닿으면, m_rumor) → 뼈울타리 아슬라크(마을 버튼, m_aslak)
 //   → 무릎뼈 고분(고정 장소, data/places.ts knee_barrow, 방은 data/events/bones.ts) → 쓰러진 부두목(끝 장면, m_fallen)

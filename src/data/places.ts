@@ -71,7 +71,7 @@ const RIFT_WISP: EnemyDef = { id: "rift_wisp", name: "두개골에 깃든 얼음
 
 export const PLACES: readonly PlaceDef[] = [
   {
-    // 서리항 첫 사슬 "귀한 집 살림 궤짝"의 끝 (docs/world/story.md). 토르발에게 길을 들어야 나온다
+    // 서리항 첫 사슬 "귀한 집 살림 궤짝"의 끝 (docs/world/story-chains.md). 토르발에게 길을 들어야 나온다
     id: "salt_store",
     name: "버려진 소금 창고",
     region: "harbor",
@@ -123,7 +123,7 @@ export const PLACES: readonly PlaceDef[] = [
     ending: "salt_end",
   },
 
-  // ── 솔그늘 사슬 "사람을 무는 늑대" (docs/world/story.md). 시그리드에게 길을 들어야 나온다 ──
+  // ── 솔그늘 사슬 "사람을 무는 늑대" (docs/world/story-chains.md). 시그리드에게 길을 들어야 나온다 ──
   {
     id: "resin_lodge",
     name: "검은 송진 움막",

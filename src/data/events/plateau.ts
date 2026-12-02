@@ -1,5 +1,5 @@
 // 하얀 고원 이벤트 (region: "plateau"). 지역 설정은 docs/world/regions.md.
-// 길 이벤트 + 사슬 "얼음 속의 옛 순찰대"의 마을 장면·울음 빙벽 장면 (docs/world/story.md, data/places.ts)
+// 길 이벤트 + 사슬 "얼음 속의 옛 순찰대"의 마을 장면·울음 빙벽 장면 (docs/world/story-chains.md, data/places.ts)
 // + 숨은 장소 둘(얼어붙은 호수의 오두막, 빙하 틈의 거인 두개골)의 샛길과 방 장면 (03 G5).
 // 사슬 표식: patrol:letter(편지를 찾음) → patrol:hogni + promised/sold/greedy → patrol:done → patrol:returned / patrol:kept.
 // 숫자는 모두 [임시값]. 형식은 ./types.ts.

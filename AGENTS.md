@@ -7,9 +7,9 @@
 
 ## 문서 (사실 하나는 한 문서에만)
 
-- docs/pitch.md : 무엇을 왜 (가장 먼저 읽을 것)
-- docs/game.md : 지금 게임 규칙 + 결정 이유
-- docs/world/ : 세계관 (README·races·regions·people·story). 게임 안의 모든 글은 이를 따른다
+- docs/README.md : 피치와 "작업 → 읽을 문서" 지도 (가장 먼저 읽을 것)
+- docs/systems/ : 지금 게임 규칙 + 결정 이유 (exploration·combat·narrative·ui-art)
+- docs/world/ : 세계관 (README·regions·people·story-main·story-chains). 게임 안의 모든 글은 이를 따른다
 - docs/goals/ : 지금 목표 계획과 체크리스트 (완료 이력은 README.md, 상세 기록은 git)
 - docs/open-questions.md : 아직 정하지 않은 것
 - playtests/ : 플레이 기록과 시뮬레이션 결과 (이전 기록은 archive/). 숫자는 이것과 코드의 `[임시값]` 에만
@@ -17,11 +17,11 @@
 
 ## 작업 규칙
 
-- 작업 전 pitch.md 와 지금 목표 문서를 읽고, game.md·world/ 는 관련된 절과 파일만 읽는다 (Grep). 전체는 /consistency 와 문서 개편 때만.
+- 작업 전 docs/README.md 와 지금 목표 문서를 읽고, 그 라우팅 표에 따라 systems/·world/ 중 필요한 파일만 연다. 전체는 /consistency 와 문서 개편 때만.
 - 문서는 짧게. 이유는 한 줄, 숫자는 규칙의 모양을 정하는 것만.
 - 결정은 Taehun이 한다. 설정 제안은 후보를 여러 개 내고, 고르기 전에는 문서에 반영하지 않는다. 기존 설정과 충돌하면 먼저 지적한다.
-- 게임의 맛을 바꾼 결정은 그 규칙 줄 끝에 "— 이유"로 남긴다 (game.md, world/, pitch.md). 뒤집히면 고쳐 쓰고 옛 줄은 지운다.
-- 새 목표는 docs/goals/ 다음 번호로 만들고, 끝나면 끝난 규칙을 game.md 로 옮긴 뒤 완료 이력을 docs/goals/README.md 에 한 줄 남기고 목표 문서는 삭제한다.
+- 게임의 맛을 바꾼 결정은 그 규칙 줄 끝에 "— 이유"로 남긴다 (systems/, world/, docs/README.md). 뒤집히면 고쳐 쓰고 옛 줄은 지운다.
+- 새 목표는 docs/goals/ 다음 번호로 만들고, 끝나면 끝난 규칙을 docs/systems/ 알맞은 파일로 옮긴 뒤 완료 이력을 docs/goals/README.md 에 한 줄 남기고 목표 문서는 삭제한다.
 - 범위가 커지는 제안은 지금 목표에 미치는 영향을 같이 말하고, 지금 목표가 돌기 전에는 늘리지 않는 쪽을 먼저 권한다.
 - 정할 것이 생기면 open-questions.md 에 넣고, 정해지면 지운다. 할 일이 안 정해진 세션은 거기서 하나를 추천한다.
 - 큰 데이터는 나눠 둔다: 이벤트는 src/data/events/ 지역별 파일. 고칠 때 그 파일만 연다.

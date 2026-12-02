@@ -43,7 +43,7 @@ export function newGame(seed: number, race: RaceId | null = "northman", hooks: G
 }
 
 /**
- * 저장된 상태에서 이어 한다. 상태는 그대로 되살리고, 무작위는 새 seed 로 굴린다 (docs/game.md 저장).
+ * 저장된 상태에서 이어 한다. 상태는 그대로 되살리고, 무작위는 새 seed 로 굴린다 (docs/systems/exploration.md 저장).
  * 자동 저장은 마을에서 한다. 옛 던전 저장을 옮긴 경우 길 위 선택지를 다시 만든다.
  */
 export function resumeGame(saved: GameState, seed: number, hooks: GameHooks = {}, afterDeath = false): Game {

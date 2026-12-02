@@ -9,7 +9,7 @@ export interface ClueDef extends FlagCond {
 }
 
 export const CLUES: readonly ClueDef[] = [
-  // ── 서리항: 귀한 집 살림 궤짝 (docs/world/story.md) ──
+  // ── 서리항: 귀한 집 살림 궤짝 (docs/world/story-chains.md) ──
   {
     needs: ["chest:seen"],
     without: ["chest:torval"],
