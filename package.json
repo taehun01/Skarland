@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "tunnel": "npx -y cloudflared tunnel --url http://127.0.0.1:5173",
     "test": "vitest run --exclude \"src/sim/**\"",
     "sim": "vitest run src/sim --reporter=verbose",
     "typecheck": "tsc --noEmit"
