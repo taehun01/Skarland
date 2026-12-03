@@ -118,8 +118,12 @@ describe("지도와 길", () => {
     g.choose(0);
     settle(g);
     expect(g.state.travel!.walked).toBe(2);
+    const choicesBefore = structuredClone(g.state.choices);
+    const stepBefore = g.state.step;
     g.turnBack();
     expect(g.state.travel).toEqual({ from: to, to: from, total, walked: total - 2 });
+    expect(g.state.choices).toEqual(choicesBefore);
+    expect(g.state.step).toBe(stepBefore);
     let walked = 0;
     while (g.state.travel) {
       if (!inScene(g)) walked++;
@@ -128,6 +132,23 @@ describe("지도와 길", () => {
     }
     expect(walked).toBe(2);
     expect(g.state.at).toBe(from);
+  });
+
+  it("출발 직후(0걸음)에 발길을 돌리면 즉시 출발 마을로 돌아오고, 절반을 넘으면 경계 지문이 붙는다", () => {
+    const g0 = onRoad(5);
+    const home = g0.state.travel!.from;
+    g0.turnBack();
+    expect(g0.state.travel).toBeNull();
+    expect(g0.state.at).toBe(home);
+
+    const g1 = onRoad(8);
+    const t = g1.state.travel!;
+    t.walked = Math.floor(t.total / 2) - 1;
+    const walkIdx = g1.state.choices.findIndex((c) => c.kind === "walk");
+    g1.choose(walkIdx >= 0 ? walkIdx : 0);
+    settle(g1);
+    expect(g1.state.here).toBe(t.to);
+    expect(g1.state.story.some((line) => line.includes("땅으로 들어섰다"))).toBe(true);
   });
 
   it("장면 중에는 되돌아갈 수 없다", () => {

@@ -1,6 +1,5 @@
 // 키보드 전역 입력 바인딩(W/S·A/D·E/Enter·Tab·M·Esc·백틱). 커서 이동은 ui/input/cursor.ts.
 
-import { overloaded } from "../../core/character/player";
 import { screenOpen } from "../../core/state";
 import { OPENING_START } from "../../data/opening";
 import type { Session } from "../session";
@@ -85,7 +84,7 @@ export function bindKeys(s: Session, handlers: Handlers) {
       e.preventDefault();
       if (ui.overlay !== null) {
         ui.overlay = null;
-        const canDepart = !s.game.state.travel && !screenOpen(s.game.state) && !s.game.state.dead && !overloaded(s.game.state.player) && !s.hasMoreStory();
+        const canDepart = !s.game.state.travel && !screenOpen(s.game.state) && !s.game.state.dead && !s.hasMoreStory();
         ui.mapMenu = canDepart;
         ui.artView = "map";
         ui.cursor = 0;
@@ -96,7 +95,7 @@ export function bindKeys(s: Session, handlers: Handlers) {
         ui.mapMenu = false;
         ui.artView = "scene";
       } else {
-        const canDepart = !s.game.state.travel && !screenOpen(s.game.state) && !s.game.state.dead && !overloaded(s.game.state.player) && !s.hasMoreStory();
+        const canDepart = !s.game.state.travel && !screenOpen(s.game.state) && !s.game.state.dead && !s.hasMoreStory();
         ui.mapMenu = canDepart;
         ui.artView = "map";
       }

@@ -1,34 +1,15 @@
-// 머리줄·장면 칸의 작은 표시: 지금 위치, 길 진행 막대, 싸움 중 적 상태와 이르사 줄.
+// 머리줄·장면 칸의 작은 표시: 지금 위치, 싸움 중 적 상태와 이르사 줄.
 
 import { enemyStatus } from "../content/combat";
 import { TRAVEL_TEXT } from "../content/explore";
 import type { Battle } from "../core/combat/battle";
+import { travelStage } from "../core/explore/travel";
 import type { GameState } from "../core/state";
-import type { Travel } from "../core/explore/travel";
 import { IRSA_TEXT } from "../data/irsa/lines";
 import { sagaScene } from "../data/main";
 import { openingScene } from "../data/opening";
 import { placeById } from "../data/places";
 import { REGIONS } from "../data/regions";
-
-/** 길 위 여정 진행 바 */
-export function travelBarHtml(t: Travel): string {
-  const from = REGIONS[t.from].town;
-  const to = REGIONS[t.to].town;
-  const dots: string[] = [];
-  for (let i = 0; i <= t.total; i++) {
-    const cls = i < t.walked ? "done" : i === t.walked ? "now" : "";
-    dots.push(`<span class="step-dot ${cls}"></span>`);
-  }
-  return `
-    <div class="travel-bar" aria-label="${from}에서 ${to}까지 ${t.walked}/${t.total}걸음">
-      <span class="travel-end dim">${from}</span>
-      <div class="travel-track">${dots.join("")}</div>
-      <span class="travel-end">${to}</span>
-      <span class="travel-num dim">${t.walked}/${t.total}</span>
-    </div>
-  `;
-}
 
 /** 머리줄의 지금 위치 */
 export function where(s: GameState): string {
@@ -38,7 +19,10 @@ export function where(s: GameState): string {
     if (place) return `<span class="dungeon">${place}</span>`;
   }
   if (s.dungeon) return `<span class="dungeon">${s.dungeon.place ? placeById(s.dungeon.place).name : REGIONS[s.dungeon.region].dungeon.name}</span>`;
-  if (s.travel) return TRAVEL_TEXT.left(REGIONS[s.travel.to].town, s.travel.total - s.travel.walked);
+  if (s.travel) {
+    const st = travelStage(s.travel);
+    return TRAVEL_TEXT.stage(REGIONS[st.region].town, st.zone);
+  }
   return REGIONS[s.at].town;
 }
 

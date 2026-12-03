@@ -50,10 +50,18 @@ const ARRIVING: Record<string, string> = {
   윈드워치: "눈보라 너머로 봉화 불빛 하나가 깜빡인다.",
 };
 
+const CROSSING: Record<RegionId, string> = {
+  harbor: "바람에 짠 내와 비린내가 섞이기 시작한다. 프로스트비크 땅으로 들어섰다.",
+  pines: "길 양옆으로 빽빽한 소나무 숲이 솟아오른다. 파인쉐이드 땅으로 들어섰다.",
+  bones: "눈 사이로 누런 뼈 조각과 낮은 봉분이 눈에 띄기 시작한다. 본베일 땅으로 들어섰다.",
+  plateau: "나무가 뚝 끊기고 매서운 바람이 몰아치는 설원이 열린다. 윈드워치 땅으로 들어섰다.",
+};
+
 export const TRAVEL_TEXT = {
-  go: (name: string, steps: number) => `${josa(name, "으로/로")} 간다 <span class="dim">(${steps}걸음)</span>`,
-  left: (name: string, steps: number) => (steps > 0 ? `${name}까지 ${steps}걸음` : `${name} 어귀`),
-  turnBack: (name: string) => `되돌아간다 <span class="dim">(${josa(name, "으로/로")})</span>`,
+  go: (name: string) => `${josa(name, "으로/로")} 간다`,
+  stage: (town: string, zone: "near" | "outskirts") => `${town} ${zone === "near" ? "근처" : "외곽"}`,
+  crossing: (region: RegionId) => CROSSING[region],
+  turnBack: (name: string) => `${josa(name, "으로/로")} 발길을 돌린다`,
   turnedBack: (name: string) => `발길을 돌렸다. 다시 ${josa(name, "으로/로")} 향한다.`,
   arriving: (town: string) => ARRIVING[town] ?? `멀리 ${town}의 연기가 보인다.`,
 };

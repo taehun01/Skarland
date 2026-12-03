@@ -43,6 +43,17 @@ export function regionAt(t: Travel, index: number): RegionId {
   return index < t.total / 2 ? t.from : t.to;
 }
 
+/** 길 위 4단계 구간: [출발] 근처 → [출발] 외곽 → [도착] 외곽 → [도착] 근처 */
+export type TravelZone = "near" | "outskirts";
+
+export function travelStage(t: Travel): { region: RegionId; zone: TravelZone } {
+  const half = t.total / 2;
+  if (t.walked < t.total / 4) return { region: t.from, zone: "near" };
+  if (t.walked < half) return { region: t.from, zone: "outskirts" };
+  if (t.walked < (t.total * 3) / 4) return { region: t.to, zone: "outskirts" };
+  return { region: t.to, zone: "near" };
+}
+
 /** 되돌아간다: 방향을 바꾸고, 남은 걸음은 지금까지 걸은 걸음 수가 된다 */
 export function reverse(t: Travel): Travel {
   return { from: t.to, to: t.from, total: t.total, walked: t.total - t.walked };

@@ -123,6 +123,10 @@ export function makeHandlers(s: Session): Handlers {
         ui.artView = "scene";
         s.game.depart(to);
       })(),
+    onTurnBack: run(() => {
+      ui.artView = "scene";
+      s.game.turnBack();
+    }),
     onBoardMenu(open) {
       ui.boardMenu = open;
       ui.cursor = 0;
@@ -153,6 +157,7 @@ export function makeHandlers(s: Session): Handlers {
     onArtView(view) {
       ui.artView = view;
       if (view === "map") ui.overlay = null;
+      ui.cursor = 0;
       drawUiOnly();
     },
     onMapMenu(open) {

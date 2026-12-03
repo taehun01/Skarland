@@ -57,6 +57,7 @@ export function nextStep(run: Run) {
   const prevHere = state.here;
   state.here = regionAt(t, t.walked);
   if (prevHere !== state.here) {
+    state.story.push(TRAVEL_TEXT.crossing(state.here));
     const line = changeWeather(state, weatherRng, state.here);
     if (line) state.story.push(line);
   }

@@ -29,7 +29,7 @@ export function small(label: string, onClick: () => void): HTMLButtonElement {
 
 /** 선택지 목록에 버튼·안내 줄·묶음을 더한다. 고르면 최근 기록에 남길 글을 먼저 알린다 */
 export interface ChoiceList {
-  add(label: string, onClick: () => void, disabled?: boolean, reason?: string): void;
+  add(label: string, onClick: () => void, disabled?: boolean, reason?: string): HTMLButtonElement;
   note(html: string): void;
   /** 제목이 붙은 묶음 (마을 선택지 그룹). 묶음 안에 더하는 목록을 돌려준다 */
   group(title: string): ChoiceList;
@@ -45,6 +45,7 @@ export function choiceList(box: HTMLElement, h: Handlers): ChoiceList {
       });
       b.disabled = disabled;
       box.append(b);
+      return b;
     },
     note(html) {
       box.insertAdjacentHTML("beforeend", `<p class="dim choice-note">${html}</p>`);

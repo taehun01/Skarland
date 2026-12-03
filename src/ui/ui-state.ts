@@ -62,6 +62,8 @@ export interface Handlers {
   onSidetrip(placeId: string): void;
   /** 이웃 지역으로 길을 떠난다 (장면 칸은 장면 보기로 돌린다) */
   onDepart(to: RegionId): void;
+  /** 길 위에서 세계 지도를 통해 출발 마을로 발길을 돌린다 */
+  onTurnBack(): void;
   /** 마을에서 지도(목적지 목록) 열기/닫기 (화면 상태라 게임 로직엔 없다) */
   onMapMenu(open: boolean): void;
   /** 마을 게시판 열기/닫기 */

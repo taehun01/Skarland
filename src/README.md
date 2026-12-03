@@ -58,7 +58,7 @@ import는 정의 파일을 직접 가리킨다(데이터 배열 조합 레지스
 - **`choices/`** 선택지: `choices.ts`(분기) · `battle.ts` · `dungeon.ts` · `shop.ts` · `town.ts`
 - **`side/`** Tab 보조 화면: `panel.ts`(틀) · `gear.ts` · `powers.ts` · `journal.ts`
 - **`input/`** 조작: `cursor.ts`(선택지·2차원 커서 이동) · `keys.ts`(키 바인딩)
-- **`art/`** 도트 그림·지도: `scene.ts`(장면 선택) · `story.ts`(타이틀·프롤로그) · `pixel.ts`(공용 픽셀맵 SVG) · `world-map.ts` · `dungeon-map.ts` · `scenes/{weather,sprites,registry}.ts` · `enemies/{maps-beasts,maps-foes,render-beasts,render-foes,enemy}.ts`
+- **`art/`** 도트 그림·지도: `scene.ts`(장면 선택) · `story.ts`(타이틀·프롤로그) · `pixel.ts`(공용 픽셀맵 SVG) · `world-map.ts` · `world-map-parts.ts` · `dungeon-map.ts` · `scenes/{weather,sprites,registry}.ts` · `enemies/{maps-beasts,maps-foes,render-beasts,render-foes,enemy}.ts`
 - **`styles/`** CSS 모듈: `base.css` · `hud.css` · `scene.css` · `weather.css` · `maps.css` · `choices.css` · `fx.css` · `side.css` · `side-list.css` · `screens.css`
 
 ## 그 밖

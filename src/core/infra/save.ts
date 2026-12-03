@@ -1,8 +1,10 @@
 // 저장 형식. 게임 상태를 JSON으로 적고 버전·종류(자동/수동)·시각을 함께 저장한다.
 // 저장 칸은 자동 저장 1칸 + 수동 저장 3칸(MANUAL_SLOTS)으로 구분한다. 저장소 접근은 ui/storage.ts가 담당한다.
 
+import { TRAVEL_TEXT } from "../../content/explore";
 import { placeById } from "../../data/places";
 import { REGIONS } from "../../data/regions";
+import { travelStage } from "../explore/travel";
 import { isWeather } from "../explore/weather";
 import type { GameState } from "../state";
 
@@ -110,7 +112,8 @@ export function savePlaceLabel(state: GameState): string {
     return state.dungeon.place ? placeById(state.dungeon.place).name : REGIONS[state.dungeon.region].dungeon.name;
   }
   if (state.travel) {
-    return `${REGIONS[state.travel.to].town} 가는 길 (${state.travel.walked}/${state.travel.total})`;
+    const st = travelStage(state.travel);
+    return TRAVEL_TEXT.stage(REGIONS[st.region].town, st.zone);
   }
   return REGIONS[state.at].town;
 }

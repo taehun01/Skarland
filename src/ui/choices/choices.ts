@@ -1,7 +1,7 @@
 // 아래 선택지 칸: 지금 화면에 맞는 선택지를 고른다. 화면이 겹치면 위에 적은 것이 먼저다.
 
 import { BAG_TEXT, SKILL_NAMES, SKILL_TEXT } from "../../content/character";
-import { CAMP_TEXT, TRAVEL_TEXT } from "../../content/explore";
+import { CAMP_TEXT, TOWN_TEXT, TRAVEL_TEXT } from "../../content/explore";
 import { RESUME_TEXT } from "../../content/world";
 import { filledSaveEntries } from "../../core/infra/save";
 import { canChoose, shownOptions } from "../../core/world/events";
@@ -108,10 +108,15 @@ export function renderChoices(box: HTMLElement, s: GameState, p: Player, ui: UiS
   // 던전 갈림길
   if (s.dungeon) return dungeonChoices(c, s.dungeon, s.flags, heavy, h);
 
-  // 길 위
+  // 길 위: 지도 보기를 열면 방향 전환 선택지, 평소에는 앞길 단서만 표시
   if (s.travel) {
+    if (ui.artView === "map") {
+      add(TOWN_TEXT.mapBack, () => h.onArtView("scene"));
+      const btn = add(TRAVEL_TEXT.turnBack(REGIONS[s.travel.from].town), () => h.onTurnBack(), heavy, "과적");
+      btn.dataset.mapTarget = `turnback:${s.travel.from}`;
+      return;
+    }
     s.choices.forEach((ch, i) => add(ch.hint, () => h.play((g) => g.choose(i)), heavy, "과적"));
-    add(TRAVEL_TEXT.turnBack(REGIONS[s.travel.from].town), () => h.play((g) => g.turnBack()), heavy, "과적");
     return;
   }
 

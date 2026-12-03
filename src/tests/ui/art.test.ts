@@ -186,6 +186,23 @@ describe("07.5 전체 하이브리드 장면(마을·길·던전·실내·이야
     expect(nightMap).toContain("#488fa0"); // 밤 오로라 미세 숨결
     expect(dayMap).not.toContain("#488fa0");
 
+    const onRoadState = baseState({ travel: { from: "pines", to: "bones", total: 16, walked: 3 } });
+    const roadMap = mapSvg(onRoadState, false, true);
+    expect(roadMap).not.toContain("data-turnback=");
+    expect(roadMap).not.toContain("data-depart=");
+    expect(roadMap).toContain('data-map-turnback-road="1"');
+    expect(roadMap).toContain('class="road active"');
+    expect(roadMap).toContain('class="map-node dest" data-map-node="bones"');
+    expect(roadMap).toContain('class="focus-arrow"');
+
+    // 마을(pines) 출발 지도에는 이웃(harbor·bones) 노드·곡선 길·배지 포커스 속성과 화살표가 붙는다
+    expect(dayMap).toContain('data-map-node="harbor"');
+    expect(dayMap).toContain('data-map-depart-road="harbor"');
+    expect(dayMap).toContain('data-map-depart-road="bones"');
+    expect(dayMap).toContain('class="focus-arrow"');
+    expect(dayMap).not.toContain("data-depart=");
+    expect(dayMap).not.toContain("dist-badge");
+
     const dun = newDungeon(createRng(3), "pines");
     const firstChild = dun.rooms[0].children[0];
     if (firstChild !== undefined) dun.rooms[firstChild].visited = true;

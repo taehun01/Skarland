@@ -58,11 +58,17 @@ export function townChoices(box: HTMLElement, c: ChoiceList, s: GameState, p: Pl
   }
   if (ui.mapMenu) {
     note(TOWN_TEXT.mapTitle);
-    for (const n of neighbors(s.at)) add(TRAVEL_TEXT.go(REGIONS[n.to].name, n.steps), () => h.onDepart(n.to), heavy, "과적");
+    for (const n of neighbors(s.at)) {
+      const btn = add(TRAVEL_TEXT.go(REGIONS[n.to].name), () => h.onDepart(n.to), heavy, "과적");
+      btn.dataset.mapTarget = `depart:${n.to}`;
+    }
     const known = knownPlaces(s.at, s.flags);
     if (known.length) {
       note(PLACE_TEXT.knownTitle);
-      for (const pl of known) add((placeDone(pl, s.flags) ? PLACE_TEXT.goEmpty : PLACE_TEXT.go)(pl.name), () => h.onSidetrip(pl.id), heavy, "과적");
+      for (const pl of known) {
+        const btn = add((placeDone(pl, s.flags) ? PLACE_TEXT.goEmpty : PLACE_TEXT.go)(pl.name), () => h.onSidetrip(pl.id), heavy, "과적");
+        btn.dataset.mapTarget = `spot:${pl.id}`;
+      }
     }
     add(TOWN_TEXT.mapBack, () => h.onMapMenu(false));
     return;

@@ -16,6 +16,28 @@ function choiceItems(app: HTMLElement): HTMLButtonElement[] {
   return Array.from(app.querySelectorAll<HTMLButtonElement>(".choices .choice"));
 }
 
+/** 현재 포커스된 선택지(data-map-target)에 맞춰 세계 지도 SVG 강조를 단방향 동기화한다 */
+export function syncMapFocus(app: HTMLElement, selected: HTMLButtonElement | undefined): void {
+  const map = app.querySelector<SVGSVGElement>(".map");
+  if (!map) return;
+  map.querySelectorAll(".focused").forEach((el) => el.classList.remove("focused"));
+  map.classList.remove("is-turnback-focus");
+  const target = selected?.dataset.mapTarget;
+  if (!target) return;
+  const [kind, id] = target.split(":");
+  if (!id) return;
+  if (kind === "depart") {
+    map.querySelector(`[data-map-node="${id}"]`)?.classList.add("focused");
+    map.querySelectorAll(`[data-map-depart-road="${id}"]`).forEach((el) => el.classList.add("focused"));
+  } else if (kind === "spot") {
+    map.querySelector(`[data-map-spot="${id}"]`)?.classList.add("focused");
+  } else if (kind === "turnback") {
+    map.classList.add("is-turnback-focus");
+    map.querySelector(`[data-map-node="${id}"]`)?.classList.add("focused");
+    map.querySelector("[data-map-turnback-road]")?.classList.add("focused");
+  }
+}
+
 function subGrid(app: HTMLElement): SubGridRow[] {
   const rows: SubGridRow[] = [];
   app.querySelectorAll<HTMLElement>(".subscreen [data-kbd-row]").forEach((el) => {
@@ -98,6 +120,7 @@ export function syncCursor(app: HTMLElement, ui: UiState) {
   const applySelected = (idx: number) => {
     ui.cursor = idx;
     items.forEach((el, i) => el.classList.toggle("selected", i === idx));
+    syncMapFocus(app, items[idx]);
   };
   applySelected(ui.cursor);
 
@@ -118,6 +141,7 @@ export function moveChoiceCursor(app: HTMLElement, ui: UiState, dir: -1 | 1): bo
   const nextIdx = enabledIdx[nextPos];
   ui.cursor = nextIdx;
   items.forEach((el, i) => el.classList.toggle("selected", i === nextIdx));
+  syncMapFocus(app, items[nextIdx]);
   items[nextIdx]?.scrollIntoView({ block: "nearest" });
   return true;
 }

@@ -137,7 +137,8 @@ export function roadActions(run: Run): RoadActions {
       if (!onRoad(run) || blocked(run)) return;
       state.travel = reverse(state.travel!);
       state.story = [TRAVEL_TEXT.turnedBack(REGIONS[state.travel.to].town)];
-      nextStep(run);
+      // 출발 직후(0걸음)에 돌린 경우만 곧장 마을로 복귀하고, 길 중간에서는 선택지 리롤을 막기 위해 방향만 바꾼다
+      if (state.travel.walked >= state.travel.total) nextStep(run);
     },
 
     rest() {

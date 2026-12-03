@@ -1,22 +1,21 @@
 // 게임 화면 그리기: E 레이아웃(좁은 한 열)의 상단 상태줄(아군·이르사), 고정 장면/지도·상시 던전 지도, 스크롤 지문·선택지, 보조 화면(기술·가방·기록·일지).
 // 상태를 읽어 DOM 을 통째로 다시 그린다 (텍스트 게임이라 이 정도로 충분). 키 조작은 keys.ts.
 
-import { PLACE_TEXT, TIME_TEXT, TRAVEL_TEXT, WEATHER_TEXT } from "../content/explore";
+import { TIME_TEXT, WEATHER_TEXT } from "../content/explore";
 import { OPENING_TEXT } from "../content/world";
 import { overloaded } from "../core/character/player";
 import { screenOpen, type GameState } from "../core/state";
 import { isDarkUi, isNight } from "../core/explore/time";
 import { OPENING_START } from "../data/opening";
-import { placeById } from "../data/places";
-import { REGIONS, type RegionId } from "../data/regions";
+import { REGIONS } from "../data/regions";
 import { sceneSvg } from "./art/scene";
 import { renderChoices } from "./choices/choices";
 import { dungeonMap } from "./art/dungeon-map";
-import { travelBarHtml, where, allyLine, enemyHud } from "./hud";
+import { where, allyLine, enemyHud } from "./hud";
 import { renderSubscreen } from "./side/panel";
 import type { HistoryEntry, Handlers, UiState } from "./ui-state";
-import { choiceHtml, button, small, choiceTextOf, pct, meter } from "./widgets";
-import { mapLegendHtml, mapSvg } from "./art/world-map";
+import { choiceHtml, button, small, pct, meter } from "./widgets";
+import { mapSvg } from "./art/world-map";
 
 const LOW_RATIO = 0.3;
 
@@ -52,7 +51,9 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
   const irsaDownOutside = withIrsa && !vs.battle && Boolean(vs.companion?.down);
   const hasBadge = !beforeRace && (ui.badges.powers || ui.badges.journal);
 
-  const canMapDepart = !s.travel && !screenOpen(s) && !s.dead && !overloaded(s.player) && !hasMoreLines;
+  const canMapAction = !screenOpen(s) && !s.dead && !hasMoreLines;
+  const canMapDepart = !s.travel && canMapAction;
+  const canMapTurnBack = Boolean(s.travel) && canMapAction;
 
   const stageFxClass = [
     fx.hpDelta < 0 ? "fx-hurt" : "",
@@ -84,6 +85,9 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
     curIdx > 0 ? [{ lines: lines.slice(0, curIdx) }, ...ui.history] : ui.history;
   const logTurnsChrono = logTurnsNewestFirst.slice().reverse();
 
+  const devTravelInfo = vs.travel
+    ? ` · 길 ${REGIONS[vs.travel.from].town}→${REGIONS[vs.travel.to].town} ${vs.travel.walked}/${vs.travel.total}`
+    : "";
   const devEnemyInfo = vs.battle
     ? ` · 적 [${vs.battle.enemy.name} 체력 ${vs.battle.enemy.hp}/${vs.battle.enemy.maxHp} 공 ${vs.battle.enemy.atk} 방 ${vs.battle.enemy.def}]`
     : "";
@@ -180,18 +184,9 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
       ${hudHeaderHtml}
       <section class="stage ${stageFxClass}" data-fx="${fx.seq}">
         <div class="art${showMap ? " is-map" : ""}"${showMap && !isDarkUi(vs) ? ` data-map-day="1"` : ""}>
-          ${showMap ? mapSvg(vs, canMapDepart) : sceneSvg(vs)}
+          ${showMap ? mapSvg(vs, canMapDepart, canMapTurnBack) : sceneSvg(vs)}
           ${fxOverlays ? `<div class="fx-layer" aria-hidden="true">${fxOverlays}</div>` : ""}
         </div>
-        ${
-          showMap
-            ? `<div class="map-bar">
-                ${mapLegendHtml(vs, canMapDepart)}
-                <button type="button" class="mini map-close-btn">장면 보기 (M)</button>
-              </div>`
-            : ""
-        }
-        ${vs.travel && !vs.dungeon && !showMap ? travelBarHtml(vs.travel) : ""}
         ${localMap && !showMap ? `<div class="dungeon-map-panel">${localMap}</div>` : ""}
       </section>
       <div class="scroll-pane">
@@ -214,7 +209,7 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
             ? `<section class="dev-panel" aria-label="개발 디버그">
                 <div class="dev-panel-head">
                   <span class="dev-panel-title">[개발]</span>
-                  <span class="dim">시드 ${s.seed} · ${s.step}걸음 · 시각 ${s.clock} · 날씨 ${WEATHER_TEXT.label[vs.weather]}${devEnemyInfo}</span>
+                  <span class="dim">시드 ${s.seed} · ${s.step}걸음 · 시각 ${s.clock} · 날씨 ${WEATHER_TEXT.label[vs.weather]}${devTravelInfo}${devEnemyInfo}</span>
                 </div>
                 <div class="debug flags">표식: ${s.flags.length ? s.flags.join(" · ") : "없음"}</div>
                 <div class="dev-panel-actions"></div>
@@ -226,41 +221,6 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
   `;
 
   bindHudButtons();
-
-  root.querySelector<HTMLButtonElement>(".map-close-btn")?.addEventListener("click", () => {
-    if (ui.mapMenu) h.onMapMenu(false);
-    h.onArtView("scene");
-  });
-
-  // 인터랙티브 지도 클릭 출발 & 곁길 클릭
-  root.querySelectorAll<HTMLElement>("[data-depart]").forEach((node) => {
-    const to = node.dataset.depart as RegionId;
-    const go = () => {
-      h.onRecordChoice(choiceTextOf(TRAVEL_TEXT.go(REGIONS[to].name, 0)));
-      h.onDepart(to);
-    };
-    node.addEventListener("click", go);
-    node.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key.toLowerCase() === "e" || e.code === "KeyE") {
-        e.preventDefault();
-        go();
-      }
-    });
-  });
-  root.querySelectorAll<HTMLElement>("[data-sidetrip]").forEach((node) => {
-    const id = node.dataset.sidetrip!;
-    const go = () => {
-      h.onRecordChoice(choiceTextOf(PLACE_TEXT.go(placeById(id).name)));
-      h.onSidetrip(id);
-    };
-    node.addEventListener("click", go);
-    node.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key.toLowerCase() === "e" || e.code === "KeyE") {
-        e.preventDefault();
-        go();
-      }
-    });
-  });
 
   const box = root.querySelector<HTMLElement>(".choices")!;
 

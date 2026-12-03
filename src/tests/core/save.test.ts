@@ -135,7 +135,14 @@ describe("이어 하기", () => {
 
     g.depart("pines");
     expect(canManualSave(g.state)).toEqual({ ok: true });
-    expect(savePlaceLabel(g.state)).toContain("파인쉐이드");
+    expect(savePlaceLabel(g.state)).toBe("프로스트비크 근처");
+    g.state.travel!.walked = 4;
+    expect(savePlaceLabel(g.state)).toBe("프로스트비크 외곽");
+    g.state.travel!.walked = 7;
+    expect(savePlaceLabel(g.state)).toBe("파인쉐이드 외곽");
+    g.state.travel!.walked = 11;
+    expect(savePlaceLabel(g.state)).toBe("파인쉐이드 근처");
+    g.state.travel!.walked = 0;
     const roadResume = resumeGame(g.state, 22, {}, true);
     expect(roadResume.state.story.join(" ")).toContain("길 위");
 
