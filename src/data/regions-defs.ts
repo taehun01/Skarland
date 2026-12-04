@@ -16,7 +16,7 @@ export const REGIONS: Record<RegionId, RegionDef> = {
     arriveIf: [
       { needs: ["chief:pirate_chief"], text: "절벽 소굴 얘기를 꺼내는 사람이 줄었다. 선원들이 밤에도 혼자 부두를 건넌다." },
       { needs: ["chief:pirate_heir"], text: "소굴 주인이 또 바뀌었다는 말이 부두에 돈다. 아무도 놀라지 않는다." },
-      { needs: ["chest:done"], text: "부두 끝이 조용하다. 밤마다 궤짝을 부리던 밀수꾼 배가 더는 보이지 않는다." },
+      { needs: ["hoar:done"], text: "부두 앞바다의 이상한 얼음이 잦아들었다. 어선 몇 척이 다시 그물을 싣고 출항할 채비를 한다." },
     ],
     depart: "부두를 등지고 길을 나선다. 갈매기 소리가 한참 따라온다.",
     hints: {

@@ -100,15 +100,21 @@ export function sceneCtx(s: GameState): SceneCtx {
   return { irsa: c !== null && !c.down, rank: s.brotherhood && !s.brotherhood.out ? s.brotherhood.rank : 0 };
 }
 
-/** 이 적의 넷째 줄 (첫 화면에만 표시) */
-export function trickOf(b: Battle, p: Player, ctx: SceneCtx = {}): { trick: Trick; usable: boolean } | null {
-  const t = FOES[b.enemy.id]?.trick;
-  if (!t || b.scene !== 1) return null;
+function needsMet(t: Trick, p: Player, ctx: SceneCtx): boolean {
   const n = t.needs;
-  if (n?.race && p.race !== n.race) return null;
-  if (n?.rune && !p.runes.includes(n.rune)) return null;
-  if (n?.irsa && !ctx.irsa) return null;
-  if (n?.rank && (ctx.rank ?? 0) < n.rank) return null;
+  if (n?.race && p.race !== n.race) return false;
+  if (n?.rune && !p.runes.includes(n.rune)) return false;
+  if (n?.irsa && !ctx.irsa) return false;
+  if (n?.rank && (ctx.rank ?? 0) < n.rank) return false;
+  return true;
+}
+
+/** 이 적의 넷째 줄 (첫 화면에만 표시). 기본 조건형 넷째 줄이 안 맞으면 이르사 보조 해법(altTrick)을 확인한다 */
+export function trickOf(b: Battle, p: Player, ctx: SceneCtx = {}): { trick: Trick; usable: boolean } | null {
+  const foe = FOES[b.enemy.id];
+  if (!foe || b.scene !== 1) return null;
+  const t = needsMet(foe.trick, p, ctx) ? foe.trick : foe.altTrick && needsMet(foe.altTrick, p, ctx) ? foe.altTrick : null;
+  if (!t) return null;
   const pay = t.pay ?? {};
   const usable =
     p.gold >= (pay.gold ?? 0) &&

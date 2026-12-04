@@ -126,7 +126,7 @@ export function renderPowersTab(body: HTMLElement, s: GameState, h: Handlers, fi
     allySec.innerHTML += `
       <div class="ally-card">
         <div class="item-head"><span class="ally">◇ ${IRSA_TEXT.name}</span> <span class="dim">${text}</span></div>
-        ${c.mode === "with" ? `<div class="item-desc">체력 ${c.hp}/${c.maxHp} · 약 주머니 ${c.pouch}</div>` : ""}
+        ${c.mode === "with" ? `<div class="item-desc">체력 ${c.hp}/${c.maxHp} · 서리피 룬 (생기 흡수 · 서리 속박)</div>` : ""}
       </div>
     `;
     body.append(allySec);

@@ -88,6 +88,11 @@
   shape-rendering: crispEdges;
 }
 
+.scene-sprite-img {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
 /* 07.5 픽셀아트 배경 오버레이 움직임 (불빛 깜빡임 · 굴뚝 연기 · 계단식 눈 내림 · 입김) */
 .scene-win-glow {
   animation: winGlowFlicker 2.4s steps(1, end) infinite;
@@ -98,6 +103,15 @@
   45% { opacity: 0.9; }
   68% { opacity: 0.28; }
   84% { opacity: 0.78; }
+}
+
+.irsa-rune-pulse {
+  animation: irsaRunePulse 2.2s steps(3, end) infinite;
+}
+@keyframes irsaRunePulse {
+  0%, 100% { opacity: 0.35; }
+  40% { opacity: 0.95; }
+  70% { opacity: 0.6; }
 }
 
 .scene-smoke-puff {

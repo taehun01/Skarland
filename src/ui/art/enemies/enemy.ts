@@ -61,6 +61,7 @@ function spriteTopY(id: string, chief: boolean, elite: boolean): number {
     id === "rib_draugr" ||
     id === "nameless_king" ||
     id === "drowned_sailor" ||
+    id === "frozen_sigurd" ||
     id === "frost_captain" ||
     id === "rusted_knight"
   ) {

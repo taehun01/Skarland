@@ -7,6 +7,7 @@ import { placeById } from "../../data/places";
 import { onBarrow, rejoin, setRank } from "../world/brotherhood";
 import { activeClues } from "../world/clues";
 import { irsaSays, onDeed, onFollow, onIgnore, onSceneTrust, syncCompanion } from "../world/companion";
+import { rejoinIrsa } from "../world/companion-ops";
 import { newPlace } from "../explore/dungeon";
 import { startBattle, startBattleWith } from "../combat/enemy";
 import { introOf, resolveOption } from "../world/events";
@@ -61,6 +62,7 @@ export function eventActions(run: Run): EventActions {
       if (barrow) state.story.push(...onBarrow(state, barrow));
       if (result.effect.rank) state.story.push(...setRank(state, result.effect.rank));
       if (result.effect.rejoin) state.story.push(...rejoin(state));
+      if (result.effect.irsaRejoin) state.story.push(...rejoinIrsa(state));
       if (result.effect.letter) state.story.push(...learnLetters(state.flags, [result.effect.letter]));
       if (ev.irsa && deed !== "cruel") state.story.push(...(ev.irsa.pick === index ? onFollow(state, rng) : onIgnore(state, rng)));
       if (result.trust) state.story.push(...onSceneTrust(state, result.trust));

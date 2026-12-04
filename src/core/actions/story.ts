@@ -67,7 +67,7 @@ export function enterSaga(run: Run, id: string, prefix: string[] = [], before = 
   for (const x of sc.extra ?? []) if (meets(x, state.flags)) state.story.push(...x.text);
   const c = withMe(state);
   if (c && sc.irsa) {
-    const line = stageOf(c, state.flags) === 2 ? sc.irsa.near : sc.irsa.say;
+    const line = stageOf(c, state.flags) >= 2 ? sc.irsa.near : sc.irsa.say;
     state.story.push(line.includes("이르사") ? line : `${IRSA_TEXT.speaks} ${line}`);
   }
   if (sc.marks) mark(state.flags, ...sc.marks);

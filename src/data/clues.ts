@@ -9,20 +9,20 @@ export interface ClueDef extends FlagCond {
 }
 
 export const CLUES: readonly ClueDef[] = [
-  // ── 프로스트비크: 귀한 집 살림 궤짝 (docs/world/story-chains.md) ──
+  // ── 프로스트비크: 얼어붙은 해안 굴 (docs/world/story-chains.md) ──
   {
-    needs: ["chest:seen"],
-    without: ["chest:torval"],
-    text: "뒤집힌 배 밑에서 밀수꾼들이 귀한 집 살림 궤짝을 나누고 있었다. 프로스트비크 부두의 장물아비 토르발이라면 그게 어디로 갔는지 알 것이다.",
+    needs: ["hoar:met"],
+    without: ["hoar:jorgen"],
+    text: "해안 눈길에서 서리 룬을 쓰는 이르사와 마주쳤다. 프로스트비크 부두의 어부 요르겐이라면 냉기가 새어 나오는 절벽 굴을 알 것이다.",
   },
   {
-    needs: ["chest:torval"],
-    without: ["chest:done"],
-    text: "토르발이 말한 버려진 소금 창고. 프로스트비크 근처 해안 길에서 샛길로 빠진다.",
+    needs: ["hoar:jorgen"],
+    without: ["hoar:done"],
+    text: "요르겐이 말한 호어클리프 굴. 프로스트비크 근처 해안 길에서 샛길로 빠진다.",
   },
-  { needs: ["chest:threat"], without: ["chest:done"], text: "토르발이 휘파람을 불었다. 창고에서 누가 기다리고 있을지 모른다." },
-  { needs: ["chest:paid"], without: ["chest:done"], text: "토르발의 말로는 창고 뒷벽 셋째 판자가 썩었다." },
-  { needs: ["chest:lied"], without: ["chest:done"], text: "창고 문지기에게 토르발의 이름을 대라고 했다. 웃음이 이상하게 가벼웠다." },
+  { needs: ["hoar:promised"], without: ["hoar:done"], text: "요르겐에게 뱃길을 열어 주겠다고 약속했다. 썰물 샛길로 들어가면 안쪽 등 뒤로 빠진다." },
+  { needs: ["hoar:paid"], without: ["hoar:done"], text: "요르겐의 말로는 어부들이 쓰던 옆 굴길로 돌아 들어가면 정면 고드름을 피할 수 있다." },
+  { needs: ["hoar:threat"], without: ["hoar:done"], text: "요르겐은 정면 굴 입구만 알려 주었다. 안에 무엇이 기다릴지는 직접 겪어야 한다." },
 
   // ── 파인쉐이드: 사람을 무는 늑대 ──
   {

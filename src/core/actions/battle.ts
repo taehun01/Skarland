@@ -39,14 +39,17 @@ export function battleActions(run: Run): BattleActions {
       state.story = lines;
       for (const [skill, n] of Object.entries(trained) as [SkillId, number][]) practice(run, skill, n);
       if (state.opening) {
-        // 오프닝 싸움: 지면 동행이 끌어내고, 끝나면(이기든 달아나든) 다음 장면으로
-        const next = openingScene(state.opening.scene).battle!.next;
+        // 오프닝 싸움: 쓰러지면 스스로 정신을 차리고 입구로 물러나 숨을 고른 뒤 재도전한다
+        const cur = state.opening.scene;
+        const next = openingScene(cur).battle!.next;
         if (p.hp <= 0) {
-          p.hp = Math.max(1, Math.ceil(p.maxHp * 0.3));
+          p.hp = p.maxHp;
+          p.st = p.maxSt;
+          p.mp = p.maxMp;
           state.battle = null;
           state.story.push(...OPENING_RESCUE);
           markBeat(run);
-          enterScene(run, next, [...state.story]);
+          enterScene(run, cur, [...state.story]);
         } else if (outcome !== "ongoing") {
           state.battle = null;
           markBeat(run);

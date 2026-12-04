@@ -3,6 +3,7 @@
 
 import { meets } from "../../core/world/flags";
 import { IRSA_CAMP_EVENTS } from "../irsa/camp";
+import { IRSA_LATE_EVENTS } from "../irsa/scenes-late";
 import type { RegionId } from "../regions";
 import { BONES_CHAIN_EVENTS } from "./bones/chain";
 import { BONES_FIELD_EVENTS } from "./bones/field";
@@ -39,6 +40,7 @@ export const EVENTS: readonly EventDef[] = [
   ...PLATEAU_HIDDEN_EVENTS,
   ...DUNGEON_ONLY_EVENTS,
   ...IRSA_CAMP_EVENTS,
+  ...IRSA_LATE_EVENTS,
   ...BROTHERHOOD_HALL_EVENTS,
   ...BROTHERHOOD_MISSION_EVENTS,
   ...DUNGEON_FEATURE_EVENTS,

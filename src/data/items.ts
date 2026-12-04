@@ -52,7 +52,7 @@ const ITEMS = {
   iron_greatsword: { name: "철 대검", desc: "양손", kind: "weapon", price: 70, weight: 14, shop: true, hand: "two", atk: 8, tier: 1 },
   steel_greataxe: { name: "강철 대도끼", desc: "양손", kind: "weapon", price: 150, weight: 18, shop: true, hand: "two", atk: 11, tier: 2 },
   // ── 이름 있는 무기 (사슬 보상). 철 검과 강철 검 사이: 사슬 끝 보상이 상점 장비를 단번에 넘지 않게 ──
-  saltfang: { name: "솔트바이트", desc: "한손 · 크누트가 쓰던 도끼. 날에 소금꽃이 앉아 있다", kind: "weapon", price: 90, weight: 5, hand: "one", atk: 6, named: true },
+  winterbite: { name: "윈터바이트", desc: "한손 · 얼어붙은 선장 시구르드가 쥐고 있던 서리빛 도끼. 날 끝에 성에가 가시지 않는다", kind: "weapon", price: 90, weight: 5, hand: "one", atk: 6, named: true },
   // 사슬 보상 (03 G4)
   frost_oath: { name: "프로스트오스", desc: "양손 · 옛 순찰대장 토르스테인의 대검. 칼집에 순찰대원 열두 이름이 새겨져 있다", kind: "weapon", price: 120, weight: 12, hand: "two", atk: 9, named: true },
   // 숨은 장소 보상 (03 G5). 상점 장비보다 조금 세고 사연 한 줄이 붙는다
@@ -95,8 +95,6 @@ const ITEMS = {
   sealed_letter: { name: "봉인된 편지", desc: "배달할 물건", kind: "quest", price: 2, weight: 1 },
   fish_barrel: { name: "소금 절인 생선 통", desc: "배달할 물건", kind: "quest", price: 4, weight: 6 },
   herb_bundle: { name: "약초 꾸러미", desc: "배달할 물건", kind: "quest", price: 3, weight: 2 },
-  // 사슬에서 이르사의 책을 내가 가지면 (팔 수도 있다)
-  irsa_book: { name: "이르사 집안의 책", desc: "닳은 표지, 여백에 아이 글씨", kind: "junk", price: 30, weight: 1, named: true },
   hild_axe: { name: "천에 싼 도끼", desc: "힐드가 맡긴 물건", kind: "quest", price: 15, weight: 5 },
 } satisfies Record<string, ItemDef>;
 
@@ -127,4 +125,4 @@ export const DROPS: Record<string, { item: ItemId; chance: number }[]> = {
 };
 
 /** 장비를 떨어뜨릴 수 있는 적 (무기를 든 사람·망자) */
-export const ARMED = new Set(["smuggler_boss", "pirate_heir", "pirate_upstart", "thug", "smuggler", "bandit", "robber", "draugr", "collector", "pirate_chief", "barrow_warrior", "bonejoiner", "rusted_knight", "rope_toralf"]);
+export const ARMED = new Set(["frozen_sigurd", "pirate_heir", "pirate_upstart", "thug", "smuggler", "bandit", "robber", "draugr", "collector", "pirate_chief", "barrow_warrior", "bonejoiner", "rusted_knight", "rope_toralf"]);

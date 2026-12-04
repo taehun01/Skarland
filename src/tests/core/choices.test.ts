@@ -102,7 +102,7 @@ describe("연달아 같은 일 막기", () => {
 describe("가끔 속임", () => {
   it("일반 단서(walk 제외)의 속임 비율이 DECEIVE_CHANCE 근처이고, 속일 때는 다른 종류", () => {
     const rng = createRng(4);
-    const ctx = { ...EMPTY_CONTEXT, flags: ["chest:seen", "found:sunken_light", "found:gull_cave"] };
+    const ctx = { ...EMPTY_CONTEXT, flags: ["hoar:met", "found:sunken_light", "found:gull_cave"] };
     let total = 0;
     let deceived = 0;
     for (let i = 0; i < N; i++) {
@@ -118,7 +118,7 @@ describe("가끔 속임", () => {
 
   it("조용한 길은 일반 속임 대신 낮·밤 전용 확률로 전투만 벌어지고, 직전 전투 후엔 막힌다", () => {
     const rng = createRng(7);
-    const flags = ["chest:seen", "found:sunken_light", "found:gull_cave"];
+    const flags = ["hoar:met", "found:sunken_light", "found:gull_cave"];
     const measure = (night: boolean) => {
       let walks = 0;
       let battles = 0;
@@ -155,10 +155,10 @@ describe("가끔 속임", () => {
           questBattleSeen++;
           expect(c.kind).toBe("battle");
         }
-        if (c.hintKind === "event" && (c.hint === "뒤집힌 배 아래 불빛" || c.hint === "누가 낮게 휘파람을 분다")) {
+        if (c.hintKind === "event" && (c.hint === "해안 눈길 너머로 푸른 서리가 번쩍인다" || c.hint === "얼어붙은 바위 뒤에서 낮게 긁는 소리")) {
           chainSeen++;
           expect(c.kind).toBe("event");
-          expect(c.eventId).toBe("smugglers");
+          expect(c.eventId).toBe("hoar_ambush");
         }
       }
     }
@@ -167,7 +167,7 @@ describe("가끔 속임", () => {
     expect(questBattleSeen).toBeGreaterThan(500);
   });
 
-  it("이르사 사슬(밀수꾼)은 chest:seen 전 서리항 첫 3걸음 안에 거의 마주친다", () => {
+  it("이르사 사슬(해안 눈길 조우)은 hoar:met 전 프로스트비크 첫 3걸음 안에 거의 마주친다", () => {
     const rng = createRng(17);
     let found = 0;
     const runs = 1000;
@@ -176,7 +176,7 @@ describe("가끔 속임", () => {
       let lastHints: string[] = [];
       for (let step = 0; step < 3; step++) {
         const cs = rollChoices(rng, { since: {}, lastHints, region: "harbor", flags: [] });
-        if (cs.some((c) => c.eventId === "smugglers")) seen = true;
+        if (cs.some((c) => c.eventId === "hoar_ambush")) seen = true;
         lastHints = cs.map((c) => c.hint);
       }
       if (seen) found++;
@@ -186,7 +186,7 @@ describe("가끔 속임", () => {
 
   it("밤에는 낮보다 전투 비중이 높고 떠돌이 상인 비중이 낮다", () => {
     const rng = createRng(23);
-    const flags = ["chest:seen", "found:sunken_light", "found:gull_cave"];
+    const flags = ["hoar:met", "found:sunken_light", "found:gull_cave"];
     let dayBattle = 0, nightBattle = 0, dayShop = 0, nightShop = 0;
     for (let i = 0; i < 5000; i++) {
       for (const c of rollChoices(rng, { since: {}, lastHints: [], region: "harbor", flags, night: false })) {
@@ -204,7 +204,7 @@ describe("가끔 속임", () => {
 });
 
 describe("이벤트 빈도·중복 방지와 조용한 길", () => {
-  const harborDone = ["chest:seen", "found:sunken_light", "found:gull_cave"];
+  const harborDone = ["hoar:met", "found:sunken_light", "found:gull_cave"];
 
   it("일반 이벤트는 겪은 뒤 EVENT_RECOVERY 동안 제외됐다가 서서히 돌아온다", () => {
     const rng = createRng(31);
@@ -228,7 +228,7 @@ describe("이벤트 빈도·중복 방지와 조용한 길", () => {
 
   it("1회성 이벤트는 seenEvents 에 남으면 영구 제외되고, 반복 이벤트는 쿨다운 뒤 다시 나온다", () => {
     const rng = createRng(41);
-    const seen = { smugglers: 1, net: 1, sailor: 2, gambler: 3, wounded: 10, well: 10, snare_line: 10 };
+    const seen = { hoar_ambush: 1, net: 1, sailor: 2, gambler: 3, wounded: 10, well: 10, snare_line: 10 };
     // 모든 일반 이벤트가 1회성 소진 또는 쿨다운이면 event 가 아예 나오지 않는다
     for (let i = 0; i < 1000; i++) {
       for (const c of rollChoices(rng, { since: {}, lastHints: [], region: "harbor", flags: harborDone, seen, step: 10 + EVENT_COOLDOWN - 1 })) {

@@ -9,14 +9,30 @@ if (-not [int]::TryParse($env:WINDOW_WIDTH, [ref]$width) -or
 }
 
 if ($WaitForServer) {
+    $probeUrls = New-Object System.Collections.Generic.List[string]
+    $parsedUri = [Uri]$env:GAME_URL
+    if ($parsedUri.Host -eq 'localhost') {
+        $ipv4 = [UriBuilder]$parsedUri
+        $ipv4.Host = '127.0.0.1'
+        $probeUrls.Add($ipv4.Uri.AbsoluteUri)
+    }
+    $probeUrls.Add($env:GAME_URL)
+
     $deadline = (Get-Date).AddSeconds(30)
+    $ready = $false
     do {
-        try {
-            $page = Invoke-WebRequest -Uri $env:GAME_URL -UseBasicParsing -TimeoutSec 2
-            if ($page.Content.Contains('text-skyrim</title>')) { break }
-        } catch [System.Net.WebException] {
-            # Vite has not started listening yet.
+        foreach ($probeUrl in $probeUrls) {
+            try {
+                $page = Invoke-WebRequest -Uri $probeUrl -UseBasicParsing -TimeoutSec 2
+                if ($page.Content.Contains('text-skyrim</title>')) {
+                    $ready = $true
+                    break
+                }
+            } catch {
+                # Vite has not started listening yet.
+            }
         }
+        if ($ready) { break }
         if ((Get-Date) -ge $deadline) { throw 'Timed out waiting for the Skarland server.' }
         Start-Sleep -Milliseconds 250
     } while ($true)
@@ -93,13 +109,13 @@ public static class SkarlandWindow {
 '@
 
 $processName = [IO.Path]::GetFileNameWithoutExtension($browser)
-$existingWindows = [SkarlandWindow]::Find(@((Get-Process -Name $processName -ErrorAction SilentlyContinue).Id), '')
+$existingWindows = [SkarlandWindow]::Find([int[]]@(Get-Process -Name $processName -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id), '')
 $newWindow = if ($processName -eq 'firefox') { '-new-window' } else { '--new-window' }
 Start-Process -FilePath $browser -ArgumentList $newWindow, $env:GAME_URL
 
 $deadline = (Get-Date).AddSeconds(20)
 do {
-    $processIds = @((Get-Process -Name $processName -ErrorAction SilentlyContinue).Id)
+    $processIds = [int[]]@(Get-Process -Name $processName -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id)
     foreach ($window in [SkarlandWindow]::Find($processIds, 'text-skyrim')) {
         if ($window -notin $existingWindows -and [SkarlandWindow]::Resize($window, $width, $height)) { return }
     }

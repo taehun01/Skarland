@@ -77,8 +77,8 @@ export function report(runs: RunResult[]): string {
   out.push(`| 판당 번 골드 / 쓴 골드 (평균) | ${avg(runs.map((r) => r.goldIn)).toFixed(0)} / ${avg(runs.map((r) => r.goldOut)).toFixed(0)} |`);
   const chains = runs.map((r) => r.chainDone).filter((x): x is number => x !== null);
   const seen = runs.map((r) => r.chainSeen).filter((x): x is number => x !== null);
-  out.push(`| 길 위 밀수꾼을 만난 판 / 만난 걸음 (중간값) | ${pct(seen.length, n)} / ${median(seen)} |`);
-  out.push(`| 프로스트비크 사슬을 끝낸 판 / 끝낸 걸음 (중간값) | ${pct(chains.length, n)} / ${median(chains)} |`);
+  out.push(`| 해안 눈길에서 이르사를 만난 판 / 만난 걸음 (중간값) | ${pct(seen.length, n)} / ${median(seen)} |`);
+  out.push(`| 프로스트비크 사슬(호어클리프 굴)을 끝낸 판 / 끝낸 걸음 (중간값) | ${pct(chains.length, n)} / ${median(chains)} |`);
   for (const [k, name] of [["biter", "파인쉐이드"], ["patrol", "윈드워치"], ["grave", "본베일"]] as const) {
     const done = runs.map((r) => r.chains[k]).filter((x): x is number => x !== null);
     out.push(`| ${name} 사슬을 끝낸 판 / 끝낸 걸음 (중간값) | ${pct(done.length, n)} / ${median(done)} |`);
@@ -105,9 +105,9 @@ export function report(runs: RunResult[]): string {
   out.push(`| 이르사 합류 뒤 100걸음당 죽음 | ${joined ? ((joinedDeaths / joined) * 100).toFixed(3) : "-"} |`);
   out.push(`| 이르사가 한 번이라도 떠난 판 / 끝날 때 함께인 판 | ${pct(runs.filter((r) => r.irsaLeft > 0).length, n)} / ${pct(runs.filter((r) => r.irsaWith).length, n)} |`);
   const stages = runs.map((r) => r.irsaStage).filter((x): x is number => x !== null);
-  out.push(`| 끝날 때 호감 단계 0 / 1 / 2 (합류한 판 중) | ${[0, 1, 2].map((k) => pct(stages.filter((x) => x === k).length, stages.length)).join(" / ")} |`);
-  const at = (k: 0 | 1) => runs.map((r) => r.stageAt[k]).filter((x): x is number => x !== null);
-  out.push(`| 합류 뒤 호감 단계 1 / 2 에 닿은 걸음 (중간값) | ${median(at(0))} / ${median(at(1))} |`);
+  out.push(`| 끝날 때 감정선 단계 0 / 1 / 2 / 3 (합류한 판 중) | ${[0, 1, 2, 3].map((k) => pct(stages.filter((x) => x === k).length, stages.length)).join(" / ")} |`);
+  const at = (k: 0 | 1 | 2) => runs.map((r) => r.stageAt[k]).filter((x): x is number => x !== null);
+  out.push(`| 합류 뒤 감정선 단계 1 / 2 / 3 에 닿은 걸음 (중간값) | ${median(at(0))} / ${median(at(1))} / ${median(at(2))} |`);
   out.push(`| 짐이 80%를 넘은 걸음 비율 | ${pct(runs.reduce((a, r) => a + r.heavySteps, 0), runs.reduce((a, r) => a + r.steps, 0))} |`);
   out.push("");
   out.push("레벨 곡선과 골드 (걸음별 중간값)", "", "| 걸음 | 레벨 | 골드 |", "|---|---|---|");

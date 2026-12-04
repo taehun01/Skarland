@@ -76,24 +76,25 @@ describe("오프닝 진행", () => {
     expect(saves.length).toBe(1);
   });
 
-  it("오프닝 안에서는 쓰러져도 죽지 않고 다음 장면으로 이어진다", () => {
-    const g = newGame(2, null);
-    playOpening(g, 0, "lose");
-    expect(g.state.dead).toBe(false);
-    expect(g.state.opening).toBeNull();
-    expect(g.state.at).toBe("harbor");
+  it("오프닝 텍스트에는 이르사가 등장하지 않고 단독 탈출로 이어진다", () => {
+    const all = JSON.stringify([OPENING_SCENES, OPENING_RESCUE]);
+    expect(all).not.toContain("이르사");
+    expect(all).not.toContain("머리핀");
   });
 
-  it("쓰러지면 동행이 끌어내는 글이 나온다", () => {
+  it("오프닝 싸움에서 쓰러지면 죽지 않고 스스로 정신을 차려 입구로 물러난 뒤 재도전한다", () => {
     const g = newGame(3, null);
     while (!g.state.battle) g.openingChoose(0);
+    const curScene = g.state.opening!.scene;
     g.state.player.hp = 1;
     g.state.battle!.enemy.atk = 999;
     g.act("fight"); // 맞서기만 하고 아직 맞지 않는다
     g.act("guard");
+    expect(g.state.dead).toBe(false);
+    expect(g.state.opening!.scene).toBe(curScene);
     expect(g.state.story).toEqual(expect.arrayContaining(OPENING_RESCUE));
-    expect(g.state.player.hp).toBeGreaterThan(0);
-    expect(g.state.battle).toBeNull();
+    expect(g.state.player.hp).toBe(g.state.player.maxHp);
+    expect(g.state.battle).not.toBeNull();
   });
 
   it("함정 방은 체력을 깎지만 1 아래로는 내리지 않고, 치유 룬을 써 볼 수 있다", () => {

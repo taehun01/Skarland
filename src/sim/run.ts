@@ -23,9 +23,9 @@ export interface RunResult {
   chiefs: number;
   /** 쓰러뜨린 정예 적 (05 S4) */
   elites: number;
-  /** 서리항 사슬(03 G3)을 끝낸 걸음 (못 끝냈으면 null) */
+  /** 프로스트비크 사슬(호어클리프 굴)을 끝낸 걸음 (못 끝냈으면 null) */
   chainDone: number | null;
-  /** 길 위 밀수꾼을 처음 만나 사슬이 시작된 걸음 */
+  /** 해안 눈길에서 이르사를 처음 만나 사슬이 시작된 걸음 */
   chainSeen: number | null;
   /** 세 지역 사슬(03 G4)을 끝낸 걸음 (솔그늘·하얀 고원·뼈의 골짜기) */
   chains: Record<"biter" | "patrol" | "grave", number | null>;
@@ -46,8 +46,8 @@ export interface RunResult {
   irsaLeft: number;
   irsaWith: boolean;
   irsaStage: number | null;
-  /** 합류한 뒤 호감 단계 1·2에 처음 닿기까지 걸은 걸음 (못 닿았으면 null) */
-  stageAt: [number | null, number | null];
+  /** 합류한 뒤 감정선 단계 1·2·3에 처음 닿기까지 걸은 걸음 (못 닿았으면 null) */
+  stageAt: [number | null, number | null, number | null];
   /** 메인 첫 장 (03 G8): 계기·아슬라크·첫 장 끝에 닿은 걸음, 그때 레벨, 부두목을 놓아줬나 */
   main: { rumor: number | null; aslak: number | null; done: number | null; doneLevel: number | null; released: boolean };
   /** 옛 글자 (03 G9): 끝날 때 익힌 글자 수, 쓴 횟수 */
@@ -96,7 +96,7 @@ export function runOne(seed: number, maxSteps = 600, race: RaceId = RACE_IDS[see
     irsaLeft: 0,
     irsaWith: false,
     irsaStage: null,
-    stageAt: [null, null],
+    stageAt: [null, null, null],
     main: { rumor: null, aslak: null, done: null, doneLevel: null, released: false },
     letters: 0,
     words: 0,
@@ -122,8 +122,8 @@ export function runOne(seed: number, maxSteps = 600, race: RaceId = RACE_IDS[see
     r.questsDone = s.tally.questsDone;
     r.chiefs = s.tally.chiefs;
     r.elites = s.tally.elites ?? 0;
-    if (r.chainDone === null && s.flags.includes("chest:done")) r.chainDone = s.step;
-    if (r.chainSeen === null && s.flags.includes("chest:seen")) r.chainSeen = s.step;
+    if (r.chainDone === null && s.flags.includes("hoar:done")) r.chainDone = s.step;
+    if (r.chainSeen === null && s.flags.includes("hoar:met")) r.chainSeen = s.step;
     for (const k of ["biter", "patrol", "grave"] as const) if (r.chains[k] === null && s.flags.includes(`${k}:done`)) r.chains[k] = s.step;
     if (r.joinedAt === null && s.brotherhood) r.joinedAt = s.step;
     if (s.brotherhood?.out) r.expelled = true;
@@ -145,6 +145,7 @@ export function runOne(seed: number, maxSteps = 600, race: RaceId = RACE_IDS[see
         const st = stageOf(c, s.flags);
         if (st >= 1 && r.stageAt[0] === null) r.stageAt[0] = r.joinedSteps;
         if (st >= 2 && r.stageAt[1] === null) r.stageAt[1] = r.joinedSteps;
+        if (st >= 3 && r.stageAt[2] === null) r.stageAt[2] = r.joinedSteps;
       }
       for (const c of CHECKPOINTS) if (lastStep < c && s.step >= c) r.checkpoints.set(c, { level: s.player.level, gold: s.player.gold });
       lastStep = s.step;

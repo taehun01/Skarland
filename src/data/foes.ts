@@ -37,6 +37,8 @@ export interface Trick {
 
 export interface Foe {
   trick: Trick;
+  /** 기본 조건형 넷째 줄이 안 맞을 때 대신 열리는 조건형 해법 (예: 이르사의 서리피 룬) */
+  altTrick?: Trick;
   /** 맞섰을 때 결과 글 (없으면 공통 글) */
   fight: { clean: string; hurt: string; pushed: string };
 }
@@ -62,6 +64,7 @@ export const FOE_KINDS: Record<string, EnemyKind> = {
   barrow_warrior: "undead",
   barrow_lord: "undead",
   drowned_sailor: "undead",
+  frozen_sigurd: "undead",
   frost_captain: "undead",
   nameless_king: "undead",
   rib_draugr: "undead",

@@ -43,9 +43,9 @@ export interface PlaceDef extends FlagCond {
   letter?: { id: LetterId; scene: string };
 }
 
-/** 소금 창고 두목 */
-export const KNUT: EnemyDef = { id: "smuggler_boss", name: "밀수꾼 두목 크누트", maxHp: 20, atk: 6, def: 1, gold: [8, 14], weight: 0 };
-// [임시값] 사슬 우두머리는 크누트와 같은 세기, 브라더후드 의뢰는 단이 오를수록 조금씩 세다, 숨은 장소를 지키는 것은 조금 약하다
+/** 호어클리프 굴 우두머리 */
+export const SIGURD: EnemyDef = { id: "frozen_sigurd", name: "얼어붙은 선장 시구르드", maxHp: 20, atk: 6, def: 1, gold: [8, 14], weight: 0 };
+// [임시값] 사슬 우두머리는 시구르드와 비슷한 세기, 브라더후드 의뢰는 단이 오를수록 조금씩 세다, 숨은 장소를 지키는 것은 조금 약하다
 export const BERN: EnemyDef = { id: "wolfkin_hunter", name: "울프본 사냥꾼 베른", maxHp: 20, atk: 6, def: 1, gold: [6, 12], weight: 0 };
 export const THORSTEIN: EnemyDef = { id: "frost_captain", name: "순찰대장 토르스테인", maxHp: 21, atk: 6, def: 1, gold: [6, 12], weight: 0 };
 export const GUNNAR: EnemyDef = { id: "spade_gunnar", name: "삽날 군나르", maxHp: 20, atk: 6, def: 1, gold: [8, 14], weight: 0 };

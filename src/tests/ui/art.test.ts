@@ -14,7 +14,7 @@ import { dungeonMap } from "../../ui/art/dungeon-map";
 import { mapSvg } from "../../ui/art/world-map";
 
 function irsa(down: boolean): Companion {
-  return { mode: "with", town: "pines", hp: down ? 0 : 20, maxHp: 20, down, pouch: 1, trust: 5, warned: 0, steps: 4, battles: 1, amends: 0 };
+  return { mode: "with", town: "pines", hp: down ? 0 : 22, maxHp: 22, down, trust: 5, warned: 0, steps: 4, battles: 1, amends: 0 };
 }
 
 function baseState(patch: Partial<GameState> = {}): GameState {
@@ -55,16 +55,18 @@ describe("07.5 전체 하이브리드 장면(마을·길·던전·실내·이야
     }
   });
 
-  it("솔그늘 길에서 나그네·이르사(동행/지침)가 배경에 녹아드는 부드러운 톤으로 표시된다", () => {
+  it("솔그늘 길에서 나그네·이르사(평소 무룬/지침)가 하이브리드 투명 PNG 스프라이트로 표시된다", () => {
     const travel = { from: "harbor" as const, to: "pines" as const, walked: 3, total: 6 };
     const withIrsaDay = sceneSvg(baseState({ here: "pines", travel, clock: 2, companion: irsa(false) }));
     const irsaDown = sceneSvg(baseState({ here: "pines", travel, clock: 8, companion: irsa(true) }));
 
-    expect(withIrsaDay).toContain("player-sprite");
-    expect(withIrsaDay).toContain("ally-sprite");
-    // 낮에는 순검정(#06120b) 외곽선 대신 숲 그림자(#1c3b27) 사용
-    expect(withIrsaDay).toContain("#1c3b27");
-    expect(irsaDown).toContain("ally-sprite down");
+    expect(withIrsaDay).toContain('class="player-sprite" data-sprite="player-stand"');
+    expect(withIrsaDay).toContain('class="ally-sprite" data-sprite="irsa-stand"');
+    expect(withIrsaDay).toContain('class="scene-sprite-img"');
+    expect(withIrsaDay).toContain("scene-win-glow");
+    expect(withIrsaDay).toContain("scene-spark");
+    expect(withIrsaDay).not.toContain("irsa-rune-pulse");
+    expect(irsaDown).toContain('class="ally-sprite down" data-sprite="irsa-down"');
     expect(irsaDown).toContain("scene-breath");
   });
 
@@ -104,19 +106,31 @@ describe("07.5 전체 하이브리드 장면(마을·길·던전·실내·이야
       const dun = sceneSvg(baseState({ at: region, here: region, dungeon: newDungeon(rng, region) }));
       expect(dun).toContain('class="scene-layer"');
     }
-    for (const place of ["sunken_light", "struck_pine", "skull_rift"] as const) {
+    for (const place of ["hoarcliff_cave", "sunken_light", "struck_pine", "skull_rift"] as const) {
       const d = newDungeon(rng, "pines");
       d.place = place;
       expect(sceneSvg(baseState({ dungeon: d }))).toContain('class="scene-layer"');
     }
     const campDay = sceneSvg(baseState({ camp: true, clock: 1, companion: irsa(false) }));
     const campNight = sceneSvg(baseState({ camp: true, clock: 8, companion: irsa(true) }));
+    const campSpecial = sceneSvg(baseState({ event: { id: "irsa_scene_0" }, clock: 8, companion: irsa(false) }));
+    const innPlain = sceneSvg(baseState({ event: { id: "irsa_scene_1" }, clock: 8, companion: irsa(false) }));
+    const innFinalRune = sceneSvg(baseState({ event: { id: "irsa_scene_5" }, clock: 8, companion: irsa(false) }));
     expect(campDay).toContain('class="scene-layer"');
     expect(campDay).toContain("overlay-camp");
-    expect(campDay).toContain("player-sprite");
-    expect(campDay).toContain("ally-sprite");
+    expect(campDay).toContain('data-sprite="player-sit"');
+    expect(campDay).toContain('data-sprite="irsa-stand"');
+    expect(campDay).not.toContain("irsa-rune-pulse");
     expect(campDay).not.toContain("<polygon");
-    expect(campNight).toContain("ally-sprite down");
+    expect(campNight).toContain('data-sprite="irsa-down"');
+    expect(campSpecial).toContain('data-sprite="irsa-rune"');
+    expect(campSpecial).toContain("irsa-rune-pulse");
+    expect(innPlain).toContain("overlay-inn-irsa");
+    expect(innPlain).toContain('data-sprite="irsa-stand"');
+    expect(innPlain).not.toContain("irsa-rune-pulse");
+    expect(innFinalRune).toContain("overlay-inn-irsa");
+    expect(innFinalRune).toContain('data-sprite="irsa-rune"');
+    expect(innFinalRune).toContain("irsa-rune-pulse");
     expect(sceneSvg(baseState({ shop: { town: true, stock: [] } }))).toContain('class="scene-layer"');
     const roadShopDay = sceneSvg(baseState({ shop: { town: false, stock: [] }, clock: 1 }));
     const roadShopNight = sceneSvg(baseState({ shop: { town: false, stock: [] }, clock: 8 }));

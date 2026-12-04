@@ -9,6 +9,7 @@ import { placeById, placeChief } from "../../data/places";
 import { chiefOf, REGIONS } from "../../data/regions";
 import type { Battle } from "../combat/battle";
 import { activeClues } from "../world/clues";
+import { onDungeonEnter, onDungeonRoom } from "../world/companion-ops";
 import { currentRoom, newDungeon, newPlace, rollChest, rollReward, roomDoor, TRAP_DAMAGE } from "../explore/dungeon";
 import { makeEnemy, startBattle } from "../combat/enemy";
 import { mark } from "../world/flags";
@@ -40,10 +41,11 @@ export function enterDungeon(run: Run, placeId?: string) {
     const d = newPlace(placeId, state.flags, rng);
     state.dungeon = d;
     state.story = d.hollow ? [PLACE_TEXT.hollowEnter(place.name)] : [...place.enter];
+    state.story.push(...onDungeonEnter(state, place.region, rng));
     return;
   }
   state.dungeon = newDungeon(rng, state.here, state.flags, state.seenEvents, state.step);
-  state.story = [...REGIONS[state.here].dungeon.enter];
+  state.story = [...REGIONS[state.here].dungeon.enter, ...onDungeonEnter(state, state.here, rng)];
 }
 
 export function roomDone(run: Run) {
@@ -179,11 +181,11 @@ export function dungeonActions(run: Run): DungeonActions {
           break;
         }
         case "shelter":
-          state.story = [DUNGEON_TEXT.shelter];
+          state.story = [DUNGEON_TEXT.shelter, ...onDungeonRoom(state, rng)];
           roomDone(run);
           break;
         case "empty":
-          state.story = [DUNGEON_TEXT.empty];
+          state.story = [DUNGEON_TEXT.empty, ...onDungeonRoom(state, rng)];
           roomDone(run);
           break;
       }

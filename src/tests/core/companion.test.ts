@@ -1,25 +1,26 @@
-// 03 G7: 동료 이르사. 합류, 싸움에서 거들기, 쓰러짐과 여관, 보내고 데려오기, 길 위 권함, 모닥불 장면, 신뢰와 떠남.
+// 08 개편 동료 이르사: 합류, 서리피 룬 2종(생기 흡수·서리 속박), 쓰러짐·여관, 보내기/데려오기,
+// 자유·의리 신뢰 축, 설득/의리 재합류, 4단계 감정선과 모닥불·여관 전용 장면 6개, 4마을·날씨·던전 한마디.
 
 import { describe, expect, it } from "vitest";
 import { DUNGEON_EVENTS, eventById, EVENTS, FIELD_EVENTS } from "../../data/events/registry";
+import { IRSA_AMBIENT } from "../../data/irsa/ambient";
 import { IRSA_CAMP_EVENTS } from "../../data/irsa/camp";
 import { IRSA_TEXT } from "../../data/irsa/lines";
 import { IRSA_FROWN, IRSA_IGNORED, IRSA_LIKED } from "../../data/irsa/reactions";
+import { IRSA_LATE_EVENTS } from "../../data/irsa/scenes-late";
 import { battleTurn } from "../../core/combat/battle";
 import { startBattleWith } from "../../core/combat/enemy";
-import { bondScore, campScene, IRSA, newCompanion, onDeed, onFollow, onIgnore, REACT_CHANCE, stageOf, STAGE, TRUST } from "../../core/world/companion";
+import { bondScore, campScene, FIRST_CAMP_SCENE, innScene, IRSA, newCompanion, onDeed, onFollow, onIgnore, REACT_CHANCE, stageOf, STAGE, TRUST } from "../../core/world/companion";
 import { allyOf } from "../../core/world/companion-ops";
 import { mark } from "../../core/world/flags";
 import type { Game } from "../../core/game";
 import { neighbors } from "../../core/explore/travel";
 import { createRng } from "../../core/infra/rng";
 import { deserialize, serialize } from "../../core/infra/save";
-import { inScene, stepOnce, sturdy, fixedRng } from "../testkit";
+import { stepOnce, sturdy, fixedRng } from "../testkit";
 
-/** 늘 같은 값을 내는 난수 (next 는 x, int 는 가운데) */
 const fixed = (x: number) => fixedRng(x, { int: (a, b) => Math.floor((a + b) / 2), pick: (xs) => xs[0] });
 
-/** 서리항에서 이르사와 함께인 판 */
 function withIrsa(seed = 1): Game {
   const g = sturdy(seed);
   mark(g.state.flags, "irsa:joined");
@@ -27,7 +28,6 @@ function withIrsa(seed = 1): Game {
   return g;
 }
 
-/** 길 위에서 id 이벤트를 연 판 (이르사와 함께) */
 function openOnRoad(id: string): Game {
   const g = withIrsa();
   g.depart(neighbors("harbor")[0].to);
@@ -37,49 +37,72 @@ function openOnRoad(id: string): Game {
 }
 
 describe("합류", () => {
-  it("사슬 끝 장면에서 합류 표식이 남으면 바로 함께 다닌다", () => {
-    const g = sturdy(1);
-    expect(g.state.companion).toBeNull();
-    g.state.event = { id: "salt_end" };
-    g.answer(1);
-    expect(g.state.flags).toContain("chest:book_kept");
-    expect(g.state.companion?.mode).toBe("with");
-    expect(g.state.companion?.hp).toBe(IRSA.maxHp);
+  it("호어클리프 굴 끝 장면에서 정체를 받아들이면 초기 신뢰 +1로 합류하고, 경계해도 합류한다", () => {
+    const g1 = sturdy(1);
+    expect(g1.state.companion).toBeNull();
+    g1.state.event = { id: "hoar_end" };
+    g1.answer(0);
+    expect(g1.state.flags).toContain("hoar:accepted");
+    expect(g1.state.companion?.mode).toBe("with");
+    expect(g1.state.companion?.trust).toBe(TRUST.start + 1);
+
+    const g2 = sturdy(2);
+    g2.state.event = { id: "hoar_end" };
+    g2.answer(1);
+    expect(g2.state.flags).toContain("hoar:wary");
+    expect(g2.state.companion?.mode).toBe("with");
+    expect(g2.state.companion?.trust).toBe(TRUST.start);
   });
 });
 
-describe("싸움에서 거들기", () => {
-  it("몇 턴에 한 번 손등의 치유 룬으로 거들고, 크게 다쳤으면 약 주머니의 약병을 던져 준다", () => {
+describe("서리피 룬 2종 자동 협공", () => {
+  it("주기적으로 생기 흡수를 발동해 적에게 냉기 피해를 주고 자신과 주인공을 소량 회복한다", () => {
     const g = withIrsa();
+    const c = g.state.companion!;
     const p = g.state.player;
-    p.hp = 100;
     p.maxHp = 100;
+    p.hp = 80;
+    c.hp = 10;
     const b = startBattleWith("thug");
-    b.enemy.hp = b.enemy.maxHp = 999;
+    delete b.scene;
+    b.enemy.hp = b.enemy.maxHp = 100;
     const ally = allyOf(g.state)!;
-    const rng = fixed(0.9); // 적은 이르사를 치지 않는다
-    const turn = () => battleTurn(b, p, "guard", rng, 0, ally).lines.join(" ");
-    p.hp = 90;
-    for (let n = 1; n < IRSA.every; n++) expect(turn()).not.toContain("이르사");
-    p.hp = 90;
-    expect(turn()).toContain(IRSA_TEXT.bind[0]);
-    p.hp = 20;
-    for (let n = 1; n < IRSA.every; n++) turn();
-    const potion = turn();
-    expect(potion).toContain(IRSA_TEXT.potion[0]);
-    expect(g.state.companion!.pouch).toBe(IRSA.pouch - 1);
+    const rng = fixed(0.9);
+    for (let n = 1; n < IRSA.drainEvery; n++) {
+      expect(battleTurn(b, p, "guard", rng, 0, ally).lines.join(" ")).not.toContain("이르사");
+    }
+    const beforeEnemy = b.enemy.hp;
+    const res = battleTurn(b, p, "guard", rng, 0, ally);
+    expect(res.lines.join(" ")).toContain("서리 룬");
+    expect(b.enemy.hp).toBeLessThan(beforeEnemy);
+    expect(c.hp).toBeGreaterThan(10);
   });
 
-  it("약 주머니가 비면 손등의 치유 룬으로 대신 거든다", () => {
+  it("서리 속박: 강적 예고 턴에는 적을 얼려 방해하고, 위기 체력에서는 공격을 약화한다", () => {
     const g = withIrsa();
     const p = g.state.player;
-    g.state.companion!.pouch = 0;
-    p.hp = 1;
+    p.maxHp = 100;
+    p.hp = 90;
     const b = startBattleWith("thug");
-    b.enemy.hp = b.enemy.maxHp = 999;
-    b.turns = IRSA.every - 1;
-    const lines = battleTurn(b, p, "guard", fixed(0.9), 0, allyOf(g.state)).lines.join(" ");
-    expect(lines).toContain(IRSA_TEXT.pouchEmpty);
+    delete b.scene;
+    b.chief = true;
+    b.charge = true;
+    b.enemy.hp = b.enemy.maxHp = 100;
+    const r1 = battleTurn(b, p, "guard", fixed(0.9), 0, allyOf(g.state));
+    expect(r1.lines.join(" ")).toContain("묶");
+    expect(b.charge).toBeUndefined();
+
+    // 위기 시 피해 약화
+    const g2 = withIrsa();
+    const p2 = g2.state.player;
+    p2.maxHp = 100;
+    p2.hp = 30;
+    const b2 = startBattleWith("thug");
+    delete b2.scene;
+    b2.enemy.hp = b2.enemy.maxHp = 100;
+    const r2 = battleTurn(b2, p2, "guard", fixed(0.9), 0, allyOf(g2.state));
+    expect(r2.lines.join(" ")).toContain("서리 룬");
+    expect(b2.irsaBindCd).toBe(IRSA.bindCd);
   });
 
   it("적은 낮은 확률로 이르사를 친다. 쓰러지면 싸움 뒤 일어나지만 여관에서 쉬기 전엔 거들지 못한다", () => {
@@ -87,18 +110,17 @@ describe("싸움에서 거들기", () => {
     const c = g.state.companion!;
     const p = g.state.player;
     const b = startBattleWith("smuggler");
+    delete b.scene;
     b.enemy.hp = b.enemy.maxHp = 999;
     const hp = p.hp;
-    // 확률 아래면 나 대신 이르사가 맞는다
     battleTurn(b, p, "guard", fixed(IRSA.hitChance / 2), 0, allyOf(g.state));
     expect(p.hp).toBe(hp);
     expect(c.hp).toBeLessThan(IRSA.maxHp);
-    for (let n = 0; n < 20 && !c.down; n++) battleTurn(b, p, "guard", fixed(0), 0, allyOf(g.state));
+    for (let n = 0; n < 30 && !c.down; n++) battleTurn(b, p, "guard", fixed(0), 0, allyOf(g.state));
     expect(c.down).toBe(true);
     expect(c.hp).toBe(0);
-    // 쓰러진 이르사는 맞지도, 거들지도 않는다
     p.hp = 1;
-    b.turns = IRSA.every - 1;
+    b.turns = IRSA.drainEvery - 1;
     const lines = battleTurn(b, p, "guard", fixed(0), 0, allyOf(g.state)).lines.join(" ");
     expect(lines).not.toContain("이르사");
 
@@ -128,15 +150,6 @@ describe("싸움에서 거들기", () => {
     g.act("fight");
     expect(g.state.companion!.battles).toBe(1);
   });
-
-  it("마을에 닿으면 약 주머니가 다시 찬다", () => {
-    const g = withIrsa();
-    g.state.companion!.pouch = 0;
-    g.depart(neighbors("harbor")[0].to);
-    for (let n = 0; n < 300 && (g.state.travel || inScene(g)); n++) stepOnce(g);
-    expect(g.state.companion!.pouch).toBe(IRSA.pouch);
-    expect(g.state.story.join()).toContain(IRSA_TEXT.refill);
-  });
 });
 
 describe("보낸다 / 데려간다", () => {
@@ -148,7 +161,6 @@ describe("보낸다 / 데려간다", () => {
     expect(c.mode).toBe("waiting");
     expect(c.town).toBe("harbor");
     expect(c.trust).toBe(trust);
-    // 다른 마을에서는 아무 일도 없다
     g.state.at = "pines";
     g.companion();
     expect(c.mode).toBe("waiting");
@@ -167,14 +179,13 @@ describe("보낸다 / 데려간다", () => {
   });
 });
 
-describe("길 위에서 권하기", () => {
-  it("길·던전 이벤트마다 이르사의 한마디가 있고, 권하는 고를 거리가 있다", () => {
-    const road = [...FIELD_EVENTS, ...DUNGEON_EVENTS];
-    expect(road.length).toBeGreaterThanOrEqual(19);
+describe("길 위에서 권하기와 자유·의리 신뢰 축", () => {
+  it("합류 후 만나는 길·던전 이벤트마다 이르사의 한마디가 있고, 0·1단계엔 우리를 쓰지 않는다", () => {
+    const road = [...FIELD_EVENTS, ...DUNGEON_EVENTS].filter((e) => e.id !== "hoar_ambush");
+    expect(road.length).toBeGreaterThanOrEqual(18);
     for (const ev of road) {
       expect(ev.irsa, ev.id).toBeDefined();
       expect(ev.options[ev.irsa!.pick], ev.id).toBeDefined();
-      // 가까워지기 전에는 "우리"라고 하지 않고, 가까워지면 한다
       expect(ev.irsa!.say, ev.id).not.toContain("우리");
       expect(ev.irsa!.near, ev.id).toContain("우리");
     }
@@ -204,15 +215,15 @@ describe("길 위에서 권하기", () => {
     expect(g.state.story.join()).not.toContain("이르사");
   });
 
-  it("약한 자를 돕는 선택에 오르고, 해치는 선택에 깎인다", () => {
+  it("의리·속박 깨기 선택에 오르고, 배신·비겁한 짓밟기 선택에 깎인다", () => {
     const g = openOnRoad("net");
     const c = g.state.companion!;
     const t = c.trust;
-    g.answer(0); // 그물을 같이 당긴다: 권한 것 + 돕는 선택
+    g.answer(0);
     expect(c.trust).toBe(t + TRUST.follow + TRUST.kind);
     const h = openOnRoad("net");
     const t2 = h.state.companion!.trust;
-    h.answer(1); // 생선을 슬쩍한다
+    h.answer(1);
     expect(h.state.companion!.trust).toBe(t2 + TRUST.cruel);
   });
 
@@ -226,7 +237,7 @@ describe("길 위에서 권하기", () => {
   });
 });
 
-describe("신뢰가 바닥나면 떠난다", () => {
+describe("신뢰 바닥 · 경고 · 설득/의리 재합류", () => {
   it("깎이는 선택이 이어지면 경고를 두 번 하고, 그다음에 떠난다", () => {
     const g = withIrsa();
     const c = g.state.companion!;
@@ -249,7 +260,7 @@ describe("신뢰가 바닥나면 떠난다", () => {
     expect(c.warned).toBe(1);
   });
 
-  it("경고 뒤에 좋은 일로 다시 오르면 경고를 잊는다", () => {
+  it("경고 뒤에 의리 있는 선택으로 다시 오르면 경고를 잊는다", () => {
     const g = withIrsa();
     const c = g.state.companion!;
     onDeed(g.state, "cruel");
@@ -259,42 +270,49 @@ describe("신뢰가 바닥나면 떠난다", () => {
     expect(c.warned).toBe(0);
   });
 
-  it("떠난 마을에 남아 있고, 좋은 일을 쌓으면 다시 데려올 수 있다", () => {
+  it("떠난 뒤 찾아가면 직접 대화·설득으로 재합류하거나, 의리를 쌓아 확정 재합류할 수 있다", () => {
+    // 1) 의리를 쌓아 확정 재합류
     const g = withIrsa();
     const c = g.state.companion!;
     for (let n = 0; n < 10 && c.mode === "with"; n++) onDeed(g.state, "cruel");
     expect(allyOf(g.state)).toBeUndefined();
-    g.companion();
-    expect(g.state.story.join()).toContain("아직이야");
-    expect(c.mode).toBe("left");
-    // 떠나 있는 동안의 나쁜 일은 쌓이지 않고, 좋은 일만 소문으로 닿는다
-    onDeed(g.state, "cruel");
     for (let n = 0; n < TRUST.amends; n++) onDeed(g.state, "kind");
-    g.state.at = "pines";
+    expect(g.state.flags).toContain("irsa:amends_ready");
     g.companion();
-    expect(c.mode).toBe("left");
-    g.state.at = "harbor";
-    g.companion();
+    expect(g.state.event?.id).toBe("irsa_rejoin");
+    g.answer(0);
     expect(c.mode).toBe("with");
     expect(c.trust).toBe(TRUST.rejoin);
-    expect(g.state.story.join()).toContain("소문 들었어");
+
+    // 2) 의리를 안 쌓았더라도 높은 흥정/설득으로 직접 설득 재합류 가능
+    const g2 = withIrsa(2);
+    const c2 = g2.state.companion!;
+    for (let n = 0; n < 10 && c2.mode === "with"; n++) onDeed(g2.state, "cruel");
+    g2.state.player.skills.speech = 40;
+    g2.companion();
+    expect(g2.state.event?.id).toBe("irsa_rejoin");
+    g2.answer(1);
+    expect(c2.mode).toBe("with");
+    expect(c2.trust).toBe(TRUST.rejoin);
   });
 });
 
-describe("호감 단계와 모닥불 장면", () => {
-  it("신뢰 + 걸음·싸움 + 장면 표식을 합쳐 단계가 오른다", () => {
+describe("4단계 감정선과 모닥불·여관 전용 장면 6개", () => {
+  it("신뢰 + 걸음·싸움 + 장면 표식을 합쳐 4단계(0~3)가 오른다", () => {
     const c = newCompanion("harbor");
     expect(stageOf(c, [])).toBe(0);
     c.steps = STAGE.stepsPer * 10;
     expect(bondScore(c, [])).toBe(c.trust + 10);
-    c.battles = STAGE.battlesPer * 5;
+    c.battles = STAGE.battlesPer * 2;
     expect(stageOf(c, [])).toBe(1);
-    expect(bondScore(c, ["chest:book_returned"])).toBe(bondScore(c, []) + 2);
+    expect(bondScore(c, ["hoar:accepted"])).toBe(bondScore(c, []) + 2);
     c.trust = STAGE.at[2];
     expect(stageOf(c, [])).toBe(2);
+    c.trust = STAGE.at[3];
+    expect(stageOf(c, [])).toBe(3);
   });
 
-  it("가까워지면 길 위의 말이 \"우리\"로 바뀐다", () => {
+  it("가까워지면(2단계 이상) 길 위의 말이 \"우리\"로 바뀐다", () => {
     const g = openOnRoad("well");
     expect(g.state.story).toContain(eventById("well").irsa!.say);
     const h = withIrsa();
@@ -303,34 +321,72 @@ describe("호감 단계와 모닥불 장면", () => {
     h.state.choices = [{ hint: "x", hintKind: "event", kind: "event", eventId: "well" }];
     h.choose(0);
     expect(h.state.story.join(" ")).toContain(eventById("well").irsa!.near);
-    expect(h.state.story.join(" ")).toContain("이르사가 낮게 말한다.");
+    expect(h.state.story.join(" ")).toContain(IRSA_TEXT.speaks);
   });
 
-  it("모닥불에서 단계마다 장면을 한 번씩 본다", () => {
+  it("모닥불과 여관에서 총 6개의 전용 장면이 단계·메인 공명에 맞춰 순서대로 열린다", () => {
     const g = withIrsa();
+    // 합류 직후 첫 야영에서는 바로 열리지 않고, 일정 걸음·전투를 함께한 뒤 열린다
+    expect(campScene(g.state)).toBeNull();
+    expect(innScene(g.state)).toBeNull();
+    const gBattle = withIrsa(2);
+    gBattle.state.companion!.battles = FIRST_CAMP_SCENE.battles;
+    expect(campScene(gBattle.state)).toBe("irsa_scene_0");
+
+    // 장면 0: 모닥불(단계 0, 최소 동행 걸음 충족)
+    g.state.companion!.steps = FIRST_CAMP_SCENE.steps;
+    expect(campScene(g.state)).toBe("irsa_scene_0");
+    expect(innScene(g.state)).toBeNull();
     g.depart(neighbors("harbor")[0].to);
     g.state.choices = [{ hint: "x", hintKind: "rest", kind: "rest" }];
     g.choose(0);
     g.rest();
-    expect(g.state.event?.id).toBe("irsa_fire_0");
-    g.answer(1);
-    expect(g.state.flags).toContain("irsa:fire0_quiet");
-    expect(g.state.event).toBeNull();
-    expect(campScene(g.state)).toBeNull();
+    expect(g.state.event?.id).toBe("irsa_scene_0");
+    g.answer(0);
+    expect(g.state.flags).toContain("irsa:s0_fire");
+
+    // 장면 1: 여관(단계 1)
+    g.state.companion!.trust = STAGE.at[1];
+    expect(innScene(g.state)).toBe("irsa_scene_1");
+    mark(g.state.flags, "irsa:s1_same");
+
+    // 장면 2: 모닥불(단계 1 + 메인 소문 공명)
+    mark(g.state.flags, "main:rumor");
+    expect(campScene(g.state)).toBe("irsa_scene_2");
+    mark(g.state.flags, "irsa:s2_vow");
+
+    // 장면 3: 여관(단계 2)
     g.state.companion!.trust = STAGE.at[2];
-    expect(campScene(g.state)).toBe("irsa_fire_1");
-    mark(g.state.flags, "irsa:fire1_asked");
-    expect(campScene(g.state)).toBe("irsa_fire_2");
+    expect(innScene(g.state)).toBe("irsa_scene_3");
+    mark(g.state.flags, "irsa:s3_drink");
+
+    // 장면 4: 모닥불(단계 2 + 메인 첫 장 완료)
+    mark(g.state.flags, "main:done");
+    expect(campScene(g.state)).toBe("irsa_scene_4");
+    mark(g.state.flags, "irsa:s4_warmth");
+
+    // 장면 5: 모닥불·여관 공용(단계 3 유일한 온기, 멈칫하던 손을 건네는 회수)
+    g.state.companion!.trust = STAGE.at[3];
+    expect(campScene(g.state)).toBe("irsa_scene_5");
+    expect(innScene(g.state)).toBe("irsa_scene_5");
+    mark(g.state.flags, "irsa:s5_hold");
+    expect(campScene(g.state)).toBeNull();
+    expect(innScene(g.state)).toBeNull();
   });
 
-  it("장면은 단계마다 하나씩, 고를 거리마다 표식을 남긴다", () => {
-    expect(IRSA_CAMP_EVENTS.map((e) => e.id)).toEqual(["irsa_fire_0", "irsa_fire_1", "irsa_fire_2"]);
-    for (const ev of IRSA_CAMP_EVENTS) for (const o of ev.options) expect(o.outcomes[0].effect?.mark?.[0]).toMatch(/^irsa:fire\d_/);
-  });
-
-  it("이르사의 말에 연애라는 말은 나오지 않는다", () => {
-    const all = JSON.stringify([IRSA_TEXT.town, IRSA_TEXT.bind, IRSA_TEXT.potion, IRSA_TEXT.warn, IRSA_CAMP_EVENTS, EVENTS.map((e) => e.irsa)]);
-    expect(all).not.toMatch(/연애|사랑/);
+  it("전용 장면은 총 6개이고 모든 선택이 고유 표식을 남기며 연애/사랑·옛 설정 단어가 없다", () => {
+    const scenes = [...IRSA_CAMP_EVENTS.filter((e) => e.id.startsWith("irsa_scene_")), ...IRSA_LATE_EVENTS];
+    expect(scenes.map((e) => e.id)).toEqual([
+      "irsa_scene_0",
+      "irsa_scene_1",
+      "irsa_scene_2",
+      "irsa_scene_3",
+      "irsa_scene_4",
+      "irsa_scene_5",
+    ]);
+    for (const ev of scenes) for (const o of ev.options) expect(o.outcomes[0].effect?.mark?.[0]).toMatch(/^irsa:s\d_/);
+    const all = JSON.stringify([IRSA_TEXT, IRSA_AMBIENT, IRSA_CAMP_EVENTS, IRSA_LATE_EVENTS, EVENTS.map((e) => e.irsa)]);
+    expect(all).not.toMatch(/연애|사랑|머리핀|약 주머니/);
   });
 });
 
@@ -350,7 +406,7 @@ describe("반응", () => {
       count((g) => onFollow(g.state, rng)),
       count((g) => onIgnore(g.state, rng)),
       count((g) => {
-        g.state.companion!.trust = 12; // 경고선 위: 경고 없이 못마땅함만
+        g.state.companion!.trust = 12;
         return onDeed(g.state, "cruel", rng);
       }),
     ]) {
@@ -364,12 +420,13 @@ describe("반응", () => {
     expect(onDeed(g.state, "cruel", fixed(0.99))).toEqual([IRSA_TEXT.warn[0]]);
   });
 
-  it("반응은 단계마다 여럿이고, 가까워지기 전에는 \"우리\"라고 하지 않는다", () => {
+  it("반응은 4단계마다 여럿이고, 0·1단계에는 \"우리\"라고 하지 않는다", () => {
     for (const pools of [IRSA_LIKED, IRSA_IGNORED, IRSA_FROWN]) {
+      expect(pools.length).toBe(4);
       for (const pool of pools) expect(pool.length).toBeGreaterThanOrEqual(5);
       for (const line of [...pools[0], ...pools[1]]) expect(line).not.toContain("우리");
     }
-    expect(JSON.stringify([IRSA_LIKED, IRSA_IGNORED, IRSA_FROWN])).not.toMatch(/연애|사랑/);
+    expect(JSON.stringify([IRSA_LIKED, IRSA_IGNORED, IRSA_FROWN])).not.toMatch(/연애|사랑|머리핀/);
   });
 
   it("깎이는 선택이면 따르지 않은 반응은 겹치지 않는다", () => {
@@ -377,7 +434,7 @@ describe("반응", () => {
       const g = openOnRoad("net");
       g.answer(1);
       const said = g.state.story.join(" ");
-      expect([...IRSA_IGNORED[0], ...IRSA_IGNORED[1], ...IRSA_IGNORED[2]].some((l) => said.includes(l))).toBe(false);
+      expect(IRSA_IGNORED.flat().some((l) => said.includes(l))).toBe(false);
     }
   });
 });

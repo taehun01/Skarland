@@ -46,6 +46,9 @@ export interface Battle {
   minion?: number;
   braced?: true;
   opened?: true;
+  /** 이르사 서리 속박 재사용 대기 턴과 냉기 약화 */
+  irsaBindCd?: number;
+  chilled?: true;
 }
 
 /** [임시값] 도망·강타·기습·맞서기 수치 */
@@ -74,7 +77,9 @@ export function damage(atk: number, def: number, rng: Rng): number {
 export interface Ally {
   help(b: Battle, p: Player, rng: Rng): string[];
   takeHit(e: Enemy, rng: Rng): string[] | null;
-  mend(p: Player, lost: number): string[];
+  sceneBonus(): number;
+  siphon(p: Player, e: Enemy, lost: number): string[];
+  chillPush(p: Player, e: Enemy, lost: number): { reduced: number; lines: string[] };
 }
 
 type TurnOutcome = "ongoing" | "won" | "fled" | "sneaked";
@@ -221,6 +226,9 @@ export function battleTurn(
 
   if (e.hp <= 0) return win();
   b.turns = (b.turns ?? 0) + 1;
-  if (ally) lines.push(...ally.help(b, p, rng));
+  if (ally) {
+    lines.push(...ally.help(b, p, rng));
+    if (e.hp <= 0) return win();
+  }
   return enemyTurn();
 }

@@ -54,11 +54,12 @@ export function buildFoeSprite(id: string, cx: number, baseY: number, sc: number
     id === "rib_draugr" ||
     id === "nameless_king" ||
     id === "drowned_sailor" ||
+    id === "frozen_sigurd" ||
     id === "frost_captain" ||
     id === "rusted_knight"
   ) {
     const crown = id === "barrow_lord" || id === "nameless_king";
-    const frost = id === "frost_captain" || id === "drowned_sailor";
+    const frost = id === "frost_captain" || id === "drowned_sailor" || id === "frozen_sigurd";
     const rusted = id === "rusted_knight";
     const pal: PixelPalette = {
       o: "#06120b",
@@ -168,21 +169,6 @@ export function buildFoeSprite(id: string, cx: number, baseY: number, sc: number
       b: "#e8b648",
       P: "#15211a",
       d: "#0b140f",
-      w: "#96bf95",
-      W: "#e2f2d6",
-    },
-    smuggler_boss: {
-      ...baseOutline,
-      h: "#2b3821",
-      H: "#4b5c3a",
-      r: "#b3c79e",
-      s: "#b3c4a3",
-      e: "#ffe282",
-      c: "#1a2e28",
-      C: "#32544a",
-      b: "#e8b648",
-      P: "#182622",
-      d: "#0d1714",
       w: "#96bf95",
       W: "#e2f2d6",
     },
