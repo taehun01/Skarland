@@ -90,12 +90,10 @@ export function sceneSvg(s: GameState): string {
   const night = isNight(s);
   const ctx = { night, weather: s.weather, showTraveler: !s.battle, withIrsa, irsaDown, irsaRunePulse };
 
-  const battleLayer = s.battle ? enemySpriteSvg(s.battle) : "";
   const stillLayer =
     s.battle?.still && s.battle.still > 0
       ? `<rect x="4" y="4" width="312" height="102" fill="none" stroke="#78c2d4" stroke-width="2" stroke-dasharray="8 6" opacity="0.78"/>`
       : "";
-  const extra = `${battleLayer}${stillLayer}`;
 
   let key: string;
   let overlayCtx = ctx;
@@ -114,5 +112,6 @@ export function sceneSvg(s: GameState): string {
   }
 
   const hybrid = lookupHybridScene(key);
-  return wrapHybridScene(hybrid.bg, `${hybrid.overlay(overlayCtx)}${extra}`, label);
+  const battleLayer = s.battle ? enemySpriteSvg(s.battle, key.endsWith(":day")) : "";
+  return wrapHybridScene(hybrid.bg, `${hybrid.overlay(overlayCtx)}${battleLayer}${stillLayer}`, label);
 }

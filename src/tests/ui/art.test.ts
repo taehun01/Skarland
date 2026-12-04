@@ -2,11 +2,14 @@
 
 import { describe, expect, it } from "vitest";
 import type { Companion } from "../../core/world/companion";
+import { makeEnemy, startBattleWith, startElite } from "../../core/combat/enemy";
 import { newDungeon } from "../../core/explore/dungeon";
 import { createRng } from "../../core/infra/rng";
 import { newState } from "../../core/state";
 import type { GameState } from "../../core/state";
-import { REGION_IDS } from "../../data/regions";
+import { BOSSES } from "../../data/bosses";
+import { openingScene } from "../../data/opening";
+import { REGIONS, REGION_IDS } from "../../data/regions";
 import { sceneSvg } from "../../ui/art/scene";
 import { enemySpriteSvg } from "../../ui/art/enemies/enemy";
 import { prologueArtSvg, titleArtSvg } from "../../ui/art/story";
@@ -167,8 +170,9 @@ describe("07.5 전체 하이브리드 장면(마을·길·던전·실내·이야
       enemy: { id: "wolf", name: "늑대", hp: 16, maxHp: 16, atk: 4, def: 0, gold: [3, 6] },
       opening: true,
     });
-    expect(unawareWolf).toContain("enemy-unaware-bubble");
-    expect(unawareWolf).toContain("enemy-dot-1");
+    expect(unawareWolf).toContain('class="enemy-sprite unaware"');
+    expect(unawareWolf).toContain("enemy-shadow-grad");
+    expect(unawareWolf).not.toContain("enemy-unaware-bubble");
 
     const travel = { from: "harbor" as const, to: "pines" as const, walked: 4, total: 6 };
     const fxScene = sceneSvg(
@@ -185,9 +189,61 @@ describe("07.5 전체 하이브리드 장면(마을·길·던전·실내·이야
     );
     expect(fxScene).not.toContain("player-sprite");
     expect(fxScene).toContain("enemy-sprite is-frozen");
-    expect(fxScene).toContain("#c95a3c");
+    expect(fxScene).toContain('data-sprite="black_bear"');
+    expect(fxScene).toContain("#bd8630");
     expect(fxScene).toContain("#78c2d4");
     expect(fxScene).toContain("#bceef7");
+  });
+
+  it("일반 장면 싸움은 새 PNG를 쓰고 같은 적의 턴제 전투는 기존 그림을 쓴다", () => {
+    const ids = REGION_IDS.flatMap((region) => REGIONS[region].enemies.map(({ id }) => id));
+    ids.push("bonejoiner", "rusted_knight", "mimic");
+    for (const id of ids) {
+      const battle = startBattleWith(id);
+      const marker = `data-sprite="${id}"`;
+      expect(enemySpriteSvg(battle)).toContain(marker);
+      expect(enemySpriteSvg({ ...battle, scene: 2 })).toContain(marker);
+      expect(enemySpriteSvg({ ...battle, scene: undefined })).not.toContain(marker);
+      expect(enemySpriteSvg({ ...battle, chief: true })).not.toContain(marker);
+      expect(enemySpriteSvg({ ...battle, elite: true })).not.toContain(marker);
+    }
+  });
+
+  it("일반 적의 실루엣 보정은 시간대 대신 실제로 표시할 장면의 밝기를 따른다", () => {
+    const travel = { from: "bones" as const, to: "plateau" as const, walked: 2, total: 6 };
+    const battle = startBattleWith("snow_wolf");
+    const dayRoad = sceneSvg(baseState({ here: "plateau", travel, clock: 1, battle }));
+    const nightRoad = sceneSvg(baseState({ here: "plateau", travel, clock: 8, battle }));
+    const dungeon = newDungeon(createRng(7), "plateau");
+    const dayDungeon = sceneSvg(baseState({ dungeon, clock: 1, battle }));
+    expect(dayRoad).toContain('filter="url(#enemy-edge-shade)"');
+    expect(nightRoad).toContain('filter="url(#enemy-edge-light)"');
+    expect(dayDungeon).toContain('filter="url(#enemy-edge-light)"');
+    expect(enemySpriteSvg({ ...battle, chief: true }, true)).not.toContain("enemy-edge-");
+  });
+
+  it("지역 정예와 모든 우두머리가 전용 PNG를 쓰고 오프닝 수호자도 교체된다", () => {
+    for (const region of REGION_IDS) {
+      const battle = startElite(region);
+      const image = enemySpriteSvg(battle);
+      expect(image).toContain(`data-sprite="${battle.enemy.id}"`);
+      expect(image).toContain('class="enemy-sprite unaware"');
+    }
+    for (const id of Object.keys(BOSSES)) {
+      const enemy = { ...startBattleWith("draugr").enemy, id };
+      const image = enemySpriteSvg({ enemy, chief: true });
+      expect(image).toContain(`data-sprite="${id}"`);
+      expect(image).toContain("#c95a3c");
+    }
+    const keeper = openingScene("keeper").battle;
+    expect(keeper?.chief).toBe(true);
+    if (!keeper) throw new Error("배로우 수호자 전투 없음");
+    const opening = sceneSvg(baseState({
+      opening: { scene: "keeper" },
+      battle: { enemy: makeEnemy(keeper.enemy, 1), chief: true, opening: true },
+    }));
+    expect(opening).toContain('data-sprite="tut_keeper"');
+    expect(opening).toContain('filter="url(#enemy-edge-light)"');
   });
 
   it("세계 지도(낮/밤)와 던전 지도가 07.5 하이브리드 지형 PNG + 녹색·포인트 오버레이로 정상 렌더한다", () => {
