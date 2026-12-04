@@ -103,7 +103,7 @@ export function makeHandlers(s: Session): Handlers {
     onSkipWithIrsa: run(() => {
       s.resetUiMemory();
       s.game.skipOpening();
-      if (!s.game.state.flags.includes("chest:done")) s.game.state.flags.push("chest:done");
+      if (!s.game.state.flags.includes("hoar:done")) s.game.state.flags.push("hoar:done");
       if (!s.game.state.flags.includes("irsa:joined")) s.game.state.flags.push("irsa:joined");
       s.game.state.companion = newCompanion(s.game.state.at);
       writeAutoSave(s.game.state);

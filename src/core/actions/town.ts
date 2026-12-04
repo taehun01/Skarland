@@ -2,11 +2,12 @@
 
 import { BROTHER_TEXT, QUEST_TEXT } from "../../content/world";
 import { innPoorAt, PLACE_TEXT, runeShopEnterAt, shopEnterAt, TOWN_TEXT } from "../../content/explore";
-import { townEvents } from "../../data/events/registry";
+import { eventById, townEvents } from "../../data/events/registry";
 import { foundFlag, PLACES } from "../../data/places";
 import { REGIONS, type RegionId } from "../../data/regions";
 import { ARMORY, canUse, hallEvents, hallIntro, RANK_ARMORY, RANK_FREE_REST } from "../world/brotherhood";
-import { bringBack, onInn, seek, sendAway, townAction } from "../world/companion-ops";
+import { innScene } from "../world/companion";
+import { bringBack, onInn, onWeather, sendAway, townAction } from "../world/companion-ops";
 import { newPlace } from "../explore/dungeon";
 import { nextStep } from "../flow";
 import { rollArmory } from "../character/items";
@@ -69,8 +70,11 @@ export function townActions(run: Run): TownActions {
       restoreAll(p);
       state.clock = 0;
       const weatherLine = changeWeather(state, weatherRng, state.at);
-      state.story = [TOWN_TEXT.slept(name, price), ...(weatherLine ? [weatherLine] : []), ...onInn(state)];
+      const irsaWeather = weatherLine ? onWeather(state, state.weather, rng) : [];
+      state.story = [TOWN_TEXT.slept(name, price), ...(weatherLine ? [weatherLine] : []), ...irsaWeather, ...onInn(state)];
       hooks.onSave?.(state);
+      const scene = innScene(state);
+      if (scene) openEvent(run, eventById(scene), state.story);
     },
 
     talk() {
@@ -130,8 +134,10 @@ export function townActions(run: Run): TownActions {
       const act = townAction(state);
       if (act === "send") state.story = sendAway(state);
       else if (act === "bring") state.story = bringBack(state);
-      else if (act === "seek") state.story = seek(state);
-      else return;
+      else if (act === "seek") {
+        openEvent(run, eventById("irsa_rejoin"));
+        return;
+      } else return;
       hooks.onSave?.(state);
     },
 

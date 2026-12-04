@@ -5,10 +5,10 @@ import { CAMP_TEXT, TIME_TEXT, TRAVEL_TEXT, WALK_FIND_TEXT, WALK_LINES } from ".
 import { SHOP_TEXT } from "../../content/character";
 import { ELITES } from "../../data/elites";
 import { eventById } from "../../data/events/registry";
-import { IRSA_TEXT } from "../../data/irsa/lines";
+import { IRSA_AMBIENT } from "../../data/irsa/ambient";
 import { REGIONS } from "../../data/regions";
 import { campScene, stageOf, withMe } from "../world/companion";
-import { onCampfire } from "../world/companion-ops";
+import { onCampfire, onWeather } from "../world/companion-ops";
 import { startBattle, startElite } from "../combat/enemy";
 import { nextStep } from "../flow";
 import { rollStock } from "../character/items";
@@ -51,7 +51,9 @@ function resolveWalk({ state, p, rng }: Run) {
       p.bag.push("potion");
       lines.push(WALK_FIND_TEXT.potion);
     } else if (ally) {
-      lines.push(rng.pick(IRSA_TEXT.road[stageOf(ally, state.flags)]));
+      lines.push(
+        rng.next() < 0.35 ? rng.pick(IRSA_AMBIENT.weather[state.weather]) : rng.pick(IRSA_AMBIENT.road[stageOf(ally, state.flags)]),
+      );
     }
   }
   state.story = lines;
@@ -125,7 +127,11 @@ export function roadActions(run: Run): RoadActions {
         } else {
           if (!crossesRegion) {
             const weatherLine = changeWeather(state, weatherRng, state.here);
-            if (weatherLine) state.story.unshift(weatherLine);
+            if (weatherLine) {
+              const irsaW = onWeather(state, state.weather, rng);
+              if (irsaW.length) state.story.unshift(...irsaW);
+              state.story.unshift(weatherLine);
+            }
           }
           state.story.unshift(nowNight ? TIME_TEXT.toNight : TIME_TEXT.toDay);
         }
@@ -166,7 +172,10 @@ export function roadActions(run: Run): RoadActions {
         // 같은 턴에 바로 다른 지역으로 넘어가면 nextStep 에서 새 지역 확률로 한 번만 갱신한다
         if (!crossesRegion) {
           const weatherLine = changeWeather(state, weatherRng, state.here);
-          if (weatherLine) state.story.push(weatherLine);
+          if (weatherLine) {
+            state.story.push(weatherLine);
+            state.story.push(...onWeather(state, state.weather, rng));
+          }
         }
       }
       if (scene) openEvent(run, eventById(scene), state.story);

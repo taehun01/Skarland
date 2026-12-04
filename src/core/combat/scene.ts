@@ -65,7 +65,7 @@ export function sceneTurn(
     if (n <= 0) return;
     p.hp -= n;
     lines.push(SCENE_TEXT.loss(n));
-    if (p.hp > 0 && ally) lines.push(...ally.mend(p, n));
+    if (p.hp > 0 && ally) lines.push(...ally.siphon(p, e, n));
   };
 
   const spread = (n: number, cap: number) =>
@@ -84,7 +84,13 @@ export function sceneTurn(
   const pushedBack = (n: number, hit: number): TurnResult => {
     delete b.opening;
     b.scene = 2;
-    lose(n, hit);
+    let dmg = n;
+    if (ally) {
+      const chilled = ally.chillPush(p, e, dmg);
+      dmg = chilled.reduced;
+      lines.push(...chilled.lines);
+    }
+    lose(dmg, hit);
     if (p.hp > 0) lines.push(SCENE_TEXT.secondAsk(e.name));
     return ongoing();
   };
@@ -99,7 +105,7 @@ export function sceneTurn(
   const engage = (bonus = 0): TurnResult => {
     const r = readFight(p, e, b.frozen);
     delete b.frozen;
-    const tier = rollTier(fightOdds(p, r, bonus), rng);
+    const tier = rollTier(fightOdds(p, r, bonus + (ally?.sceneBonus() ?? 0)), rng);
     if (tier === "pushed") {
       const n = Math.min(r.hit, Math.ceil(p.maxHp * SCENE.cap.pushed));
       add("block", Math.max(1, Math.round(n / r.hit)));
@@ -117,7 +123,7 @@ export function sceneTurn(
   const press = (): TurnResult => {
     const r = readFight(p, e, b.frozen);
     delete b.frozen;
-    const tier = rollTier(fightOdds(p, r), rng);
+    const tier = rollTier(fightOdds(p, r, ally?.sceneBonus() ?? 0), rng);
     const n = spread(hurtBase(r) * SCENE.press[tier], SCENE.cap.press[tier]);
     spend(r, n, tier === "clean" ? 0.5 : 1);
     const felt: SceneTier = n <= p.maxHp * SCENE.felt[0] ? "clean" : n <= p.maxHp * SCENE.felt[1] ? "hurt" : "pushed";

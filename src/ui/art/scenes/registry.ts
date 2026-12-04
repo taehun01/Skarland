@@ -23,6 +23,7 @@ import pinesRoadDayPng from "../../../assets/scenes/pines-road-day.png";
 import pinesRoadNightPng from "../../../assets/scenes/pines-road-night.png";
 import pinesTownDayPng from "../../../assets/scenes/pines-town-day.png";
 import pinesTownNightPng from "../../../assets/scenes/pines-town-night.png";
+import placeHoarcliffCavePng from "../../../assets/scenes/place-hoarcliff-cave.png";
 import placeSkullRiftPng from "../../../assets/scenes/place-skull-rift.png";
 import placeStruckPinePng from "../../../assets/scenes/place-struck-pine.png";
 import placeSunkenLightPng from "../../../assets/scenes/place-sunken-light.png";
@@ -51,6 +52,7 @@ export interface SceneOverlayContext {
   showTraveler: boolean;
   withIrsa: boolean;
   irsaDown: boolean;
+  irsaRunePulse?: boolean;
 }
 
 export interface HybridSceneDef {
@@ -64,7 +66,7 @@ export interface HybridSceneDef {
 
 function campSceneOverlay(ctx: SceneOverlayContext): string {
   const seated = ctx.showTraveler
-    ? `${ctx.withIrsa ? irsaDotSprite(244, 78, ctx.irsaDown, ctx.night) : ""}${seatedTravelerDotSprite(146, 97, ctx.night)}`
+    ? `${ctx.withIrsa ? irsaDotSprite(242, 86, ctx.irsaDown, ctx.night, Boolean(ctx.irsaRunePulse), true) : ""}${seatedTravelerDotSprite(146, 97, ctx.night)}`
     : "";
   return `
     <g class="overlay-camp">
@@ -72,6 +74,17 @@ function campSceneOverlay(ctx: SceneOverlayContext): string {
       ${seated}
     </g>
     ${snowOverlay(ctx.night, "road", ctx.weather)}
+  `;
+}
+
+function innIrsaOverlay(ctx: SceneOverlayContext): string {
+  const irsa = ctx.withIrsa ? irsaDotSprite(232, 92, ctx.irsaDown, true, Boolean(ctx.irsaRunePulse), true) : "";
+  const traveler = ctx.showTraveler ? seatedTravelerDotSprite(164, 94, true) : "";
+  return `
+    <g class="overlay-inn-irsa">
+      ${pointGlowOverlay(201, 56, 26, 20, false, "2.2s")}
+      ${irsa}${traveler}
+    </g>
   `;
 }
 
@@ -135,10 +148,10 @@ function makeTownOverlay(region: RegionId) {
 }
 
 const ROAD_WALKER_POS: Record<RegionId, { traveler: [number, number]; irsa: [number, number] }> = {
-  harbor: { traveler: [132, 96], irsa: [110, 98] },
-  pines: { traveler: [140, 94], irsa: [118, 96] },
-  bones: { traveler: [144, 96], irsa: [122, 98] },
-  plateau: { traveler: [138, 96], irsa: [116, 98] },
+  harbor: { traveler: [136, 98], irsa: [108, 100] },
+  pines: { traveler: [144, 96], irsa: [116, 98] },
+  bones: { traveler: [148, 98], irsa: [120, 100] },
+  plateau: { traveler: [142, 98], irsa: [114, 100] },
 };
 
 function makeRoadOverlay(region: RegionId) {
@@ -188,7 +201,11 @@ const HYBRID_SCENES: Record<string, HybridSceneDef> = {
   },
   "dungeon:plateau": { bg: dungeonPlateauPng, overlay: () => pointGlowOverlay(160, 18, 28, 12, true, "3.0s") },
 
-  // 고정·숨은 장소 3곳 (야외 장소는 현재 날씨 반영)
+  // 고정·숨은 장소 4곳 (야외 장소는 현재 날씨 반영)
+  "place:hoarcliff_cave": {
+    bg: placeHoarcliffCavePng,
+    overlay: () => `${pointGlowOverlay(181, 44, 24, 20, true, "2.3s")}${pointGlowOverlay(172, 66, 16, 10, true, "2.8s")}`,
+  },
   "place:sunken_light": {
     bg: placeSunkenLightPng,
     overlay: (ctx) => `${pointGlowOverlay(224, 24, 16, 10, false, "2.2s")}${snowOverlay(true, "town", ctx.weather)}`,
@@ -232,12 +249,15 @@ const HYBRID_SCENES: Record<string, HybridSceneDef> = {
   "opening:ice": { bg: openingIcePng, overlay: () => snowOverlay(true, "road") },
   "opening:out": { bg: openingOutPng, overlay: () => snowOverlay(false, "town") },
 
+  // 여관 이르사 전용 장면
+  "inn:irsa": { bg: sagaRumorPng, overlay: innIrsaOverlay },
+
   // 메인 이야기 장면
   "saga:rumor": { bg: sagaRumorPng, overlay: () => pointGlowOverlay(201, 56, 26, 20, false, "2.2s") },
   "saga:giant_bone": {
     bg: sagaGiantBonePng,
-    overlay: () =>
-      `${pointGlowOverlay(161, 59, 24, 12, false, "2.1s")}${pointGlowOverlay(41, 25, 8, 10, true, "2.5s")}${pointGlowOverlay(278, 25, 8, 10, true, "2.9s")}`,
+    overlay: (ctx) =>
+      `${pointGlowOverlay(161, 59, 24, 12, false, "2.1s")}${pointGlowOverlay(41, 25, 8, 10, true, "2.5s")}${pointGlowOverlay(278, 25, 8, 10, true, "2.9s")}${ctx.withIrsa && ctx.irsaRunePulse ? irsaDotSprite(226, 94, ctx.irsaDown, true, true, true) : ""}`,
   },
 };
 

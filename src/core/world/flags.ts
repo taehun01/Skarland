@@ -1,5 +1,5 @@
 // 표식 (03 G1 기억 장치). 세계가 내가 한 일을 기억하는 칸.
-// 표식은 "무리:무엇" 꼴의 짧은 글이다 (예: "chest:seen", "chief:pirate_chief", "opening:dragged").
+// 표식은 "무리:무엇" 꼴의 짧은 글이다 (예: "hoar:met", "chief:pirate_chief", "opening:breach").
 // 이벤트·소문·실마리·고정 장소는 "있어야 나옴(needs) / 있으면 안 나옴(without)"으로 표식을 본다.
 // 표식은 지워지지 않는다. 한 번 한 일은 계속 남는다.
 

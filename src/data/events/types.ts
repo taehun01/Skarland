@@ -32,13 +32,15 @@ export interface EventEffect {
   rank?: number;
   /** 쫓겨났던 형제단에 다시 든다 */
   rejoin?: true;
+  /** 떠났던 이르사가 대화·설득 또는 의리로 다시 합류한다 */
+  irsaRejoin?: true;
   /** 옛 글자를 익힌다 (03 G9, core/letters.ts) */
   letter?: LetterId;
 }
 
 /**
- * 이르사가 곁에 있을 때의 한마디 (03 G7). 고를 거리 하나를 권한다. 따르면 숨은 신뢰가 오른다.
- * say 는 아직 "너는 너, 나는 나"인 사이, near 는 "우리"라고 말하게 된 사이의 말 (core/companion.ts 단계).
+ * 이르사가 곁에 있을 때의 한마디 (08 개편). 고를 거리 하나를 권한다. 따르면 숨은 신뢰가 오른다.
+ * say 는 공범·파트너(0·1단계), near 는 내 편·유일한 온기(2·3단계)의 말 (core/world/companion.ts).
  */
 export interface IrsaHint {
   /** 권하는 고를 거리 번호 */
@@ -48,8 +50,9 @@ export interface IrsaHint {
 }
 
 /**
- * 이르사가 보는 선택 (03 G7). kind: 약속·빚을 지키거나 약한 자를 돕는 선택, cruel: 약한 자를 해치거나 약속·빚을 어기는 선택.
- * 표시가 없는 선택은 신뢰를 바꾸지 않는다.
+ * 이르사가 보는 선택 (자유·의리 회색지대 축).
+ * kind: 속박 깨기·약속 지킴·이르사 편들기, cruel: 배신·비겁한 짓밟기.
+ * 거친 협상·실리 추구처럼 표시가 없는 선택은 신뢰를 바꾸지 않는다.
  */
 export type Deed = "kind" | "cruel";
 
@@ -83,9 +86,9 @@ export interface EventOption {
 
 export interface EventDef extends FlagCond {
   id: string;
-  /** 어디서 벌어지나. town 은 마을 버튼으로 찾아가는 장면, scene 은 고정 장소(data/places.ts)의 방과 끝 장면,
-   *  camp 는 이르사와 함께 피운 모닥불 장면 (data/irsa/camp.ts) */
-  place: "field" | "dungeon" | "town" | "scene" | "camp";
+  /** 어디서 벌어지나. town 은 마을 버튼으로 찾아가는 장면, scene 은 고정 장소의 방과 끝 장면,
+   *  camp 는 모닥불 전용 장면, inn 은 여관 전용 장면 (data/irsa/) */
+  place: "field" | "dungeon" | "town" | "scene" | "camp" | "inn";
   /** 마을 장면 가운데 형제단 회관 안에서만 찾아가는 것 (03 G6) */
   hall?: true;
   /** 필드 이벤트가 나오는 지역. 없으면 어느 지역에서나 */

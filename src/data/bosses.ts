@@ -28,7 +28,7 @@ export const BOSSES: Record<string, Boss> = {
   old_troll: { weak: "fire", move: "heavy", hint: "늙은 트롤의 털이 떡져 있다. 불이 붙으면 잘 탈 것 같다.", warn: "늙은 트롤이 두 주먹을 깍지 껴 머리 위로 치켜든다." },
 
   // ── 사슬·숨은 장소·브라더후드 의뢰 ──
-  smuggler_boss: { weak: "power", move: "heavy", hint: "크누트는 솔트바이트를 크게 휘두른다. 휘두른 뒤가 비어 있다.", warn: "크누트가 솔트바이트를 어깨 뒤로 넘긴다. 장부를 덮듯 숨을 고른다." },
+  frozen_sigurd: { weak: "fire", move: "heavy", hint: "시구르드의 외투와 수의에 두꺼운 성에가 엉겨 있다. 불길이면 금세 갈라질 것 같다.", warn: "시구르드가 윈터바이트를 머리 위로 끌어올린다. 서리가 날 끝에 뭉친다." },
   wolfkin_hunter: { weak: "frost", move: "double", hint: "베른의 발놀림이 빠르다. 한 번 묶어 두면 오래 갈 것 같다.", warn: "베른이 몸을 낮춘다. 두 다리에 힘이 실린다." },
   frost_captain: { weak: "ambush", move: "brace", hint: "토르스테인은 앞만 본다. 순찰대장답게 정면은 단단하다.", warn: "토르스테인이 방패를 땅에 박고 그 뒤로 몸을 숨긴다." },
   spade_gunnar: { weak: "power", move: "heavy", hint: "기워 입은 사슬옷 이음새가 헐겁다. 묵직하게 치면 뚫릴 것 같다.", warn: "군나르가 삽날을 높이 치켜든다. 무덤을 파듯 내려찍을 기세다." },

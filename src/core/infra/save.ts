@@ -9,7 +9,7 @@ import { isWeather } from "../explore/weather";
 import type { GameState } from "../state";
 
 /** 저장 형식 버전. 현재 버전과 일치하는 저장만 읽는다. */
-export const SAVE_VERSION = 10;
+export const SAVE_VERSION = 11;
 
 /** 수동 저장 칸 수 (자동 저장 1칸과 별도) */
 export const MANUAL_SLOTS = 3;
@@ -57,6 +57,11 @@ export function deserialize(text: string | null): SaveFile | null {
       !s.tally ||
       !Array.isArray(s.flags) ||
       s.companion === undefined ||
+      (s.companion !== null &&
+        (typeof s.companion !== "object" ||
+          typeof s.companion.hp !== "number" ||
+          typeof s.companion.trust !== "number" ||
+          (s.companion.mode !== "with" && s.companion.mode !== "waiting" && s.companion.mode !== "left"))) ||
       s.brotherhood === undefined ||
       s.saga === undefined ||
       typeof s.clock !== "number" ||

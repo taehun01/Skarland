@@ -1,4 +1,4 @@
-// 03 G1~G3: 표식(기억 장치), 말 섞기, 서리항 사슬 "귀한 집 살림 궤짝".
+// 03 G1~G3 & 08 개편: 표식(기억 장치), 말 섞기, 프로스트비크 사슬 "얼어붙은 해안 굴"(요르겐·호어클리프 굴·시구르드·윈터바이트).
 
 import { describe, expect, it } from "vitest";
 import { eventById, fieldEvents, townEvents } from "../../data/events/registry";
@@ -14,13 +14,13 @@ import { createRng } from "../../core/infra/rng";
 import { talk } from "../../core/world/talk";
 import { exitDungeonStep, nextDungeonDoor, fightOnce, inScene, stepOnce, sturdy, finishBattle } from "../testkit";
 
-/** 서리항에서 길을 나서 소금 창고 샛길이 보일 때까지 걷고, 그 샛길로 들어간 판 */
-function enterSaltStore(g: Game) {
+/** 프로스트비크에서 길을 나서 호어클리프 굴 샛길이 보일 때까지 걷고, 그 샛길로 들어간 판 */
+function enterHoarcliff(g: Game) {
   g.depart(neighbors("harbor")[0].to);
   for (let n = 0; n < 200; n++) {
     const s = g.state;
     if (s.travel && !inScene(g)) {
-      const i = s.choices.findIndex((c) => c.placeId === "salt_store");
+      const i = s.choices.findIndex((c) => c.placeId === "hoarcliff_cave");
       if (i >= 0) {
         g.choose(i);
         return;
@@ -28,7 +28,7 @@ function enterSaltStore(g: Game) {
     }
     stepOnce(g, n);
   }
-  throw new Error("소금 창고 샛길을 못 찾음");
+  throw new Error("호어클리프 굴 샛길을 못 찾음");
 }
 
 /** 고정 장소를 끝까지: 방마다 첫 고를 거리, 싸움은 친다. 끝 장면 직전에서 멈춘다 */
@@ -41,12 +41,12 @@ function clearPlace(g: Game) {
   }
 }
 
-/** 장물아비에게 option 번으로 길을 들은 판 */
-function afterTorval(option: number, seed = 1): Game {
+/** 어부 요르겐에게 option 번으로 길을 들은 판 */
+function afterJorgen(option: number, seed = 1): Game {
   const g = sturdy(seed);
   g.state.player.gold = 100;
-  mark(g.state.flags, "chest:seen");
-  g.visit("torval");
+  mark(g.state.flags, "hoar:met");
+  g.visit("jorgen");
   g.answer(option);
   return g;
 }
@@ -73,7 +73,7 @@ describe("표식", () => {
       else g.openingChoose(g.state.opening.scene === "trap" ? 1 : 0);
     }
     expect(g.state.opening).toBeNull();
-    expect(g.state.flags).toContain("opening:dragged");
+    expect(g.state.flags).toContain("opening:breach");
     expect(g.state.flags).toContain("opening:endured");
   });
 
@@ -88,20 +88,20 @@ describe("표식", () => {
   });
 });
 
-describe("말 섞기 (서리항)", () => {
+describe("말 섞기 (프로스트비크)", () => {
   it("소문 2~3줄, 아무 일도 안 했으면 표식 붙은 소문은 없다", () => {
     for (let seed = 1; seed < 20; seed++) {
       const lines = talk("harbor", [], createRng(seed));
       expect(lines.length).toBeGreaterThanOrEqual(2);
       expect(lines.length).toBeLessThanOrEqual(3);
-      expect(lines.join()).not.toContain("토르발");
+      expect(lines.join()).not.toContain("요르겐");
     }
   });
 
   it("내가 한 일에 따라 소문이 바뀌고, 다시 찾아간 브란이 다른 말을 한다", () => {
-    const lines = talk("harbor", ["took:bran", "chest:seen"], createRng(1)).join("\n");
+    const lines = talk("harbor", ["took:bran", "hoar:met"], createRng(1)).join("\n");
     expect(lines).toContain("하랄은 아직 숨을 쉬나");
-    expect(lines).toContain("토르발");
+    expect(lines).toContain("요르겐");
     const after = talk("harbor", ["took:bran", "quest:bran", "chief:pirate_chief"], createRng(1)).join("\n");
     expect(after).toContain("배가 셋");
     expect(after).not.toContain("하랄은 아직");
@@ -115,36 +115,37 @@ describe("말 섞기 (서리항)", () => {
   });
 });
 
-describe("프로스트비크 사슬: 귀한 집 살림 궤짝", () => {
-  it("길 위에서 밀수꾼을 만나기만 해도 사슬이 시작되고 실마리가 적힌다", () => {
-    expect(eventById("smugglers").marks).toContain("chest:seen");
+describe("프로스트비크 사슬: 얼어붙은 해안 굴", () => {
+  it("길 위에서 이르사와 첫 조우를 겪기만 해도 사슬이 시작되고 실마리가 적힌다", () => {
+    expect(eventById("hoar_ambush").marks).toContain("hoar:met");
     const g = sturdy(1);
     g.depart(neighbors("harbor")[0].to);
-    for (let n = 0; n < 400 && !g.state.flags.includes("chest:seen"); n++) {
+    for (let n = 0; n < 400 && !g.state.flags.includes("hoar:met"); n++) {
       const s = g.state;
-      const i = s.travel && !inScene(g) ? s.choices.findIndex((c) => c.eventId === "smugglers") : -1;
+      const i = s.travel && !inScene(g) ? s.choices.findIndex((c) => c.eventId === "hoar_ambush") : -1;
       if (i >= 0) g.choose(i);
       else if (!s.travel && !inScene(g)) g.depart(neighbors(s.at)[0].to);
       else stepOnce(g, n);
     }
-    expect(g.state.flags).toContain("chest:seen");
-    expect(activeClues(g.state.flags)[0]).toContain("토르발");
+    expect(g.state.flags).toContain("hoar:met");
+    expect(activeClues(g.state.flags)[0]).toContain("요르겐");
   });
 
-  it("사슬을 시작하기 전에는 길 위 밀수꾼 단서가 더 자주 나오고, 만난 뒤에는 원래대로다", async () => {
+  it("사슬을 시작하기 전에는 해안 눈길 조우 단서가 더 자주 나오고, 만난 뒤에는 사라진다", async () => {
     const { hintsFor } = await import("../../core/explore/choices");
     const share = (flags: string[]) => {
       const hs = hintsFor("harbor", "event", flags);
-      return hs.filter((h) => eventById("smugglers").hints.includes(h)).length / hs.length;
+      return hs.filter((h) => eventById("hoar_ambush").hints.includes(h)).length / hs.length;
     };
-    expect(share([])).toBeGreaterThan(share(["chest:seen"]) * 2);
+    expect(share([])).toBeGreaterThan(0.5);
+    expect(share(["hoar:met"])).toBe(0);
   });
 
-  it("장물아비는 궤짝을 본 뒤에만 찾아갈 수 있고, 길을 들으면 버튼이 사라진다", () => {
+  it("어부 요르겐은 첫 만남 뒤에만 찾아갈 수 있고, 길을 들으면 버튼이 사라진다", () => {
     expect(townEvents("harbor", [])).toEqual([]);
-    expect(townEvents("harbor", ["chest:seen"]).map((e) => e.id)).toEqual(["torval"]);
-    const g = afterTorval(0);
-    expect(g.state.flags).toEqual(expect.arrayContaining(["chest:torval", "chest:threat"]));
+    expect(townEvents("harbor", ["hoar:met"]).map((e) => e.id)).toEqual(["jorgen"]);
+    const g = afterJorgen(0);
+    expect(g.state.flags).toEqual(expect.arrayContaining(["hoar:jorgen", "hoar:promised"]));
     expect(townEvents("harbor", g.state.flags)).toEqual([]);
     expect(g.state.story.join()).toContain("실마리");
   });
@@ -152,115 +153,98 @@ describe("프로스트비크 사슬: 귀한 집 살림 궤짝", () => {
   it("마을 장면이 끝나면 저장한다 (죽어도 고른 것이 남게)", () => {
     const saves: string[][] = [];
     const g = newGame(1, "northman", { onSave: (st) => saves.push([...st.flags]) });
-    mark(g.state.flags, "chest:seen");
-    g.visit("torval");
+    mark(g.state.flags, "hoar:met");
+    g.visit("jorgen");
     g.answer(0);
-    expect(saves.at(-1)).toContain("chest:threat");
+    expect(saves.at(-1)).toContain("hoar:promised");
   });
 
   it("그냥 돌아서면 다시 찾아갈 수 있다", () => {
-    const g = afterTorval(3);
-    expect(g.state.flags).not.toContain("chest:torval");
+    const g = afterJorgen(3);
+    expect(g.state.flags).not.toContain("hoar:jorgen");
     expect(townEvents("harbor", g.state.flags).length).toBe(1);
   });
 
   it("골드가 모자라면 돈 주기는 못 고른다", () => {
     const g = sturdy(1);
     g.state.player.gold = 0;
-    mark(g.state.flags, "chest:seen");
-    g.visit("torval");
+    mark(g.state.flags, "hoar:met");
+    g.visit("jorgen");
     g.answer(1);
     expect(g.state.event).not.toBeNull();
-    expect(g.state.flags).not.toContain("chest:paid");
+    expect(g.state.flags).not.toContain("hoar:paid");
   });
 
-  it("소금 창고 샛길은 길을 들은 뒤 서리항 길에서만, 속이지 않고 나온다", () => {
+  it("호어클리프 굴 샛길은 길을 들은 뒤 프로스트비크 길에서만, 속이지 않고 나온다", () => {
     expect(fieldEvents("harbor", []).some((e) => e.place !== "field")).toBe(false);
-    const g = afterTorval(1);
-    enterSaltStore(g);
-    expect(g.state.dungeon?.place).toBe("salt_store");
-    expect(g.state.story).toEqual([...placeById("salt_store").enter]);
+    const g = afterJorgen(0);
+    enterHoarcliff(g);
+    expect(g.state.dungeon?.place).toBe("hoarcliff_cave");
+    expect(g.state.story).toEqual([...placeById("hoarcliff_cave").enter]);
   });
 
-  it("겁을 주면 창고에서 패거리가 기다리고, 두목은 이미 나를 본다", () => {
-    const g = afterTorval(0);
-    enterSaltStore(g);
-    expect(nextDungeonDoor(g).eventId).toBe("salt_gate_threat");
+  it("뱃길 안전을 약속하면 썰물 샛길로 들어가고, 시구르드를 기습할 수 있다", () => {
+    const g = afterJorgen(0);
+    enterHoarcliff(g);
+    expect(nextDungeonDoor(g).eventId).toBe("hoar_gate_promised");
+    for (let n = 0; n < 100 && !g.state.battle?.chief; n++) {
+      if (g.state.event) g.answer(0);
+      else g.enterRoom(0);
+    }
+    expect(g.state.battle!.enemy.name).toBe("얼어붙은 선장 시구르드");
+    expect(g.state.battle!.opening).toBe(true);
+  });
+
+  it("돈을 주면 어부들이 쓰던 옆 굴길로 들어간다", () => {
+    const g = afterJorgen(1);
+    expect(g.state.player.gold).toBe(75);
+    enterHoarcliff(g);
+    expect(nextDungeonDoor(g).eventId).toBe("hoar_gate_paid");
+  });
+
+  it("겁주면 정면 굴 입구에서 경고 없이 망자를 만나고 시구르드가 미리 알고 있다", () => {
+    const g = afterJorgen(2);
+    enterHoarcliff(g);
+    expect(nextDungeonDoor(g).eventId).toBe("hoar_gate_threat");
     for (let n = 0; n < 100 && !g.state.battle?.chief; n++) {
       const s = g.state;
       if (s.battle) finishBattle(g);
       else if (s.event) g.answer(0);
       else g.enterRoom(0);
     }
-    expect(g.state.battle!.enemy.name).toBe("밀수꾼 두목 크누트");
+    expect(g.state.battle!.enemy.name).toBe("얼어붙은 선장 시구르드");
     expect(g.state.battle!.opening).toBeUndefined();
   });
 
-  it("돈을 주면 뒷문으로 들어가고, 두목을 기습할 수 있다", () => {
-    const g = afterTorval(1);
-    expect(g.state.player.gold).toBe(75);
-    enterSaltStore(g);
-    expect(nextDungeonDoor(g).eventId).toBe("salt_gate_paid");
-    for (let n = 0; n < 100 && !g.state.battle?.chief; n++) {
-      if (g.state.event) g.answer(0);
-      else g.enterRoom(0);
-    }
-    expect(g.state.battle!.opening).toBe(true);
-  });
-
-  it("속이면 문은 쉽게 열리지만 두목은 알고 있다", () => {
-    const g = afterTorval(2);
-    enterSaltStore(g);
-    expect(nextDungeonDoor(g).eventId).toBe("salt_gate_lied");
-    for (let n = 0; n < 100 && !g.state.battle?.chief; n++) {
-      if (g.state.event) g.answer(0);
-      else g.enterRoom(0);
-    }
-    expect(g.state.battle!.opening).toBeUndefined();
-    expect(g.state.story.join()).toContain("영주 사람");
-  });
-
-  it("창고에서 이르사가 오프닝을 기억한다", () => {
-    const g = afterTorval(1);
-    mark(g.state.flags, "opening:dragged");
-    enterSaltStore(g);
-    g.enterRoom(0);
-    g.answer(0);
-    g.enterRoom(0);
-    expect(g.state.event!.id).toBe("salt_irsa");
-    expect(g.state.story.join()).toContain("손목");
-  });
-
-  it("두목을 쓰러뜨리면 소금이빨, 책을 돌려주면 이르사가 합류하고 사슬이 끝난다", () => {
-    const g = afterTorval(1);
-    enterSaltStore(g);
+  it("시구르드를 쓰러뜨리면 윈터바이트를 얻고, 거인 뼈 조각 공명 뒤 이르사가 합류한다", () => {
+    const g = afterJorgen(0);
+    enterHoarcliff(g);
     clearPlace(g);
-    expect(g.state.player.bag).toContain("saltfang");
+    expect(g.state.player.bag).toContain("winterbite");
     expect(g.state.dungeon!.ending).toBe(true);
-    expect(g.state.event!.id).toBe("salt_end");
+    expect(g.state.event!.id).toBe("hoar_end");
     g.answer(0);
     expect(g.state.dungeon).toBeNull();
-    expect(g.state.flags).toEqual(expect.arrayContaining(["chest:done", "chest:book_returned", "irsa:joined", "chief:smuggler_boss"]));
+    expect(g.state.flags).toEqual(expect.arrayContaining(["hoar:done", "hoar:accepted", "irsa:joined", "chief:frozen_sigurd"]));
     expect(activeClues(g.state.flags)).toEqual([]);
-    expect(g.state.player.bag).not.toContain("irsa_book");
-    expect(g.state.journal[0]).toContain("소금 창고");
+    expect(g.state.journal[0]).toContain("호어클리프 굴");
     expect(g.state.journal.length).toBe(1);
     // 사슬이 끝나면 샛길은 더 안 나온다
     expect(g.state.choices.some((c) => c.placeId)).toBe(false);
   });
 
-  it("책을 내가 가지면 짐에 들어오고, 그래도 이르사는 합류한다", () => {
-    const g = afterTorval(1);
-    enterSaltStore(g);
+  it("경계하며 조건부 동행을 골라도 이르사는 합류한다", () => {
+    const g = afterJorgen(0);
+    enterHoarcliff(g);
     clearPlace(g);
     g.answer(1);
-    expect(g.state.player.bag).toContain("irsa_book");
-    expect(g.state.flags).toEqual(expect.arrayContaining(["chest:book_kept", "irsa:joined"]));
+    expect(g.state.flags).toEqual(expect.arrayContaining(["hoar:wary", "irsa:joined"]));
+    expect(g.state.companion?.mode).toBe("with");
   });
 
-  it("두목에게서 달아나면 아무것도 남지 않고 다시 올 수 있다", () => {
-    const g = afterTorval(1);
-    enterSaltStore(g);
+  it("시구르드에게서 달아나면 아무것도 남지 않고 다시 올 수 있다", () => {
+    const g = afterJorgen(0);
+    enterHoarcliff(g);
     for (let n = 0; n < 100 && !g.state.battle?.chief; n++) {
       if (g.state.event) g.answer(0);
       else g.enterRoom(0);
@@ -272,12 +256,12 @@ describe("프로스트비크 사슬: 귀한 집 살림 궤짝", () => {
     expect(g.state.dungeon?.current).toBe(2);
     while (g.state.dungeon) exitDungeonStep(g);
     expect(g.state.dungeon).toBeNull();
-    expect(g.state.flags).not.toContain("chest:done");
+    expect(g.state.flags).not.toContain("hoar:done");
   });
 
-  it("이름 있는 물건은 상점·드롭·보상에 나오지 않는다", async () => {
+  it("이름 있는 물건 윈터바이트는 상점·드롭·보상에 나오지 않는다", async () => {
     const { GEAR_IDS } = await import("../../core/character/items");
-    expect(GEAR_IDS).not.toContain("saltfang");
+    expect(GEAR_IDS).not.toContain("winterbite");
   });
 });
 
@@ -294,7 +278,7 @@ describe("하랄 뒤의 해적 소굴", () => {
     expect(questTitle(q, ["chief:pirate_chief"])).toContain("갈고리 에길");
   });
 
-  it("브란의 의뢰를 맡기 전에 하랄을 잡아도, 서리항에 닿으면 브란이 알아보고 보상을 준다", () => {
+  it("브란의 의뢰를 맡기 전에 하랄을 잡아도, 프로스트비크에 닿으면 브란이 알아보고 보상을 준다", () => {
     const g = sturdy(1);
     const gold = g.state.player.gold;
     mark(g.state.flags, "chief:pirate_chief");

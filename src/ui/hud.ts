@@ -26,10 +26,10 @@ export function where(s: GameState): string {
   return REGIONS[s.at].town;
 }
 
-/** 전투 화면의 이르사 줄: 체력과 약 주머니 */
+/** 전투 화면의 이르사 줄: 체력과 서리피 룬 상태 */
 export function allyLine(s: GameState): string {
   const c = s.companion!;
-  return `<p class="ally">◇ ${IRSA_TEXT.battleLine(c.hp, c.maxHp, c.pouch, c.down)}</p>`;
+  return `<p class="ally">◇ ${IRSA_TEXT.battleLine(c.hp, c.maxHp, c.down)}</p>`;
 }
 
 /** 전투 HUD: 적 이름·상태 묘사·상태이상 배지 (글+기호로 읽히게) */

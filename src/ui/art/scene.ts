@@ -1,4 +1,4 @@
-// 장면 칸 도트 그림 고르기: 지금 상태(오프닝·이야기·야영·회관·상점·던전·길·마을)에 맞는 하이브리드 PNG 배경 + 오버레이와 적을 겹친다.
+// 장면 칸 도트 그림 고르기: 지금 상태(오프닝·이야기·야영·여관·회관·상점·던전·길·마을)에 맞는 하이브리드 PNG 배경 + 오버레이와 적을 겹친다.
 
 import type { GameState } from "../../core/state";
 import { isNight } from "../../core/explore/time";
@@ -18,16 +18,31 @@ import {
   wrapHybridScene,
 } from "./scenes/registry";
 
-/** 야영 모닥불 장면인가 (일반 야영 + 이르사 모닥불 대화 이벤트 포함) */
-function isCampScene(s: GameState): boolean {
-  if (s.camp) return true;
-  if (s.event) {
-    try {
-      return eventById(s.event.id).place === "camp";
-    } catch {
-      return false;
-    }
+function eventPlaceOf(s: GameState): string | null {
+  if (!s.event) return null;
+  try {
+    return eventById(s.event.id).place;
+  } catch {
+    return null;
   }
+}
+
+/** 야영 모닥불 장면인가 (일반 야영 + 이르사 모닥불 전용 장면 포함) */
+function isCampScene(s: GameState): boolean {
+  return s.camp || eventPlaceOf(s) === "camp";
+}
+
+/** 여관 안 이르사 전용 장면(또는 재합류 대화)인가 */
+function isInnIrsaScene(s: GameState): boolean {
+  return eventPlaceOf(s) === "inn";
+}
+
+/** 이르사의 서리 룬이 겉으로 번져 오르는 특수 장면인가 (평소 외형에는 룬 미노출) */
+const IRSA_RUNE_EVENTS = new Set(["irsa_scene_0", "irsa_scene_2", "irsa_scene_4", "irsa_scene_5", "hoar_end", "bro_irsa_lore"]);
+
+function isIrsaRunePulseScene(s: GameState): boolean {
+  if (s.event && IRSA_RUNE_EVENTS.has(s.event.id)) return true;
+  if (s.saga?.scene === "m_fallen" && s.companion?.mode === "with") return true;
   return false;
 }
 
@@ -38,6 +53,7 @@ function sceneCaption(s: GameState): string {
   }
   if (s.opening) return `서막 · ${openingScene(s.opening.scene).place}`;
   if (s.saga) return `이야기 · ${sagaScene(s.saga.scene).place ?? REGIONS[s.at].town}`;
+  if (isInnIrsaScene(s)) return `여관 · ${REGIONS[s.at].inn}`;
   if (isCampScene(s)) return `야영 · ${REGIONS[s.here].name}`;
   if (s.hall) return `본베일 · 브라더후드 회관`;
   if (s.shop) return s.shop.town ? `${REGIONS[s.at].town} · 상점` : `${REGIONS[s.here].name} · 떠돌이 상인`;
@@ -67,10 +83,12 @@ function sagaHybridKey(scene: string): string {
 /** 현재 게임 상태에 맞는 하이브리드 도트 장면 마크업 */
 export function sceneSvg(s: GameState): string {
   const label = sceneCaption(s);
-  const withIrsa = s.companion?.mode === "with" && !s.opening && !s.battle;
+  const innIrsa = isInnIrsaScene(s);
+  const withIrsa = (s.companion?.mode === "with" || innIrsa) && !s.opening && !s.battle;
   const irsaDown = Boolean(s.companion?.down);
+  const irsaRunePulse = isIrsaRunePulseScene(s);
   const night = isNight(s);
-  const ctx = { night, weather: s.weather, showTraveler: !s.battle, withIrsa, irsaDown };
+  const ctx = { night, weather: s.weather, showTraveler: !s.battle, withIrsa, irsaDown, irsaRunePulse };
 
   const battleLayer = s.battle ? enemySpriteSvg(s.battle) : "";
   const stillLayer =
@@ -83,7 +101,8 @@ export function sceneSvg(s: GameState): string {
   let overlayCtx = ctx;
   if (s.opening) key = openingHybridKey(s.opening.scene);
   else if (s.saga) key = sagaHybridKey(s.saga.scene);
-  else if (isCampScene(s)) key = campSceneKey(night);
+  else if (innIrsa) key = "inn:irsa";
+  else if (isCampScene(s)) key = s.event?.id === "irsa_scene_5" && !s.travel ? "inn:irsa" : campSceneKey(night);
   else if (s.hall) key = "interior:hall";
   else if (s.runeShop) key = "interior:rune";
   else if (s.shop) key = s.shop.town ? "interior:shop" : roadShopSceneKey(night);

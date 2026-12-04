@@ -11,6 +11,7 @@ import { BROTHER_NEED_TEXT, BROTHER_TEXT } from "../../content/world";
 import { hallScenes } from "../../data/events/registry";
 import type { BarrowDeed, EventDef } from "../../data/events/types";
 import { mark } from "./flags";
+import { withMe } from "./companion";
 import type { GameState } from "../state";
 
 /**
@@ -115,6 +116,7 @@ export function hallEvents(s: GameState): EventDef[] {
   if (b?.out) return b.amends >= STANDING.back ? all.filter((e) => e.id === "bro_return") : [];
   return all.filter((e) => {
     if (e.id === "bro_return") return false;
+    if (e.id === "bro_irsa_lore") return withMe(s) !== null;
     const o = OFFERS.find((x) => x.offer === e.id || x.wait === e.id);
     return !o || (e.id === o.offer) === rankReady(s, o.rank);
   });
@@ -133,11 +135,21 @@ export function nextRankNeed(s: GameState): string | null {
 /** 회관에 들어설 때의 한 줄 */
 export function hallIntro(s: GameState): string {
   const b = s.brotherhood;
-  if (b?.out) return b.amends >= STANDING.back ? BROTHER_TEXT.hallOutOpen : BROTHER_TEXT.hallOut;
-  if (b) return BROTHER_TEXT.hallMember(RANK_NAMES[b.rank]);
-  if (s.flags.includes("brother:trial_done")) return BROTHER_TEXT.hallTrialDone;
-  if (s.flags.includes("brother:trial")) return BROTHER_TEXT.hallTrial;
-  return BROTHER_TEXT.hallFirst;
+  const base = b?.out
+    ? b.amends >= STANDING.back
+      ? BROTHER_TEXT.hallOutOpen
+      : BROTHER_TEXT.hallOut
+    : b
+      ? BROTHER_TEXT.hallMember(RANK_NAMES[b.rank])
+      : s.flags.includes("brother:trial_done")
+        ? BROTHER_TEXT.hallTrialDone
+        : s.flags.includes("brother:trial")
+          ? BROTHER_TEXT.hallTrial
+          : BROTHER_TEXT.hallFirst;
+  if (withMe(s) && !s.flags.includes("brother:irsa_seen") && !b?.out) {
+    return `${base} 화로 옆 거인 뼈 조각이 낮게 울리자 이르사의 손목에 청록빛이 스치고, 아슬라크의 시선이 그쪽으로 날카롭게 꽂힌다.`;
+  }
+  return base;
 }
 
 /** 일지의 세력 칸 한 줄. 아직 아무 인연도 없으면 null */

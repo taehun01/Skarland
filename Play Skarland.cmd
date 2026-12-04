@@ -13,10 +13,10 @@ if errorlevel 1 (
     exit /b 1
 )
 
-set "GAME_URL=http://localhost:5173/"
+set "GAME_URL=http://127.0.0.1:5173/"
 node -e "fetch(process.env.GAME_URL, { signal: AbortSignal.timeout(2000) }).then(async response => { process.exitCode = response.ok && (await response.text()).includes('text-skyrim</title>') ? 0 : 1 }).catch(() => { process.exitCode = 1 })"
 if not errorlevel 1 (
-    powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "%~dp0scripts\open-game-window.ps1"
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\open-game-window.ps1"
     exit /b
 )
 
@@ -28,7 +28,7 @@ if not exist "node_modules\.bin\vite.cmd" (
     )
 )
 
-start "" /b powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "%~dp0scripts\open-game-window.ps1" -WaitForServer
+start "" /b powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\open-game-window.ps1" -WaitForServer
 call npm.cmd run dev -- --port 5173 --strictPort
 if errorlevel 1 (
     pause

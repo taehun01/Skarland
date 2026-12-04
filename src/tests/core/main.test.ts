@@ -129,6 +129,29 @@ describe("메인 첫 장 (03 G8)", () => {
     expect(g.state.story.join("")).toContain("언젠가 다시 와");
   });
 
+  it("블리크본 배로우 팔뼈·옛 글자 앞에서 이르사의 서리 룬이 공명하고, 본베일 회관에서 아슬라크가 이를 알아본다", () => {
+    const g = at("bones", ["main:rumor", "main:aslak"]);
+    g.state.companion = newCompanion("bones");
+    walkInto(g, "knee_barrow");
+    clearToSaga(g, 0);
+    expect(g.state.saga?.scene).toBe("m_fallen");
+    expect(g.state.story.join("")).toContain("서리 룬");
+    expect(g.state.story.join("")).toContain("공명");
+
+    const h = at("bones");
+    h.state.companion = newCompanion("bones");
+    h.openHall();
+    expect(h.state.story.join("")).toContain("거인 뼈 조각");
+    expect(h.state.story.join("")).toContain("청록빛");
+    h.visit("bro_irsa_lore");
+    expect(h.state.story.join("")).toContain("금기 룬");
+    expect(h.state.story.join("")).toContain("서리피");
+    const t0 = h.state.companion!.trust;
+    h.answer(0);
+    expect(h.state.flags).toContain("brother:irsa_seen");
+    expect(h.state.companion!.trust).toBeGreaterThan(t0);
+  });
+
   it("끝낸 뒤 아슬라크에게 알리면 맺음 장면이 있다", () => {
     const g = toBoss(true);
     for (let n = 0; n < 300 && (g.state.travel || inScene(g)); n++) {

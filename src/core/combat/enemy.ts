@@ -28,7 +28,7 @@ export function startElite(region: RegionId, level = 1): Battle {
  * 초반에는 적이 빨리 따라와 긴장이 남고, 후반에는 천천히 따라와 레벨이 오를수록 조금씩 쉬워진다 (F8 시뮬레이션).
  * defEvery 레벨마다 방어가 1 오른다.
  */
-export const ENEMY_LEVEL = { early: 0.2, late: 0.08, knee: 6, defEvery: 4 };
+export const ENEMY_LEVEL = { early: 0.2, late: 0.09, knee: 6, defEvery: 4 };
 
 /** level 레벨 플레이어가 만나는 적에게 곱할 배율 */
 export function enemyScale(level: number): number {
@@ -48,10 +48,10 @@ export function startBattle(rng: Rng, region: RegionId, level = 1): Battle {
 
 /**
  * [임시값] 우두머리(던전·고정 장소의 끝 적)는 레벨 from 위로 한 레벨마다 체력 hp, 공격 atk 배씩 더 세진다 (최대 max 레벨 몫).
- * 03 G10: 이름 있는 장비·동료·옛 글자가 들어온 뒤 중·후반이 너무 쉬워져서. 초반은 그대로 둔다 (30걸음 안 죽음을 지키려고).
- * 오프닝 튜토리얼 우두머리는 빼고 (play-story.ts 는 오프닝 적에 makeEnemy 를 chief 없이 부른다).
+ * 08 개편: 이르사 서리피 룬(생기 흡수·서리 속박) 합류 시점(레벨 3~4)부터 우두머리 긴장감을 유지하도록 상향.
+ * 오프닝 튜토리얼 우두머리는 빼고 (actions/story.ts 는 오프닝 적에 makeEnemy 를 chief 없이 부른다).
  */
-const CHIEF_BOOST = { hp: 0.06, atk: 0.04, from: 5, max: 6 };
+const CHIEF_BOOST = { hp: 0.1, atk: 0.06, from: 4, max: 7 };
 
 /** level 레벨에서 우두머리에게 곱할 [체력, 공격] 배율 */
 function chiefBoost(level: number): [number, number] {

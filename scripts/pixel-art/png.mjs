@@ -186,8 +186,8 @@ export function readPng(filePath) {
   return { width, height, rgba };
 }
 
-/** 인덱스 팔레트 PNG(colorType 3, 8비트)로 최적화 저장 */
-export function writeIndexedPng(filePath, width, height, indices, paletteRgb) {
+/** 인덱스 팔레트 PNG(colorType 3, 8비트)로 최적화 저장 (transparentIndex 지정 시 tRNS 청크 포함) */
+export function writeIndexedPng(filePath, width, height, indices, paletteRgb, transparentIndex = -1) {
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(width, 0);
   ihdr.writeUInt32BE(height, 4);
@@ -204,6 +204,13 @@ export function writeIndexedPng(filePath, width, height, indices, paletteRgb) {
     plte[i * 3 + 2] = paletteRgb[i][2];
   }
 
+  const chunks = [PNG_SIG, makeChunk("IHDR", ihdr), makeChunk("PLTE", plte)];
+  if (transparentIndex >= 0 && transparentIndex < paletteRgb.length) {
+    const trns = Buffer.alloc(transparentIndex + 1, 255);
+    trns[transparentIndex] = 0;
+    chunks.push(makeChunk("tRNS", trns));
+  }
+
   const raw = Buffer.alloc(height * (width + 1));
   for (let y = 0; y < height; y++) {
     const rowOff = y * (width + 1);
@@ -214,13 +221,8 @@ export function writeIndexedPng(filePath, width, height, indices, paletteRgb) {
   }
 
   const compressed = zlib.deflateSync(raw, { level: 9 });
-  const out = Buffer.concat([
-    PNG_SIG,
-    makeChunk("IHDR", ihdr),
-    makeChunk("PLTE", plte),
-    makeChunk("IDAT", compressed),
-    makeChunk("IEND", Buffer.alloc(0)),
-  ]);
+  chunks.push(makeChunk("IDAT", compressed), makeChunk("IEND", Buffer.alloc(0)));
+  const out = Buffer.concat(chunks);
   fs.writeFileSync(filePath, out);
   return out.length;
 }

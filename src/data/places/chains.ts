@@ -1,59 +1,59 @@
-// 네 지역 사슬 고정 장소(소금 창고·블랙파인 롯지·위핑월 얼음굴·크로우힐 움막).
+// 네 지역 사슬 고정 장소(호어클리프 굴·블랙파인 롯지·위핑월 얼음굴·크로우힐 움막).
 
-import { BERN, GUNNAR, KNUT, THORSTEIN, type PlaceDef } from "./types";
+import { BERN, GUNNAR, SIGURD, THORSTEIN, type PlaceDef } from "./types";
 
 export const CHAIN_PLACES: readonly PlaceDef[] = [
   {
-    // 프로스트비크 첫 사슬 "귀한 집 살림 궤짝"의 끝 (docs/world/story-chains.md). 토르발에게 길을 들어야 나온다
-    id: "salt_store",
-    name: "버려진 소금 창고",
+    // 프로스트비크 첫 사슬 "얼어붙은 해안 굴"의 끝 (docs/world/story-chains.md). 어부 요르겐에게 길을 들어야 나온다
+    id: "hoarcliff_cave",
+    name: "호어클리프 굴",
     region: "harbor",
-    needs: ["chest:torval"],
-    without: ["chest:done"],
-    hint: "해안 길에서 버려진 소금 창고로 빠지는 샛길",
+    needs: ["hoar:jorgen"],
+    without: ["hoar:done"],
+    hint: "해안 절벽 너머 호어클리프 굴로 빠지는 샛길",
     enter: [
-      "샛길 끝, 파도에 반쯤 먹힌 소금 창고가 있다. 지붕이 내려앉았는데 안쪽에서 불빛이 샌다.",
-      "토르발이 말한 곳이다.",
+      "샛길 끝, 검은 해안 절벽 아래로 얼어붙은 동굴 입구가 입을 벌리고 있다. 파도 포말마저 바위 끝에 고드름처럼 굳어 있다.",
+      "요르겐이 말한 호어클리프 굴이다. 굴 안쪽에서 겨울 바닷바람과는 다른 차가운 기운이 흘러나온다.",
     ],
     rooms: [
-      ["salt_gate_threat", "salt_gate_paid", "salt_gate_lied"],
-      ["salt_irsa"],
+      ["hoar_gate_threat", "hoar_gate_paid", "hoar_gate_promised"],
+      ["hoar_irsa"],
     ],
     branches: [[1, "empty"], [2, "shelter"]],
     chiefs: [
       {
-        needs: ["chest:lied"],
-        enemy: KNUT,
-        intro: [
-          "가장 안쪽, 궤짝 더미 앞에 덩치 큰 사내가 도끼를 쥐고 서 있다. 처음부터 이쪽을 보고 있었다.",
-          "\"영주 사람이라고? 저울 영감은 속아도 나는 안 속아. 영감이 사람을 보내 미리 알려 줬거든.\"",
-        ],
-        won: "크누트가 소금 자루 위로 무너진다. 손에서 도끼가 미끄러진다.",
-      },
-      {
-        needs: ["chest:threat"],
-        enemy: KNUT,
-        intro: [
-          "가장 안쪽, 횃불을 셋이나 밝혀 둔 방에 덩치 큰 사내가 도끼를 어깨에 걸치고 서 있다.",
-          "\"저울 영감 멱살을 잡았다며. 그 손 구경 좀 하자.\"",
-        ],
-        won: "크누트가 소금 자루 위로 무너진다. 손에서 도끼가 미끄러진다.",
-      },
-      {
-        enemy: KNUT,
+        needs: ["hoar:promised"],
+        enemy: SIGURD,
         sneak: true,
         intro: [
-          "가장 안쪽, 덩치 큰 사내가 등을 돌리고 앉아 장부에 무언가 적고 있다. 도끼는 궤짝에 기대 두었다.",
-          "아직 이쪽을 못 봤다.",
+          "가장 안쪽 얼음 방. 바닥에 반쯤 묻힌 누런 거인 뼈 조각 앞에서 털외투가 얼어붙은 망자가 등을 돌리고 서 있다.",
+          "서리빛 한손 도끼를 쥔 채 뼈 조각을 내려다보고 있다. 아직 이쪽을 못 봤다.",
         ],
-        won: "크누트가 장부 위로 무너진다. 잉크병이 엎어져 숫자들이 번진다.",
+        won: "시구르드가 얼음 바닥 위로 무너진다. 서리 낀 도끼가 미끄러지며 맑은 쇳소리를 낸다.",
+      },
+      {
+        needs: ["hoar:threat"],
+        enemy: SIGURD,
+        intro: [
+          "가장 안쪽 얼음 방. 거인 뼈 조각 앞에 선 망자가 입구 쪽 소란을 들은 듯 이미 이쪽을 노려보고 있다.",
+          "얼어붙은 선장 시구르드가 서리빛 도끼를 들어 올린다. 도끼날을 타고 푸른 서리가 번진다.",
+        ],
+        won: "시구르드가 얼음 바닥 위로 무너진다. 서리 낀 도끼가 미끄러지며 맑은 쇳소리를 낸다.",
+      },
+      {
+        enemy: SIGURD,
+        intro: [
+          "가장 안쪽 얼음 방. 얼음에 박힌 낡은 선체 용골 옆에서 망자 하나가 서리빛 도끼를 짚고 일어선다.",
+          "등 뒤 얼음벽에 박힌 거인 뼈 조각이 푸르게 숨을 쉰다. 얼어붙은 선장 시구르드가 걸음을 옮긴다.",
+        ],
+        won: "시구르드가 얼음 바닥 위로 무너진다. 서리 낀 도끼가 미끄러지며 맑은 쇳소리를 낸다.",
       },
     ],
-    reward: { gold: 20, item: "saltfang" },
+    reward: { gold: 20, item: "winterbite" },
     chest: true,
-    done: ["chest:done"],
-    log: "버려진 소금 창고에서 크누트를 쓰러뜨리고 이르사를 다시 만났다.",
-    ending: "salt_end",
+    done: ["hoar:done"],
+    log: "호어클리프 굴에서 얼어붙은 선장 시구르드를 쓰러뜨리고 이르사와 동행하게 되었다.",
+    ending: "hoar_end",
   },
 
   // ── 파인쉐이드 사슬 "사람을 무는 늑대" (docs/world/story-chains.md). 시그리드에게 길을 들어야 나온다 ──

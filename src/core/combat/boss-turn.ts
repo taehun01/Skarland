@@ -7,6 +7,7 @@ import { ELITES } from "../../data/elites";
 import { defenseOf, type Player } from "../character/player";
 import { dodgeChance, type SkillId } from "../character/skills";
 import type { Rng } from "../infra/rng";
+import { IRSA } from "../world/companion";
 import { damage, guardRate, type Ally, type Battle, type TurnResult } from "./battle";
 
 /**
@@ -87,8 +88,12 @@ export function runEnemyTurn(ctx: EnemyTurnCtx, atkMult = 1): TurnResult {
     return true;
   };
 
+  const chillMult = b.chilled ? IRSA.chillRate : 1;
+  if (b.chilled) delete b.chilled;
+
   const strike = (atk: number) => {
-    let dmg = damage(atk, defenseOf(p), rng);
+    const effAtk = chillMult === 1 ? atk : Math.max(1, Math.floor(atk * chillMult));
+    let dmg = damage(effAtk, defenseOf(p), rng);
     if (guarding) dmg = Math.ceil(dmg * guardRate(p));
     p.hp -= dmg;
     add("block", guarding ? practice.guarded : practice.struck);

@@ -125,16 +125,18 @@ describe("장면 싸움", () => {
     expect(sceneTurn(scene(), player(), "word", fixed(0)).outcome).toBe("ongoing");
   });
 
-  it("이르사가 곁에 있으면 다친 만큼을 조금 돌봐 준다", () => {
+  it("이르사가 곁에 있으면 생기 흡수로 다친 만큼을 조금 돌봐 준다", () => {
     let mended = 0;
     const ally: Ally = {
       help: () => [],
       takeHit: () => null,
-      mend: (p, lost) => {
+      sceneBonus: () => 0,
+      siphon: (p, _e, lost) => {
         mended = Math.min(2, lost);
         p.hp += mended;
         return ["이르사"];
       },
+      chillPush: (_p, _e, lost) => ({ reduced: lost, lines: [] }),
     };
     const o = fightOdds(player(), readFight(player(), scene().enemy));
     const alone = player();
@@ -178,6 +180,9 @@ describe("적마다 다른 넷째 줄 (05 S2)", () => {
     expect(trickOf(foe("draugr"), player({ runes: ["heal", "fire"] }))!.usable).toBe(true);
     expect(trickOf(foe("smuggler"), player())).toBeNull();
     expect(trickOf(foe("smuggler"), player(), { irsa: true })).not.toBeNull();
+    // 불꽃 룬·아이스엘프가 없어도 이르사 동행 시 서리 룬 보조 해법이 열린다
+    expect(trickOf(foe("draugr"), player(), { irsa: true })!.trick.label).toContain("서리 룬");
+    expect(trickOf(foe("wisp"), player(), { irsa: true })!.trick.label).toContain("서리 룬");
     expect(trickOf(foe("robber"), player(), { rank: 0 })).toBeNull();
     expect(trickOf(foe("robber"), player(), { rank: 1 })).not.toBeNull();
   });

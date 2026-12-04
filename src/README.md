@@ -50,7 +50,7 @@ import는 정의 파일을 직접 가리킨다(데이터 배열 조합 레지스
 - **지역·적**: `regions.ts`(타입·길·조회) · `regions-defs.ts`(4개 지역 정의) · `foes.ts`(타입·`FOE_KINDS`·병합) · `foes-low.ts` · `foes-high.ts` · `bosses.ts` · `elites.ts`
 - **장소**: `places.ts`(레지스트리·조회) · `places/{types,chains,hidden,special}.ts`
 - **이벤트**: `events/registry.ts`(모음·조회) · `events/types.ts` · `events/common.ts` · `events/dungeon.ts` · `events/{harbor,pines,bones,plateau}/{field,chain,hidden}.ts` · `events/brotherhood/{hall,missions}.ts`
-- **기타**: `items.ts` · `runes.ts` · `races.ts` · `letters.ts` · `quests.ts` · `clues.ts` · `rumors.ts` + `rumors/{harbor-pines,bones-plateau}.ts` · `opening.ts` · `main.ts` · `irsa/{camp,lines,reactions}.ts`
+- **기타**: `items.ts` · `runes.ts` · `races.ts` · `letters.ts` · `quests.ts` · `clues.ts` · `rumors.ts` + `rumors/{harbor-pines,bones-plateau}.ts` · `opening.ts` · `main.ts` · `irsa/{ambient,camp,lines,reactions,scenes-late}.ts`
 
 ## ui/ — 브라우저 화면
 

@@ -2,7 +2,7 @@
 
 import { lookupHybridScene, wrapHybridScene } from "./scenes/registry";
 
-const STORY_CTX = { night: true, weather: "snow" as const, showTraveler: false, withIrsa: false, irsaDown: false };
+const STORY_CTX = { night: true, weather: "snow" as const, showTraveler: false, withIrsa: false, irsaDown: false, irsaRunePulse: false };
 
 /** 처음 화면용 스카르란드 전경 도트 배너 */
 export function titleArtSvg(): string {

@@ -5,7 +5,7 @@ import { MAIN_LEVEL, SAGA_TRIGGER } from "../data/main";
 import { arriveLines, REGIONS, type RegionId } from "../data/regions";
 import { eliteReady, rollChoices } from "./explore/choices";
 import { onDeed } from "./world/companion";
-import { onArrive } from "./world/companion-ops";
+import { onArrive, onWeather } from "./world/companion-ops";
 import { rollStock } from "./character/items";
 import { roomDone } from "./actions/dungeon";
 import { enterSaga } from "./actions/story";
@@ -59,7 +59,10 @@ export function nextStep(run: Run) {
   if (prevHere !== state.here) {
     state.story.push(TRAVEL_TEXT.crossing(state.here));
     const line = changeWeather(state, weatherRng, state.here);
-    if (line) state.story.push(line);
+    if (line) {
+      state.story.push(line);
+      state.story.push(...onWeather(state, state.weather, rng));
+    }
   }
   state.choices = rollChoices(rng, {
     since: state.since,

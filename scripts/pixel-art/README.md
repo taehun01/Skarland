@@ -4,9 +4,21 @@
 
 ## 실행
 
+### 장면 배경 (`320x110`)
+
 ```bash
 node scripts/pixel-art/process-scene.mjs <원본.png> src/assets/scenes/<이름>.png --palette green_warm
 ```
+
+### 인물 스프라이트 (투명 PNG)
+
+```bash
+node scripts/pixel-art/process-sprite.mjs <원본.png> src/assets/sprites/<이름>.png --height 34 --palette green_cool
+```
+
+- 단색 크로마키 배경(마젠타 `#ff00ff` 등)을 자동 제거하고 전경만 타이트 크롭한 뒤, 목표 높이(`--height`)에 맞춰 투명 인덱스 PNG(`tRNS`)로 저장한다.
+- `--brightness`: 낮/밤 톤 보정 (예: 밤 변형 `0.78`)
+- `--outline`: 1px 어두운 실루엣 외곽선 추가
 
 ## 주요 옵션
 

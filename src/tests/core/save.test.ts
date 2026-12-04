@@ -42,7 +42,10 @@ describe("저장 형식", () => {
     expect(deserialize(newer)).toBeNull();
     expect(deserialize("{깨진")).toBeNull();
     expect(deserialize(null)).toBeNull();
-    expect(deserialize(JSON.stringify({ version: SAVE_VERSION, savedAt: 0, state: { player: null } }))).toBeNull();
+    expect(deserialize(JSON.stringify({ version: SAVE_VERSION, savedAt: 0, kind: "auto", state: { player: null } }))).toBeNull();
+    expect(
+      deserialize(JSON.stringify({ version: SAVE_VERSION, savedAt: 0, kind: "auto", state: { ...g.state, companion: { broken: true } } })),
+    ).toBeNull();
   });
 
   it("길 위에서 선택지가 빈 저장을 이어 하면 다음 선택지를 만든다", () => {

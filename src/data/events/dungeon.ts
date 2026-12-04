@@ -22,8 +22,8 @@ export const DUNGEON_ONLY_EVENTS: readonly EventDef[] = [
     ],
     irsa: {
       pick: 1,
-      say: "이르사가 숨을 죽인다. \"손가락이 아직 금화를 쥐고 있어. 놓기 싫은 거야. 건드리지 마.\"",
-      near: "\"아직 쥐고 있어. 우리 손이 갈 금화는 아니야.\"",
+      say: "이르사가 갑옷 틈의 냉기를 살핀다. \"아직 기운이 남아 있어. 금화 몇 닢 때문에 깨울 필요 없어.\"",
+      near: "\"아직 냉기가 돌고 있어. 우리 손이 갈 금화는 아니야. 지나가자.\"",
     },
     options: [
       {
@@ -57,8 +57,8 @@ export const DUNGEON_ONLY_EVENTS: readonly EventDef[] = [
     ],
     irsa: {
       pick: 1,
-      say: "\"너무 쉽게 놓여 있어.\" 이르사가 당신 칼집을 가리킨다. \"칼끝으로 먼저.\"",
-      near: "\"너무 쉽게 놓였어. 칼끝으로 먼저. 우리 뒤는 내가 볼게.\"",
+      say: "\"딱 봐도 미끼잖아.\" 이르사가 당신 무기 쪽을 본다. \"칼끝으로 먼저 찔러 봐.\"",
+      near: "\"미끼 냄새가 진해. 칼끝으로 먼저 확인해 봐. 우리 뒤는 내가 볼게.\"",
     },
     options: [
       {
@@ -105,8 +105,8 @@ export const DUNGEON_ONLY_EVENTS: readonly EventDef[] = [
     ],
     irsa: {
       pick: 1,
-      say: "이르사가 홈 둘레의 문양을 손끝으로 훑는다. \"제사 지내던 집안 문양이야. 피를 받는 돌. 물러나.\"",
-      near: "\"피 받는 돌이야. 우리 피는 아껴.\"",
+      say: "이르사가 돌판 가장자리의 문양을 흘끗 본다. \"피를 먹는 옛 제단이네. 저런 건 대가가 커. 물러나.\"",
+      near: "\"피를 먹는 돌이야. 우리 피를 저런 데 버릴 이유는 없지.\"",
     },
     options: [
       {
@@ -140,8 +140,8 @@ export const DUNGEON_ONLY_EVENTS: readonly EventDef[] = [
     ],
     irsa: {
       pick: 1,
-      say: "이르사가 갓을 들여다본다. \"먹지 말고 캐. 집 약방에서…\" 말이 끊긴다. \"…캐 가. 달이면 약이야.\"",
-      near: "\"먹지는 말자. 캐서 달이면 우리 약이 돼.\" 이르사가 잠깐 웃는다. \"…집에서 배운 거야.\"",
+      say: "이르사가 푸른 갓을 들여다본다. \"그대로 먹으면 독이 돌아. 뿌리째 캐서 달여 쓰는 버섯이야.\"",
+      near: "\"생으로 먹진 말자. 캐 두면 우리 약으로 쓸 수 있어.\"",
     },
     options: [
       {
@@ -184,7 +184,7 @@ export const DUNGEON_ONLY_EVENTS: readonly EventDef[] = [
     irsa: {
       pick: 1,
       say: "이르사가 아래 어둠에 돌멩이를 하나 떨어뜨린다. 한참 뒤에야 소리가 난다. \"발 헛디디면 끝이야. 두고 가.\"",
-      near: "\"밑이 깊어. 배낭 하나 때문에 우리 발목을 걸진 말자.\"",
+      near: "\"밑이 깊어. 낡은 배낭 하나 때문에 우리 목숨을 걸진 말자.\"",
     },
     options: [
       {
@@ -218,7 +218,7 @@ export const DUNGEON_FEATURE_EVENTS: readonly EventDef[] = [
     place: "scene",
     hints: ["판자 너머에서 물이 출렁인다"],
     intro: ["굽은 뱃전으로 덧댄 짐칸이다. 밀물이 판자 틈으로 들어와 발목을 적신다.", "기둥에 묶인 자루가 물이 들 때마다 떠올랐다 가라앉는다."],
-    irsaAside: { say: "이르사가 자루를 가리킨다. \"물이 더 차기 전에 줄부터 잡아.\"", near: "\"줄 잡아. 우리 둘이면 건지겠어.\"" },
+    irsaAside: { say: "이르사가 물에 뜬 자루를 가리킨다. \"물이 더 차기 전에 줄부터 끌어당겨.\"", near: "\"줄 잡아. 우리 둘이면 금방 건져 올리겠네.\"" },
     options: [
       { label: "줄을 끌어 묶인 자루를 건진다", outcomes: [{ weight: 1, text: ["줄을 감아 당기자 젖은 자루가 끌려 나온다. 안에는 밀랍으로 봉한 병이 있다."], effect: { gainItem: "potion" } }] },
       { label: "물이 차오르는 짐칸에서 물러난다", outcomes: [{ weight: 1, text: ["자루가 물결에 실려 기둥에 부딪힌다. 발을 빼 마른 판자에 오른다."] }] },
@@ -240,7 +240,7 @@ export const DUNGEON_FEATURE_EVENTS: readonly EventDef[] = [
     place: "scene",
     hints: ["돌 틈으로 누런 천이 비친다"],
     intro: ["돌널 위에 옛 전사의 칼집이 놓여 있다.", "그 옆에 누렇게 바랜 천으로 싼 은 고리가 있다. 죽은 이와 함께 묻은 물건이다."],
-    irsa: { pick: 1, say: "\"산 사람 물건도 아니잖아.\" 이르사가 돌널에서 한 걸음 물러난다.", near: "\"우리 몫은 아니야. 그대로 두자.\"" },
+    irsa: { pick: 1, say: "이르사가 돌널을 흘끗 본다. \"죽은 사람 물건에 굳이 손댈 필요 없잖아. 그대로 둬.\"", near: "\"산 사람 몫은 아니야. 우리 갈 길이나 가자.\"" },
     options: [
       { label: "은 고리를 챙긴다", barrow: "rob", outcomes: [{ weight: 1, text: ["천을 걷어 은 고리를 넣었다. 칼집 옆에 둥근 자국이 남는다."], effect: { gainItem: "grave_ring" } }] },
       { label: "껴묻거리를 그대로 둔다", barrow: "keep", outcomes: [{ weight: 1, text: ["은 고리 위로 들린 천 끝을 덮어 주었다."] }] },
