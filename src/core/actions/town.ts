@@ -15,6 +15,7 @@ import { openEvent } from "./event";
 import { restoreAll } from "../character/player";
 import { MAX_QUESTS, takeQuest } from "../world/quests";
 import { blocked, inHall, inTown, tier, walk, type Run } from "../run";
+import { clearStory, pushLine, pushLines } from "../timeline";
 import { hasTalk, talk } from "../world/talk";
 import { isNight } from "../explore/time";
 import { roadBetween } from "../explore/travel";
@@ -63,23 +64,38 @@ export function townActions(run: Run): TownActions {
       const name = REGIONS[state.at].inn;
       const price = innPrice(p.level);
       if (p.gold < price) {
-        state.story = [innPoorAt(state.at)];
+        clearStory(run);
+        pushLine(run, innPoorAt(state.at));
         return;
       }
+      clearStory(run);
       p.gold -= price;
       restoreAll(p);
       state.clock = 0;
+      const c = state.companion?.mode === "with" ? state.companion : null;
+      const irsaWasDown = Boolean(c?.down);
+      if (c && !irsaWasDown) c.hp = c.maxHp;
+      // 1) 여관 취침 줄: 마을 아침 화면 + 체력/기력/마력 회복, 날씨는 아직 직전 상태
+      pushLine(run, TOWN_TEXT.slept(name, price));
+      // 2) 날씨 변화 줄: 이 줄에서 새 날씨로 전환
       const weatherLine = changeWeather(state, weatherRng, state.at);
-      const irsaWeather = weatherLine ? onWeather(state, state.weather, rng) : [];
-      state.story = [TOWN_TEXT.slept(name, price), ...(weatherLine ? [weatherLine] : []), ...irsaWeather, ...onInn(state)];
+      if (weatherLine) {
+        pushLine(run, weatherLine);
+        pushLines(run, onWeather(state, state.weather, rng));
+      }
+      // 3) 이르사 기운 회복 줄 (지침 해제 시점 동기화)
+      pushLines(run, onInn(state));
       hooks.onSave?.(state);
+      // 4) 이르사 여관 전용 장면은 취침·날씨 자막을 다 읽은 뒤 이어서 전환한다
       const scene = innScene(state);
-      if (scene) openEvent(run, eventById(scene), state.story);
+      if (scene) openEvent(run, eventById(scene), true);
     },
 
     talk() {
       if (!inTown(run) || !hasTalk(state.at)) return;
-      state.story = [TOWN_TEXT.talkIntro(REGIONS[state.at].inn), ...talk(state.at, state.flags, rng)];
+      clearStory(run);
+      pushLine(run, TOWN_TEXT.talkIntro(REGIONS[state.at].inn));
+      pushLines(run, talk(state.at, state.flags, rng));
     },
 
     visit(eventId) {
@@ -92,49 +108,64 @@ export function townActions(run: Run): TownActions {
       if (!inTown(run) || blocked(run)) return;
       const place = PLACES.find((x) => x.id === placeId);
       if (!place || !place.hidden || place.region !== state.at || !state.flags.includes(foundFlag(placeId))) return;
+      clearStory(run);
       // 곁길: 들어가면 한 걸음, 나오면 떠난 마을에 닿는다 (같은 마을로 가는 짧은 길)
       state.travel = { from: state.at, to: state.at, total: 1, walked: 1 };
       state.townStock = [];
       const wasNight = isNight(state);
       walk(run);
       if (wasNight !== isNight(state)) changeWeather(state, weatherRng, state.at, true);
+      // 1) 마을을 나서 곁길로 빠지는 줄은 아직 길 위
+      pushLine(run, PLACE_TEXT.left(REGIONS[state.at].town));
+      // 2) 숨은 장소 진입 줄부터 장소 배경으로 전환
       state.dungeon = newPlace(placeId, state.flags, rng);
-      state.story = [PLACE_TEXT.left(REGIONS[state.at].town), ...(state.dungeon.hollow ? [PLACE_TEXT.hollowEnter(place.name)] : place.enter)];
+      pushLines(run, state.dungeon.hollow ? [PLACE_TEXT.hollowEnter(place.name)] : place.enter);
     },
 
     openHall() {
       if (!inTown(run) || state.at !== "bones") return;
       state.hall = true;
-      state.story = [hallIntro(state)];
+      clearStory(run);
+      pushLine(run, hallIntro(state));
     },
 
     leaveHall() {
       if (!inHall(run)) return;
       state.hall = false;
-      state.story = [BROTHER_TEXT.left];
+      clearStory(run);
+      pushLine(run, BROTHER_TEXT.left);
     },
 
     hallRest() {
       if (!inHall(run) || !canUse(state, RANK_FREE_REST)) return;
+      clearStory(run);
       restoreAll(p);
       state.clock = 0;
       changeWeather(state, weatherRng, state.at, true);
-      state.story = [BROTHER_TEXT.slept, ...onInn(state)];
+      const c = state.companion?.mode === "with" ? state.companion : null;
+      if (c && !c.down) c.hp = c.maxHp;
+      pushLine(run, BROTHER_TEXT.slept);
+      pushLines(run, onInn(state));
       hooks.onSave?.(state);
     },
 
     hallArmory() {
       if (!inHall(run) || !canUse(state, RANK_ARMORY)) return;
       state.shop = { stock: rollArmory(rng, tier(run)), town: true, discount: ARMORY.discount };
-      state.story = [BROTHER_TEXT.armoryEnter];
+      clearStory(run);
+      pushLine(run, BROTHER_TEXT.armoryEnter);
     },
 
     companion() {
       if (!inTown(run)) return;
       const act = townAction(state);
-      if (act === "send") state.story = sendAway(state);
-      else if (act === "bring") state.story = bringBack(state);
-      else if (act === "seek") {
+      if (act === "send") {
+        clearStory(run);
+        pushLines(run, sendAway(state));
+      } else if (act === "bring") {
+        clearStory(run);
+        pushLines(run, bringBack(state));
+      } else if (act === "seek") {
         openEvent(run, eventById("irsa_rejoin"));
         return;
       } else return;
@@ -144,23 +175,27 @@ export function townActions(run: Run): TownActions {
     openShop() {
       if (!inTown(run)) return;
       state.shop = { stock: state.townStock, town: true };
-      state.story = [shopEnterAt(state.at)];
+      clearStory(run);
+      pushLine(run, shopEnterAt(state.at));
     },
 
     openRunes() {
       if (!inTown(run)) return;
       state.runeShop = true;
-      state.story = [runeShopEnterAt(state.at)];
+      clearStory(run);
+      pushLine(run, runeShopEnterAt(state.at));
     },
 
     takeQuest(index) {
       if (!inTown(run)) return;
       if (state.quests.length >= MAX_QUESTS) {
-        state.story = [QUEST_TEXT.full(MAX_QUESTS)];
+        clearStory(run);
+        pushLine(run, QUEST_TEXT.full(MAX_QUESTS));
         return;
       }
-      const lines = takeQuest(state, index);
-      if (lines) state.story = lines;
+      if (!state.board[index]) return;
+      clearStory(run);
+      takeQuest(state, index, (line) => pushLine(run, line));
     },
 
     depart(to) {
@@ -169,7 +204,8 @@ export function townActions(run: Run): TownActions {
       if (!road || blocked(run)) return;
       state.travel = { from: state.at, to, total: road.steps, walked: 0 };
       state.townStock = [];
-      state.story = [REGIONS[state.at].depart];
+      clearStory(run);
+      pushLine(run, REGIONS[state.at].depart);
       nextStep(run);
     },
   };

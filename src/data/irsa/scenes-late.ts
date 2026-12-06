@@ -58,6 +58,7 @@ export const IRSA_LATE_EVENTS: readonly EventDef[] = [
     id: "irsa_scene_4",
     place: "camp",
     hints: ["서리빛이 거세게 일렁이는 모닥불"],
+    cues: { 0: { irsaRunePulse: true } },
     intro: [
       "자정 무렵, 바람이 뚝 멎었는데도 모닥불 둘레 눈이 쩍쩍 얼어붙는다. 이르사가 무릎을 끌어안은 채 숨을 몰아쉬고 있다. 심장에서 뻗어 나온 청록빛 서리 룬이 손목과 손끝까지 밝은 하늘빛으로 거칠게 맥박친다.",
       "\"다가오지 마.\" 숨결이 얼음 가루처럼 흩어진다. \"…예전에 눈밭에서 얼어 죽기 직전, 거인 뼈 유적의 룬에 닿아서 겨우 살았어. 그 뒤로 뼈 기운이 커질 때마다 이 냉기가 온기를 끌어당겨. 지금 닿으면 네 온기까지 빼앗을지도 몰라.\"",
@@ -68,6 +69,7 @@ export const IRSA_LATE_EVENTS: readonly EventDef[] = [
         outcomes: [
           {
             weight: 1,
+            cues: { 0: { irsaRunePulse: true }, 1: { irsaRunePulse: false } },
             text: [
               "이르사가 고개를 저으려다 당신의 단단한 시선을 보고 잠시 멈춘다. 얼음처럼 차가운 손끝이 조심스레 당신 손등에 닿는다.",
               "살갗이 얼어붙을 듯 차갑지만, 서리 룬의 거친 점멸이 서서히 잔잔해진다. 이르사가 잡힌 손을 빼려다 그대로 힘을 푼다. \"…무모하네. 손 시려울 텐데.\"",
@@ -81,6 +83,7 @@ export const IRSA_LATE_EVENTS: readonly EventDef[] = [
         outcomes: [
           {
             weight: 1,
+            cues: { 0: { irsaRunePulse: true }, 1: { irsaRunePulse: false } },
             text: [
               "마른 장작을 아낌없이 얹어 불길을 키웠다. 이르사가 불빛 너머로 당신을 가만히 바라본다.",
               "\"…응. 조금씩 가라앉고 있어. 우리, 이 저주 끝까지 꼭 끊어 내자.\"",
@@ -94,6 +97,7 @@ export const IRSA_LATE_EVENTS: readonly EventDef[] = [
         outcomes: [
           {
             weight: 1,
+            cues: { 0: { irsaRunePulse: true }, 1: { irsaRunePulse: false } },
             text: [
               "이르사가 잠시 멈칫하다 어깨의 외투 깃을 붙잡는다. \"네가 얼어붙으면 어쩌려고.\"",
               "그래도 외투를 돌려주지는 않고 턱 밑까지 끌어당긴다. \"…잠깐만 빌릴게. 숨 좀 돌아올 때까지만.\"",
@@ -110,6 +114,7 @@ export const IRSA_LATE_EVENTS: readonly EventDef[] = [
     id: "irsa_scene_5",
     place: "camp",
     hints: ["청록빛 서리 룬이 은은히 켜진 이르사"],
+    cues: { 0: { irsaRunePulse: true } },
     intro: [
       "불빛이 조용히 타오르는 밤. 이르사가 맞은편에 앉아 창백한 손목을 천천히 내민다. 피부 아래 잠들어 있던 청록빛 서리 룬이 심장에서 손끝까지 은은하게 켜져 숨을 쉰다. 전처럼 날카롭지 않다.",
       "그녀가 늘 그렇듯 따뜻한 불빛 쪽으로 손을 뻗다가—이번에는 멈칫하지 않는다. 청록빛 서리 룬이 은은히 켜진 손을 불빛 너머 당신 앞에 조용히 내민다.",

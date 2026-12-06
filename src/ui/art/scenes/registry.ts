@@ -158,7 +158,7 @@ function makeRoadOverlay(region: RegionId) {
   const pos = ROAD_WALKER_POS[region];
   return (ctx: SceneOverlayContext): string => {
     const walkers = ctx.showTraveler
-      ? `${ctx.withIrsa ? irsaDotSprite(pos.irsa[0], pos.irsa[1], ctx.irsaDown, ctx.night) : ""}${travelerDotSprite(pos.traveler[0], pos.traveler[1], ctx.night)}`
+      ? `${ctx.withIrsa ? irsaDotSprite(pos.irsa[0], pos.irsa[1], ctx.irsaDown, ctx.night, Boolean(ctx.irsaRunePulse)) : ""}${travelerDotSprite(pos.traveler[0], pos.traveler[1], ctx.night)}`
       : "";
     return `${walkers}${snowOverlay(ctx.night, "road", ctx.weather)}`;
   };
@@ -257,7 +257,7 @@ const HYBRID_SCENES: Record<string, HybridSceneDef> = {
   "saga:giant_bone": {
     bg: sagaGiantBonePng,
     overlay: (ctx) =>
-      `${pointGlowOverlay(161, 59, 24, 12, false, "2.1s")}${pointGlowOverlay(41, 25, 8, 10, true, "2.5s")}${pointGlowOverlay(278, 25, 8, 10, true, "2.9s")}${ctx.withIrsa && ctx.irsaRunePulse ? irsaDotSprite(226, 94, ctx.irsaDown, true, true, true) : ""}`,
+      `${pointGlowOverlay(161, 59, 24, 12, false, "2.1s")}${pointGlowOverlay(41, 25, 8, 10, true, "2.5s")}${pointGlowOverlay(278, 25, 8, 10, true, "2.9s")}${ctx.withIrsa ? irsaDotSprite(226, 94, ctx.irsaDown, true, Boolean(ctx.irsaRunePulse), true) : ""}`,
   },
 };
 

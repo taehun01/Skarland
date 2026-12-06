@@ -63,25 +63,7 @@ export function makeHandlers(s: Session): Handlers {
       drawUiOnly();
     },
     onNextLine() {
-      const beat = s.currentBeat();
-      const last = Math.max(0, beat.lines.length - 1);
-      if (ui.storyIndex < last) {
-        ui.storyIndex += 1;
-        ui.cursor = 0;
-        ui.fx = s.lineFx(ui.storyIndex);
-        s.draw();
-        return;
-      }
-      if (ui.beatIndex < ui.beats.length - 1) {
-        if (beat.lines.length) {
-          s.pushHistory({ lines: beat.lines });
-        }
-        ui.beatIndex += 1;
-        ui.storyIndex = 0;
-        ui.cursor = 0;
-        ui.fx = s.lineFx(0);
-        s.draw();
-      }
+      s.advanceFrame();
     },
     onTitleView(view) {
       ui.titleView = view;
@@ -102,10 +84,10 @@ export function makeHandlers(s: Session): Handlers {
     }),
     onSkipWithIrsa: run(() => {
       s.resetUiMemory();
-      s.game.skipOpening();
       if (!s.game.state.flags.includes("hoar:done")) s.game.state.flags.push("hoar:done");
       if (!s.game.state.flags.includes("irsa:joined")) s.game.state.flags.push("irsa:joined");
       s.game.state.companion = newCompanion(s.game.state.at);
+      s.game.skipOpening();
       writeAutoSave(s.game.state);
     }),
     onWordMenu(open) {

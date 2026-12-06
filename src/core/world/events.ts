@@ -9,6 +9,7 @@ import { mark, meets } from "./flags";
 import type { Rng } from "../infra/rng";
 import type { Player } from "../character/player";
 import { skillCheckChance, type SkillId } from "../character/skills";
+import { toFrameCue, type FrameCue } from "../timeline";
 
 /** 처음 문장: 기본 문장 + 표식에 맞는 덧붙임 */
 export function introOf(ev: EventDef, flags: readonly string[]): string[] {
@@ -39,7 +40,7 @@ function pickOutcome(list: readonly EventOutcome[], rng: Rng): EventOutcome {
 
 /**
  * index 번 고를 거리를 고른다. player 를 직접 바꾸고, 보여줄 문장과 전투 여부·기술 연습을 돌려준다.
- * 고를 수 없으면 null.
+ * onLine 이 주어지면 자막 줄 시점에 맞춰 효과를 적용하며 줄별 프레임을 알린다. 고를 수 없으면 null.
  */
 export function resolveOption(
   ev: EventDef,
@@ -47,7 +48,8 @@ export function resolveOption(
   p: Player,
   rng: Rng,
   flags: string[] = [],
-): { lines: string[]; battle: boolean; enemy?: string; trust?: number; effect: EventEffect; train: Partial<Record<SkillId, number>> } | null {
+  onLine?: (line: string, cue?: FrameCue) => void,
+): { lines: string[]; battle: boolean; enemy?: string; trust?: number; effect: EventEffect; train: Partial<Record<SkillId, number>>; lastCue?: FrameCue } | null {
   const opt = ev.options[index];
   if (!opt || !canChoose(opt, p) || !meets(opt.when, flags)) return null;
   const train: Partial<Record<SkillId, number>> = {};
@@ -60,11 +62,47 @@ export function resolveOption(
   } else {
     outcome = pickOutcome(opt.outcomes, rng);
   }
-  const lines = [...outcome.text];
-  const summary = applyEffect(outcome.effect ?? {}, p, rng);
-  if (summary) lines.push(summary);
-  if (outcome.effect?.mark) mark(flags, ...outcome.effect.mark);
-  return { lines, battle: outcome.effect?.battle === true, enemy: outcome.effect?.enemy, trust: outcome.effect?.trust, effect: outcome.effect ?? {}, train };
+  const lines: string[] = [];
+  const effect = outcome.effect ?? {};
+  const cues = outcome.cues;
+  let activeCue: FrameCue | undefined;
+  let applied = false;
+  let summary = "";
+
+  const runEffect = () => {
+    if (applied) return;
+    applied = true;
+    summary = applyEffect(effect, p, rng);
+    if (effect.mark) mark(flags, ...effect.mark);
+  };
+
+  for (let i = 0; i < outcome.text.length; i++) {
+    const sc = cues?.[i];
+    if (sc) {
+      const nextCue = toFrameCue(sc);
+      if (nextCue) activeCue = { ...activeCue, ...nextCue };
+      if (sc.apply === "effect") runEffect();
+    }
+    const line = outcome.text[i];
+    lines.push(line);
+    onLine?.(line, activeCue);
+  }
+
+  runEffect();
+  if (summary) {
+    lines.push(summary);
+    onLine?.(summary, activeCue);
+  }
+
+  return {
+    lines,
+    battle: effect.battle === true,
+    enemy: effect.enemy,
+    trust: effect.trust,
+    effect,
+    train,
+    lastCue: activeCue,
+  };
 }
 
 /** 효과를 적용하고 "체력 +8 · 골드 -5" 같은 요약 문장을 돌려준다. 바뀐 게 없으면 빈 문자열 */

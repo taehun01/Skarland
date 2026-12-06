@@ -1,6 +1,7 @@
 // 장면 칸 도트 그림 고르기: 지금 상태(오프닝·이야기·야영·여관·회관·상점·던전·길·마을)에 맞는 하이브리드 PNG 배경 + 오버레이와 적을 겹친다.
 
 import type { GameState } from "../../core/state";
+import type { FrameCue } from "../../core/timeline";
 import { isNight } from "../../core/explore/time";
 import { eventById } from "../../data/events/registry";
 import { sagaScene } from "../../data/main";
@@ -47,8 +48,9 @@ function isIrsaRunePulseScene(s: GameState): boolean {
 }
 
 /** 현재 장면의 짧은 제목 라벨 (상단 .stage-bar 에 표시) */
-function sceneCaption(s: GameState): string {
-  if (s.battle) {
+function sceneCaption(s: GameState, cue?: FrameCue): string {
+  if (cue?.placeLabel) return cue.placeLabel;
+  if (s.battle && cue?.enemy !== "hidden") {
     return `${s.battle.chief ? "우두머리 · " : "전투 · "}${s.battle.enemy.name}`;
   }
   if (s.opening) return `서막 · ${openingScene(s.opening.scene).place}`;
@@ -81,23 +83,25 @@ function sagaHybridKey(scene: string): string {
 }
 
 /** 현재 게임 상태에 맞는 하이브리드 도트 장면 마크업 */
-export function sceneSvg(s: GameState): string {
-  const label = sceneCaption(s);
+export function sceneSvg(s: GameState, cue?: FrameCue): string {
+  const label = sceneCaption(s, cue);
   const innIrsa = isInnIrsaScene(s);
   const withIrsa = (s.companion?.mode === "with" || innIrsa) && !s.opening && !s.battle;
   const irsaDown = Boolean(s.companion?.down);
-  const irsaRunePulse = isIrsaRunePulseScene(s);
+  const irsaRunePulse = cue?.irsaRunePulse !== undefined ? cue.irsaRunePulse : isIrsaRunePulseScene(s);
   const night = isNight(s);
   const ctx = { night, weather: s.weather, showTraveler: !s.battle, withIrsa, irsaDown, irsaRunePulse };
 
+  const showBattle = Boolean(s.battle && cue?.enemy !== "hidden");
   const stillLayer =
-    s.battle?.still && s.battle.still > 0
+    showBattle && s.battle?.still && s.battle.still > 0
       ? `<rect x="4" y="4" width="312" height="102" fill="none" stroke="#78c2d4" stroke-width="2" stroke-dasharray="8 6" opacity="0.78"/>`
       : "";
 
   let key: string;
   let overlayCtx = ctx;
-  if (s.opening) key = openingHybridKey(s.opening.scene);
+  if (cue?.sceneKey) key = cue.sceneKey;
+  else if (s.opening) key = openingHybridKey(s.opening.scene);
   else if (s.saga) key = sagaHybridKey(s.saga.scene);
   else if (innIrsa) key = "inn:irsa";
   else if (isCampScene(s)) key = s.event?.id === "irsa_scene_5" && !s.travel ? "inn:irsa" : campSceneKey(night);
@@ -112,6 +116,6 @@ export function sceneSvg(s: GameState): string {
   }
 
   const hybrid = lookupHybridScene(key);
-  const battleLayer = s.battle ? enemySpriteSvg(s.battle, key.endsWith(":day")) : "";
+  const battleLayer = showBattle && s.battle ? enemySpriteSvg(s.battle, key.endsWith(":day")) : "";
   return wrapHybridScene(hybrid.bg, `${hybrid.overlay(overlayCtx)}${battleLayer}${stillLayer}`, label);
 }

@@ -20,8 +20,11 @@ import { mapSvg } from "./art/world-map";
 const LOW_RATIO = 0.3;
 
 export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers): void {
-  const activeBeat = ui.beats[ui.beatIndex] ?? { lines: s.story, view: null };
-  const vs = activeBeat.view ?? s;
+  const frames = ui.frames;
+  const idx = Math.min(ui.frameIndex, Math.max(0, frames.length - 1));
+  const activeFrame = frames[idx] ?? { line: s.story[0] ?? "", view: s };
+  const vs = activeFrame.view;
+  const cue = activeFrame.cue;
   const p = vs.player;
   /** 오프닝 첫 장면(종족을 고르기 전)에는 수치를 숨긴다 */
   const beforeRace = vs.opening?.scene === OPENING_START;
@@ -33,13 +36,10 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
   const localMap = vs.dungeon ? dungeonMap(vs.dungeon) : "";
   const fx = ui.fx;
 
-  const lines = activeBeat.lines;
-  const totalLines = lines.length;
-  const curIdx = Math.min(ui.storyIndex, Math.max(0, totalLines - 1));
-  const hasMoreInBeat = curIdx < totalLines - 1;
-  const hasMoreBeats = ui.beatIndex < ui.beats.length - 1;
-  const hasMoreLines = hasMoreInBeat || hasMoreBeats;
-  const currentLine = totalLines > 0 ? lines[curIdx] : "";
+  const segStart = Math.min(ui.segmentStart, idx);
+  const hasMoreLines = idx < frames.length - 1;
+  const currentLine = activeFrame.line;
+  const showBattleHud = Boolean(vs.battle && cue?.enemy !== "hidden");
 
   const heavy = !beforeRace && overloaded(p);
   const aliveStats = !beforeRace && !vs.dead;
@@ -80,17 +80,21 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
     .filter(Boolean)
     .join("");
 
-  // 기록 목록: 시간순(아래가 최신)
-  const logTurnsNewestFirst: HistoryEntry[] =
-    curIdx > 0 ? [{ lines: lines.slice(0, curIdx) }, ...ui.history] : ui.history;
+  // 기록 목록: 시간순(아래가 최신) — 아직 넘기지 않은 미래 프레임은 절대 포함하지 않는다
+  const readInSeg = frames
+    .slice(segStart, idx)
+    .map((f) => f.line)
+    .filter(Boolean);
+  const logTurnsNewestFirst: HistoryEntry[] = readInSeg.length > 0 ? [{ lines: readInSeg }, ...ui.history] : ui.history;
   const logTurnsChrono = logTurnsNewestFirst.slice().reverse();
 
   const devTravelInfo = vs.travel
     ? ` · 길 ${REGIONS[vs.travel.from].town}→${REGIONS[vs.travel.to].town} ${vs.travel.walked}/${vs.travel.total}`
     : "";
-  const devEnemyInfo = vs.battle
-    ? ` · 적 [${vs.battle.enemy.name} 체력 ${vs.battle.enemy.hp}/${vs.battle.enemy.maxHp} 공 ${vs.battle.enemy.atk} 방 ${vs.battle.enemy.def}]`
-    : "";
+  const devEnemyInfo =
+    showBattleHud && vs.battle
+      ? ` · 적 [${vs.battle.enemy.name} 체력 ${vs.battle.enemy.hp}/${vs.battle.enemy.maxHp} 공 ${vs.battle.enemy.atk} 방 ${vs.battle.enemy.def}]`
+      : "";
 
   const hudFlags = [
     lowHp ? `<span class="hud-flag flag-lowhp">! 저체력</span>` : "",
@@ -171,7 +175,7 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
     `;
     bindHudButtons();
     const subEl = root.querySelector<HTMLElement>(".subscreen")!;
-    renderSubscreen(subEl, vs, ui, h, beforeRace, logTurnsChrono);
+    renderSubscreen(subEl, vs, ui, h, beforeRace, logTurnsChrono, !hasMoreLines);
     if (ui.overlay === "log") {
       const scrollEl = subEl.querySelector<HTMLElement>(".subscreen-body");
       if (scrollEl) scrollEl.scrollTop = scrollEl.scrollHeight;
@@ -184,23 +188,15 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
       ${hudHeaderHtml}
       <section class="stage ${stageFxClass}" data-fx="${fx.seq}">
         <div class="art${showMap ? " is-map" : ""}"${showMap && !isDarkUi(vs) ? ` data-map-day="1"` : ""}>
-          ${showMap ? mapSvg(vs, canMapDepart, canMapTurnBack) : sceneSvg(vs)}
+          ${showMap ? mapSvg(vs, canMapDepart, canMapTurnBack) : sceneSvg(vs, cue)}
           ${fxOverlays ? `<div class="fx-layer" aria-hidden="true">${fxOverlays}</div>` : ""}
         </div>
         ${localMap && !showMap ? `<div class="dungeon-map-panel">${localMap}</div>` : ""}
       </section>
       <div class="scroll-pane">
-        ${vs.battle ? `<div class="battle-hud">${enemyHud(vs.battle, ui.devMode)}</div>` : ""}
+        ${showBattleHud && vs.battle ? `<div class="battle-hud">${enemyHud(vs.battle, ui.devMode)}</div>` : ""}
         <section class="story${fx.storyChanged ? " fx-new" : ""}">
           <p class="story-line">${currentLine}</p>
-          ${
-            totalLines > 1 || hasMoreBeats
-              ? `<div class="story-footer">
-                  <span class="story-count dim">${curIdx + 1} / ${totalLines}</span>
-                  ${hasMoreLines ? `<span class="story-next-cue">E 넘기기 ▼</span>` : ""}
-                </div>`
-              : ""
-          }
         </section>
         <div class="frame-divider"></div>
         <section class="choices"></section>
@@ -209,9 +205,9 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
             ? `<section class="dev-panel" aria-label="개발 디버그">
                 <div class="dev-panel-head">
                   <span class="dev-panel-title">[개발]</span>
-                  <span class="dim">시드 ${s.seed} · ${s.step}걸음 · 시각 ${s.clock} · 날씨 ${WEATHER_TEXT.label[vs.weather]}${devTravelInfo}${devEnemyInfo}</span>
+                  <span class="dim">시드 ${vs.seed} · ${vs.step}걸음 · 시각 ${vs.clock} · 날씨 ${WEATHER_TEXT.label[vs.weather]}${devTravelInfo}${devEnemyInfo}</span>
                 </div>
-                <div class="debug flags">표식: ${s.flags.length ? s.flags.join(" · ") : "없음"}</div>
+                <div class="debug flags">표식: ${vs.flags.length ? vs.flags.join(" · ") : "없음"}</div>
                 <div class="dev-panel-actions"></div>
               </section>`
             : ""
@@ -236,12 +232,9 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
     }
   }
 
-  // 아직 읽을 문장이나 다음 장면 구간이 남아 있으면 넘기기를 키보드 선택지로 보여 준다
+  // 아직 읽을 문장이나 다음 장면 구간이 남아 있으면 '다음'을 키보드 선택지로 보여 준다
   if (hasMoreLines) {
-    const advanceLabel = hasMoreInBeat
-      ? `넘기기 <span class="dim">(${curIdx + 1}/${totalLines})</span>`
-      : `계속`;
-    box.append(button(choiceHtml(advanceLabel), h.onNextLine));
+    box.append(button(choiceHtml("다음"), h.onNextLine));
     return;
   }
 

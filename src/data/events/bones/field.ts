@@ -74,6 +74,7 @@ export const BONES_FIELD_EVENTS: readonly EventDef[] = [
       say: "이르사의 손목 아래로 청록빛 룬이 미세하게 스친다. \"거인 뼈 울림이야. 내 몸이 괜히 시려지네. 오늘은 손대지 마.\"",
       near: "\"뼈 울림이 내 룬까지 건드리네. 네가 뭘 보든, 우리 오늘은 그냥 지나가자.\"",
     },
+    irsaCue: { irsaRunePulse: true },
     options: [
       {
         label: "흠집을 손끝으로 따라 그어 본다",

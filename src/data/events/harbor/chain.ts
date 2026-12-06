@@ -195,6 +195,7 @@ export const HARBOR_CHAIN_EVENTS: readonly EventDef[] = [
     place: "scene",
     region: "harbor",
     hints: ["푸르게 빛나는 거인 뼈 조각"],
+    cues: { 0: { irsaRunePulse: false }, 1: { irsaRunePulse: true } },
     intro: [
       "시구르드가 쓰러지자 얼음벽에 박힌 누런 거인 뼈 조각이 드러난다. 뼈에서 새어 나오던 냉기가 잦아들며 굴 안의 얼음이 쩍쩍 금이 간다.",
       "이르사가 뼈 조각 가까이 다가서는 순간, 평소 보이지 않던 청록빛 서리 룬이 그녀의 심장에서 혈관처럼 손목과 손끝까지 선명하게 번져 오른다.",
@@ -206,6 +207,7 @@ export const HARBOR_CHAIN_EVENTS: readonly EventDef[] = [
         outcomes: [
           {
             weight: 1,
+            cues: { 0: { irsaRunePulse: false } },
             text: [
               "이르사가 빛이 사그라든 손목을 한 번 훑고는 담담히 당신을 본다.",
               "\"…봤으면 숨길 것도 없지. 요즘 이런 냉기가 여기저기서 올라오고 있어. 어차피 방향도 겹칠 텐데, 당분간 같이 움직이는 게 서로 덜 번거롭겠네.\"",
@@ -220,6 +222,7 @@ export const HARBOR_CHAIN_EVENTS: readonly EventDef[] = [
         outcomes: [
           {
             weight: 1,
+            cues: { 0: { irsaRunePulse: false } },
             text: [
               "이르사는 굳이 변명하지 않고 담담하게 고개를 끄덕인다.",
               "\"당장 믿으라는 건 아니야. 이 냉기가 뭔지 알아낼 때까지만 같이 가자.\"",

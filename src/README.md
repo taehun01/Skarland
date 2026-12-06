@@ -29,7 +29,7 @@ import는 정의 파일을 직접 가리킨다(데이터 배열 조합 레지스
 
 ## core/ — 화면과 떨어진 순수 게임 규칙
 
-- **루트**: `game.ts`(입구·조립) · `state.ts`(`GameState`·`newState`·`screenOpen`) · `run.ts`(`Run` 문맥·공용 판정) · `flow.ts`(마을 도착·다음 걸음·장면 끝)
+- **루트**: `game.ts`(입구·조립) · `state.ts`(`GameState`·`newState`·`screenOpen`) · `run.ts`(`Run` 문맥·공용 판정) · `timeline.ts`(줄 단위 프레임 스냅샷·복귀 전환) · `flow.ts`(마을 도착·다음 걸음·장면 끝)
 - **`actions/`** 화면별 행동(인터페이스+구현): `town.ts` · `road.ts` · `battle.ts` · `event.ts` · `dungeon.ts` · `trade.ts` · `bag.ts` · `story.ts`
 - **`combat/`** 전투·적: `battle.ts`(턴제 본체) · `boss-turn.ts`(우두머리·적 차례·약점) · `scene.ts`(장면 싸움 실행) · `scene-odds.ts`(장면 확률·넷째 줄) · `enemy.ts`(적 생성·스케일)
 - **`character/`** 플레이어·성장·장비: `player.ts` · `skills.ts` · `items.ts` · `magic.ts`(룬) · `letters.ts`(옛 글자)
@@ -65,4 +65,4 @@ import는 정의 파일을 직접 가리킨다(데이터 배열 조합 레지스
 
 - `main.ts` 브라우저 진입점
 - `sim/` 밸런스 시뮬레이션 (`npm run sim`): `bot.ts`(전투·길·던전) · `bot-town.ts`(마을·상점·회관) · `run.ts`(단일 판 실행) · `report.ts`(표 출력) · `balance.sim.test.ts`
-- `tests/` 단위·통합 테스트 (`npm test`): `testkit.ts` · `core/*.test.ts` · `ui/art.test.ts`
+- `tests/` 단위·통합 테스트 (`npm test`): `testkit.ts` · `core/*.test.ts` · `ui/*.test.ts`

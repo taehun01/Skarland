@@ -207,3 +207,11 @@ export const PLACE_TEXT = {
   shortcut: "안쪽 통로를 빠져나오니 다시 바깥이다.",
   found: (name: string) => `<span class="quest">지도에 적었다: ${name}. 그 지역 마을에서 곁길로 다녀올 수 있다.</span>`,
 };
+
+/** 장면(전투·이벤트·야영·이야기)이 끝나고 선택지 화면으로 돌아올 때의 짧은 상황 전환 문장 */
+export const RETURN_TEXT = {
+  road: "숨을 고르고 다시 길 위에 선다.",
+  town: (town: string) => `${town} 거리로 발길을 돌린다.`,
+  dungeon: "숨을 고르고 어두운 갈림길을 살핀다.",
+  hall: "화로 곁을 지나 회관 한가운데로 돌아선다.",
+};

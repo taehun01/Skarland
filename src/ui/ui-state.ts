@@ -2,7 +2,7 @@
 
 import type { Game } from "../core/game";
 import type { SaveSlotId, SaveStore } from "../core/infra/save";
-import type { GameState } from "../core/state";
+import type { StoryFrame } from "../core/timeline";
 import type { RegionId } from "../data/regions";
 import type { FxEvent } from "./fx";
 
@@ -17,12 +17,6 @@ export interface HistoryEntry {
   lines: string[];
   /** 이 장면에서 내가 고른 선택지 (아직 고르기 전이면 없음) */
   choice?: string;
-}
-
-export interface StoryBeat {
-  lines: string[];
-  /** 장면 전환 전 구간이면 그 시점의 화면 스냅샷, 마지막 구간이면 null (현재 상태 사용) */
-  view: GameState | null;
 }
 
 export interface Handlers {
@@ -100,12 +94,12 @@ export interface UiState {
   bagCategory: BagCategory;
   townTab: number;
   artView: ArtView;
-  /** 현재 턴을 장면 전환 단위로 나눈 구간들 */
-  beats: StoryBeat[];
-  /** 현재 보고 있는 구간 인덱스 */
-  beatIndex: number;
-  /** 현재 구간의 lines 에서 보여 주는 문장 위치 (한 문장씩 넘기기) */
-  storyIndex: number;
+  /** 현재 행동에서 기록된 자막 1줄 = 1프레임 타임라인 */
+  frames: StoryFrame[];
+  /** 현재 보고 있는 프레임 인덱스 */
+  frameIndex: number;
+  /** 현재 장면 구간의 시작 프레임 인덱스 (기록 탭 분리용) */
+  segmentStart: number;
   /** W/S 키로 가리키고 있는 현재 선택지 인덱스 */
   cursor: number;
   /** 보조 화면(Tab) 2차원 키보드 커서 행/열 (열 -1이면 해당 행의 활성 탭/분류로 맞춤) */

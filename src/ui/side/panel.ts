@@ -14,12 +14,13 @@ export function renderSubscreen(
   ui: UiState,
   h: Handlers,
   beforeRace: boolean,
-  logTurnsChrono: readonly HistoryEntry[]
+  logTurnsChrono: readonly HistoryEntry[],
+  canAct = true
 ): void {
   const view = ui.overlay;
   if (!view) return;
 
-  const free = !s.dead && !s.battle && !s.event && !s.opening && !s.saga;
+  const free = canAct && !s.dead && !s.battle && !s.event && !s.opening && !s.saga;
   const field = free && !s.shop && !s.camp && !s.runeShop;
 
   // 상단 전환 막대: 기술 · 가방 · 기록 · 일지 + 메인 · 닫기 (WASD 커서로 이동)

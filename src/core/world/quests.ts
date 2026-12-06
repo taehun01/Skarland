@@ -125,16 +125,23 @@ function log(s: GameState, line: string) {
 }
 
 /** 게시판 index 번 의뢰를 받는다. 받을 수 없으면 null, 받으면 이야기 문장 */
-export function takeQuest(s: GameState, index: number): string[] | null {
+export function takeQuest(s: GameState, index: number, onLine?: (line: string) => void): string[] | null {
   const q = s.board[index];
   if (!q || s.quests.length >= MAX_QUESTS) return null;
+  const lines: string[] = [];
+  const emit = (l: string) => {
+    lines.push(l);
+    onLine?.(l);
+  };
+  if (q.unique) for (const l of uniqueQuest(q.unique).intro) emit(l);
   s.board.splice(index, 1);
   s.quests.push(q);
   if (q.unique) mark(s.flags, `took:${q.unique}`);
-  if (q.kind === "deliver") s.player.bag.push(q.item!);
-  const lines = q.unique ? [...uniqueQuest(q.unique).intro] : [];
-  lines.push(QUEST_TEXT.taken(questTitle(q, s.flags)));
-  if (q.kind === "deliver") lines.push(QUEST_TEXT.gotParcel(itemDef(q.item!).name));
+  emit(QUEST_TEXT.taken(questTitle(q, s.flags)));
+  if (q.kind === "deliver") {
+    s.player.bag.push(q.item!);
+    emit(QUEST_TEXT.gotParcel(itemDef(q.item!).name));
+  }
   return lines;
 }
 
@@ -194,8 +201,12 @@ export function completable(s: GameState, q: Quest, town: RegionId): boolean {
 }
 
 /** 마을에 닿으면 마칠 수 있는 의뢰를 모두 마치고 보상을 준다. 보상 문장을 돌려준다 */
-export function turnIn(s: GameState, town: RegionId): string[] {
+export function turnIn(s: GameState, town: RegionId, onLine?: (line: string) => void): string[] {
   const lines: string[] = [];
+  const emit = (l: string) => {
+    lines.push(l);
+    onLine?.(l);
+  };
   // 맡지 않았어도 이미 해낸 고유 의뢰: 그 사람이 먼저 알아보고 보상을 준다
   for (const u of UNIQUE_QUESTS) {
     if (u.town !== town || !u.doneBy || !s.flags.includes(u.doneBy)) continue;
@@ -203,22 +214,22 @@ export function turnIn(s: GameState, town: RegionId): string[] {
     const q = fromUnique(u.id, s.questSeq++);
     q.progress = 1;
     s.quests.push(q);
-    lines.push(...(u.doneEarly ?? []));
+    for (const l of u.doneEarly ?? []) emit(l);
   }
   for (const q of [...s.quests]) {
     if (!completable(s, q, town)) continue;
+    if (q.unique) for (const l of uniqueQuest(q.unique).done) emit(l);
     s.quests.splice(s.quests.indexOf(q), 1);
     if (q.kind === "deliver") s.player.bag.splice(s.player.bag.indexOf(q.item!), 1);
     if (q.unique) {
       s.uniqueDone.push(q.unique);
       mark(s.flags, `quest:${q.unique}`);
-      lines.push(...uniqueQuest(q.unique).done);
     }
     s.player.gold += q.reward.gold;
     if (q.reward.item) s.player.bag.push(q.reward.item);
-    lines.push(QUEST_TEXT.completed(questTitle(q, s.flags), q.reward.gold, q.reward.item ? itemDef(q.reward.item).name : null));
     s.tally.questsDone++;
     log(s, QUEST_TEXT.logDone(questTitle(q, s.flags)));
+    emit(QUEST_TEXT.completed(questTitle(q, s.flags), q.reward.gold, q.reward.item ? itemDef(q.reward.item).name : null));
   }
   return lines;
 }

@@ -12,7 +12,8 @@ import { wovenOf } from "../character/letters";
 import { chiefDone, retreatFromBattle } from "./dungeon";
 import { enterScene } from "./story";
 import { onKill } from "../world/quests";
-import { checkDeath, markBeat, practice, tier, type Run } from "../run";
+import { checkDeath, practice, tier, type Run } from "../run";
+import { clearStory, pushLine, pushLines, type FrameCue } from "../timeline";
 import { sceneTurn } from "../combat/scene";
 import { sceneCtx } from "../combat/scene-odds";
 import type { SkillId } from "../character/skills";
@@ -33,52 +34,54 @@ export function battleActions(run: Run): BattleActions {
       const scene = state.battle.scene !== undefined;
       const word = action === "word" && !scene ? wovenOf(state.flags)[index] : undefined;
       if (action === "word" && !word) return;
-      const { lines, outcome, train: trained } = scene
-        ? sceneTurn(state.battle, p, action, rng, index, ally, sceneCtx(state))
-        : battleTurn(state.battle, p, action, rng, index, ally, word);
-      state.story = lines;
-      for (const [skill, n] of Object.entries(trained) as [SkillId, number][]) practice(run, skill, n);
+      clearStory(run);
+      const onLine = (line: string, cue?: FrameCue) => pushLine(run, line, cue);
+      const { outcome, train: trained } = scene
+        ? sceneTurn(state.battle, p, action, rng, index, ally, sceneCtx(state), onLine)
+        : battleTurn(state.battle, p, action, rng, index, ally, word, onLine);
+      const postCue: FrameCue | undefined = outcome === "won" ? { enemy: "hidden" } : undefined;
+      for (const [skill, n] of Object.entries(trained) as [SkillId, number][]) practice(run, skill, n, postCue);
       if (state.opening) {
         // 오프닝 싸움: 쓰러지면 스스로 정신을 차리고 입구로 물러나 숨을 고른 뒤 재도전한다
         const cur = state.opening.scene;
         const next = openingScene(cur).battle!.next;
         if (p.hp <= 0) {
+          p.hp = 0;
+          pushLine(run, OPENING_RESCUE[0]);
           p.hp = p.maxHp;
           p.st = p.maxSt;
           p.mp = p.maxMp;
           state.battle = null;
-          state.story.push(...OPENING_RESCUE);
-          markBeat(run);
-          enterScene(run, cur, [...state.story]);
+          pushLines(run, OPENING_RESCUE.slice(1));
+          enterScene(run, cur, true);
         } else if (outcome !== "ongoing") {
           state.battle = null;
-          markBeat(run);
-          enterScene(run, next, [...state.story]);
+          enterScene(run, next, true);
         }
         return;
       }
-      if (checkDeath(run)) return;
+      if (checkDeath(run, postCue)) return;
       if (outcome === "won") {
         const loot = rollDrops(rng, state.battle.enemy.id, tier(run));
         p.bag.push(...loot);
-        if (loot.length) state.story.push(BAG_TEXT.loot(loot.map((id) => itemDef(id).name)));
+        if (loot.length) pushLine(run, BAG_TEXT.loot(loot.map((id) => itemDef(id).name)), postCue);
         const region = state.dungeon ? state.dungeon.region : state.here;
-        if (!state.battle.chief) state.story.push(...onKill(state, state.battle.enemy.id, region));
+        if (!state.battle.chief) pushLines(run, onKill(state, state.battle.enemy.id, region), postCue);
         if (state.battle.elite) {
           // 정예 적의 좋은 전리품: 한 등급 위 장비나 귀한 물건 (05 S4)
           state.tally.elites = (state.tally.elites ?? 0) + 1;
           const prize = rollElitePrize(rng, tier(run));
           p.bag.push(prize);
-          state.story.push(BAG_TEXT.loot([itemDef(prize).name]));
+          pushLine(run, BAG_TEXT.loot([itemDef(prize).name]), postCue);
         }
       }
       if (outcome !== "ongoing") {
         const battle = state.battle;
-        state.story.push(...afterBattle(state, outcome === "won" || outcome === "fled"));
+        pushLines(run, afterBattle(state, outcome === "won" || outcome === "fled"), postCue);
         state.battle = null;
         if (state.dungeon && outcome === "fled") retreatFromBattle(run, battle);
         else if (battle.chief) chiefDone(run);
-        else sceneDone(run);
+        else sceneDone(run, true);
       }
     },
   };

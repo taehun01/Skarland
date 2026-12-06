@@ -13,13 +13,14 @@ import { train, type SkillId } from "./character/skills";
 import { advanceClock } from "./explore/time";
 import type { Rng } from "./infra/rng";
 import { screenOpen, type GameState } from "./state";
+import { clearStory, pushLine, type FrameCue, type StoryFrame } from "./timeline";
 
 /** 게임 밖(화면)에 알리는 일 */
 export interface GameHooks {
   /** 자동 저장할 때 (마을에 닿을 때, 여관에서 잘 때). 상태를 그대로 넘긴다 */
   onSave?(state: GameState): void;
-  /** 한 행동 안에서 장면(위치·전투·던전·오프닝)이 바뀔 때, 직전 장면까지의 문장 수와 화면 상태를 알린다 */
-  onBeat?(lineCount: number, view: GameState): void;
+  /** 자막 1줄이 쌓일 때 그 시점의 화면·수치 스냅샷 프레임을 알린다 */
+  onFrame?(frame: StoryFrame): void;
 }
 
 /** 한 판의 문맥. p 는 state.player 와 같은 객체다 */
@@ -61,9 +62,10 @@ export const atFork = ({ state }: Run) => state.dungeon !== null && !state.dunge
 export const tier = ({ p }: Run) => gearTier(p.level);
 
 /** 너무 무거우면 걷지 못한다. 걸으려 할 때 확인하고, 막혔으면 true */
-export function blocked({ state, p }: Run): boolean {
-  if (!overloaded(p)) return false;
-  state.story = [BAG_TEXT.overloaded];
+export function blocked(run: Run): boolean {
+  if (!overloaded(run.p)) return false;
+  clearStory(run);
+  pushLine(run, BAG_TEXT.overloaded);
   return true;
 }
 
@@ -75,26 +77,30 @@ export function walk({ state, p }: Run) {
   regen(p, STEP_REGEN.st, STEP_REGEN.mp);
 }
 
-/** 기술을 연습시키고, 오른 기술이 있으면 이야기 칸 끝에 붙인다 */
-export function practice({ state, p }: Run, skill: SkillId, amount: number) {
-  const rose = train(p, skill, amount);
-  if (rose.length) state.story.push(rose.join(" "));
+/** 기술을 연습시키고, 오른 기술이 있으면 이야기 칸 끝에 프레임으로 붙인다 */
+export function practice(run: Run, skill: SkillId, amount: number, cue?: FrameCue) {
+  const rose = train(run.p, skill, amount);
+  if (rose.length) pushLine(run, rose.join(" "), cue);
 }
 
 /** 배달 물건을 버리거나 팔았으면 의뢰가 끝난다. 맡은 약속을 어긴 것으로 이르사가 본다 */
-export function broken({ state, rng }: Run): string[] {
+export function emitBroken(run: Run): void {
+  const { state, rng } = run;
   const lines = checkDeliveries(state);
-  return lines.length ? [...lines, ...onDeed(state, "cruel", rng)] : lines;
+  if (!lines.length) return;
+  for (const l of lines) pushLine(run, l);
+  for (const l of onDeed(state, "cruel", rng)) pushLine(run, l);
 }
 
 /** 체력이 0 이하면 부활 부적을 쓰거나, 없으면 죽음 처리하고 true */
-export function checkDeath({ state, p }: Run): boolean {
+export function checkDeath(run: Run, cue?: FrameCue): boolean {
+  const { state, p } = run;
   if (p.hp > 0) return false;
   const charm = p.bag.indexOf("charm");
   if (charm >= 0) {
     p.bag.splice(charm, 1);
     p.hp = Math.ceil(p.maxHp * CHARM_REVIVE);
-    state.story.push(ITEM_TEXT.charm(p.hp));
+    pushLine(run, ITEM_TEXT.charm(p.hp), cue);
     return false;
   }
   p.hp = 0;
@@ -106,23 +112,17 @@ export function checkDeath({ state, p }: Run): boolean {
   state.camp = false;
   state.event = null;
   state.dungeon = null;
-  state.story.push(DEATH);
   state.choices = [];
+  pushLine(run, DEATH);
   return true;
 }
 
-/** 한 행동 안에서 장면이 바뀔 때 직전 장면의 문장 경계와 화면 스냅샷을 알린다 */
-export function markBeat({ state, hooks }: Run) {
-  if (!hooks.onBeat || state.story.length === 0) return;
-  hooks.onBeat(state.story.length, structuredClone(state));
+/** 단서가 속였을 때, 가끔만 그렇다고 한 줄 뽑아 돌려준다 */
+export function rollDeceived({ rng }: Run): string | null {
+  return rng.next() < DECEIVED_SHOW ? rng.pick(DECEIVED) : null;
 }
 
-/** 단서가 속였을 때, 가끔만 그렇다고 한 줄 붙인다. 늘 붙이면 같은 말이 반복되고, 안 붙이면 속은 줄 모른다 */
-export function noteDeceived({ state, rng }: Run) {
-  if (rng.next() < DECEIVED_SHOW) state.story.unshift(rng.pick(DECEIVED));
-}
-
-/** 실마리가 새로 생겼으면 이야기 칸 끝에 알린다. before 는 일이 벌어지기 전의 실마리 */
-export function noteClue({ state }: Run, before: string[]) {
-  if (activeClues(state.flags).some((c) => !before.includes(c))) state.story.push(QUEST_TEXT.clueNew);
+/** 실마리가 새로 생겼으면 이야기 칸 끝에 프레임으로 알린다. before 는 일이 벌어지기 전의 실마리 */
+export function noteClue(run: Run, before: string[], cue?: FrameCue) {
+  if (activeClues(run.state.flags).some((c) => !before.includes(c))) pushLine(run, QUEST_TEXT.clueNew, cue);
 }

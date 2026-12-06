@@ -7,6 +7,7 @@ import { ELITES } from "../../data/elites";
 import { defenseOf, type Player } from "../character/player";
 import { dodgeChance, type SkillId } from "../character/skills";
 import type { Rng } from "../infra/rng";
+import type { FrameCue } from "../timeline";
 import { IRSA } from "../world/companion";
 import { damage, guardRate, type Ally, type Battle, type TurnResult } from "./battle";
 
@@ -33,7 +34,7 @@ export const bossOf = (b: Battle): Boss | undefined =>
   b.chief ? BOSSES[b.enemy.id] : b.elite ? Object.values(ELITES).find((e) => e.id === b.enemy.id) : undefined;
 
 /** 몸을 굳힌 우두머리는 덜 맞고(1회), 막아 낸 뒤 빈틈이면 더 맞는다(1회) */
-export function hurtEnemy(b: Battle, dmg: number, lines: string[]): number {
+export function hurtEnemy(b: Battle, dmg: number, emit: (line: string, cue?: FrameCue) => void): number {
   const e = b.enemy;
   if (b.opened) {
     delete b.opened;
@@ -42,19 +43,19 @@ export function hurtEnemy(b: Battle, dmg: number, lines: string[]): number {
   if (b.braced) {
     delete b.braced;
     dmg = Math.max(1, Math.ceil(dmg * BOSS.brace));
-    lines.push(BOSS_TEXT.braced(e.name));
+    emit(BOSS_TEXT.braced(e.name));
   }
   e.hp = Math.max(0, e.hp - dmg);
   return dmg;
 }
 
 /** 불에 약한 우두머리의 추가 피해 */
-export function burnWeak(b: Battle, dealt: number, lines: string[]): void {
+export function burnWeak(b: Battle, dealt: number, emit: (line: string, cue?: FrameCue) => void): void {
   const e = b.enemy;
   if (dealt <= 0 || e.hp <= 0) return;
   const more = Math.min(e.hp, Math.ceil(dealt * (BOSS.fire - 1)));
   e.hp -= more;
-  lines.push(BOSS_TEXT.weak.fire(e.name, more));
+  emit(BOSS_TEXT.weak.fire(e.name, more));
 }
 
 export interface EnemyTurnCtx {
@@ -65,6 +66,7 @@ export interface EnemyTurnCtx {
   ally: Ally | undefined;
   guarding: boolean;
   lines: string[];
+  emit: (line: string, cue?: FrameCue) => void;
   train: Partial<Record<SkillId, number>>;
   add: (s: SkillId, n: number) => void;
   win: () => TurnResult;
@@ -73,13 +75,13 @@ export interface EnemyTurnCtx {
 
 /** 적의 차례(얼음·불타는 족쇄·우두머리 고유 행동·부하·다음 행동 예고 포함) */
 export function runEnemyTurn(ctx: EnemyTurnCtx, atkMult = 1): TurnResult {
-  const { b, p, boss, rng, ally, guarding, lines, train, add, win, practice } = ctx;
+  const { b, p, boss, rng, ally, guarding, lines, emit, train, add, win, practice } = ctx;
   const e = b.enemy;
 
   const broke = () => {
     if (!b.charge) return;
     delete b.charge;
-    lines.push(BOSS_TEXT.broken(e.name));
+    emit(BOSS_TEXT.broken(e.name));
   };
 
   const tryDodge = () => {
@@ -105,29 +107,29 @@ export function runEnemyTurn(ctx: EnemyTurnCtx, atkMult = 1): TurnResult {
     if (guarding && (boss!.move === "heavy" || boss!.move === "double")) b.opened = true;
     switch (boss!.move) {
       case "heavy":
-        if (tryDodge()) lines.push(BOSS_TEXT.heavyDodged(e.name));
-        else lines.push(BOSS_TEXT.heavy(e.name, strike(Math.ceil(e.atk * BOSS.heavy))));
+        if (tryDodge()) emit(BOSS_TEXT.heavyDodged(e.name));
+        else emit(BOSS_TEXT.heavy(e.name, strike(Math.ceil(e.atk * BOSS.heavy))));
         break;
       case "double": {
         const first = tryDodge() ? null : strike(e.atk);
         const second = tryDodge() ? null : strike(e.atk);
-        if (first !== null && second !== null) lines.push(BOSS_TEXT.double(e.name, first, second));
-        else lines.push(BOSS_TEXT.doubleDodged(e.name, first, second));
+        if (first !== null && second !== null) emit(BOSS_TEXT.double(e.name, first, second));
+        else emit(BOSS_TEXT.doubleDodged(e.name, first, second));
         break;
       }
       case "summon":
         b.minion = BOSS.minionTurns;
-        lines.push(BOSS_TEXT.summon(boss!.minion ?? "부하"));
+        emit(BOSS_TEXT.summon(boss!.minion ?? "부하"));
         break;
       case "brace":
         b.braced = true;
-        lines.push(BOSS_TEXT.brace(e.name));
+        emit(BOSS_TEXT.brace(e.name));
     }
   };
 
   if (b.frozen) {
     b.frozen--;
-    lines.push(BATTLE_TEXT.frozen(e.name));
+    emit(BATTLE_TEXT.frozen(e.name));
     broke();
     return { lines, outcome: "ongoing", train };
   }
@@ -135,7 +137,7 @@ export function runEnemyTurn(ctx: EnemyTurnCtx, atkMult = 1): TurnResult {
     b.bound--;
     const burn = Math.min(e.hp, b.burn ?? 0);
     e.hp -= burn;
-    lines.push(WORD_TEXT.bound(e.name, burn));
+    emit(WORD_TEXT.bound(e.name, burn));
     broke();
     return e.hp <= 0 ? win() : { lines, outcome: "ongoing", train };
   }
@@ -144,36 +146,37 @@ export function runEnemyTurn(ctx: EnemyTurnCtx, atkMult = 1): TurnResult {
   if (boss && b.charge) {
     if (b.still) {
       b.still--;
-      lines.push(WORD_TEXT.slipped(e.name));
+      emit(WORD_TEXT.slipped(e.name));
       broke();
     } else signature();
   } else {
-    const atAlly = ally?.takeHit(e, rng);
-    if (atAlly) lines.push(...atAlly);
-    else if (b.still) {
+    const atAlly = ally?.takeHit(e, rng, (l) => emit(l));
+    if (atAlly) {
+      // takeHit 콜백에서 줄별 방출 완료
+    } else if (b.still) {
       b.still--;
-      lines.push(WORD_TEXT.slipped(e.name));
+      emit(WORD_TEXT.slipped(e.name));
     } else if (tryDodge()) {
-      lines.push(BATTLE_TEXT.dodged(e.name));
+      emit(BATTLE_TEXT.dodged(e.name));
     } else {
       const atk = atkMult === 1 ? e.atk : Math.ceil(e.atk * atkMult);
-      lines.push(BATTLE_TEXT.hit(e.name, strike(atk)));
+      emit(BATTLE_TEXT.hit(e.name, strike(atk)));
     }
   }
 
-  if (b.opened && p.hp > 0) lines.push(BOSS_TEXT.opened(e.name));
+  if (b.opened && p.hp > 0) emit(BOSS_TEXT.opened(e.name));
   if (b.minion && p.hp > 0 && !summoned) {
     b.minion--;
     const minion = boss?.minion ?? "부하";
-    if (tryDodge()) lines.push(BOSS_TEXT.minionDodged(minion));
-    else lines.push(BOSS_TEXT.minionHit(minion, strike(Math.max(1, Math.ceil(e.atk * BOSS.summon)))));
+    if (tryDodge()) emit(BOSS_TEXT.minionDodged(minion));
+    else emit(BOSS_TEXT.minionHit(minion, strike(Math.max(1, Math.ceil(e.atk * BOSS.summon)))));
   }
   if (boss && !b.charge && p.hp > 0) {
     b.beat = (b.beat ?? 0) + 1;
     if (b.beat >= BOSS.every - 1) {
       b.beat = 0;
       b.charge = true;
-      lines.push(boss.warn ?? BOSS_TEXT.warn[boss.move](e.name));
+      emit(boss.warn ?? BOSS_TEXT.warn[boss.move](e.name));
     }
   }
   return { lines, outcome: "ongoing", train };

@@ -6,7 +6,8 @@ import { useItem } from "../character/items";
 import { castRune, RUNE_PRACTICE } from "../character/magic";
 import { equip, unequip } from "../character/player";
 import { abandonQuest } from "../world/quests";
-import { atFork, broken, busy, canHandleBag, practice, type Run } from "../run";
+import { atFork, busy, canHandleBag, emitBroken, practice, type Run } from "../run";
+import { clearStory, pushLine, pushLines } from "../timeline";
 import { levelUp, type LevelStat } from "../character/skills";
 
 export interface BagActions {
@@ -34,19 +35,24 @@ export function bagActions(run: Run): BagActions {
     levelUp(stat) {
       if (state.dead || state.battle || state.event) return;
       if (!levelUp(p, stat)) return;
-      state.story = [SKILL_TEXT.grew({ hp: "체력", st: "기력", mp: "마력" }[stat], p.level)];
+      clearStory(run);
+      pushLine(run, SKILL_TEXT.grew({ hp: "체력", st: "기력", mp: "마력" }[stat], p.level));
     },
 
     equip(index) {
       if (!canHandleBag(run)) return;
       const id = p.bag[index];
-      if (id && equip(p, index)) state.story = [BAG_TEXT.equipped(itemDef(id).name)];
+      if (!id || !equip(p, index)) return;
+      clearStory(run);
+      pushLine(run, BAG_TEXT.equipped(itemDef(id).name));
     },
 
     unequip(slot) {
       if (!canHandleBag(run)) return;
       const id = p[slot];
-      if (id && unequip(p, slot)) state.story = [BAG_TEXT.unequipped(itemDef(id).name)];
+      if (!id || !unequip(p, slot)) return;
+      clearStory(run);
+      pushLine(run, BAG_TEXT.unequipped(itemDef(id).name));
     },
 
     drop(index) {
@@ -54,13 +60,17 @@ export function bagActions(run: Run): BagActions {
       const id = p.bag[index];
       if (!id) return;
       p.bag.splice(index, 1);
-      state.story = [BAG_TEXT.dropped(itemDef(id).name), ...broken(run)];
+      clearStory(run);
+      pushLine(run, BAG_TEXT.dropped(itemDef(id).name));
+      emitBroken(run);
     },
 
     use(index) {
       if (!free()) return;
       const used = useItem(p, index, null);
-      if (used) state.story = used.lines;
+      if (!used) return;
+      clearStory(run);
+      pushLines(run, used.lines);
     },
 
     cast(index) {
@@ -68,14 +78,17 @@ export function bagActions(run: Run): BagActions {
       const rune = p.runes[index];
       if (!rune) return;
       const cast = castRune(p, rune, null);
-      state.story = cast.lines;
+      clearStory(run);
+      pushLines(run, cast.lines);
       if (cast.skill) practice(run, cast.skill, RUNE_PRACTICE);
     },
 
     abandonQuest(id) {
       if (!canHandleBag(run)) return;
       const lines = abandonQuest(state, id);
-      if (lines) state.story = lines;
+      if (!lines) return;
+      clearStory(run);
+      pushLines(run, lines);
     },
   };
 }

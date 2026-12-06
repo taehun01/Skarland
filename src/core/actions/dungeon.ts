@@ -13,13 +13,14 @@ import { onDungeonEnter, onDungeonRoom } from "../world/companion-ops";
 import { currentRoom, newDungeon, newPlace, rollChest, rollReward, roomDoor, TRAP_DAMAGE } from "../explore/dungeon";
 import { makeEnemy, startBattle } from "../combat/enemy";
 import { mark } from "../world/flags";
-import { leaveToRoad } from "../flow";
+import { nextStep } from "../flow";
 import { openEvent } from "./event";
 import { CAMPFIRE_HEAL, CAMPFIRE_RESOURCE } from "./road";
 import { enterSaga } from "./story";
 import { regen } from "../character/player";
 import { logPast, onChief, onPlaceChief } from "../world/quests";
-import { atFork, blocked, checkDeath, markBeat, noteClue, noteDeceived, practice, tier, walk, type Run } from "../run";
+import { atFork, blocked, checkDeath, noteClue, practice, rollDeceived, tier, walk, type Run } from "../run";
+import { captureFrames, clearStory, emitReturn, emitSnapshotFrame, pushLine, pushLines, replayFrames } from "../timeline";
 import { sneakChance } from "../character/skills";
 import { advanceClock, CAMP_STEPS, isNight } from "../explore/time";
 import { changeWeather } from "../explore/weather";
@@ -36,24 +37,30 @@ export interface DungeonActions {
 
 export function enterDungeon(run: Run, placeId?: string) {
   const { state, rng } = run;
+  clearStory(run);
   if (placeId) {
     const place = placeById(placeId);
     const d = newPlace(placeId, state.flags, rng);
     state.dungeon = d;
-    state.story = d.hollow ? [PLACE_TEXT.hollowEnter(place.name)] : [...place.enter];
-    state.story.push(...onDungeonEnter(state, place.region, rng));
+    pushLines(run, d.hollow ? [PLACE_TEXT.hollowEnter(place.name)] : place.enter);
+    pushLines(run, onDungeonEnter(state, place.region, rng));
     return;
   }
   state.dungeon = newDungeon(rng, state.here, state.flags, state.seenEvents, state.step);
-  state.story = [...REGIONS[state.here].dungeon.enter, ...onDungeonEnter(state, state.here, rng)];
+  pushLines(run, REGIONS[state.here].dungeon.enter);
+  pushLines(run, onDungeonEnter(state, state.here, rng));
 }
 
-export function roomDone(run: Run) {
+export function roomDone(run: Run, fromScene = false) {
   const { state } = run;
   const room = currentRoom(state.dungeon!);
   room.settled = true;
   if (room.finishesPlace) return placeChiefDone(run);
-  if (room.chest) state.story.push(room.chest === "trapped" ? DUNGEON_TEXT.trap : DUNGEON_TEXT.chest);
+  if (room.chest) {
+    pushLine(run, room.chest === "trapped" ? DUNGEON_TEXT.trap : DUNGEON_TEXT.chest);
+    return;
+  }
+  if (fromScene) emitReturn(run);
 }
 
 function startChief(run: Run) {
@@ -64,9 +71,9 @@ function startChief(run: Run) {
   const chief = fixed?.enemy ?? regional;
   state.battle = { enemy: makeEnemy(chief, p.level, true), chief: true };
   if (!fixed || fixed.sneak) state.battle.opening = true;
-  state.story.push(...(fixed?.intro ?? regional.intro));
+  pushLines(run, fixed?.intro ?? regional.intro);
   const hint = BOSSES[chief.id]?.hint;
-  if (hint) state.story.push(hint);
+  if (hint) pushLine(run, hint);
 }
 
 /** 달아난 적은 처음 만난 방에 남고, 직전 방으로 물러난다. */
@@ -76,7 +83,7 @@ export function retreatFromBattle(run: Run, battle: Battle) {
   const room = currentRoom(d);
   room.encounter = battle;
   d.current = room.parent!;
-  state.story.push(DUNGEON_TEXT.retreat);
+  pushLine(run, DUNGEON_TEXT.retreat);
 }
 
 /** 고정 장소의 우두머리전이 끝났다. 이기면 정해진 보상과 표식, 끝 장면이 있으면 그것을 연다 */
@@ -87,31 +94,29 @@ function placeChiefDone(run: Run) {
   const c = placeChief(place, state.flags);
   const clues = activeClues(state.flags);
   const item = place.reward.item;
+  const name = item ? itemDef(item).name : null;
+  if (c) pushLine(run, c.won);
   p.gold += place.reward.gold;
   if (item) p.bag.push(item);
-  const name = item ? itemDef(item).name : null;
-  if (c) state.story.push(c.won);
-  state.story.push(place.chest && name ? DUNGEON_TEXT.reward(place.reward.gold, name) : PLACE_TEXT.got(place.reward.gold, name));
   if (c) onPlaceChief(state, c.enemy);
   mark(state.flags, ...place.done);
   logPast(state, place.log);
+  pushLine(run, place.chest && name ? DUNGEON_TEXT.reward(place.reward.gold, name) : PLACE_TEXT.got(place.reward.gold, name));
   if (place.saga) {
     // 메인 이야기의 끝 장면은 고정 장면 틀로 (03 G8)
-    markBeat(run);
     d.ending = true;
-    enterSaga(run, place.saga, state.story, clues);
+    enterSaga(run, place.saga, true, clues);
     return;
   }
   if (place.ending) {
-    markBeat(run);
     d.ending = true;
-    openEvent(run, eventById(place.ending), state.story);
+    openEvent(run, eventById(place.ending), true);
     return;
   }
   noteClue(run, clues);
-  markBeat(run);
-  state.story.push(c ? PLACE_TEXT.shortcut : PLACE_TEXT.out);
-  leaveToRoad(run);
+  state.dungeon = null;
+  pushLine(run, c ? PLACE_TEXT.shortcut : PLACE_TEXT.out);
+  nextStep(run);
 }
 
 export function chiefDone(run: Run) {
@@ -120,12 +125,15 @@ export function chiefDone(run: Run) {
   if (d.place) return placeChiefDone(run);
   const { gold, item } = rollReward(rng, tier(run));
   const chief = chiefOf(d.region, state.flags);
+  pushLine(run, chief.won);
+  pushLine(run, DUNGEON_TEXT.treasure);
   p.gold += gold;
   p.bag.push(item);
-  state.story.push(chief.won, DUNGEON_TEXT.treasure, DUNGEON_TEXT.reward(gold, itemDef(item).name), ...onChief(state, d.region, chief));
-  markBeat(run);
-  state.story.push(DUNGEON_TEXT.out);
-  leaveToRoad(run);
+  pushLine(run, DUNGEON_TEXT.reward(gold, itemDef(item).name));
+  pushLines(run, onChief(state, d.region, chief));
+  state.dungeon = null;
+  pushLine(run, DUNGEON_TEXT.out);
+  nextStep(run);
 }
 
 export function dungeonActions(run: Run): DungeonActions {
@@ -138,7 +146,8 @@ export function dungeonActions(run: Run): DungeonActions {
     const parent = currentRoom(d).parent;
     if (parent === null) return;
     d.current = parent;
-    state.story = [DUNGEON_TEXT.back];
+    clearStory(run);
+    pushLine(run, DUNGEON_TEXT.back);
   }
 
   return {
@@ -150,12 +159,13 @@ export function dungeonActions(run: Run): DungeonActions {
       if (!room || (!room.visited && blocked(run))) return;
       d.current = id;
       if (room.visited) {
+        clearStory(run);
         if (room.encounter) {
           state.battle = room.encounter;
           delete room.encounter;
-          state.story = [DUNGEON_TEXT.enemyRemains(state.battle.enemy.name)];
+          pushLine(run, DUNGEON_TEXT.enemyRemains(state.battle.enemy.name));
         } else {
-          state.story = [DUNGEON_TEXT.revisit];
+          pushLine(run, DUNGEON_TEXT.revisit);
         }
         return;
       }
@@ -164,38 +174,53 @@ export function dungeonActions(run: Run): DungeonActions {
       const wasNight = isNight(state);
       walk(run);
       if (wasNight !== isNight(state)) changeWeather(state, weatherRng, d.region, true);
-      switch (room.kind) {
-        case "chief":
-          state.story = [];
-          startChief(run);
-          break;
-        case "battle":
-          state.battle = startBattle(rng, d.region, p.level);
-          state.story = [BATTLE_TEXT.spot(state.battle.enemy.name)];
-          break;
-        case "event": {
-          const door = roomDoor(d, id, state.flags);
-          room.hint = door.hint;
-          room.eventId = door.eventId;
-          openEvent(run, eventById(door.eventId!));
-          break;
+      const roomBase = run.hooks.onFrame ? structuredClone(state) : null;
+
+      const roomFrames = captureFrames(run, () => {
+        clearStory(run);
+        switch (room.kind) {
+          case "chief":
+            startChief(run);
+            break;
+          case "battle":
+            state.battle = startBattle(rng, d.region, p.level);
+            pushLine(run, BATTLE_TEXT.spot(state.battle.enemy.name));
+            break;
+          case "event": {
+            const door = roomDoor(d, id, state.flags);
+            room.hint = door.hint;
+            room.eventId = door.eventId;
+            openEvent(run, eventById(door.eventId!));
+            break;
+          }
+          case "shelter":
+            pushLine(run, DUNGEON_TEXT.shelter);
+            pushLines(run, onDungeonRoom(state, rng));
+            roomDone(run);
+            break;
+          case "empty":
+            pushLine(run, DUNGEON_TEXT.empty);
+            pushLines(run, onDungeonRoom(state, rng));
+            roomDone(run);
+            break;
         }
-        case "shelter":
-          state.story = [DUNGEON_TEXT.shelter, ...onDungeonRoom(state, rng)];
-          roomDone(run);
-          break;
-        case "empty":
-          state.story = [DUNGEON_TEXT.empty, ...onDungeonRoom(state, rng)];
-          roomDone(run);
-          break;
+      });
+
+      const deceived = room.deceives ? rollDeceived(run) : null;
+      if (deceived) {
+        state.story.unshift(deceived);
+        if (roomBase) emitSnapshotFrame(run, deceived, roomBase);
       }
-      if (room.deceives) noteDeceived(run);
+      replayFrames(run, roomFrames);
     },
     backRoom,
     leaveDungeon() {
       if (!canMove() || currentRoom(state.dungeon!).parent !== null) return;
-      state.story = [state.dungeon!.hollow ? PLACE_TEXT.hollowOut : DUNGEON_TEXT.leave];
-      leaveToRoad(run);
+      const line = state.dungeon!.hollow ? PLACE_TEXT.hollowOut : DUNGEON_TEXT.leave;
+      state.dungeon = null;
+      clearStory(run);
+      pushLine(run, line);
+      nextStep(run);
     },
     restDungeon() {
       if (!canMove()) return;
@@ -210,7 +235,8 @@ export function dungeonActions(run: Run): DungeonActions {
       const wasNight = isNight(state);
       state.clock = advanceClock(state.clock, CAMP_STEPS);
       if (wasNight !== isNight(state)) changeWeather(state, weatherRng, state.dungeon!.region, true);
-      state.story = [CAMP_TEXT.campfire(heal, stGain, mpGain)];
+      clearStory(run);
+      pushLine(run, CAMP_TEXT.campfire(heal, stGain, mpGain));
     },
     openDungeonChest() {
       if (!canMove()) return;
@@ -218,26 +244,28 @@ export function dungeonActions(run: Run): DungeonActions {
       if (!room.settled || !room.chest) return;
       const trapped = room.chest === "trapped";
       delete room.chest;
-      state.story = [];
+      clearStory(run);
       if (trapped) {
         const safe = rng.next() < sneakChance(p);
         if (!safe) p.hp -= TRAP_DAMAGE;
-        state.story.push(safe ? DUNGEON_TEXT.disarmed : DUNGEON_TEXT.trapHit(TRAP_DAMAGE));
+        pushLine(run, safe ? DUNGEON_TEXT.disarmed : DUNGEON_TEXT.trapHit(TRAP_DAMAGE));
         practice(run, "sneak", safe ? 3 : 1);
         if (checkDeath(run)) return;
       }
       const { gold, item } = rollChest(rng, room.depth, tier(run));
       p.gold += gold;
       p.bag.push(item);
-      state.story.push(DUNGEON_TEXT.reward(gold, itemDef(item).name));
+      pushLine(run, DUNGEON_TEXT.reward(gold, itemDef(item).name));
     },
     abandonDungeonChest() {
       if (!canMove()) return;
       const room = currentRoom(state.dungeon!);
       if (!room.settled || room.chest !== "trapped") return;
       delete room.chest;
-      backRoom();
-      state.story = [DUNGEON_TEXT.abandon];
+      const d = state.dungeon!;
+      if (currentRoom(d).parent !== null) d.current = currentRoom(d).parent!;
+      clearStory(run);
+      pushLine(run, DUNGEON_TEXT.abandon);
     },
   };
 }
