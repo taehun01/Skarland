@@ -49,7 +49,7 @@ export const FOES_LOW: Record<string, Foe> = {
   smuggler: {
     trick: {
       kind: "cond",
-      label: "이르사의 서리 룬으로 칼 든 손을 얼려 묶는다",
+      label: "서리 룬으로 칼 든 손을 얼린다",
       needs: { irsa: true },
       base: 0.75,
       pushed: 0.1,
@@ -77,7 +77,7 @@ export const FOES_LOW: Record<string, Foe> = {
       pushed: 0.1,
       end: "passed",
       text: {
-        clean: "늑대가 당신 눈을 들여다보더니 귀를 눕힌다. 꼬리를 말고 숲으로 물러난다.",
+        clean: "늑대가 눈을 마주 보더니 귀를 눕힌다. 꼬리를 말고 숲으로 물러난다.",
         hurt: "늑대가 머뭇거리다 한 번 물고 달아난다. 이빨 자국이 얕다.",
         pushed: "굶주림이 두려움을 이겼다. 늑대가 낮게 으르렁대며 달려든다.",
       },
@@ -85,7 +85,7 @@ export const FOES_LOW: Record<string, Foe> = {
     fight: {
       clean: "늑대가 목을 노리고 뛰어오른다. 그 배 밑으로 날을 밀어 넣었다.",
       hurt: "늑대가 다리를 물고 놓지 않는다. 떼어 냈을 때는 종아리가 찢겨 있다.",
-      pushed: "늑대가 몸을 날려 당신을 눈 위에 넘어뜨린다.",
+      pushed: "늑대가 몸을 날려 눈 위에 쓰러뜨린다.",
     },
   },
   bear: {
@@ -105,14 +105,14 @@ export const FOES_LOW: Record<string, Foe> = {
     },
     fight: {
       clean: "곰이 일어서는 순간 가슴이 드러났다. 망설이지 않았다.",
-      hurt: "곰의 앞발이 방패째 당신을 후려친다. 몇 번을 버티고서야 곰이 쓰러진다.",
+      hurt: "곰의 앞발이 막은 팔째 후려친다. 몇 번을 버티고서야 곰이 쓰러진다.",
       pushed: "곰이 일어선다. 키가 두 배다. 앞발 한 번에 몸이 날아간다.",
     },
   },
   bandit: {
     trick: {
       kind: "cost",
-      label: "골드 주머니를 던져 준다",
+      label: "동전 주머니를 던져 준다",
       pay: { gold: 12 },
       base: 0.7,
       pushed: 0.2,
@@ -124,7 +124,7 @@ export const FOES_LOW: Record<string, Foe> = {
       },
     },
     fight: {
-      clean: "도적이 나무 뒤에서 뛰쳐나온다. 기다리던 쪽은 당신이었다.",
+      clean: "도적이 나무 뒤에서 뛰쳐나온다. 하지만 먼저 기다리고 있었다.",
       hurt: "도적은 더러운 수를 쓴다. 흙을 뿌리고, 발을 걸고, 칼을 휘두른다. 그래도 끝은 났다.",
       pushed: "도적이 흙을 한 줌 뿌린다. 눈이 따갑다. 칼날이 뺨을 스친다.",
     },
@@ -134,7 +134,7 @@ export const FOES_LOW: Record<string, Foe> = {
   robber: {
     trick: {
       kind: "cond",
-      label: "배로우워든 브라더후드의 이름을 댄다",
+      label: "브라더후드의 이름을 댄다",
       needs: { rank: 1 },
       base: 0.8,
       pushed: 0.1,
@@ -163,12 +163,12 @@ export const FOES_LOW: Record<string, Foe> = {
       text: {
         clean: "불꽃 룬이 타오르자 드라우거의 마른 살이 불쏘시개처럼 번진다. 재만 남는다.",
         hurt: "불길에 휩싸인 드라우거가 마지막으로 한 번 휘두른다. 그리고 무너진다.",
-        pushed: "룬불이 드라우거의 젖은 수의에 막혀 꺼진다. 퀭한 눈이 당신을 본다.",
+        pushed: "룬불이 드라우거의 젖은 수의에 막혀 꺼진다. 퀭한 눈이 이쪽을 향한다.",
       },
     },
     altTrick: {
       kind: "cond",
-      label: "이르사의 서리 룬으로 망자의 냉기를 역류시킨다",
+      label: "서리 룬으로 망자의 냉기를 되돌린다",
       needs: { irsa: true },
       base: 0.72,
       pushed: 0.12,

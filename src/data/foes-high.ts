@@ -13,7 +13,7 @@ export const FOES_HIGH: Record<string, Foe> = {
       end: "passed",
       text: {
         clean: "뼈 수집꾼이 뼈 조각을 받아 무게를 달아 보고 고개를 끄덕인다. 더는 볼일이 없다는 듯 돌아선다.",
-        hurt: "수집꾼이 뼈를 낚아채며 칼끝으로 당신을 밀어낸다. 손등이 베였다.",
+        hurt: "수집꾼이 뼈를 낚아채며 칼끝으로 밀어낸다. 손등이 베였다.",
         pushed: "\"이것뿐이야? 더 있겠지.\" 수집꾼이 칼을 뽑는다.",
       },
     },
@@ -83,7 +83,7 @@ export const FOES_HIGH: Record<string, Foe> = {
     },
     altTrick: {
       kind: "cond",
-      label: "이르사가 서리 룬으로 정령의 냉기를 흩트린다",
+      label: "서리 룬으로 정령의 냉기를 흩는다",
       needs: { irsa: true },
       base: 0.72,
       pushed: 0.12,
@@ -157,7 +157,7 @@ export const FOES_HIGH: Record<string, Foe> = {
       text: {
         clean: "뚜껑 위로 몸을 던져 짓눌렀다. 안에서 이빨 가는 소리가 나다 멎는다.",
         hurt: "뚜껑이 들썩일 때마다 이빨이 다리를 문다. 끝내 경첩이 부러진다.",
-        pushed: "뚜껑이 튕겨 오르며 당신을 내던진다. 이빨이 줄지어 번득인다.",
+        pushed: "뚜껑이 튕겨 오르며 몸을 내던진다. 이빨이 줄지어 번득인다.",
       },
     },
     fight: {

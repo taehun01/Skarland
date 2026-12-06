@@ -18,13 +18,13 @@ export const PLATEAU_CHAIN_EVENTS: readonly EventDef[] = [
     ],
     options: [
       {
-        label: "순찰대 봉급을 식구들에게 돌려주겠다고 약속한다",
+        label: "봉급을 돌려주겠다고 약속한다",
         deed: "kind",
         outcomes: [
           {
             weight: 1,
             text: [
-              "회그니가 편지를 접어 당신 손에 다시 쥐여 준다. \"그 사람들 봉급은 대장이 품에 지니고 갔어. 겨울 끝에 나눠 주려고.\"",
+              "회그니가 편지를 접어 도로 쥐여 준다. \"그 사람들 봉급은 대장이 품에 지니고 갔어. 겨울 끝에 나눠 주려고.\"",
               "\"봉화 둘째 돌무더기에서 똑바로 북쪽이야. 바람 소리가 사람 소리처럼 들리면 다 온 거다. 약속이야.\"",
             ],
             effect: { mark: ["patrol:hogni", "patrol:promised"] },
@@ -37,7 +37,7 @@ export const PLATEAU_CHAIN_EVENTS: readonly EventDef[] = [
           {
             weight: 1,
             text: [
-              "회그니가 말없이 주머니를 턴다. 동전이 몇 닢 안 된다. 그는 편지를 품에 넣고 한 번 쓰다듬는다.",
+              "회그니가 말없이 주머니를 턴다. 동전이 몇 닢 안 된다. 편지를 품에 넣고 한 번 쓰다듬는다.",
               "\"얼음 다리를 건너면 반나절 빨라. 빙하 끝 위핑월까지. …다리가 버틸지는 모르지만.\"",
             ],
             effect: { gold: 12, mark: ["patrol:hogni", "patrol:sold"] },
@@ -45,12 +45,12 @@ export const PLATEAU_CHAIN_EVENTS: readonly EventDef[] = [
         ],
       },
       {
-        label: "순찰대 봉급이 아직 거기 있냐고 묻는다",
+        label: "순찰대 봉급 행방을 묻는다",
         outcomes: [
           {
             weight: 1,
             text: [
-              "회그니의 눈이 가늘어진다. \"…봉급.\" 그가 장작 하나를 불 속에 던진다.",
+              "회그니의 눈이 가늘어진다. \"…봉급.\" 장작 하나를 불 속에 던진다.",
               "\"북쪽 빙하 끝, 위핑월이다. 가 봐. 죽은 사람 돈을 세러 가는 거라면, 거기서 그 사람들이 너를 셀 거다.\"",
             ],
             effect: { mark: ["patrol:hogni", "patrol:greedy"] },
@@ -75,10 +75,10 @@ export const PLATEAU_CHAIN_EVENTS: readonly EventDef[] = [
     options: [
       {
         label: "울음을 무시하고 들어간다",
-        outcomes: [{ weight: 1, text: ["벽 속에서 냉기가 사람 모양으로 비어져 나온다. 굴이 당신을 받아들이지 않는다."], effect: { battle: true, enemy: "wisp" } }],
+        outcomes: [{ weight: 1, text: ["벽 속에서 냉기가 사람 모양으로 비어져 나온다. 굴이 받아들이지 않는다."], effect: { battle: true, enemy: "wisp" } }],
       },
       {
-        label: "고드름 사이로 몸을 낮춰 뛴다",
+        label: "고드름 사이를 뚫고 뛴다",
         outcomes: [
           { weight: 1, text: ["고드름 하나가 어깨를 스쳤다. 그래도 빠져나왔다."], effect: { hp: -4 } },
           { weight: 1, text: ["뛰는 발밑이 미끄러진다. 넘어진 자리로 냉기가 모여든다."], effect: { battle: true, enemy: "wisp" } },
@@ -140,7 +140,7 @@ export const PLATEAU_CHAIN_EVENTS: readonly EventDef[] = [
         outcomes: [{ weight: 1, text: ["열한 개의 이름을 소리 내 읽었다. 회그니가 봉화 앞에서 세던 이름들이다.", "열두 번째 기둥은 비어 있다. 안쪽으로 발자국이 이어진다."], effect: { mark: ["patrol:names"] } }],
       },
       {
-        label: "얼음을 깨 순찰병의 짐을 뒤진다",
+        label: "얼음을 깨 짐을 뒤진다",
         outcomes: [
           { weight: 1, text: ["얼음 조각을 쪼아 짐 자루 하나를 끌어냈다. 언 빵과 동전 몇 닢."], effect: { gold: [5, 9] } },
           { weight: 1, text: ["기둥에 금이 가자 그 안의 냉기가 사람 모양으로 빠져나온다."], effect: { battle: true, enemy: "wisp" } },
@@ -170,7 +170,7 @@ export const PLATEAU_CHAIN_EVENTS: readonly EventDef[] = [
     },
     options: [
       {
-        label: "봉급 주머니를 회그니에게 가져간다",
+        label: "봉급을 회그니에게 가져간다",
         deed: "kind",
         outcomes: [
           {
@@ -184,7 +184,7 @@ export const PLATEAU_CHAIN_EVENTS: readonly EventDef[] = [
         ],
       },
       {
-        label: "봉급 주머니를 챙긴다",
+        label: "봉급을 챙긴다",
         when: { without: ["patrol:promised"] },
         outcomes: [
           {
@@ -195,7 +195,7 @@ export const PLATEAU_CHAIN_EVENTS: readonly EventDef[] = [
         ],
       },
       {
-        label: "약속은 했지만, 봉급 주머니를 챙긴다",
+        label: "약속을 어기고 봉급을 챙긴다",
         when: { needs: ["patrol:promised"] },
         deed: "cruel",
         outcomes: [

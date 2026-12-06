@@ -97,7 +97,7 @@ export function renderTitle(
   }
 
   if (pausedInGame) {
-    addTitle("진행 중인 여행으로 돌아간다", h.onResumeCurrent);
+    addTitle("여행으로 돌아간다", h.onResumeCurrent);
     const check = currentState ? canManualSave(currentState) : { ok: false as const, reason: "저장 불가" };
     addTitle(RESUME_TEXT.saveMenu, () => h.onTitleView("save"), !check.ok, check.ok ? undefined : check.reason);
   }

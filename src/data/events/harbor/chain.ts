@@ -18,13 +18,13 @@ export const HARBOR_CHAIN_EVENTS: readonly EventDef[] = [
     ],
     options: [
       {
-        label: "호어클리프 굴의 냉기를 끊어 뱃길을 열어 주겠다고 약속한다",
+        label: "뱃길을 열겠다고 약속한다",
         deed: "kind",
         outcomes: [
           {
             weight: 1,
             text: [
-              "요르겐이 망치를 내려놓고 당신 눈을 똑바로 본다. \"바다에서 한 약속은 파도처럼 돌아와. 지킬 놈이면 알려 주지.\"",
+              "요르겐이 망치를 내려놓고 눈을 똑바로 본다. \"바다에서 한 약속은 파도처럼 돌아와. 지킬 놈이면 알려 주지.\"",
               "\"해안 절벽 아래, 썰물 때만 열리는 샛길이 있어. 거기로 들어가면 굴 안쪽 놈들 등 뒤로 빠진다. 호어클리프 굴이야. 조심해.\"",
             ],
             effect: { mark: ["hoar:jorgen", "hoar:promised"] },
@@ -32,7 +32,7 @@ export const HARBOR_CHAIN_EVENTS: readonly EventDef[] = [
         ],
       },
       {
-        label: "뱃길 안내 값으로 골드를 건넨다",
+        label: "돈을 주고 길을 묻는다",
         require: { gold: 25 },
         outcomes: [
           {
@@ -46,7 +46,7 @@ export const HARBOR_CHAIN_EVENTS: readonly EventDef[] = [
         ],
       },
       {
-        label: "숨기는 게 없냐며 거칠게 몰아붙인다",
+        label: "거칠게 몰아붙인다",
         outcomes: [
           {
             weight: 1,
@@ -60,7 +60,7 @@ export const HARBOR_CHAIN_EVENTS: readonly EventDef[] = [
       },
       {
         label: "그냥 돌아선다",
-        outcomes: [{ weight: 1, text: ["\"마음 먹으면 다시 와. 얼음은 저절로 안 녹아.\" 요르겐이 다시 언 그물을 내리친다."] }],
+        outcomes: [{ weight: 1, text: ["\"마음먹으면 다시 와. 얼음은 저절로 안 녹아.\" 요르겐이 다시 언 그물을 내리친다."] }],
       },
     ],
   },
@@ -79,7 +79,7 @@ export const HARBOR_CHAIN_EVENTS: readonly EventDef[] = [
     ],
     options: [
       {
-        label: "발소리를 죽이고 샛길 안쪽으로 내려선다",
+        label: "조용히 샛길로 내려선다",
         outcomes: [
           {
             weight: 1,
@@ -102,14 +102,14 @@ export const HARBOR_CHAIN_EVENTS: readonly EventDef[] = [
     ],
     options: [
       {
-        label: "쇠고리에 기대어 조심스레 건넌다",
+        label: "쇠고리를 잡고 건넌다",
         outcomes: [
           { weight: 2, text: ["얼음 턱을 무사히 넘었다. 바위 틈에 어부들이 두고 간 동전 몇 닢이 보였다."], effect: { gold: [3, 6] } },
           { weight: 1, text: ["발이 살짝 미끄러져 얼음 모서리에 팔꿈치를 부딪쳤다. 그래도 들키진 않았다."], effect: { hp: -2 } },
         ],
       },
       {
-        label: "곧장 굴 안쪽으로 뛰어 내려간다",
+        label: "굴 안쪽으로 뛰어내린다",
         outcomes: [{ weight: 1, text: ["착지 소리가 굴 안에 울렸다. 안쪽에서 얼음 긁히는 소리가 들린다."] }],
       },
     ],
@@ -126,11 +126,11 @@ export const HARBOR_CHAIN_EVENTS: readonly EventDef[] = [
     ],
     options: [
       {
-        label: "칼을 뽑고 정면으로 부딪친다",
+        label: "정면으로 부딪친다",
         outcomes: [{ weight: 1, text: ["드라우거가 서리 낀 숨을 뱉으며 달려든다."], effect: { battle: true, enemy: "draugr" } }],
       },
       {
-        label: "떨어지는 고드름 사이를 뚫고 안쪽으로 내달린다",
+        label: "고드름 사이를 뚫고 달린다",
         outcomes: [
           {
             weight: 5,
@@ -155,8 +155,8 @@ export const HARBOR_CHAIN_EVENTS: readonly EventDef[] = [
     hints: ["얼어붙은 난파선 잔해가 쌓인 방"],
     intro: [
       "얼음으로 뒤덮인 난파선 잔해 사이, 이르사가 선체 판자에 손을 얹고 안쪽을 살피고 있다.",
-      "당신 발소리에 그녀가 고개만 돌린다. \"결국 왔네. 요르겐 영감한테 들었나 보지.\"",
-      "그녀가 고개를 까딱여 더 깊은 방을 가리킨다. \"저 안에 거인 뼈 조각이 박혀 있어. 바다 얼음을 끌어모으는 근원이야. 그 앞을 얼어붙은 선장 시구르드가 지키고 있고.\"",
+      "발소리에 이르사가 고개만 돌린다. \"결국 왔네. 요르겐 영감한테 들었나 보지.\"",
+      "이르사가 턱짓으로 더 깊은 방을 가리킨다. \"저 안에 거인 뼈 조각이 박혀 있어. 바다 얼음을 끌어모으는 근원이야. 그 앞을 얼어붙은 선장 시구르드가 지키고 있고.\"",
       "이르사의 손목 아래로 아주 희미한 청록빛이 스쳤다가 사라진다. \"혼자 들어가려던 참이었는데, 둘이면 덜 번거롭겠네.\"",
     ],
     options: [
@@ -180,7 +180,7 @@ export const HARBOR_CHAIN_EVENTS: readonly EventDef[] = [
             weight: 1,
             text: [
               "이르사가 가볍게 웃어 넘긴다. \"글쎄, 그냥 찬 기운에 좀 민감해서. 얘기는 저 선장부터 눕히고 하자.\"",
-              "그녀가 먼저 얼음 통로 쪽으로 걸음을 옮긴다.",
+              "이르사가 먼저 얼음 통로 쪽으로 걸음을 옮긴다.",
             ],
             effect: { mark: ["irsa:met"] },
           },
@@ -198,27 +198,27 @@ export const HARBOR_CHAIN_EVENTS: readonly EventDef[] = [
     cues: { 0: { irsaRunePulse: false }, 1: { irsaRunePulse: true } },
     intro: [
       "시구르드가 쓰러지자 얼음벽에 박힌 누런 거인 뼈 조각이 드러난다. 뼈에서 새어 나오던 냉기가 잦아들며 굴 안의 얼음이 쩍쩍 금이 간다.",
-      "이르사가 뼈 조각 가까이 다가서는 순간, 평소 보이지 않던 청록빛 서리 룬이 그녀의 심장에서 혈관처럼 손목과 손끝까지 선명하게 번져 오른다.",
-      "차가운 공명이 뼈 조각과 그녀의 손끝 사이를 잇듯 번쩍인다. 이르사가 잠깐 숨을 삼키더니, 빛이 피부 아래로 서서히 가라앉는 손을 내려다보고 당신을 돌아본다.",
+      "이르사가 뼈 조각 가까이 다가서는 순간, 평소 보이지 않던 청록빛 서리 룬이 심장에서 혈관처럼 손목과 손끝까지 선명하게 번져 오른다.",
+      "차가운 공명이 뼈 조각과 손끝 사이를 잇듯 번쩍인다. 이르사가 잠깐 숨을 삼키더니, 빛이 피부 아래로 가라앉는 손을 내려다보고 이쪽을 돌아본다.",
     ],
     options: [
       {
-        label: "정체를 받아들이고 함께 가자고 한다",
+        label: "함께 가자고 한다",
         outcomes: [
           {
             weight: 1,
             cues: { 0: { irsaRunePulse: false } },
             text: [
-              "이르사가 빛이 사그라든 손목을 한 번 훑고는 담담히 당신을 본다.",
+              "이르사가 빛이 사그라든 손목을 한 번 훑고는 담담히 바라본다.",
               "\"…봤으면 숨길 것도 없지. 요즘 이런 냉기가 여기저기서 올라오고 있어. 어차피 방향도 겹칠 텐데, 당분간 같이 움직이는 게 서로 덜 번거롭겠네.\"",
-              "굴을 나서자 바닷바람이 한결 누그러졌다. 이르사가 당신 옆에 나란히 걸음을 맞춘다.",
+              "굴을 나서자 바닷바람이 한결 누그러졌다. 이르사가 옆에 나란히 걸음을 맞춘다.",
             ],
             effect: { mark: ["hoar:accepted", "irsa:joined"] },
           },
         ],
       },
       {
-        label: "경계하되 냉기의 정체를 밝힐 때까지만 동행한다",
+        label: "냉기를 밝힐 때까지만 함께한다",
         outcomes: [
           {
             weight: 1,

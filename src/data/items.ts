@@ -35,7 +35,7 @@ export interface ItemDef {
 const ITEMS = {
   // ── 쓰는 물건 ──
   potion: { name: "약초 물약", desc: "체력 회복", kind: "use", price: 6, weight: 1, shop: true, battle: true, field: true },
-  bomb: { name: "기름 단지", desc: "불을 붙여 던진다. 큰 피해", kind: "use", price: 8, weight: 2, shop: true, battle: true },
+  bomb: { name: "기름 단지", desc: "불을 붙여 던짐 · 큰 피해", kind: "use", price: 8, weight: 2, shop: true, battle: true },
   smoke: { name: "연기 주머니", desc: "전투에서 반드시 달아남", kind: "use", price: 5, weight: 1, shop: true, battle: true },
   whetstone: { name: "숫돌", desc: "공격력이 영구히 오름", kind: "use", price: 12, weight: 2, shop: true, battle: true, field: true },
   // 쓰는 물건이 아니다. 들고 있으면 체력이 0이 될 때 저절로 부서지며 버틴다 (core/run.ts checkDeath)

@@ -47,7 +47,7 @@ export const BONES_PLATEAU_RUMORS: readonly RumorDef[] = [
     town: "bones",
     person: "aslak",
     needs: ["brother:rank3"],
-    text: "형제들이 길에서 당신에게 고개를 숙인다. 배로우워든에게 하는 인사다.",
+    text: "형제들이 길에서 고개를 숙인다. 배로우워든에게 하는 인사다.",
   },
   {
     town: "bones",
@@ -98,7 +98,7 @@ export const BONES_PLATEAU_RUMORS: readonly RumorDef[] = [
     town: "bones",
     needs: ["brother:expelled"],
     without: ["brother:rejoined"],
-    text: "\"브라더후드에서 쫓겨난 사람이 있대. 무덤을 털다 걸렸다나.\" 누가 그렇게 말하다 당신을 보고 입을 다문다.",
+    text: "\"브라더후드에서 쫓겨난 사람이 있대. 무덤을 털다 걸렸다나.\" 누가 그렇게 말하다 이쪽을 보고 입을 다문다.",
   },
   // 다른 세력·영주와 브라더후드 (03 G6: 소문으로만)
   {
@@ -146,7 +146,7 @@ export const BONES_PLATEAU_RUMORS: readonly RumorDef[] = [
     town: "plateau",
     person: "hogni",
     needs: ["patrol:kept", "patrol:promised"],
-    text: "회그니가 장작만 쌓는다. 당신이 다가가도 고개를 들지 않는다. 이름을 세는 소리만 들린다.",
+    text: "회그니가 장작만 쌓는다. 다가가도 고개를 들지 않는다. 이름을 세는 소리만 들린다.",
   },
   {
     town: "plateau",
@@ -200,6 +200,6 @@ export const BONES_PLATEAU_RUMORS: readonly RumorDef[] = [
   { town: "plateau", needs: ["main:rumor"], without: ["main:done"], text: "초소병 하나가 고개를 갸웃한다. 밤에 빙하 쪽으로 가는 수레 바퀴 자국을 봤다고. 아침이면 눈이 덮는다고." },
   { town: "harbor", needs: ["main:done"], text: "골짜기에서 내려온 짐꾼이 그런다. 블리크본 배로우를 털러 온 무리를 누가 막았다고. 무리 이름이 본바인더라나." },
   { town: "pines", needs: ["main:done"], text: "거적 덮은 썰매가 요즘은 안 보인다고 한다. 대신 윈드워치 쪽 길로 짐수레가 늘었다고." },
-  { town: "bones", needs: ["main:done"], text: "여관 사람들이 당신을 힐끔거린다. 블리크본 배로우 얘기가 벌써 돌았다. 브라더후드가 누구를 도왔다는 말은 처음 듣는다고들 한다." },
+  { town: "bones", needs: ["main:done"], text: "여관 사람들이 이쪽을 힐끔거린다. 블리크본 배로우 얘기가 벌써 돌았다. 브라더후드가 누구를 도왔다는 말은 처음 듣는다고들 한다." },
   { town: "plateau", needs: ["main:done"], text: "봉화지기들 사이에 말이 돈다. 빙하 밑에 얼음 창고를 판 자들이 있다고. 무엇을 쌓는지는 아무도 모른다." },
 ];

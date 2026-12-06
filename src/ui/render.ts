@@ -74,7 +74,7 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
     fx.hpDelta < 0 ? `<div class="fx-hurt-flash"></div><span class="fx-float hurt">체력 -${Math.abs(fx.hpDelta)}</span>` : "",
     fx.hpDelta > 0 ? `<span class="fx-float heal">체력 +${fx.hpDelta}</span>` : "",
     fx.enemyDmg > 0 ? `<span class="fx-float enemy-dmg">-${fx.enemyDmg}</span>` : "",
-    fx.levelUp ? `<span class="fx-banner levelup">[ LEVEL UP ]</span>` : "",
+    fx.levelUp ? `<span class="fx-banner levelup">[ 레벨 상승 ]</span>` : "",
     fx.wordBurst ? `<span class="fx-banner word">[ 옛 글자 발동 ]</span>` : "",
   ]
     .filter(Boolean)

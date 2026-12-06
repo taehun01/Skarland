@@ -20,7 +20,7 @@ const ICONS = {
     '<rect x="3" y="2" width="10" height="12" fill="#1c3b27"/><rect x="4" y="3" width="8" height="10" fill="#0a180f"/><rect x="5" y="10" width="6" height="2" fill="#60906a"/><rect x="6" y="7" width="4" height="2" fill="#4b7b57"/><rect x="7" y="4" width="2" height="2" fill="#2e573b"/>',
 } as const;
 
-const LABELS = { battle: "싸움", chief: "우두머리", event: "이벤트", shelter: "쉼터" };
+const LABELS = { battle: "싸움", chief: "우두머리", event: "사건", shelter: "쉼터" };
 const ROOM_WIDTH = 30;
 const ROOM_HEIGHT = 24;
 const COLUMN = 44;

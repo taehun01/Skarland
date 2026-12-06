@@ -65,6 +65,7 @@ export function allyOf(s: GameState): Ally | undefined {
       const allyHeal = Math.min(IRSA.sceneHeal, lost, p.maxHp - p.hp);
       p.hp += allyHeal;
       if (allyHeal <= 0 && selfHeal <= 0) return [];
+      if (allyHeal <= 0) return [IRSA_TEXT.sceneDrainSelf[stage](e.name, selfHeal)];
       return [IRSA_TEXT.sceneDrain[stage](e.name, allyHeal, selfHeal)];
     },
 

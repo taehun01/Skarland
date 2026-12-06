@@ -271,4 +271,29 @@ describe("휴식", () => {
     const g = onRoad(1);
     expect(g.state.townStock).toEqual([]);
   });
+
+  it("마을 상점과 룬새김이 거래 결과는 지역 말투를 따르고, 회복량이 0이면 +0을 띄우지 않는다", () => {
+    const g = newGame(7);
+    g.state.at = "pines";
+    g.state.player.gold = 200;
+    g.state.townStock = ["potion"];
+    g.openShop();
+    g.buy(0);
+    expect(g.state.story[0]).toContain("요긴할 거요");
+    g.sell(0);
+    expect(g.state.story[0]).toContain("쳐 드렸소");
+    g.leaveShop();
+    expect(g.state.story[0]).toContain("조심하시오");
+
+    g.openRunes();
+    g.learnRune("fire");
+    expect(g.state.story[0]).toContain("발라 두시오");
+    g.leaveRunes();
+    expect(g.state.story[0]).toContain("다녀오시오");
+
+    // 체력 가득 상태 물약 사용: +0 미표시
+    const full = player({ hp: 20, maxHp: 20, bag: ["potion"] });
+    const res = useItem(full, 0, null)!;
+    expect(res.lines[0]).not.toContain("+0");
+  });
 });

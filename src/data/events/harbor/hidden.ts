@@ -92,7 +92,7 @@ export const HARBOR_HIDDEN_EVENTS: readonly EventDef[] = [
         outcomes: [{ weight: 1, text: ["외투가 무겁고 따뜻하다. 소매 끝이 그을렸다. 마지막까지 불 가까이 앉아 있었던 사람의 옷이다."] }],
       },
       {
-        label: "남은 의자를 등잔에 넣고 불을 한 번 지핀다",
+        label: "의자를 태워 불을 지핀다",
         outcomes: [{ weight: 1, text: ["오랜만에 등대 꼭대기에 불이 붙는다. 먼바다에서 배 한 척이 뱃고동을 짧게 울린다.", "외투를 집어 들고 계단을 내려간다."], effect: { hp: 4 } }],
       },
     ],

@@ -8,6 +8,15 @@ if (-not [int]::TryParse($env:WINDOW_WIDTH, [ref]$width) -or
     throw 'WINDOW_WIDTH and WINDOW_HEIGHT must be positive integers.'
 }
 
+$indexHtmlPath = Join-Path (Split-Path -Parent $PSScriptRoot) 'index.html'
+$indexHtml = [IO.File]::ReadAllText($indexHtmlPath, [Text.Encoding]::UTF8)
+$titleMatch = [regex]::Match($indexHtml, '<title>([^<]+)</title>')
+if (-not $titleMatch.Success) {
+    throw 'Could not determine the page title from index.html.'
+}
+$pageTitle = $titleMatch.Groups[1].Value
+$pageTitleTag = $titleMatch.Value
+
 if ($WaitForServer) {
     $probeUrls = New-Object System.Collections.Generic.List[string]
     $parsedUri = [Uri]$env:GAME_URL
@@ -24,7 +33,8 @@ if ($WaitForServer) {
         foreach ($probeUrl in $probeUrls) {
             try {
                 $page = Invoke-WebRequest -Uri $probeUrl -UseBasicParsing -TimeoutSec 2
-                if ($page.Content.Contains('text-skyrim</title>')) {
+                $html = [Text.Encoding]::UTF8.GetString($page.RawContentStream.ToArray())
+                if ($html.Contains($pageTitleTag)) {
                     $ready = $true
                     break
                 }
@@ -116,7 +126,7 @@ Start-Process -FilePath $browser -ArgumentList $newWindow, $env:GAME_URL
 $deadline = (Get-Date).AddSeconds(20)
 do {
     $processIds = [int[]]@(Get-Process -Name $processName -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id)
-    foreach ($window in [SkarlandWindow]::Find($processIds, 'text-skyrim')) {
+    foreach ($window in [SkarlandWindow]::Find($processIds, $pageTitle)) {
         if ($window -notin $existingWindows -and [SkarlandWindow]::Resize($window, $width, $height)) { return }
     }
     Start-Sleep -Milliseconds 150

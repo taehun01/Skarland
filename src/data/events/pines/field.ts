@@ -38,7 +38,7 @@ export const PINES_FIELD_EVENTS: readonly EventDef[] = [
         outcomes: [
           {
             weight: 7,
-            text: ["이를 악물고 덫을 벌렸다. 사냥꾼이 다리를 빼낸다.", "그는 품에서 작은 병을 꺼내 건넨다. \"내가 달인 거요. 잘 듣지.\""],
+            text: ["이를 악물고 덫을 벌렸다. 사냥꾼이 다리를 빼낸다.", "품에서 작은 병을 꺼내 건넨다. \"내가 달인 거요. 잘 듣지.\""],
             effect: { gainItem: "potion" },
           },
           {
@@ -59,7 +59,7 @@ export const PINES_FIELD_EVENTS: readonly EventDef[] = [
         outcomes: [
           {
             weight: 5,
-            text: ["사냥꾼이 욕을 퍼붓는다. 당신은 돌아보지 않는다.", "짐 속에 동전 주머니가 있었다."],
+            text: ["사냥꾼이 욕을 퍼붓는다. 돌아보지 않는다.", "짐 속에 동전 주머니가 있었다."],
             effect: { gold: [8, 12] },
           },
           {
@@ -105,7 +105,7 @@ export const PINES_FIELD_EVENTS: readonly EventDef[] = [
           },
           {
             weight: 5,
-            text: ["나무가 쓰러지는 소리에 덤불이 흔들린다.", "꿀 냄새를 먼저 맡은 건 당신이 아니었다."],
+            text: ["나무가 쓰러지는 소리에 덤불이 흔들린다.", "꿀 냄새를 먼저 맡은 것이 따로 있었다."],
             effect: { battle: true, enemy: "bear" },
           },
         ],
@@ -157,7 +157,7 @@ export const PINES_FIELD_EVENTS: readonly EventDef[] = [
       },
       {
         label: "고개만 숙이고 지나간다",
-        outcomes: [{ weight: 1, text: ["나무 얼굴이 당신이 지나갈 때까지 보고 있는 것 같다."] }],
+        outcomes: [{ weight: 1, text: ["나무 얼굴이 멀어질 때까지 지켜보는 것 같다."] }],
       },
     ],
   },
@@ -191,7 +191,7 @@ export const PINES_FIELD_EVENTS: readonly EventDef[] = [
         ],
       },
       {
-        label: "노새 짐에서 몇 개 슬쩍한다",
+        label: "노새 짐을 슬쩍한다",
         deed: "cruel",
         check: { skill: "sneak", base: 0.45, perSkill: 0.025 },
         outcomes: [

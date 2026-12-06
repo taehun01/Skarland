@@ -101,7 +101,7 @@ export const BONES_HIDDEN_EVENTS: readonly EventDef[] = [
         outcomes: [{ weight: 1, text: ["돌문이 바닥을 긁으며 열린다. 어깨가 결린다."], effect: { hp: -2 } }],
       },
       {
-        label: "긁힌 이름 자리를 손끝으로 더듬어 본다",
+        label: "긁힌 이름 자리를 더듬어 본다",
         outcomes: [{ weight: 1, text: ["글자 하나 남지 않았다. 지운 사람은 이 이름이 정말 싫었던 모양이다.", "문틈으로 몸을 비집고 들어간다."] }],
       },
     ],
@@ -127,7 +127,7 @@ export const BONES_HIDDEN_EVENTS: readonly EventDef[] = [
         outcomes: [{ weight: 1, text: ["청동 팔찌 하나와 동전 몇 닢. 금을 가져간 이가 남긴 부스러기다."], effect: { gold: [6, 10] } }],
       },
       {
-        label: "흩어진 껴묻거리를 관 둘레에 다시 놓는다",
+        label: "껴묻거리를 관 둘레에 정리한다",
         barrow: "keep",
         outcomes: [{ weight: 1, text: ["팔찌와 그릇을 관 둘레에 가지런히 놓았다. 이름은 못 돌려줘도 이건 돌려줄 수 있다."] }],
       },
@@ -167,7 +167,7 @@ export const BONES_HIDDEN_EVENTS: readonly EventDef[] = [
     ],
     options: [
       {
-        label: "망꾼을 깨우지 않고 안으로 숨어 든다",
+        label: "몰래 안으로 숨어 든다",
         outcomes: [
           { weight: 2, text: ["망꾼의 코 고는 소리 옆을 지났다. 망치 소리가 가까워진다."], effect: { mark: ["main:quiet"] } },
           { weight: 1, text: ["썰매 판을 밟았다. 판이 삐걱하고, 망꾼이 눈을 뜬다."], effect: { battle: true, enemy: "bonejoiner" } },
@@ -180,7 +180,7 @@ export const BONES_HIDDEN_EVENTS: readonly EventDef[] = [
         ],
       },
       {
-        label: "망꾼을 깨워 무리가 몇인지 묻는다",
+        label: "망꾼을 깨워 캐묻는다",
         outcomes: [{ weight: 1, text: ["망꾼이 눈을 뜨자마자 칼부터 뽑는다. \"브라더후드 개냐!\""], effect: { battle: true, enemy: "bonejoiner" } }],
       },
     ],
@@ -209,14 +209,14 @@ export const BONES_HIDDEN_EVENTS: readonly EventDef[] = [
             weight: 1,
             text: [
               "재갈을 빼자 사내가 숨을 몰아쉰다. 견습 형제 롤로라고 한다.",
-              "\"밧줄손 토랄프다. 놈이 반쯤 맞춘 거인 팔뼈를 끌고 다녀. 그걸 휘두르면 기둥이 부러진다.\" 롤로가 비틀거리며 입구 쪽으로 간다. \"형제들을 데려오겠다.\"",
+              "\"밧줄손 토랄프다. 놈이 반쯤 맞춘 거인 팔뼈를 끌고 다닌다. 그걸 휘두르면 기둥이 부러진다.\" 롤로가 비틀거리며 입구 쪽으로 간다. \"형제들을 데려오겠다.\"",
             ],
             effect: { mark: ["main:rollo"] },
           },
         ],
       },
       {
-        label: "버려진 사람 뼈를 관에 도로 눕힌다",
+        label: "사람 뼈를 관에 도로 눕힌다",
         barrow: "keep",
         outcomes: [
           {
@@ -228,7 +228,7 @@ export const BONES_HIDDEN_EVENTS: readonly EventDef[] = [
       {
         label: "쏟아진 껴묻거리를 챙긴다",
         barrow: "rob",
-        outcomes: [{ weight: 1, text: ["금팔찌 하나와 은고리 몇 개. 본바인더는 정말로 이런 데 관심이 없다.", "기둥의 사내가 당신을 노려본다."], effect: { gold: [10, 16] } }],
+        outcomes: [{ weight: 1, text: ["금팔찌 하나와 은고리 몇 개. 본바인더는 정말로 이런 데 관심이 없다.", "기둥의 사내가 이쪽을 노려본다."], effect: { gold: [10, 16] } }],
       },
     ],
   },
@@ -243,12 +243,12 @@ export const BONES_HIDDEN_EVENTS: readonly EventDef[] = [
     ],
     options: [
       {
-        label: "지렛대를 뽑고 파낸 흙을 도로 덮는다",
+        label: "지렛대를 뽑고 흙을 덮는다",
         barrow: "keep",
         outcomes: [{ weight: 1, text: ["지렛대를 뽑아 던지고 흙을 발로 밀어 덮었다. 무릎뼈가 다시 땅에 앉는다. 숨이 차다."], effect: { hp: -3 } }],
       },
       {
-        label: "파인 구덩이에 몸을 낮추고 기다린다",
+        label: "구덩이에 숨어 기다린다",
         outcomes: [{ weight: 1, text: ["흙구덩이에 몸을 낮췄다. 긁는 소리가 가까이 와서 멈춘다."], effect: { mark: ["main:ambush"] } }],
       },
       {

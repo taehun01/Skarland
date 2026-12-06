@@ -18,24 +18,24 @@ export const PINES_CHAIN_EVENTS: readonly EventDef[] = [
     intro: [
       "무두질 통에서 시큼한 냄새가 올라온다. 팔꿈치까지 물든 여자가 늑대 가죽 하나를 틀에 펴고 있다.",
       "\"사람을 무는 늑대?\" 시그리드가 가죽을 뒤집어 보인다. 화살 자국이 없다. 목덜미가 이빨에 찢겼다. \"늑대를 늑대가 잡은 거예요. 이런 가죽을 가져오는 사람은 하나뿐이고.\"",
-      "\"회색발 베른. 울프본이에요. 숲 깊이 블랙파인 롯지에 살죠. 열 해 동안 이 마을에 가죽을 대 줬어요.\" 그녀가 잠깐 말을 멈춘다. \"보름달 뜨고 사흘 뒤에 벌목꾼이 물렸어요.\"",
+      "\"회색발 베른. 울프본이에요. 숲 깊이 블랙파인 롯지에 살죠. 열 해 동안 이 마을에 가죽을 대 줬어요.\" 시그리드가 잠깐 말을 멈춘다. \"보름달 뜨고 사흘 뒤에 벌목꾼이 물렸어요.\"",
     ],
     options: [
       {
-        label: "마을 사람들을 모아 롯지를 치자고 한다",
+        label: "마을 사람을 모아 롯지를 친다",
         outcomes: [
           {
             weight: 1,
             text: [
               "시그리드의 입이 굳는다. \"…벌목꾼들은 벌써 도끼를 갈고 있어요. 앞장설 사람만 없었죠.\"",
-              "해 질 무렵, 횃불 든 벌목꾼 여섯이 당신 뒤에 선다. 솔숲 깊이, 블랙파인 롯지로 간다.",
+              "해 질 무렵, 횃불 든 벌목꾼 여섯이 뒤따라 나선다. 솔숲 깊이, 블랙파인 롯지로 간다.",
             ],
             effect: { mark: ["biter:sigrid", "biter:mob"] },
           },
         ],
       },
       {
-        label: "가죽 값을 치르고 베른의 사냥길을 묻는다",
+        label: "돈을 주고 사냥길을 묻는다",
         require: { gold: 20 },
         outcomes: [
           {
@@ -49,13 +49,13 @@ export const PINES_CHAIN_EVENTS: readonly EventDef[] = [
         ],
       },
       {
-        label: "\"먼저 내 눈으로 보고 정하겠다\"고 약속한다",
+        label: "먼저 보고 정하겠다고 약속한다",
         deed: "kind",
         outcomes: [
           {
             weight: 1,
             text: [
-              "시그리드가 오래 당신을 본다. \"…약속이에요. 열 해 동안 한 번도 값을 속인 적 없는 사람이에요.\"",
+              "시그리드가 오래 바라본다. \"…약속이에요. 열 해 동안 한 번도 값을 속인 적 없는 사람이에요.\"",
               "\"솔숲 깊이, 블랙파인 롯지. 북쪽 길에는 그 사람이 놓은 덫이 있어요. 소나무에 칼자국 셋이 난 데서 왼쪽으로 돌아요.\"",
             ],
             effect: { mark: ["biter:sigrid", "biter:promised"] },
@@ -84,7 +84,7 @@ export const PINES_CHAIN_EVENTS: readonly EventDef[] = [
     options: [
       {
         label: "앞장서 늑대를 막는다",
-        outcomes: [{ weight: 1, text: ["벌목꾼들이 물러서는 사이 늑대 하나가 당신에게로 곧장 온다."], effect: { battle: true, enemy: "wolf" } }],
+        outcomes: [{ weight: 1, text: ["벌목꾼들이 물러서는 사이 늑대 하나가 곧장 달려든다."], effect: { battle: true, enemy: "wolf" } }],
       },
       {
         label: "사람들을 말려 불부터 끈다",
@@ -146,7 +146,7 @@ export const PINES_CHAIN_EVENTS: readonly EventDef[] = [
         outcomes: [{ weight: 1, text: ["고리 안쪽이 반들반들하다. 몇 해를 두고 차고 또 찬 자국이다.", "누군가 보름달마다 제 발로 여기 묶였다."] }],
       },
       {
-        label: "가죽 더미에서 쓸 만한 걸 챙긴다",
+        label: "가죽 하나를 챙긴다",
         outcomes: [
           { weight: 2, text: ["잘 무두질한 가죽 하나를 말아 챙겼다."], effect: { gainItem: "wolf_pelt" } },
           { weight: 1, text: ["가죽을 걷어 내자 그 뒤 우리에서 늑대 하나가 이빨을 드러낸다."], effect: { battle: true, enemy: "wolf" } },
@@ -162,7 +162,7 @@ export const PINES_CHAIN_EVENTS: readonly EventDef[] = [
     hints: ["쓰러진 사냥꾼"],
     intro: [
       "베른이 끊긴 사슬 쪽을 본다. \"보름달이 뜨면 나는 내가 아니야. 열 해를 저기 묶여 버텼는데, 올해는 사슬이 먼저 끊어졌어.\"",
-      "\"북쪽 끝, 사람 없는 얼음 너머로 가게 해 줘. 다시는 숲에 안 와.\" 그가 제 털망토를 벗어 내민다. \"늑대 냄새 밴 걸 입고 가면 늑대들이 날 따라와. 이건 두고 가지.\"",
+      "\"북쪽 끝, 사람 없는 얼음 너머로 가게 해 줘. 다시는 숲에 안 와.\" 베른이 털망토를 벗어 내민다. \"늑대 냄새 밴 걸 입고 가면 늑대들이 날 따라와. 이건 두고 가지.\"",
     ],
     extra: [{ needs: ["biter:promised"], text: ["시그리드와 한 약속이 떠오른다. 먼저 보고 정하겠다고 했다."] }],
     irsa: {
@@ -172,13 +172,13 @@ export const PINES_CHAIN_EVENTS: readonly EventDef[] = [
     },
     options: [
       {
-        label: "북쪽으로 가게 놓아준다",
+        label: "북쪽으로 놓아준다",
         deed: "kind",
         outcomes: [
           {
             weight: 1,
             text: [
-              "베른이 일어나 고개를 한 번 숙인다. 그는 사냥칼 하나만 들고 움막을 나선다. 뒤돌아보지 않는다.",
+              "베른이 일어나 고개를 한 번 숙인다. 사냥칼 하나만 들고 움막을 나선다. 뒤돌아보지 않는다.",
               "숲 어딘가에서 늑대 하나가 길게 운다. 그 소리도 점점 북쪽으로 멀어진다.",
             ],
             effect: { mark: ["biter:spared"] },

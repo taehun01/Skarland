@@ -14,7 +14,7 @@ if errorlevel 1 (
 )
 
 set "GAME_URL=http://127.0.0.1:5173/"
-node -e "fetch(process.env.GAME_URL, { signal: AbortSignal.timeout(2000) }).then(async response => { process.exitCode = response.ok && (await response.text()).includes('text-skyrim</title>') ? 0 : 1 }).catch(() => { process.exitCode = 1 })"
+node -e "const fs = require('node:fs'); const match = fs.readFileSync('index.html', 'utf8').match(/<title>[^<]+<\/title>/); fetch(process.env.GAME_URL, { signal: AbortSignal.timeout(2000) }).then(async response => { process.exitCode = response.ok && match && (await response.text()).includes(match[0]) ? 0 : 1 }).catch(() => { process.exitCode = 1 })"
 if not errorlevel 1 (
     powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\open-game-window.ps1"
     exit /b

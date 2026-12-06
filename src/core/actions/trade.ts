@@ -1,7 +1,8 @@
 // 상점·룬새김이 안의 행동: 사기, 팔기, 룬 새기기, 나가기. 값 계산은 core/items.ts·core/skills.ts.
 
-import { RUNE_TEXT, SHOP_TEXT } from "../../content/character";
-import { TOWN_TEXT } from "../../content/explore";
+import { SHOP_TEXT } from "../../content/character";
+import { runeLearnedAt, runeLeaveAt, shopBoughtAt, shopLeaveAt, shopSoldAt } from "../../content/explore";
+import { BROTHER_TEXT } from "../../content/world";
 import { itemDef } from "../../data/items";
 import { RUNE_IDS, RUNES, type RuneId } from "../../data/runes";
 import { nextStep } from "../flow";
@@ -40,7 +41,8 @@ export function tradeActions(run: Run): TradeActions {
       p.bag.push(id);
       state.shop.stock.splice(index, 1);
       clearStory(run);
-      pushLine(run, SHOP_TEXT.bought(itemDef(id).name));
+      const name = itemDef(id).name;
+      pushLine(run, state.hall ? BROTHER_TEXT.armoryBought(name) : state.shop.town ? shopBoughtAt(state.at, name) : SHOP_TEXT.bought(name));
       practice(run, "speech", speechPractice(price));
     },
 
@@ -52,7 +54,8 @@ export function tradeActions(run: Run): TradeActions {
       p.bag.splice(index, 1);
       p.gold += gold;
       clearStory(run);
-      pushLine(run, SHOP_TEXT.sold(itemDef(id).name, gold));
+      const name = itemDef(id).name;
+      pushLine(run, state.hall ? BROTHER_TEXT.armorySold(name, gold) : state.shop.town ? shopSoldAt(state.at, name, gold) : SHOP_TEXT.sold(name, gold));
       emitBroken(run);
       practice(run, "speech", speechPractice(gold));
     },
@@ -62,7 +65,7 @@ export function tradeActions(run: Run): TradeActions {
       const town = state.shop.town;
       state.shop = null;
       clearStory(run);
-      pushLine(run, town ? TOWN_TEXT.shopLeave : SHOP_TEXT.leave);
+      pushLine(run, state.hall ? BROTHER_TEXT.armoryLeave : town ? shopLeaveAt(state.at) : SHOP_TEXT.leave);
       if (!town) nextStep(run);
     },
 
@@ -78,7 +81,7 @@ export function tradeActions(run: Run): TradeActions {
       p.gold -= price;
       p.runes.push(id);
       clearStory(run);
-      pushLine(run, RUNE_TEXT.learned(r.name));
+      pushLine(run, runeLearnedAt(state.at, r.name));
       practice(run, "speech", speechPractice(price));
     },
 
@@ -86,7 +89,7 @@ export function tradeActions(run: Run): TradeActions {
       if (state.dead || !state.runeShop) return;
       state.runeShop = false;
       clearStory(run);
-      pushLine(run, RUNE_TEXT.leave);
+      pushLine(run, runeLeaveAt(state.at));
     },
   };
 }

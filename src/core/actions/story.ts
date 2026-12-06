@@ -91,7 +91,7 @@ export function enterScene(run: Run, id: string, append = false) {
   if (sc.hurt && !hurtDone && !hasHurtCue) {
     const loss = Math.min(sc.hurt, p.hp - 1);
     p.hp -= loss;
-    pushLine(run, `체력 -${loss}`, activeCue);
+    pushLine(run, `<span class="dim">[체력 -${loss}]</span>`, activeCue);
   }
 }
 
@@ -192,7 +192,7 @@ export function storyActions(run: Run): StoryActions {
       if (opt.mark) mark(state.flags, ...opt.mark);
       if (opt.gold) {
         p.gold += opt.gold;
-        pushLine(run, `골드 +${opt.gold}`);
+        pushLine(run, `<span class="dim">[골드 +${opt.gold}]</span>`);
       }
       if (opt.log) logPast(state, opt.log);
       if (opt.deed) pushLines(run, onDeed(state, opt.deed, rng));

@@ -57,7 +57,7 @@ export const DUNGEON_ONLY_EVENTS: readonly EventDef[] = [
     ],
     irsa: {
       pick: 1,
-      say: "\"딱 봐도 미끼잖아.\" 이르사가 당신 무기 쪽을 본다. \"칼끝으로 먼저 찔러 봐.\"",
+      say: "\"딱 봐도 미끼잖아.\" 이르사가 무기 쪽을 흘끗 본다. \"칼끝으로 먼저 찔러 봐.\"",
       near: "\"미끼 냄새가 진해. 칼끝으로 먼저 확인해 봐. 우리 뒤는 내가 볼게.\"",
     },
     options: [
@@ -188,7 +188,7 @@ export const DUNGEON_ONLY_EVENTS: readonly EventDef[] = [
     },
     options: [
       {
-        label: "좁은 돌턱을 타고 건너가 배낭을 챙긴다",
+        label: "돌턱을 건너 배낭을 챙긴다",
         check: { skill: "sneak", base: 0.45, perSkill: 0.025 },
         outcomes: [
           {
@@ -220,8 +220,8 @@ export const DUNGEON_FEATURE_EVENTS: readonly EventDef[] = [
     intro: ["굽은 뱃전으로 덧댄 짐칸이다. 밀물이 판자 틈으로 들어와 발목을 적신다.", "기둥에 묶인 자루가 물이 들 때마다 떠올랐다 가라앉는다."],
     irsaAside: { say: "이르사가 물에 뜬 자루를 가리킨다. \"물이 더 차기 전에 줄부터 끌어당겨.\"", near: "\"줄 잡아. 우리 둘이면 금방 건져 올리겠네.\"" },
     options: [
-      { label: "줄을 끌어 묶인 자루를 건진다", outcomes: [{ weight: 1, text: ["줄을 감아 당기자 젖은 자루가 끌려 나온다. 안에는 밀랍으로 봉한 병이 있다."], effect: { gainItem: "potion" } }] },
-      { label: "물이 차오르는 짐칸에서 물러난다", outcomes: [{ weight: 1, text: ["자루가 물결에 실려 기둥에 부딪힌다. 발을 빼 마른 판자에 오른다."] }] },
+      { label: "줄을 당겨 자루를 건진다", outcomes: [{ weight: 1, text: ["줄을 감아 당기자 젖은 자루가 끌려 나온다. 안에는 밀랍으로 봉한 병이 있다."], effect: { gainItem: "potion" } }] },
+      { label: "짐칸에서 물러난다", outcomes: [{ weight: 1, text: ["자루가 물결에 실려 기둥에 부딪힌다. 발을 빼 마른 판자에 오른다."] }] },
     ],
   },
   {
@@ -231,7 +231,7 @@ export const DUNGEON_FEATURE_EVENTS: readonly EventDef[] = [
     intro: ["소나무 뿌리가 갱도 천장을 뚫고 내려왔다.", "뿌리 사이에 곡괭이와 정이 끼어 있다. 광부가 일을 놓은 자리다."],
     irsaAside: { say: "\"자루 끝부터 빼면 걸리지 않겠어.\" 이르사가 뿌리를 들어 올린다.", near: "\"내가 뿌리를 들게. 우리 그때 빼자.\"" },
     options: [
-      { label: "뿌리 사이에서 광부의 공구를 꺼낸다", outcomes: [{ weight: 1, text: ["굵은 뿌리를 밀고 공구들을 빼냈다. 녹은 슬었어도 날은 남았다."], effect: { gainItem: "miner_tools" } }] },
+      { label: "광부의 공구를 꺼낸다", outcomes: [{ weight: 1, text: ["굵은 뿌리를 밀고 공구들을 빼냈다. 녹은 슬었어도 날은 남았다."], effect: { gainItem: "miner_tools" } }] },
       { label: "공구를 두고 간다", outcomes: [{ weight: 1, text: ["뿌리 끝에서 떨어진 물이 닳은 쇠날을 타고 흐른다."] }] },
     ],
   },
@@ -253,7 +253,7 @@ export const DUNGEON_FEATURE_EVENTS: readonly EventDef[] = [
     intro: ["갈라진 얼음 속에 밧줄로 동여맨 짐이 박혀 있다.", "찢어진 천 너머로 기름 단지의 아가리가 드러나 있다."],
     irsaAside: { say: "\"목을 치면 깨져. 얼음부터 떼.\" 이르사가 단지 둘레를 짚는다.", near: "\"단지는 내가 잡을게. 둘레 얼음부터 떼자.\"" },
     options: [
-      { label: "얼음을 깨고 기름 단지를 꺼낸다", outcomes: [{ weight: 1, text: ["금이 간 얼음을 조각조각 떼자 단지가 손 안으로 미끄러져 나왔다."], effect: { gainItem: "bomb" } }] },
+      { label: "얼음을 깨고 단지를 꺼낸다", outcomes: [{ weight: 1, text: ["금이 간 얼음을 조각조각 떼자 단지가 손 안으로 미끄러져 나왔다."], effect: { gainItem: "bomb" } }] },
       { label: "얼어붙은 짐을 두고 간다", outcomes: [{ weight: 1, text: ["짐에 매인 밧줄 끝이 하얗게 얼어 있다. 그대로 돌아선다."] }] },
     ],
   },

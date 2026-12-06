@@ -7,11 +7,11 @@ import type { ChoiceList } from "../widgets";
 
 export function dungeonChoices({ add, note }: ChoiceList, d: Dungeon, flags: readonly string[], heavy: boolean, h: Handlers): void {
   const room = currentRoom(d);
-  if (room.kind === "shelter" && !room.shelterUsed) add("화덕에 불을 피우고 쉰다", () => h.play((g) => g.restDungeon()));
+  if (room.kind === "shelter" && !room.shelterUsed) add("화덕에서 쉰다", () => h.play((g) => g.restDungeon()));
   if (room.settled && room.chest === "trapped") {
     note(DUNGEON_TEXT.trap);
-    add("덫을 해체해 궤짝을 연다", () => h.play((g) => g.openDungeonChest()));
-    add("궤짝을 포기하고 돌아간다", () => h.play((g) => g.abandonDungeonChest()));
+    add("덫을 풀고 궤짝을 연다", () => h.play((g) => g.openDungeonChest()));
+    add("궤짝을 두고 돌아간다", () => h.play((g) => g.abandonDungeonChest()));
     return;
   }
   if (room.settled && room.chest) add("궤짝을 연다", () => h.play((g) => g.openDungeonChest()));
@@ -20,6 +20,6 @@ export function dungeonChoices({ add, note }: ChoiceList, d: Dungeon, flags: rea
     const { hint } = roomDoor(d, id, flags);
     add(visited ? `${hint} <span class="dim">(지나온 방)</span>` : hint, () => h.play((g) => g.enterRoom(i)), heavy && !visited, "과적");
   });
-  if (room.parent === null) add("입구 밖으로 나간다", () => h.play((g) => g.leaveDungeon()));
-  else add("직전 방으로 돌아간다", () => h.play((g) => g.backRoom()));
+  if (room.parent === null) add("밖으로 나간다", () => h.play((g) => g.leaveDungeon()));
+  else add("이전 방으로 돌아간다", () => h.play((g) => g.backRoom()));
 }

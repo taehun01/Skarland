@@ -227,6 +227,11 @@ describe("옛 글자 (03 G9)", () => {
     expect(took).toBe(Math.ceil(attackOf(p) * WORD.share));
     expect(p.hp).toBeLessThanOrEqual(100 + took); // 되찾은 뒤 적이 한 번 쳤다
     expect(p.hp).toBeGreaterThan(100);
+    // 체력이 가득 찬 상태에서 나눈 숨을 쓰면 체력 +0 꼬리를 붙이지 않는다
+    p.hp = p.maxHp;
+    b = battle();
+    const fullShare = battleTurn(b, p, "word", rng, 0, undefined, "share");
+    expect(fullShare.lines[0]).not.toContain("체력 +0");
     b = battle();
     p.st = 0;
     const hp = p.hp;

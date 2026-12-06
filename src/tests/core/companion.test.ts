@@ -150,6 +150,23 @@ describe("서리피 룬 2종 자동 협공", () => {
     g.act("fight");
     expect(g.state.companion!.battles).toBe(1);
   });
+
+  it("장면 싸움 생기 흡수(siphon): 둘 다 가득이면 생략, 이르사만 다쳤으면 전용 대사를 쓴다", () => {
+    const g = withIrsa();
+    const p = g.state.player;
+    const c = g.state.companion!;
+    const foe = startBattleWith("wolf").enemy;
+    const ally = allyOf(g.state)!;
+    p.hp = p.maxHp;
+    c.hp = c.maxHp;
+    expect(ally.siphon(p, foe, 0)).toEqual([]);
+
+    c.hp = c.maxHp - 4;
+    const selfOnly = ally.siphon(p, foe, 0);
+    expect(selfOnly.length).toBe(1);
+    expect(selfOnly[0]).toContain("이르사 체력 +");
+    expect(selfOnly[0]).not.toContain("체력 +0");
+  });
 });
 
 describe("보낸다 / 데려간다", () => {

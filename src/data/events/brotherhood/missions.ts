@@ -16,11 +16,11 @@ export const BROTHERHOOD_MISSION_EVENTS: readonly EventDef[] = [
         outcomes: [{ weight: 1, text: ["어깨로 밀어 돌을 세웠다. 허리가 끊어질 것 같다. 돌이 서자 들썩임이 조금 잦아든다."], effect: { hp: -3 } }],
       },
       {
-        label: "흩어진 껴묻거리를 구멍에 다시 묻는다",
+        label: "껴묻거리를 다시 묻는다",
         outcomes: [{ weight: 1, text: ["팔찌와 그릇을 구멍에 넣고 흙을 덮었다. 손이 얼었다."] }],
       },
       {
-        label: "흩어진 껴묻거리를 챙긴다",
+        label: "껴묻거리를 챙긴다",
         barrow: "rob",
         outcomes: [{ weight: 1, text: ["청동 팔찌 둘을 주머니에 넣었다. 어차피 흩어져 있던 것이다."], effect: { gold: [6, 10], mark: ["brother:trial_robbed"] } }],
       },
@@ -39,7 +39,7 @@ export const BROTHERHOOD_MISSION_EVENTS: readonly EventDef[] = [
         outcomes: [{ weight: 1, text: ["먼저 기어 나온 드라우거가 녹슨 칼을 든다."], effect: { battle: true, enemy: "draugr" } }],
       },
       {
-        label: "갈라진 틈에 흙을 퍼 덮어 다시 봉한다",
+        label: "흙을 퍼 덮어 봉한다",
         barrow: "keep",
         outcomes: [
           { weight: 1, text: ["손으로, 칼집으로 흙을 퍼 덮었다. 팔 하나가 다시 흙 속으로 들어간다. 손톱이 다 깨졌다."], effect: { hp: -4 } },
@@ -59,10 +59,10 @@ export const BROTHERHOOD_MISSION_EVENTS: readonly EventDef[] = [
     options: [
       {
         label: "천막에 불을 놓는다",
-        outcomes: [{ weight: 1, text: ["마른 천막이 순식간에 탄다. 도굴꾼들이 고함을 지르며 뛰쳐나온다. 하나가 곧장 당신에게 온다."], effect: { mark: ["brother:t2_fire"], battle: true, enemy: "robber" } }],
+        outcomes: [{ weight: 1, text: ["마른 천막이 순식간에 탄다. 도굴꾼들이 고함을 지르며 뛰쳐나온다. 하나가 곧장 달려든다."], effect: { mark: ["brother:t2_fire"], battle: true, enemy: "robber" } }],
       },
       {
-        label: "천막 그림자를 따라 숨어 든다",
+        label: "천막 사이로 숨어 든다",
         outcomes: [
           { weight: 2, text: ["모닥불 웃음소리 뒤로 천막 사이를 지났다. 아무도 못 봤다."] },
           { weight: 1, text: ["천막 줄에 발이 걸렸다. 가장 가까운 도굴꾼이 고개를 든다."], effect: { battle: true, enemy: "robber" } },
@@ -88,12 +88,12 @@ export const BROTHERHOOD_MISSION_EVENTS: readonly EventDef[] = [
     },
     options: [
       {
-        label: "다시는 삽 들지 말라며 보내 준다",
+        label: "아이를 보내 준다",
         deed: "kind",
         outcomes: [{ weight: 1, text: ["아이가 맨발로 골짜기 아래로 뛰어간다. 삽은 두고 갔다."] }],
       },
       {
-        label: "묶어 두고 브라더후드에 넘긴다",
+        label: "묶어 브라더후드에 넘긴다",
         barrow: "keep",
         outcomes: [{ weight: 1, text: ["아이 손목을 천막 줄로 묶어 말뚝에 매어 두었다. 브라더후드가 데려가 무덤 흙 덮는 일부터 시킬 것이다."] }],
       },
@@ -112,17 +112,17 @@ export const BROTHERHOOD_MISSION_EVENTS: readonly EventDef[] = [
     region: "bones",
     hints: ["저울이 놓인 창고 앞방"],
     intro: [
-      "앞방에 저울이 놓여 있고, 장부 든 서기가 앉아 있다. 당신 차림을 훑더니 목소리를 낮춘다.",
+      "앞방에 저울이 놓여 있고, 장부 든 서기가 앉아 있다. 이쪽 차림을 훑더니 목소리를 낮춘다.",
       "\"브라더후드 사람이지? 우리 다 알아. 아직 안 판 배로우 자리 몇 곳만 알려 주면, 울릭 나리가 섭섭지 않게 쳐 줄 거야.\"",
     ],
     options: [
       {
-        label: "배로우 자리 몇 곳을 팔아넘긴다",
+        label: "배로우 자리를 팔아넘긴다",
         barrow: "rob",
         outcomes: [{ weight: 1, text: ["서기가 장부에 무언가 적고 동전 주머니를 내민다. \"현명하군. 안으로 들어가. 나리가 기다려.\""], effect: { gold: 20 } }],
       },
       {
-        label: "대꾸 없이 안쪽으로 걸어간다",
+        label: "대꾸 없이 안으로 들어간다",
         outcomes: [{ weight: 1, text: ["서기가 장부를 덮고 뒷문으로 달아난다. 안쪽에서 칼 뽑는 소리가 난다."] }],
       },
       {
@@ -141,12 +141,12 @@ export const BROTHERHOOD_MISSION_EVENTS: readonly EventDef[] = [
     intro: ["창고 안쪽에 거인 뼈 조각이 사람 키보다 높게 쌓여 있다. 조각마다 숯으로 값이 적혀 있다.", "어느 배로우, 어느 비탈에서 떼어 왔는지 적힌 것도 있다."],
     options: [
       {
-        label: "값나가 보이는 뼈 하나를 챙긴다",
+        label: "값나가는 뼈를 챙긴다",
         barrow: "rob",
         outcomes: [{ weight: 1, text: ["숯으로 '상'이라 적힌 조각 하나를 짐에 넣었다. 무겁다."], effect: { gainItem: "giant_bone" } }],
       },
       {
-        label: "떼어 온 자리가 적힌 조각을 골라 둔다",
+        label: "자리가 적힌 조각을 골라 둔다",
         barrow: "keep",
         outcomes: [{ weight: 1, text: ["자리가 적힌 조각들을 따로 쌓아 두었다. 브라더후드가 제자리에 돌려놓을 것이다."] }],
       },

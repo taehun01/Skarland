@@ -125,7 +125,7 @@ export const PINES_HIDDEN_EVENTS: readonly EventDef[] = [
         outcomes: [{ weight: 1, text: ["망치가 묵직하다. 봄은 몇 번이나 지나갔을 것이다."] }],
       },
       {
-        label: "벽의 글 밑에 숯으로 한 줄 적고 망치를 내린다",
+        label: "숯으로 한 줄 남기고 망치를 내린다",
         outcomes: [{ weight: 1, text: ["\"망치는 쓸 사람이 가져간다.\" 그렇게 적었다. 누가 돌아와 읽을지는 모른다."] }],
       },
     ],

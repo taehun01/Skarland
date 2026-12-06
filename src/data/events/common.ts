@@ -10,7 +10,7 @@ export const COMMON_EVENTS: readonly EventDef[] = [
     hints: ["부서진 수레가 보인다", "신음 소리가 들린다"],
     intro: [
       "바퀴가 빠진 수레 곁에 여행자 하나가 주저앉아 있다.",
-      "다리에 감은 천이 검붉게 젖었다. 당신을 보자 손을 내민다.",
+      "다리에 감은 천이 검붉게 젖었다. 인기척을 느끼자 손을 내민다.",
     ],
     irsa: {
       pick: 0,
@@ -111,10 +111,10 @@ export const COMMON_EVENTS: readonly EventDef[] = [
     },
     options: [
       {
-        label: "10골드를 건다",
+        label: "한 판 건다",
         require: { gold: 10 },
         outcomes: [
-          { weight: 45, text: ["당신의 주사위가 더 높다. 사내가 혀를 차며 동전을 밀어 준다."], effect: { gold: 10 } },
+          { weight: 45, text: ["이쪽 주사위가 더 높다. 사내가 혀를 차며 동전을 밀어 준다."], effect: { gold: 10 } },
           { weight: 55, text: ["사내의 주사위가 또 6이다. \"운이 없구먼.\""], effect: { gold: -10 } },
         ],
       },
@@ -149,7 +149,7 @@ export const COMMON_EVENTS: readonly EventDef[] = [
     },
     options: [
       {
-        label: "줄을 건드리지 않고 덫을 풀어 주머니를 챙긴다",
+        label: "덫을 풀고 주머니를 챙긴다",
         check: { skill: "sneak", base: 0.45, perSkill: 0.025 },
         outcomes: [
           {

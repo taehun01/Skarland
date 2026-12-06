@@ -20,18 +20,20 @@ function startWithFrames(seed: number, race: "northman" | null = "northman") {
 }
 
 describe("오프닝 대본 중간 전환 (09 4단계)", () => {
-  it("wreck 1~2번 줄은 평온한 배 밑창(opening:hold), 3번 줄에서 유빙 충돌(opening:wreck)로 바뀌며 탈출 say 동안 이전 장면을 유지한다", () => {
+  it("wreck 앞 3줄은 평온한 배 밑창(opening:hold), 4번 줄에서 유빙 충돌(opening:wreck)로 바뀌며 탈출 say 동안 이전 장면을 유지한다", () => {
     const { g, frames } = startWithFrames(1, null);
-    expect(frames.length).toBe(6);
+    expect(frames.length).toBe(7);
     expect(frames.every((f) => f.view.opening?.scene === "hold")).toBe(true);
 
     frames.length = 0;
     g.openingChoose(0); // 노르드 선택 → wreck 진입
-    expect(frames.length).toBe(4);
+    expect(frames.length).toBe(6);
     expect(frames[0].cue?.sceneKey).toBe("opening:hold");
     expect(frames[1].cue?.sceneKey).toBe("opening:hold");
-    expect(frames[2].cue?.sceneKey).toBe("opening:wreck");
+    expect(frames[2].cue?.sceneKey).toBe("opening:hold");
     expect(frames[3].cue?.sceneKey).toBe("opening:wreck");
+    expect(frames[4].cue?.sceneKey).toBe("opening:wreck");
+    expect(frames[5].cue?.sceneKey).toBe("opening:wreck");
 
     // 탈출 선택지: say 문장은 wreck 유지, 그 다음 줄부터 ice 전환
     frames.length = 0;

@@ -117,12 +117,12 @@ function applyEffect(e: EventEffect, p: Player, rng: Rng): string {
     // 회복은 최대 체력까지만. 피해는 그대로 (0 아래는 run.ts checkDeath 가 죽음/부적 처리)
     const delta = want > 0 ? Math.min(want, p.maxHp - p.hp) : want;
     p.hp += delta;
-    parts.push(`체력 ${signed(delta)}`);
+    if (delta !== 0) parts.push(`체력 ${signed(delta)}`);
   }
   if (e.gold !== undefined) {
     const delta = Math.max(roll(e.gold, rng), -p.gold);
     p.gold += delta;
-    parts.push(`골드 ${signed(delta)}`);
+    if (delta !== 0) parts.push(`골드 ${signed(delta)}`);
   }
   if (e.loseItem) {
     const i = p.bag.indexOf(e.loseItem);
@@ -136,7 +136,7 @@ function applyEffect(e: EventEffect, p: Player, rng: Rng): string {
     p.bag.push(e.gainItem);
     parts.push(`${itemDef(e.gainItem).name} +1`);
   }
-  return parts.join(" · ");
+  return parts.length ? `<span class="dim">[${parts.join(" · ")}]</span>` : "";
 }
 
 function roll(a: Amount, rng: Rng): number {

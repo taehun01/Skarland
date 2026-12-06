@@ -43,7 +43,7 @@ export const CLUES: readonly ClueDef[] = [
   {
     needs: ["patrol:letter"],
     without: ["patrol:hogni"],
-    text: "얼어 죽은 여행자가 옛 순찰대장의 편지를 품고 있었다. 겉봉에 '윈드워치 봉화지기에게'라고 적혀 있다. 봉화지기 회그니를 찾아가 보자.",
+    text: "얼어 죽은 여행자가 옛 순찰대장의 편지를 품고 있었다. 겉봉에 '윈드워치 봉화지기에게'라고 적혀 있다. 봉화지기 회그니를 찾아가 볼 차례다.",
   },
   {
     needs: ["patrol:hogni"],
@@ -52,7 +52,7 @@ export const CLUES: readonly ClueDef[] = [
   },
   { needs: ["patrol:promised"], without: ["patrol:done"], text: "순찰대 봉급을 식구들에게 돌려주겠다고 회그니에게 약속했다." },
   { needs: ["patrol:sold"], without: ["patrol:done"], text: "회그니의 말로는 얼음 다리를 건너면 빠르다. 다리가 버틸지는 모른다." },
-  { needs: ["patrol:greedy"], without: ["patrol:done"], text: "봉급 얘기를 꺼내자 회그니가 차갑게 굴었다. 죽은 사람들이 나를 셀 거라고 했다." },
+  { needs: ["patrol:greedy"], without: ["patrol:done"], text: "봉급 얘기를 꺼내자 회그니가 차갑게 굴었다. 죽은 이들이 이쪽을 셀 거라고 했다." },
 
   // ── 본베일: 과부의 반지 ──
   {
@@ -75,22 +75,22 @@ export const CLUES: readonly ClueDef[] = [
     without: ["brother:trial_done"],
     text: "브라더후드의 시험: 세븐스톤 배로우를 하룻밤 지켜 낸다. 본베일 근처 골짜기 길에서 남쪽 능선으로 샛길이 빠진다.",
   },
-  { needs: ["brother:trial_done"], without: ["brother:rank1"], text: "세븐스톤 배로우를 지켜 냈다. 본베일 브라더후드 회관의 아슬라크에게 알리자." },
+  { needs: ["brother:trial_done"], without: ["brother:rank1"], text: "세븐스톤 배로우를 지켜 냈다. 본베일 브라더후드 회관의 아슬라크에게 알릴 차례다." },
   {
     needs: ["brother:t2"],
     without: ["brother:t2_done"],
     text: "브라더후드의 의뢰: 더스트피트 캠프의 도굴꾼 무리를 흩고 흙손 토레를 쓰러뜨린다. 본베일 근처 골짜기 길에서 샛길로 빠진다.",
   },
-  { needs: ["brother:t2_done"], without: ["brother:rank2"], text: "더스트피트 캠프가 조용해졌다. 본베일 브라더후드 회관의 아슬라크에게 알리자." },
+  { needs: ["brother:t2_done"], without: ["brother:rank2"], text: "더스트피트 캠프가 조용해졌다. 본베일 브라더후드 회관의 아슬라크에게 알릴 차례다." },
   {
     needs: ["brother:t3"],
     without: ["brother:t3_done"],
     text: "브라더후드의 의뢰: 골짜기 어귀 뼈 장수 울릭의 창고를 엎는다. 본베일 근처 골짜기 길에서 샛길로 빠진다.",
   },
-  { needs: ["brother:t3_done"], without: ["brother:rank3"], text: "울릭의 창고를 엎었다. 본베일 브라더후드 회관의 아슬라크에게 알리자." },
+  { needs: ["brother:t3_done"], without: ["brother:rank3"], text: "울릭의 창고를 엎었다. 본베일 브라더후드 회관의 아슬라크에게 알릴 차례다." },
 
   // ── 메인 첫 장 (03 G8, data/main.ts) ──
   { needs: ["main:rumor"], without: ["main:aslak"], text: "배로우에서 거인 뼈만 사라진다는 소문. 본베일 브라더후드 회관의 아슬라크라면 무언가 알 것이다." },
   { needs: ["main:aslak"], without: ["main:barrow"], text: "본바인더가 다음에 노리는 블리크본 배로우. 본베일 근처 골짜기 길에서 샛길로 빠진다." },
-  { needs: ["main:done"], without: ["main:reported"], text: "본바인더의 장부를 손에 넣었다. 본베일 브라더후드 회관의 아슬라크에게 알리자." },
+  { needs: ["main:done"], without: ["main:reported"], text: "본바인더의 장부를 손에 넣었다. 본베일 브라더후드 회관의 아슬라크에게 알릴 차례다." },
 ];

@@ -77,7 +77,7 @@ export const BONES_FIELD_EVENTS: readonly EventDef[] = [
     irsaCue: { irsaRunePulse: true },
     options: [
       {
-        label: "흠집을 손끝으로 따라 그어 본다",
+        label: "흠집을 따라 그어 본다",
         outcomes: [
           {
             weight: 4,
@@ -190,12 +190,12 @@ export const BONES_FIELD_EVENTS: readonly EventDef[] = [
     },
     options: [
       {
-        label: "바구니에 동전을 얹고 한마디 한다",
+        label: "동전을 얹고 한마디 한다",
         require: { gold: 3 },
         barrow: "keep",
         outcomes: [
           { weight: 4, text: ["\"잘 주무시오.\" 그렇게만 말했다. 노파가 고개를 끄덕이며 웃는다. 이상하게 어깨가 가볍다."], effect: { gold: -3, hp: 5 } },
-          { weight: 3, text: ["노파가 동전 소리를 듣고 이름을 묻는다. 대답하자 그녀가 봉분에 대고 그 이름을 한 번 불러 준다."], effect: { gold: -3 } },
+          { weight: 3, text: ["노파가 동전 소리를 듣고 이름을 묻는다. 대답하자 봉분에 대고 그 이름을 한 번 불러 준다."], effect: { gold: -3 } },
           { weight: 2, text: ["노파가 바구니 밑에서 작은 병을 꺼내 내민다. \"영감 약이었는데, 이제 필요 없지.\""], effect: { gold: -3, gainItem: "potion" } },
         ],
       },

@@ -137,7 +137,7 @@ describe("하얀 고원 사슬: 얼음 속의 옛 순찰대", () => {
     clearPlace(g);
     const ev = eventById(g.state.event!.id);
     const shown = shownOptions(ev, g.state.flags).map((i) => ev.options[i]);
-    expect(shown.map((o) => o.label)).toEqual(["봉급 주머니를 회그니에게 가져간다", "약속은 했지만, 봉급 주머니를 챙긴다"]);
+    expect(shown.map((o) => o.label)).toEqual(["봉급을 회그니에게 가져간다", "약속을 어기고 봉급을 챙긴다"]);
     expect(shown[1].deed).toBe("cruel");
     g.answer(0);
     expect(g.state.flags).toEqual(expect.arrayContaining(["patrol:done", "patrol:returned"]));

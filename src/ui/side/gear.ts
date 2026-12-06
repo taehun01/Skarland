@@ -158,7 +158,7 @@ export function renderGearTab(
     list.append(row);
   }
   if (filtered.length === 0) {
-    list.innerHTML = `<p class="dim empty-note">${p.bag.length === 0 ? "짐이 비었다." : "이 분류에 해당하는 물건이 없다."}</p>`;
+    list.innerHTML = `<p class="dim empty-note">${p.bag.length === 0 ? "짐이 비었다." : "이 분류에는 물건이 없다."}</p>`;
   }
   bagSec.append(list);
   body.append(bagSec);
@@ -173,7 +173,7 @@ export function renderGearTab(
         heavy ? " (! 과적)" : ""
       }</strong></span>
     </div>
-    ${heavy ? `<p class="panel-alert">! 과적 상태 — 물건을 버리거나 팔아야 이동할 수 있다.</p>` : ""}
+    ${heavy ? `<p class="panel-alert">! 과적 — 물건을 버리거나 팔아야 움직일 수 있다.</p>` : ""}
   `;
   subscreen.append(footerWrap);
 }

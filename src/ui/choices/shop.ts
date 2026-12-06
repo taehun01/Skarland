@@ -28,7 +28,7 @@ export function shopChoices(c: ChoiceList, s: GameState, p: Player, ui: UiState,
     add(`${itemLabel(id, p, true)} <span class="gold">${price}골드</span>`, () => h.keep((g) => g.buy(i)), p.gold < price, "골드 부족");
   });
   add(SHOP_TEXT.sellMenu, () => h.onSellMenu(true));
-  add("떠난다", h.onLeaveShop);
+  add("나간다", h.onLeaveShop);
 }
 
 export function runeShopChoices(c: ChoiceList, p: Player, h: Handlers): void {

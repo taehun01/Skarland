@@ -17,21 +17,21 @@ export const BONES_CHAIN_EVENTS: readonly EventDef[] = [
     ],
     options: [
       {
-        label: "과부에게 반지를 찾아 주겠다고 했다고 말한다",
+        label: "반지를 찾아 주기로 했다고 말한다",
         deed: "kind",
         outcomes: [
           {
             weight: 1,
             text: [
-              "오드가 한참 대패만 본다. \"…그 여자 남편 관, 내가 짰어.\" 그가 작업대 밑 상자를 꺼내 놓는다. 다른 무덤 것들이다.",
-              "\"크로우힐 움막이야. 군나르는 밤에 파고 낮에 자. 해 떠 있을 때 가.\" 그가 상자를 다시 밀어 넣는다. \"이건… 내가 알아서 돌려놓을게.\"",
+              "오드가 한참 대패만 본다. \"…그 여자 남편 관, 내가 짰어.\" 작업대 밑 상자를 꺼내 놓는다. 다른 무덤 것들이다.",
+              "\"크로우힐 움막이야. 군나르는 밤에 파고 낮에 자. 해 떠 있을 때 가.\" 상자를 다시 밀어 넣는다. \"이건… 내가 알아서 돌려놓을게.\"",
             ],
             effect: { mark: ["grave:odd", "grave:promised"] },
           },
         ],
       },
       {
-        label: "뒷장사를 영주에게 알리겠다고 겁준다",
+        label: "영주에게 알리겠다고 겁준다",
         outcomes: [
           {
             weight: 1,
@@ -44,13 +44,13 @@ export const BONES_CHAIN_EVENTS: readonly EventDef[] = [
         ],
       },
       {
-        label: "군나르의 장물을 사 주는 한패인 척한다",
+        label: "장물을 사는 한패인 척한다",
         outcomes: [
           {
             weight: 1,
             text: [
               "오드가 눈을 가늘게 뜬다. \"…새 손님이라. 크로우힐 움막으로 가. 문지기한테 '흙은 말이 없다'고 해.\"",
-              "그가 다시 대패를 민다. 대팻밥이 유난히 두껍게 깎여 나온다.",
+              "오드가 다시 대패를 민다. 대팻밥이 유난히 두껍게 깎여 나온다.",
             ],
             effect: { mark: ["grave:odd", "grave:lied"] },
           },
@@ -77,7 +77,7 @@ export const BONES_CHAIN_EVENTS: readonly EventDef[] = [
         outcomes: [{ weight: 1, text: ["삽날이 먼저 날아온다."], effect: { battle: true, enemy: "robber" } }],
       },
       {
-        label: "흙더미를 걷어차 눈을 가리고 뛰어든다",
+        label: "흙을 걷어차고 뛰어든다",
         outcomes: [
           { weight: 1, text: ["흙이 사내들 얼굴로 쏟아진다. 그 틈에 문을 밀고 들어갔다. 삽 자루에 옆구리를 맞았다."], effect: { hp: -4 } },
           { weight: 1, text: ["흙이 바람에 되날려 도리어 눈에 들어갔다. 눈을 비비는 사이 삽이 날아온다."], effect: { battle: true, enemy: "robber" } },
@@ -111,7 +111,7 @@ export const BONES_CHAIN_EVENTS: readonly EventDef[] = [
         outcomes: [{ weight: 1, text: ["문이 소리 없이 열린다. 경첩에 누가 기름을 먹여 두었다. 도둑의 집답다."] }],
       },
       {
-        label: "삽들을 모아 언덕 아래로 던져 버리고 들어간다",
+        label: "삽을 언덕 아래로 던지고 들어간다",
         outcomes: [{ weight: 1, text: ["삽 여섯 자루가 비탈을 굴러 내려간다. 오늘 밤엔 파지 못할 것이다."] }],
       },
     ],
@@ -131,7 +131,7 @@ export const BONES_CHAIN_EVENTS: readonly EventDef[] = [
         outcomes: [{ weight: 1, text: ["흙 묻은 은반지 하나. 안쪽에 이름 둘이 새겨져 있다. 과부와 그 남편의 이름일 것이다."] }],
       },
       {
-        label: "장물 더미에서 값나가는 걸 챙긴다",
+        label: "값나가는 장물을 챙긴다",
         barrow: "rob",
         outcomes: [
           { weight: 2, text: ["청동 팔찌 몇 개를 허리춤에 넣었다. 무덤 냄새가 손에 밴다."], effect: { gold: [8, 14] } },
@@ -139,7 +139,7 @@ export const BONES_CHAIN_EVENTS: readonly EventDef[] = [
         ],
       },
       {
-        label: "자루마다 묶인 나무패를 모아 둔다",
+        label: "자루의 나무패를 모아 둔다",
         barrow: "keep",
         outcomes: [{ weight: 1, text: ["나무패를 끈으로 묶어 품에 넣었다. 어느 무덤 것인지 알면 돌려놓을 수 있다."], effect: { mark: ["grave:tags"] } }],
       },
@@ -171,7 +171,7 @@ export const BONES_CHAIN_EVENTS: readonly EventDef[] = [
             weight: 1,
             text: [
               "골짜기의 새 봉분까지 돌아가 여자 손에 반지를 쥐여 주었다. 여자는 울지 않는다. 반지를 봉분 흙 속에 깊이 밀어 넣는다.",
-              "\"이번엔 내가 지킬게요.\" 그녀가 그렇게만 말한다.",
+              "\"이번엔 내가 지킬게요.\" 과부가 그렇게만 말한다.",
             ],
             effect: { mark: ["grave:ring_returned"] },
           },
@@ -186,7 +186,7 @@ export const BONES_CHAIN_EVENTS: readonly EventDef[] = [
         ],
       },
       {
-        label: "찾아 주겠다고 했지만, 반지를 판다",
+        label: "약속을 어기고 반지를 판다",
         when: { needs: ["grave:promised"] },
         deed: "cruel",
         barrow: "rob",

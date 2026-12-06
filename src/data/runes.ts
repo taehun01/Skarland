@@ -51,7 +51,7 @@ export const RUNES: Record<RuneId, RuneDef> = {
   frost: {
     id: "frost",
     name: "서리 룬",
-    desc: "약한 피해, 적을 얼려 한 번 멈춘다",
+    desc: "약한 피해 · 적을 얼려 한 턴 멈춤",
     cost: 6,
     price: 40,
     skill: "destruction",

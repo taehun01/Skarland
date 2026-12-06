@@ -9,7 +9,7 @@ export const HARBOR_PINES_RUMORS: readonly RumorDef[] = [
     person: "bran",
     needs: ["took:bran"],
     without: ["quest:bran"],
-    text: "브란이 잔 너머로 당신을 본다. \"하랄은 아직 숨을 쉬나? …서두르진 마. 나도 서두르다 이 꼴이 됐으니.\"",
+    text: "브란이 잔 너머로 이쪽을 본다. \"하랄은 아직 숨을 쉬나? …서두르진 마. 나도 서두르다 이 꼴이 됐으니.\"",
   },
   {
     town: "harbor",
@@ -189,7 +189,7 @@ export const HARBOR_PINES_RUMORS: readonly RumorDef[] = [
   {
     town: "pines",
     needs: ["irsa:joined"],
-    text: "여관 주인이 고개를 갸웃한다. \"너랑 같이 온 은빛 머리 손님 말이오. 잔만 쥐어도 손끝이 얼음장 같더군. 화덕 곁에도 잘 안 앉고.\"",
+    text: "여관 주인이 고개를 갸웃한다. \"같이 온 은빛 머리 손님 말이오. 잔만 쥐어도 손끝이 얼음장 같더구려. 화덕 곁에도 잘 안 앉고.\"",
   },
   // ── 아무 때나 도는 소문 ──
   { town: "pines", text: "벌목꾼 하나가 투덜댄다. 영주가 바뀔 때마다 벌목세도 바뀐다고. 올해만 두 번째라고." },

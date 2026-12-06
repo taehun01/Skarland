@@ -2,7 +2,7 @@
 
 import type { RoomKind } from "../core/explore/dungeon";
 import type { RegionId } from "../data/regions";
-import { RUNE_TEXT } from "./character";
+import { RUNE_TEXT, SHOP_TEXT } from "./character";
 import { josa } from "./format";
 
 /** 던전 갈림길 단서 */
@@ -34,12 +34,12 @@ export const DUNGEON_TEXT = {
   chest: "벽에 붙여 둔 궤짝이 보인다.",
   trap: "궤짝 밑에서 팽팽한 실이 뻗어 나온다. 먼지 위에 바늘 자국이 여럿 있다.",
   disarmed: "실을 누른 채 걸쇠를 빼자 바늘이 움직이지 않는다.",
-  trapHit: (hp: number) => `걸쇠가 튕기며 바늘이 손등을 꿰뚫었다. 체력 -${hp}`,
+  trapHit: (hp: number) => `걸쇠가 튕기며 바늘이 손등을 꿰뚫었다. <span class="dim">[체력 -${hp}]</span>`,
   abandon: "궤짝에 손대지 않고 왔던 방으로 돌아왔다.",
   leave: "발길을 돌려 밖으로 나왔다. 찬 바람이 반갑다.",
   treasure: "우두머리가 지키던 자리 뒤에 묵직한 궤짝이 있다.",
-  reward: (gold: number, item: string) => `궤짝을 열었다. 골드 +${gold}, ${item} +1`,
-  rewardFull: (gold: number, item: string) => `궤짝을 열었다. 골드 +${gold}. ${josa(item, "은/는")} 들 곳이 없어 두고 간다.`,
+  reward: (gold: number, item: string) => `궤짝을 열었다. <span class="dim">[골드 +${gold} · ${item} +1]</span>`,
+  rewardFull: (gold: number, item: string) => `궤짝을 열었다. ${josa(item, "은/는")} 들 곳이 없어 두고 간다. <span class="dim">[골드 +${gold}]</span>`,
   out: "궤짝 뒤편의 좁은 틈으로 기어 나오니 다시 바깥이다.",
 };
 
@@ -68,44 +68,80 @@ export const TRAVEL_TEXT = {
 
 export const TOWN_TEXT = {
   inn: (name: string, price: number) => `여관 '${name}'에서 묵는다 <span class="gold">${price}골드</span>`,
-  slept: (name: string, price: number) => `'${name}'의 짚 침대에서 푹 잤다. 몸이 다 풀렸다. 골드 -${price}`,
+  slept: (name: string, price: number) => `'${name}'의 짚 침대에서 푹 잤다. 몸이 다 풀렸다. <span class="dim">[골드 -${price}]</span>`,
   innPoor: "주인이 고개를 젓는다. 돈이 모자란다.",
   shop: "상인에게 간다",
-  shopEnter: "상인이 카운터 너머로 고개를 든다. \"보고 가시오.\"",
+  shopEnter: "상인이 탁자 너머로 고개를 든다. \"보고 가시오.\"",
   shopLeave: "상점 문을 닫고 나왔다.",
-  map: "지도를 펼친다 (길을 떠난다)",
+  map: "지도를 펼친다",
   mapTitle: "어디로 갈까.",
   mapBack: "지도를 접는다",
   talk: "사람들과 말을 섞는다",
   talkIntro: (inn: string) => `'${inn}' 난롯가에 끼어 앉아, 오가는 말에 귀를 기울인다.`,
 };
 
-const TOWN_VOICE: Record<RegionId, { shop: string; innPoor: string; rune: string }> = {
+interface TownVoice {
+  shop: string;
+  shopBought: (name: string) => string;
+  shopSold: (name: string, gold: number) => string;
+  shopLeave: string;
+  innPoor: string;
+  rune: string;
+  runeLearned: (name: string) => string;
+  runeLeave: string;
+}
+
+const TOWN_VOICE: Record<RegionId, TownVoice> = {
   harbor: {
     shop: "상인이 생선 기름 묻은 장부를 덮고 턱을 든다. \"배 들어오기 전이라 이게 다야. 볼 테면 봐.\"",
+    shopBought: (name) => `${josa(name, "을/를")} 샀다. 상인이 동전을 물어 보더니 턱을 끄덕인다. "잘 골랐어."`,
+    shopSold: (name, gold) => `${josa(name, "을/를")} 팔았다. "배에 실을 만하군." <span class="dim">[골드 +${gold}]</span>`,
+    shopLeave: "상인이 장부를 도로 펼친다. \"바람 좋으면 또 들러.\"",
     innPoor: "'블랙 앵커' 주인이 잔을 닦다 말고 고개를 젓는다. \"외상은 뱃놈한테도 안 줘.\"",
     rune: "룬새김이가 그물 깁던 바늘을 내려놓는다. \"뱃놈들은 닻만 새겨 달라더군. 넌 뭘 새길 거야.\"",
+    runeLearned: (name) => `바늘이 살갗을 파고든다. 팔뚝에 ${josa(name, "이/가")} 자리 잡았다. "바닷물엔 며칠 담그지 마."`,
+    runeLeave: "룬새김이가 그물 바늘을 다시 집는다. \"파도 조심해.\"",
   },
   pines: {
     shop: "상인이 송진 묻은 손을 앞치마에 닦는다. \"가죽이든 날붙이든, 숲에서 쓸 건 다 있소.\"",
+    shopBought: (name) => `${josa(name, "을/를")} 샀다. 상인이 물건을 천에 싸 건넨다. "숲에서 요긴할 거요."`,
+    shopSold: (name, gold) => `${josa(name, "을/를")} 팔았다. "값을 넉넉히 쳐 드렸소." <span class="dim">[골드 +${gold}]</span>`,
+    shopLeave: "상인이 앞치마를 털며 고개를 끄덕인다. \"숲길 조심하시오.\"",
     innPoor: "'파인 배럴' 주인이 술통 뚜껑을 도로 덮는다. \"값부터 내시오. 숲에서 자는 건 공짜요.\"",
     rune: "룬새김이가 송진 등잔 심지를 돋운다. \"숲 사람은 손등 하나로 버티오. 그래도 더 새기겠소?\"",
+    runeLearned: (name) => `바늘이 살갗을 파고든다. 팔뚝에 ${josa(name, "이/가")} 자리 잡았다. "송진 기름을 좀 발라 두시오."`,
+    runeLeave: "룬새김이가 등잔 심지를 낮춘다. \"무탈히 다녀오시오.\"",
   },
   bones: {
     shop: "뼈 장신구 사이에서 상인이 고개를 든다. \"무덤에서 나온 건 없다. 그건 믿어도 된다.\"",
+    shopBought: (name) => `${josa(name, "을/를")} 샀다. 상인이 동전을 상자에 털어 넣는다. "값을 치렀다. 네 것이다."`,
+    shopSold: (name, gold) => `${josa(name, "을/를")} 팔았다. "어디서 났는지는 안 묻는다." <span class="dim">[골드 +${gold}]</span>`,
+    shopLeave: "상인이 뼈 장신구를 도로 챙긴다. \"다음에도 값은 먼저다.\"",
     innPoor: "'본 하스' 주인이 뼈 기둥에 기댄 채 고개를 젓는다. \"값은 먼저다. 여기선 외상이 없다.\"",
     rune: "룬새김이가 뼈바늘을 불에 달군다. \"드라우거 앞에서 안 떨릴 팔이면 새긴다. 어디냐.\"",
+    runeLearned: (name) => `뼈바늘이 살갗을 파고든다. 팔뚝에 ${josa(name, "이/가")} 자리 잡았다. "피가 멎으면 쓸 수 있다."`,
+    runeLeave: "룬새김이가 뼈바늘을 헝겊에 닦는다. \"드라우거 앞에서 떨지 않으면 된다.\"",
   },
   plateau: {
-    shop: "털가죽을 뒤집어쓴 보급관이 상자 뚜껑을 연다. \"보급이 늦다. 있는 것만 판다. 골라.\"",
-    innPoor: "'콜드 엠버' 움막지기가 화로 앞을 막아선다. \"땔감 값은 내. 여기선 불이 목숨이다.\"",
-    rune: "룬새김이가 언 손을 화로에 녹이고서야 바늘을 집는다. \"손 굳기 전에 정해.\"",
+    shop: "털가죽을 뒤집어쓴 보급관이 상자 뚜껑을 연다. \"보급이 늦다. 있는 것만 판다. 골라라.\"",
+    shopBought: (name) => `${josa(name, "을/를")} 샀다. 보급관이 장부에 줄을 긋는다. "챙겨라. 무르기는 없다."`,
+    shopSold: (name, gold) => `${josa(name, "을/를")} 팔았다. "초소에 보탬이 되겠군. 받아라." <span class="dim">[골드 +${gold}]</span>`,
+    shopLeave: "보급관이 상자 뚜껑을 닫는다. \"눈보라 치기 전에 움직여라.\"",
+    innPoor: "'콜드 엠버' 움막지기가 화로 앞을 막아선다. \"땔감 값은 내라. 여기선 불이 목숨이다.\"",
+    rune: "룬새김이가 언 손을 화로에 녹이고서야 바늘을 집는다. \"손 굳기 전에 정해라.\"",
+    runeLearned: (name) => `바늘이 살갗을 파고든다. 팔뚝에 ${josa(name, "이/가")} 자리 잡았다. "얼지 않게 감싸 두어라."`,
+    runeLeave: "룬새김이가 언 손을 화로에 쬔다. \"살아서 돌아와라.\"",
   },
 };
 
 export const shopEnterAt = (region: RegionId) => TOWN_VOICE[region]?.shop ?? TOWN_TEXT.shopEnter;
+export const shopBoughtAt = (region: RegionId, name: string) => TOWN_VOICE[region]?.shopBought(name) ?? SHOP_TEXT.bought(name);
+export const shopSoldAt = (region: RegionId, name: string, gold: number) => TOWN_VOICE[region]?.shopSold(name, gold) ?? SHOP_TEXT.sold(name, gold);
+export const shopLeaveAt = (region: RegionId) => TOWN_VOICE[region]?.shopLeave ?? TOWN_TEXT.shopLeave;
 export const innPoorAt = (region: RegionId) => TOWN_VOICE[region]?.innPoor ?? TOWN_TEXT.innPoor;
 export const runeShopEnterAt = (region: RegionId) => TOWN_VOICE[region]?.rune ?? RUNE_TEXT.shopEnter;
+export const runeLearnedAt = (region: RegionId, name: string) => TOWN_VOICE[region]?.runeLearned(name) ?? RUNE_TEXT.learned(name);
+export const runeLeaveAt = (region: RegionId) => TOWN_VOICE[region]?.runeLeave ?? RUNE_TEXT.leave;
 
 export const TIME_TEXT = {
   day: "낮",
@@ -135,7 +171,7 @@ export const WEATHER_TEXT = {
       snowstorm: "바람이 한층 사나워지며 눈보라가 시야를 삼키는 눈폭풍으로 커진다.",
     },
     snowstorm: {
-      clear: "휘몰아치던 눈폭풍이 거짓말처럼 멎고 찬 하늘이 열렸다.",
+      clear: "휘몰아치던 눈폭풍이 뚝 멎고 찬 하늘이 열렸다.",
       snow: "폭풍 같은 바람이 가라앉으며 거친 눈발이 잔잔한 눈으로 바뀐다.",
       blizzard: "가장 거센 돌풍은 지나갔지만, 매서운 눈보라가 여전히 사선으로 들이친다.",
     },
@@ -146,8 +182,14 @@ export const CAMP_TEXT = {
   enter: "바람을 피할 만한 곳이다. 마른 나뭇가지도 조금 있다.",
   campfireLabel: "모닥불을 피우고 쉰다",
   campfire: (heal: number, st = 0, mp = 0) => {
-    const gains = [`체력 +${heal}`, ...(st > 0 ? [`기력 +${st}`] : []), ...(mp > 0 ? [`마력 +${mp}`] : [])];
-    return `불 곁에서 잠깐 눈을 붙였다. 숨이 한결 돌아온다. ${gains.join(" · ")}`;
+    const gains = [
+      ...(heal > 0 ? [`체력 +${heal}`] : []),
+      ...(st > 0 ? [`기력 +${st}`] : []),
+      ...(mp > 0 ? [`마력 +${mp}`] : []),
+    ];
+    return gains.length
+      ? `불 곁에서 잠깐 눈을 붙였다. 숨이 한결 돌아온다. <span class="dim">[${gains.join(" · ")}]</span>`
+      : "불 곁에서 잠깐 눈을 붙였다. 몸이 한결 가볍다.";
   },
 };
 
@@ -181,9 +223,9 @@ export const WALK_LINES: Record<RegionId, readonly string[]> = {
 
 /** 조용한 길을 걷다 아주 가끔 마주치는 사소한 발견 */
 export const WALK_FIND_TEXT = {
-  coin: (gold: number) => `길가 눈에 반쯤 묻힌 동전 몇 닢을 주웠다. 골드 +${gold}`,
-  spring: (hp: number) => `바위 틈에서 솟은 찬 물로 목을 축였다. 체력 +${hp}`,
-  potion: "이정표 밑에 천으로 싼 작은 약병이 놓여 있다. 회복약 +1",
+  coin: (gold: number) => `길가 눈에 반쯤 묻힌 동전 몇 닢을 주웠다. <span class="dim">[골드 +${gold}]</span>`,
+  spring: (hp: number) => `바위 틈에서 솟은 찬 물로 목을 축였다. <span class="dim">[체력 +${hp}]</span>`,
+  potion: `이정표 밑에 천으로 싼 작은 약병이 놓여 있다. <span class="dim">[회복약 +1]</span>`,
 };
 
 export const DECEIVED: readonly string[] = [
@@ -191,15 +233,16 @@ export const DECEIVED: readonly string[] = [
   "보이던 것이 전부가 아니었다.",
   "가까이 가니 모양이 달라진다.",
   "본 것과 있는 것이 다르다.",
-  "보이는 대로 있는게 아니었다.",
+  "보이는 그대로가 아니었다.",
 ];
 
 export const PLACE_TEXT = {
-  knownTitle: "알려진 곳 (곁길로 다녀온다)",
-  go: (name: string) => `${josa(name, "으로/로")} 곁길을 간다`,
-  goEmpty: (name: string) => `${josa(name, "으로/로")} 곁길을 간다 <span class="dim">(다 둘러본 곳)</span>`,
+  knownTitle: "곁길로 다녀올 곳",
+  go: (name: string) => `${josa(name, "으로/로")} 간다`,
+  goEmpty: (name: string) => `${josa(name, "으로/로")} 간다 <span class="dim">(다 둘러본 곳)</span>`,
   left: (town: string) => `${josa(town, "을/를")} 나서 곁길로 빠진다.`,
-  got: (gold: number, item: string | null) => (item ? `챙겼다. 골드 +${gold}, ${item} +1` : `골드 +${gold}`),
+  got: (gold: number, item: string | null) =>
+    item ? `챙겼다. <span class="dim">[골드 +${gold} · ${item} +1]</span>` : `<span class="dim">[골드 +${gold}]</span>`,
   hollowEnter: (name: string) => `${name}. 전에 다 둘러본 곳이다. 사연은 끝났고, 이제는 짐승과 떠돌이만 드나든다.`,
   hollowHint: "텅 빈 안쪽으로 더 들어간다",
   hollowOut: "더 볼 것이 없다. 왔던 길로 나온다.",

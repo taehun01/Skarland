@@ -163,7 +163,7 @@ export const REGIONS: Record<RegionId, RegionDef> = {
     ],
     arriveIf: [
       { needs: ["grave:ring_returned"], text: "새 봉분 앞에 마른 꽃 한 줌이 놓여 있다. 과부가 다녀간 모양이다." },
-      { needs: ["brother:rank1"], text: "길에서 마주친 사람들이 당신 앞에서 고개를 조금 숙인다. 브라더후드 사람에게 하는 인사다." },
+      { needs: ["brother:rank1"], text: "길에서 마주친 사람들이 고개를 조금 숙인다. 브라더후드 사람에게 하는 인사다." },
       { needs: ["main:done"], text: "밧줄 끄는 소리에 고개를 드는 사람이 줄었다. 다들 이제 윈드워치 쪽 하늘을 본다." },
     ],
     depart: "본베일을 나선다. 봉분들이 길 양옆으로 줄지어 있다.",

@@ -67,13 +67,13 @@ export const PLATEAU_HIDDEN_EVENTS: readonly EventDef[] = [
       {
         label: "얼음 구멍을 들여다본다",
         outcomes: [
-          { weight: 2, text: ["구멍은 다시 얼었다. 얼음 밑에서 커다란 고기 그림자 하나가 천천히 지나간다.", "그가 기다린 게 저것이었을 것이다."] },
+          { weight: 2, text: ["구멍은 다시 얼었다. 얼음 밑에서 커다란 고기 그림자 하나가 천천히 지나간다.", "낚시꾼이 기다린 게 저것이었을 것이다."] },
           { weight: 1, text: ["얼음 밑을 보는 사이 오두막 문틈으로 하얀 늑대 하나가 머리를 들이민다."], effect: { battle: true, enemy: "snow_wolf" } },
         ],
       },
       {
-        label: "낚시꾼의 손에서 작살을 풀어 낸다",
-        outcomes: [{ weight: 1, text: ["손가락을 하나씩 펴는 데 한참 걸렸다. 작살을 받아 들자 그의 어깨가 조금 내려앉는 것 같다."] }],
+        label: "손에서 작살을 풀어 낸다",
+        outcomes: [{ weight: 1, text: ["손가락을 하나씩 펴는 데 한참 걸렸다. 작살을 받아 들자 어깨가 조금 내려앉는 것 같다."] }],
       },
     ],
   },
@@ -101,7 +101,7 @@ export const PLATEAU_HIDDEN_EVENTS: readonly EventDef[] = [
         outcomes: [{ weight: 1, text: ["뼈가 차다. 흠집은 손끝에서 끊어졌다 이어진다. 뜻은 모르겠다. 그래도 눈을 뗄 수가 없다."] }],
       },
       {
-        label: "냉기가 눈치채기 전에 도끼 쪽으로 다가간다",
+        label: "몰래 도끼 쪽으로 다가간다",
         outcomes: [{ weight: 1, text: ["발소리를 죽이고 다가간다. 맴돌던 냉기가 그 자리에 멎는다."] }],
       },
     ],

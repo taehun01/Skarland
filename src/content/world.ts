@@ -39,7 +39,7 @@ export const RESUME_TEXT = {
       caption: "서막 · 서리 바다",
       lines: [
         "한겨울 바다는 유빙으로 막혀 가는데, 죄수들을 실은 배 한 척이 프로스트비크를 향해 북쪽으로 거슬러 오른다.",
-        "배 밑창엔 쇠사슬에 묶인 자들이 웅크려 있다. 당신도 그중 하나다.",
+        "배 밑창엔 쇠사슬에 묶인 자들이 웅크려 있다. 그 어둠 속, 차가운 쇠사슬 사이로 한 사람이 눈을 뜬다.",
       ],
     },
     {
@@ -67,10 +67,10 @@ export const QUEST_TEXT = {
   taken: (title: string) => `의뢰를 맡았다: ${title}`,
   gotParcel: (item: string) => `${josa(item, "을/를")} 짐에 넣었다.`,
   huntProgress: (n: number, total: number) => `<span class="quest">의뢰 ${n}/${total}</span>`,
-  huntDone: (title: string, town: string) => `<span class="quest">의뢰를 해냈다: ${title}. ${town}에 알리러 가자.</span>`,
-  clearDone: (title: string, town: string) => `<span class="quest">의뢰를 해냈다: ${title}. ${town}에 알리러 가자.</span>`,
+  huntDone: (title: string, town: string) => `<span class="quest">의뢰를 해냈다: ${title}. ${town}에 돌아가 알릴 차례다.</span>`,
+  clearDone: (title: string, town: string) => `<span class="quest">의뢰를 해냈다: ${title}. ${town}에 돌아가 알릴 차례다.</span>`,
   completed: (title: string, gold: number, item: string | null) =>
-    `<span class="quest">의뢰를 마쳤다: ${title}.</span> 골드 +${gold}${item ? `, ${item} +1` : ""}`,
+    `<span class="quest">의뢰를 마쳤다: ${title}.</span> <span class="dim">[골드 +${gold}${item ? ` · ${item} +1` : ""}]</span>`,
   abandoned: (title: string) => `의뢰를 접었다: ${title}`,
   failed: (title: string) => `<span class="quest">맡은 물건이 없어졌다. 의뢰는 끝났다: ${title}</span>`,
   journal: "일지",
@@ -95,7 +95,7 @@ export const OPENING_TEXT = {
 };
 
 export const BROTHER_TEXT = {
-  hallButton: "배로우워든 브라더후드 회관에 들른다",
+  hallButton: "브라더후드 회관에 들른다",
   hallFirst: "갈비뼈 대들보 아래 화로 하나. 벽에 형제들의 이름패가 빼곡하다. 낯선 얼굴을 보고 몇이 고개를 든다.",
   hallTrial: "형제 하나가 턱으로 남쪽을 가리킨다. 세븐스톤 배로우는 아직 지켜지지 않았다.",
   hallTrialDone: "화로 앞의 아슬라크가 고개를 든다. 능선 일을 들었다는 얼굴이다.",
@@ -104,8 +104,11 @@ export const BROTHER_TEXT = {
   hallOutOpen: "게이트워든이 잠깐 망설이다 옆으로 비켜선다. 골짜기에서 들리는 얘기가 있다는 얼굴이다.",
   rest: "브라더후드 숙소에서 쉰다 <span class=\"dim\">(공짜)</span>",
   slept: "브라더후드 숙소의 거친 모포 아래에서 잤다. 무덤을 지키는 사람들의 코 고는 소리가 이상하게 든든하다.",
-  armory: "브라더후드 무기고를 연다 <span class=\"dim\">(싸게 산다)</span>",
+  armory: "브라더후드 무기고를 연다 <span class=\"dim\">(할인)</span>",
   armoryEnter: "무기고 형제가 열쇠를 돌린다. \"무덤 앞에서만 뽑아라. 값은 그 약속이다.\"",
+  armoryBought: (name: string) => `${josa(name, "을/를")} 챙겼다. 무기고 형제가 고개를 끄덕인다. "약속은 잊지 마라."`,
+  armorySold: (name: string, gold: number) => `${josa(name, "을/를")} 넘겼다. "브라더후드 몫으로 써 두겠다." <span class="dim">[골드 +${gold}]</span>`,
+  armoryLeave: "무기고 문에 열쇠를 돌린다. 화로 곁 회관으로 돌아왔다.",
   leave: "회관을 나선다",
   left: "회관 문을 나섰다. 골짜기 바람에 흙냄새가 섞여 있다.",
   ranked: (rank: string) => `<span class="quest">브라더후드 자리: ${rank}</span>`,
@@ -115,7 +118,7 @@ export const BROTHER_TEXT = {
   expelled: "<span class=\"quest\">브라더후드가 이 일을 알았다. 회관 문은 이제 닫혔다.</span>",
   title: "세력",
   lineTrial: "배로우워든 브라더후드: 시험 중 (본베일 남쪽 능선의 세븐스톤 배로우)",
-  lineTrialDone: "배로우워든 브라더후드: 시험을 마쳤다. 본베일 회관에 알리러 가자.",
+  lineTrialDone: "배로우워든 브라더후드: 시험을 마쳤다. 본베일 회관에 돌아가 알릴 차례다.",
   line: (rank: string, eye: string) => `배로우워든 브라더후드: ${rank} · ${eye}`,
   lineOut: (rank: string) => `배로우워든 브라더후드: 쫓겨났다 (자리는 ${josa(rank, "으로/로")} 남아 있다). 무덤을 지키는 일을 쌓으면 다시 받아 줄지 모른다.`,
   eyeGood: "형제들이 믿는다",

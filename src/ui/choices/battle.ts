@@ -102,7 +102,7 @@ export function battleChoices(c: ChoiceList, s: GameState, p: Player, ui: UiStat
     if (ui.wordMenu) {
       wovenOf(s.flags).forEach((id, i) => {
         const w = WEAVES[id];
-        add(`${w.name} <span class="dim">${w.desc}</span>`, () => h.play((g) => g.act("word", i)), s.battle!.word === true, "이미 사용함");
+        add(`${w.name} <span class="dim">${w.desc}</span>`, () => h.play((g) => g.act("word", i)), s.battle!.word === true, "이미 씀");
       });
       add(WORD_TEXT.back, () => h.onWordMenu(false));
       return;
@@ -116,7 +116,7 @@ export function battleChoices(c: ChoiceList, s: GameState, p: Player, ui: UiStat
         `${WORD_TEXT.button} <span class="dim">${s.battle.word ? WORD_TEXT.usedTag : WORD_TEXT.once}</span>`,
         () => h.onWordMenu(true),
         s.battle.word === true,
-        "이미 사용함"
+        "이미 씀"
       );
     add("아이템", () => h.onItemMenu(true), !hasBattleItem, "쓸 아이템 없음");
     add(`도망 <span class="st">기력 -${FLEE_COST}</span>`, () => h.play((g) => g.act("flee")), p.st < FLEE_COST, "기력 부족");

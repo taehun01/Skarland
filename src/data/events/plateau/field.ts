@@ -46,8 +46,8 @@ export const PLATEAU_FIELD_EVENTS: readonly EventDef[] = [
         label: "눈을 덮어 묻어 준다",
         outcomes: [
           { weight: 6, text: ["손가락이 얼어 감각이 없다. 그래도 다 덮었다."], effect: { hp: -3 } },
-          { weight: 4, text: ["눈을 덮다가 그의 허리춤에서 동전 주머니를 발견했다. 받아 두기로 했다."], effect: { gold: [5, 9] } },
-          { weight: 2, text: ["다 덮고 일어서니 손끝이 하얗다. 그의 짐에서 꺼낸 약 한 병으로 손을 녹였다. 남은 병은 챙겼다."], effect: { gainItem: "potion", hp: -1 } },
+          { weight: 4, text: ["눈을 덮다가 허리춤에서 동전 주머니를 발견했다. 받아 두기로 했다."], effect: { gold: [5, 9] } },
+          { weight: 2, text: ["다 덮고 일어서니 손끝이 하얗다. 짐에서 꺼낸 약 한 병으로 손을 녹였다. 남은 병은 챙겼다."], effect: { gainItem: "potion", hp: -1 } },
         ],
       },
       {
@@ -154,7 +154,7 @@ export const PLATEAU_FIELD_EVENTS: readonly EventDef[] = [
     },
     options: [
       {
-        label: "썰매를 일으켜 세워 준다",
+        label: "썰매를 세워 준다",
         deed: "kind",
         outcomes: [
           { weight: 5, text: ["썰매를 바로 세우고 개 줄을 풀었다. 아이가 말린 고기 한 줄을 내민다. 짜고 질기지만 속이 데워진다."], effect: { hp: 6 } },
@@ -167,7 +167,7 @@ export const PLATEAU_FIELD_EVENTS: readonly EventDef[] = [
         ],
       },
       {
-        label: "썰매에 실린 짐을 챙긴다",
+        label: "썰매 짐을 챙긴다",
         deed: "cruel",
         outcomes: [
           { weight: 5, text: ["아이가 울며 개 줄에 매달리는 사이 짐 자루를 풀었다. 초소에 팔 털가죽 값이 들어 있다."], effect: { gold: [10, 14] } },
@@ -197,7 +197,7 @@ export const PLATEAU_FIELD_EVENTS: readonly EventDef[] = [
     },
     options: [
       {
-        label: "몸을 가볍게 놀려 얼음 다리를 건넌다",
+        label: "얼음 다리를 건넌다",
         check: { skill: "sneak", base: 0.4, perSkill: 0.025 },
         outcomes: [
           {
