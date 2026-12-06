@@ -76,14 +76,17 @@ export function allyOf(s: GameState): Ally | undefined {
       return { reduced, lines: [IRSA_TEXT.sceneBind[stage](e.name)] };
     },
 
-    takeHit(e: Enemy, rng: Rng): string[] | null {
+    takeHit(e: Enemy, rng: Rng, onLine?: (line: string) => void): string[] | null {
       if (c.down || rng.next() >= IRSA.hitChance) return null;
       const dmg = Math.min(c.hp, damage(e.atk, IRSA.def, rng));
       c.hp -= dmg;
-      const lines = [IRSA_TEXT.hit(e.name, dmg)];
+      const hitLine = IRSA_TEXT.hit(e.name, dmg);
+      const lines = [hitLine];
+      onLine?.(hitLine);
       if (c.hp <= 0) {
         c.down = true;
         lines.push(IRSA_TEXT.down);
+        onLine?.(IRSA_TEXT.down);
       }
       return lines;
     },

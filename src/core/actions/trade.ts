@@ -6,7 +6,8 @@ import { itemDef } from "../../data/items";
 import { RUNE_IDS, RUNES, type RuneId } from "../../data/runes";
 import { nextStep } from "../flow";
 import { buyPrice, sellPrice, shopPrice } from "../character/items";
-import { broken, practice, type Run } from "../run";
+import { emitBroken, practice, type Run } from "../run";
+import { clearStory, pushLine } from "../timeline";
 import { sellRate, speechPractice } from "../character/skills";
 
 export interface TradeActions {
@@ -31,13 +32,15 @@ export function tradeActions(run: Run): TradeActions {
       if (!id) return;
       const price = shopPrice(p, id, state.shop.discount);
       if (p.gold < price) {
-        state.story = [SHOP_TEXT.poor];
+        clearStory(run);
+        pushLine(run, SHOP_TEXT.poor);
         return;
       }
       p.gold -= price;
       p.bag.push(id);
       state.shop.stock.splice(index, 1);
-      state.story = [SHOP_TEXT.bought(itemDef(id).name)];
+      clearStory(run);
+      pushLine(run, SHOP_TEXT.bought(itemDef(id).name));
       practice(run, "speech", speechPractice(price));
     },
 
@@ -48,7 +51,9 @@ export function tradeActions(run: Run): TradeActions {
       const gold = sellPrice(id, sellRate(p));
       p.bag.splice(index, 1);
       p.gold += gold;
-      state.story = [SHOP_TEXT.sold(itemDef(id).name, gold), ...broken(run)];
+      clearStory(run);
+      pushLine(run, SHOP_TEXT.sold(itemDef(id).name, gold));
+      emitBroken(run);
       practice(run, "speech", speechPractice(gold));
     },
 
@@ -56,7 +61,8 @@ export function tradeActions(run: Run): TradeActions {
       if (state.dead || !state.shop) return;
       const town = state.shop.town;
       state.shop = null;
-      state.story = [town ? TOWN_TEXT.shopLeave : SHOP_TEXT.leave];
+      clearStory(run);
+      pushLine(run, town ? TOWN_TEXT.shopLeave : SHOP_TEXT.leave);
       if (!town) nextStep(run);
     },
 
@@ -65,19 +71,22 @@ export function tradeActions(run: Run): TradeActions {
       const r = RUNES[id];
       const price = buyPrice(p, r.price);
       if (p.gold < price) {
-        state.story = [SHOP_TEXT.poor];
+        clearStory(run);
+        pushLine(run, SHOP_TEXT.poor);
         return;
       }
       p.gold -= price;
       p.runes.push(id);
-      state.story = [RUNE_TEXT.learned(r.name)];
+      clearStory(run);
+      pushLine(run, RUNE_TEXT.learned(r.name));
       practice(run, "speech", speechPractice(price));
     },
 
     leaveRunes() {
       if (state.dead || !state.runeShop) return;
       state.runeShop = false;
-      state.story = [RUNE_TEXT.leave];
+      clearStory(run);
+      pushLine(run, RUNE_TEXT.leave);
     },
   };
 }

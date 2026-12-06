@@ -10,6 +10,7 @@ export const IRSA_CAMP_EVENTS: readonly EventDef[] = [
     id: "irsa_scene_0",
     place: "camp",
     hints: ["모닥불 앞에서 멈칫하는 이르사"],
+    cues: { 0: { irsaRunePulse: false }, 1: { irsaRunePulse: true } },
     intro: [
       "모닥불이 자리를 잡자 이르사가 맞은편 통나무에 걸터앉는다. 무심코 맨손을 불빛 가까이로 뻗다가, 열기가 닿기 직전 흠칫 멈추고 그대로 거둔다.",
       "창백한 손목 아래로 청록빛 서리 룬이 아주 잠깐 비쳤다가 피부 아래로 가라앉는다. 그녀는 당신이 본 것을 알면서도 시선을 피하지 않는다.",
@@ -20,6 +21,7 @@ export const IRSA_CAMP_EVENTS: readonly EventDef[] = [
         outcomes: [
           {
             weight: 1,
+            cues: { 0: { irsaRunePulse: false } },
             text: [
               "가지가 타닥거리며 불꽃이 조금 커진다. 이르사가 불빛 너머로 당신을 한 번 보더니, 조용히 고개를 돌려 어둠 쪽을 살핀다.",
               "\"…마른 가지가 아직 남았네. 불은 네 쪽으로 좀 더 당겨 놔. 난 여기까지면 돼.\"",
@@ -33,6 +35,7 @@ export const IRSA_CAMP_EVENTS: readonly EventDef[] = [
         outcomes: [
           {
             weight: 1,
+            cues: { 0: { irsaRunePulse: false } },
             text: [
               "이르사가 창백한 손바닥을 잠깐 들여다보더니 가볍게 웃어 넘긴다.",
               "\"얼음물 속에 오래 담가 둔 정도? 덕분에 한겨울에 동상은 안 걸려. 그걸로 충분하지 뭐.\"",
@@ -46,6 +49,7 @@ export const IRSA_CAMP_EVENTS: readonly EventDef[] = [
         outcomes: [
           {
             weight: 1,
+            cues: { 0: { irsaRunePulse: false } },
             text: ["외투를 끌어당기고 누웠다. 잠들기 전까지 불꽃 타는 소리와 가끔 눈 밟는 소리만 조용히 들렸다."],
             effect: { mark: ["irsa:s0_sleep"] },
           },
@@ -108,6 +112,7 @@ export const IRSA_CAMP_EVENTS: readonly EventDef[] = [
     id: "irsa_scene_2",
     place: "camp",
     hints: ["서리 룬이 맥박처럼 빛나는 모닥불"],
+    cues: { 0: { irsaRunePulse: true } },
     intro: [
       "깊은 밤, 모닥불 너머 이르사의 손목과 손끝 위로 평소엔 보이지 않던 청록빛 서리 룬이 혈관처럼 번져 올라 차갑게 점멸하고 있다.",
       "이르사가 가슴께에 손을 얹고 숨을 천천히 고른다. \"요즘 룬이 예전보다 자주 올라와. 호어클리프 굴 때도 그랬지만… 본바인더인가 하는 놈들이 거인 뼈를 모을수록 심장 안쪽 냉기가 더 깊어지는 느낌이야.\"",
@@ -131,6 +136,7 @@ export const IRSA_CAMP_EVENTS: readonly EventDef[] = [
         outcomes: [
           {
             weight: 1,
+            cues: { 0: { irsaRunePulse: true }, 1: { irsaRunePulse: false } },
             text: [
               "이르사가 작게 숨을 내쉰다. \"알았어. 길 한복판에서 쓰러질 생각은 없어.\"",
               "그녀가 손목의 빛이 가라앉는 것을 잠시 내려다보다 고개를 든다. \"…그때 되면 먼저 입 열게.\"",
@@ -144,6 +150,7 @@ export const IRSA_CAMP_EVENTS: readonly EventDef[] = [
         outcomes: [
           {
             weight: 1,
+            cues: { 0: { irsaRunePulse: false } },
             text: ["불이 꺼지지 않게 장작을 보탰다. 이르사의 손목에 번졌던 푸른 빛이 새벽녘에야 피부 아래로 천천히 잦아들었다."],
             effect: { mark: ["irsa:s2_watch"] },
           },

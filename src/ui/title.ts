@@ -113,19 +113,12 @@ export function renderPrologue(root: HTMLElement, step: number, h: Handlers): vo
   const idx = Math.max(0, Math.min(step, cards.length - 1));
   const card = cards[idx];
   const isLast = idx >= cards.length - 1;
-  const dots = cards
-    .map((_, i) => `<span class="prologue-dot${i < idx ? " done" : i === idx ? " now" : ""}"></span>`)
-    .join("");
 
   root.innerHTML = `
     <div class="frame prologue-frame">
       <header class="hud">
         <div class="hud-row">
           <span class="hud-loc">◆ ${card.caption}</span>
-          <div class="prologue-progress" aria-label="${idx + 1} / ${cards.length}">
-            ${dots}
-            <span class="dim">${idx + 1} / ${cards.length}</span>
-          </div>
         </div>
       </header>
       <section class="stage">
@@ -147,6 +140,6 @@ export function renderPrologue(root: HTMLElement, step: number, h: Handlers): vo
   if (isLast) {
     addBtn(RESUME_TEXT.prologueBegin, h.onRestart);
   } else {
-    addBtn(`${RESUME_TEXT.prologueNext} <span class="dim">(${idx + 1}/${cards.length})</span>`, h.onPrologueNext);
+    addBtn(RESUME_TEXT.prologueNext, h.onPrologueNext);
   }
 }

@@ -18,6 +18,7 @@ import { townActions, type TownActions } from "./actions/town";
 import { tradeActions, type TradeActions } from "./actions/trade";
 import { createRng } from "./infra/rng";
 import { newState, screenOpen, type GameState } from "./state";
+import { clearStory, pushLines } from "./timeline";
 import { START_REGION } from "../data/regions";
 import type { GameHooks, Run } from "./run";
 import type { RaceId } from "../data/races";
@@ -63,8 +64,9 @@ export function resumeGame(saved: GameState, seed: number, hooks: GameHooks = {}
       : afterDeath
         ? RESUME_TEXT.woke
         : RESUME_TEXT.back;
-  state.story = [...lines];
   const run = makeRun(state, seed, hooks);
+  clearStory(run);
+  pushLines(run, lines);
   if (state.travel && !screenOpen(state) && state.choices.length === 0) nextStep(run);
   return assemble(run);
 }

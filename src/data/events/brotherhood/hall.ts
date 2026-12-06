@@ -215,6 +215,7 @@ export const BROTHERHOOD_HALL_EVENTS: readonly EventDef[] = [
     hall: true,
     without: ["brother:irsa_seen"],
     hints: ["거인 뼈 조각에 공명한 이르사를 아슬라크가 바라본다"],
+    cues: { 0: { irsaRunePulse: true }, 1: { irsaRunePulse: false } },
     intro: [
       "화롯불 옆 선반에 놓인 거인 뼈 조각이 낮게 울리는 순간, 당신 곁에 선 이르사의 손목 아래로 청록빛 서리 룬이 아주 짧게 스쳤다가 가라앉는다. 아슬라크의 시선이 곧장 그쪽으로 꽂히고, 그의 손이 무릎 위 거인 뼈 손잡이 검에 천천히 얹힌다.",
       "\"뼈 조각에 공명한 그 푸른 빛을 놓치지 않았다. 거인 뼈 유적의 금기 룬이다. 배로우의 잠을 어지럽히는 냉기다.\" 아슬라크의 목소리가 낮게 가라앉는다.",

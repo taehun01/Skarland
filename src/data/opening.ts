@@ -3,6 +3,7 @@
 // 오프닝 안에서는 죽지 않는다: 쓰러지면 스스로 정신을 차리고 입구로 물러나 재도전한다 (core/actions/battle.ts).
 // 무작위 없이 매번 같다. 숫자는 [임시값].
 
+import type { SceneCue } from "../core/timeline";
 import type { RaceId } from "./races";
 import type { EnemyDef } from "./regions";
 
@@ -27,6 +28,8 @@ export interface OpeningScene {
   /** 머리줄에 보이는 곳 이름 */
   place: string;
   lines: readonly string[];
+  /** 줄별 중간 전환 힌트 (0-based 인덱스) */
+  cues?: Readonly<Record<number, SceneCue>>;
   /** 이 장면에 들어서며 받는 피해 (오프닝에서는 1 아래로 내려가지 않는다) */
   hurt?: number;
   /** 이 장면에 들어서며 숨을 고른다 (기력이 다 찬다). 강타를 써 보는 방 앞에서 */
@@ -67,6 +70,7 @@ export const OPENING_SCENES: readonly OpeningScene[] = [
   {
     id: "wreck",
     place: "죄수선 밑창",
+    cues: { 0: { sceneKey: "opening:hold" }, 2: { sceneKey: "opening:wreck" } },
     lines: [
       "하콘이 대답을 장부에 받아 적고, 나머지 죄수들을 마저 훑은 뒤 사다리를 올라간다.",
       "등불이 사라지자 밑창은 다시 캄캄해진다. 파도가 뱃전을 치는 소리, 누군가 기침하는 소리, 사슬 끌리는 소리. 추위에 웅크린 채 언제 잠들었는지 모르겠다.",
@@ -119,6 +123,7 @@ export const OPENING_SCENES: readonly OpeningScene[] = [
   {
     id: "sleeper",
     place: "무너진 고분",
+    cues: { 1: { apply: "battle" } },
     lines: [
       "안쪽 통로로 들어서자 벽을 따라 파인 홈마다 누런 뼈가 누워 있다. 옛 전사를 묻은 무덤, 고분이다. 공기가 차고 오래됐다.",
       "통로 한가운데 망자 하나가 벽에 기대 앉아 있다. 머리가 앞으로 꺾여 있다. 자는 것 같다.",
@@ -132,6 +137,7 @@ export const OPENING_SCENES: readonly OpeningScene[] = [
     id: "trap",
     place: "무너진 고분",
     hurt: 7,
+    cues: { 0: { apply: "hurt" } },
     lines: [
       "다음 방 문턱을 밟는 순간 바닥 돌이 꺼지고, 벽에서 녹슨 창날이 튀어나온다. 옆구리가 베였다.",
       "상처를 누르다 손등에 새겨진 작은 치유 룬이 눈에 들어온다. 이 땅에서 자란 사람이면 누구나 하나쯤 새기고 사는 것이다.",
@@ -147,6 +153,7 @@ export const OPENING_SCENES: readonly OpeningScene[] = [
     id: "door",
     place: "무너진 고분",
     breath: true,
+    cues: { 0: { apply: "breath" }, 1: { apply: "battle" } },
     lines: [
       "벽에 기대 숨을 고른다. 다리에 다시 힘이 들어온다.",
       "통로 끝의 돌문 앞을 덩치 큰 망자가 막고 서 있다. 이쪽을 이미 보고 있다.",
@@ -159,6 +166,7 @@ export const OPENING_SCENES: readonly OpeningScene[] = [
   {
     id: "keeper",
     place: "무너진 고분",
+    cues: { 0: { apply: "battle" } },
     lines: [
       "돌문 너머는 둥근 방이다. 가운데 관 위에 투구를 쓴 망자가 앉아 있다가, 천천히 일어선다.",
       "관 뒤편 벽이 무너져 바깥 빛이 들어온다. 저 틈으로 나가야 한다.",

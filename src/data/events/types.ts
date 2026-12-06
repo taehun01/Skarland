@@ -6,6 +6,7 @@ import type { ItemId } from "../items";
 import type { LetterId } from "../letters";
 import type { SkillId } from "../../core/character/skills";
 import type { FlagCond } from "../../core/world/flags";
+import type { SceneCue } from "../../core/timeline";
 
 /** 고정값 또는 [최소, 최대] 범위 */
 export type Amount = number | [number, number];
@@ -66,6 +67,8 @@ export interface EventOutcome {
   /** 같은 고를 거리 안에서 이 결과가 나올 가중치 */
   weight: number;
   text: string[];
+  /** 결과 문장 줄별 중간 전환 힌트 (0-based 인덱스) */
+  cues?: Readonly<Record<number, SceneCue>>;
   effect?: EventEffect;
 }
 
@@ -96,6 +99,8 @@ export interface EventDef extends FlagCond {
   /** 선택지에 보이는 단서. 이 단서를 고르면 이 이벤트가 벌어진다 */
   hints: string[];
   intro: string[];
+  /** intro 줄별 중간 전환 힌트 (0-based 인덱스, 지정한 줄부터 다음 지정 전까지 유지) */
+  cues?: Readonly<Record<number, SceneCue>>;
   /** 표식에 따라 처음 문장 뒤에 붙는 문장 */
   extra?: readonly (FlagCond & { text: readonly string[] })[];
   /** 한 판에 한 번만 나오는 이벤트 (인물·사연). seenEvents 에 기록되면 다시 나오지 않는다 */
@@ -107,6 +112,8 @@ export interface EventDef extends FlagCond {
   boost?: { weight: number; until: string; priority?: number };
   /** 이르사가 곁에 있으면 하는 한마디와 권하는 고를 거리 (길·던전 이벤트) */
   irsa?: IrsaHint;
+  /** 이르사 대사 줄의 시각 전환 힌트 */
+  irsaCue?: SceneCue;
   /** 권하는 것 없이 이르사가 곁에 있으면 하는 말만 (irsa 가 없을 때). 신뢰는 바뀌지 않는다 */
   irsaAside?: { say: string; near: string };
   options: EventOption[];

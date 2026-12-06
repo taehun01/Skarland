@@ -23,7 +23,7 @@ export function bindKeys(s: Session, handlers: Handlers) {
 
     const k = e.key.toLowerCase();
     const inGame = !ui.title && ui.prologueStep === null;
-    const viewState = s.currentBeat().view ?? s.game.state;
+    const viewState = s.currentFrame().view;
     const beforeRace = viewState.opening?.scene === OPENING_START;
 
     // 백틱(`): 개발 모드 전환
@@ -80,7 +80,7 @@ export function bindKeys(s: Session, handlers: Handlers) {
     }
 
     // M: 세계 지도 바로 열기/닫기 (마을이면 출발 선택지도 함께 열어 키보드 출발 지원)
-    if ((k === "m" || e.code === "KeyM") && inGame && !s.game.state.opening) {
+    if ((k === "m" || e.code === "KeyM") && inGame && !viewState.opening) {
       e.preventDefault();
       if (ui.overlay !== null) {
         ui.overlay = null;

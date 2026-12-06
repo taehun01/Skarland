@@ -39,21 +39,6 @@
   margin-bottom: 4px;
 }
 
-.prologue-progress {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: var(--font-xs);
-}
-.prologue-dot {
-  width: 7px;
-  height: 7px;
-  background: var(--bg-frame);
-  border: 1px solid var(--divider);
-}
-.prologue-dot.done { background: var(--dim); border-color: var(--dim); }
-.prologue-dot.now { background: var(--cursor-bg); border-color: var(--text-hi); }
-
 .prologue-screen {
   min-height: 0;
   line-height: 1.75;

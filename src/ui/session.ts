@@ -1,21 +1,20 @@
-// 화면 한 판의 묶음: 지금 게임과 화면 상태, 장면 구간·최근 기록·연출을 고치고 다시 그리는 순서. main.ts 가 하나 만든다.
+// 화면 한 판의 묶음: 지금 게임과 화면 상태, 줄 단위 프레임 타임라인·최근 기록·연출을 관리하고 다시 그린다. main.ts 가 하나 만든다.
 
 import { newGame, resumeGame, type Game } from "../core/game";
 import { randomSeed } from "../core/infra/rng";
 import type { SaveSlotId } from "../core/infra/save";
 import type { GameHooks } from "../core/run";
 import type { GameState } from "../core/state";
+import { sceneSegmentKey, type StoryFrame } from "../core/timeline";
 import { isDarkUi } from "../core/explore/time";
-import { diffFx, EMPTY_FX, fxForLine, storyKeyOf, takeSnapshot, type FxEvent, type StateSnapshot } from "./fx";
+import { diffFrameFx, EMPTY_FX, takeSnapshot, type StateSnapshot } from "./fx";
 import { syncCursor } from "./input/cursor";
 import { render } from "./render";
 import { readDevMode, readSaves, readSaveSlot, writeAutoSave } from "./storage";
 import { renderPrologue, renderTitle } from "./title";
-import { DEFAULT_TOWN_TAB, type Handlers, type HistoryEntry, type StoryBeat, type UiState } from "./ui-state";
+import { DEFAULT_TOWN_TAB, type Handlers, type HistoryEntry, type UiState } from "./ui-state";
 
 const MAX_HISTORY = 14;
-
-type Captured = { count: number; view: GameState }[];
 
 export interface Session {
   readonly app: HTMLElement;
@@ -27,7 +26,7 @@ export interface Session {
   handlers: Handlers | null;
   /** 새 판은 오프닝(죄수선에서 종족 고르기)부터 시작한다 */
   fresh(seed?: number): Game;
-  /** 새 판·이어 하기 전에 화면 기억(기록·구간·연출)을 비운다 */
+  /** 새 판·이어 하기 전에 화면 기억(기록·프레임·연출)을 비운다 */
   resetUiMemory(): void;
   /** 지정한 저장 칸에서 이어 한다. 저장이 없으면 새로 시작 */
   loadSaved(id: SaveSlotId, afterDeath: boolean): void;
@@ -38,38 +37,32 @@ export interface Session {
   /** 게임 상태는 그대로이고 UI 보기 상태만 바꿀 때 (애니메이션 재실행 방지) */
   drawUiOnly(storyAnim?: boolean): void;
   draw(): void;
-  currentBeat(): StoryBeat;
+  /** 현재 화면에 표시 중인 자막 프레임 */
+  currentFrame(): StoryFrame;
+  /** 아직 넘길 프레임이 남아 있나 */
   hasMoreStory(): boolean;
-  /** 지금 구간 lineIdx 번 문장으로 넘길 때의 연출 */
-  lineFx(lineIdx: number): FxEvent;
+  /** 다음 자막 프레임으로 한 줄 넘기고 스냅샷 차분 연출을 갱신한다 */
+  advanceFrame(): void;
   /** 최근 기록 맨 앞에 한 장면을 더한다 */
   pushHistory(entry: HistoryEntry): void;
 }
 
-function buildBeats(story: readonly string[], captured: Captured): StoryBeat[] {
-  const beats: StoryBeat[] = [];
-  let start = 0;
-  for (const b of captured) {
-    if (b.count > start && b.count < story.length) {
-      beats.push({ lines: story.slice(start, b.count), view: b.view });
-      start = b.count;
-    }
-  }
-  beats.push({ lines: story.slice(start), view: null });
-  return beats;
+function fallbackFrames(state: GameState): StoryFrame[] {
+  const snap = structuredClone(state);
+  if (state.story.length === 0) return [{ line: "", view: snap }];
+  return state.story.map((line) => ({ line, view: snap }));
 }
 
 export function createSession(app: HTMLElement, fixedSeed: number | null): Session {
-  let captured: Captured = [];
+  let captured: StoryFrame[] = [];
   let prevSnap: StateSnapshot | null = null;
-  let turnFx: FxEvent = EMPTY_FX;
   let fxSeq = 1;
   let lastDark: boolean | null = null;
 
-  /** 자동 저장과 장면 전환 경계 수집 */
+  /** 자동 저장과 자막 1줄 = 1프레임 스냅샷 수집 */
   const hooks: GameHooks = {
     onSave: (st) => writeAutoSave(st),
-    onBeat: (count, view) => captured.push({ count, view }),
+    onFrame: (frame) => captured.push(frame),
   };
 
   const fresh = (seed = randomSeed()) => {
@@ -78,7 +71,9 @@ export function createSession(app: HTMLElement, fixedSeed: number | null): Sessi
   };
 
   const game = fresh(fixedSeed ?? undefined);
-  prevSnap = takeSnapshot(game.state);
+  const initFrames = captured.length ? captured : fallbackFrames(game.state);
+  captured = [];
+  prevSnap = takeSnapshot(initFrames[0].view);
 
   const ui: UiState = {
     itemMenu: false,
@@ -91,9 +86,9 @@ export function createSession(app: HTMLElement, fixedSeed: number | null): Sessi
     bagCategory: "all",
     townTab: DEFAULT_TOWN_TAB,
     artView: "scene",
-    beats: buildBeats(game.state.story, captured),
-    beatIndex: 0,
-    storyIndex: 0,
+    frames: initFrames,
+    frameIndex: 0,
+    segmentStart: 0,
     cursor: 0,
     subRow: 0,
     subCol: -1,
@@ -111,15 +106,13 @@ export function createSession(app: HTMLElement, fixedSeed: number | null): Sessi
     pausedInGame: false,
     saves: readSaves(),
   };
-  captured = [];
 
-  function fxForBeatLine(beatIdx: number, lines: readonly string[], lineIdx: number, seq: number): FxEvent {
-    // 첫 구간 이후(다음 지역 도착 등)에는 앞선 전투의 타격/피격 수치를 재발동하지 않는다
-    const baseFx =
-      beatIdx === 0
-        ? turnFx
-        : { ...EMPTY_FX, levelUp: turnFx.levelUp, wordBurst: turnFx.wordBurst, skillUp: turnFx.skillUp, powersChanged: turnFx.powersChanged, journalChanged: turnFx.journalChanged, storyChanged: true, seq };
-    return fxForLine(baseFx, lines, lineIdx, seq);
+  function applyFrameFx(frame: StoryFrame): void {
+    const fx = diffFrameFx(prevSnap, frame, ++fxSeq);
+    if (fx.powersChanged && ui.overlay !== "powers") ui.badges.powers = true;
+    if (fx.journalChanged && ui.overlay !== "journal") ui.badges.journal = true;
+    ui.fx = fx;
+    prevSnap = takeSnapshot(frame.view);
   }
 
   const s: Session = {
@@ -132,7 +125,6 @@ export function createSession(app: HTMLElement, fixedSeed: number | null): Sessi
 
     resetUiMemory() {
       prevSnap = null;
-      turnFx = EMPTY_FX;
       s.pendingChoice = null;
       captured = [];
       ui.history = [];
@@ -140,9 +132,9 @@ export function createSession(app: HTMLElement, fixedSeed: number | null): Sessi
       ui.bagCategory = "all";
       ui.townTab = DEFAULT_TOWN_TAB;
       ui.artView = "scene";
-      ui.beats = [];
-      ui.beatIndex = 0;
-      ui.storyIndex = 0;
+      ui.frames = [];
+      ui.frameIndex = 0;
+      ui.segmentStart = 0;
       ui.cursor = 0;
       ui.subRow = 0;
       ui.subCol = -1;
@@ -194,7 +186,7 @@ export function createSession(app: HTMLElement, fixedSeed: number | null): Sessi
       const saves = readSaves();
       ui.saves = saves;
       const inPrologue = ui.prologueStep !== null;
-      const viewState = s.currentBeat().view ?? s.game.state;
+      const viewState = s.currentFrame().view;
       const dark = inPrologue || (ui.title && !ui.pausedInGame) ? true : isDarkUi(viewState);
       const themeChanged = lastDark !== null && lastDark !== dark;
       lastDark = dark;
@@ -209,17 +201,30 @@ export function createSession(app: HTMLElement, fixedSeed: number | null): Sessi
       syncCursor(app, ui);
     },
 
-    currentBeat() {
-      return ui.beats[ui.beatIndex] ?? { lines: s.game.state.story, view: null };
+    currentFrame() {
+      return ui.frames[ui.frameIndex] ?? { line: s.game.state.story[0] ?? "", view: s.game.state };
     },
 
     hasMoreStory() {
-      const beat = s.currentBeat();
-      return ui.storyIndex < Math.max(0, beat.lines.length - 1) || ui.beatIndex < ui.beats.length - 1;
+      return ui.frameIndex < ui.frames.length - 1;
     },
 
-    lineFx(lineIdx) {
-      return fxForBeatLine(ui.beatIndex, s.currentBeat().lines, lineIdx, ++fxSeq);
+    advanceFrame() {
+      if (ui.frameIndex >= ui.frames.length - 1) return;
+      const cur = ui.frames[ui.frameIndex];
+      const next = ui.frames[ui.frameIndex + 1];
+      if (sceneSegmentKey(cur) !== sceneSegmentKey(next)) {
+        const lines = ui.frames
+          .slice(ui.segmentStart, ui.frameIndex + 1)
+          .map((f) => f.line)
+          .filter(Boolean);
+        if (lines.length) s.pushHistory({ lines });
+        ui.segmentStart = ui.frameIndex + 1;
+      }
+      ui.frameIndex += 1;
+      ui.cursor = 0;
+      applyFrameFx(next);
+      s.draw();
     },
 
     pushHistory(entry) {
@@ -227,34 +232,39 @@ export function createSession(app: HTMLElement, fixedSeed: number | null): Sessi
     },
   };
 
-  /** 게임 상태를 바꾼 뒤 직전 스냅샷과 비교해 히스토리·구간·연출·탭 알림을 갱신하고 다시 그린다 */
+  /** 게임 행동을 마친 뒤 수집된 프레임 타임라인을 커밋하고 첫 프레임의 스냅샷 차분 연출을 반영한다 */
   function commitGameChange() {
     const next = s.game.state;
-    const fx = diffFx(prevSnap, next, ++fxSeq);
-    const nextKey = storyKeyOf(next.story);
-    if (prevSnap && prevSnap.seed === next.seed && prevSnap.storyKey && prevSnap.storyKey !== nextKey) {
-      // 아직 최근 기록에 넣지 않은 마지막 구간 문장만 선택지와 함께 기록한다 (앞 구간은 넘길 때 이미 기록됨)
-      const remainingLines = ui.beats.slice(ui.beatIndex).flatMap((b) => b.lines).filter(Boolean);
-      const prevLines = remainingLines.length ? remainingLines : prevSnap.storyKey.split("\n").filter(Boolean);
-      if (prevLines.length) s.pushHistory({ lines: prevLines, choice: s.pendingChoice ?? undefined });
-      ui.beats = buildBeats(next.story, captured);
-      ui.beatIndex = 0;
-      ui.storyIndex = 0;
+    const sameRun = prevSnap !== null && prevSnap.seed === next.seed;
+    if (captured.length > 0) {
+      if (sameRun && ui.frames.length > 0) {
+        const readLines = ui.frames
+          .slice(ui.segmentStart, ui.frameIndex + 1)
+          .map((f) => f.line)
+          .filter(Boolean);
+        if (readLines.length) s.pushHistory({ lines: readLines, choice: s.pendingChoice ?? undefined });
+      }
+      ui.frames = captured;
+      ui.frameIndex = 0;
+      ui.segmentStart = 0;
       ui.cursor = 0;
-    } else if (!prevSnap || prevSnap.seed !== next.seed) {
-      ui.beats = buildBeats(next.story, captured);
-      ui.beatIndex = 0;
-      ui.storyIndex = 0;
+      applyFrameFx(ui.frames[0]);
+    } else if (!sameRun) {
+      ui.frames = fallbackFrames(next);
+      ui.frameIndex = 0;
+      ui.segmentStart = 0;
       ui.cursor = 0;
+      applyFrameFx(ui.frames[0]);
+    } else {
+      // 프레임 변화 없이 상태만 바뀐 경우(개발용 단축키 등) 현재 프레임을 최신 상태로 맞춘다
+      ui.fx = EMPTY_FX;
+      if (ui.frames.length > 0) {
+        ui.frames[ui.frameIndex] = { ...ui.frames[ui.frameIndex], view: structuredClone(next) };
+        prevSnap = takeSnapshot(next);
+      }
     }
     captured = [];
     s.pendingChoice = null;
-    if (fx.powersChanged && ui.overlay !== "powers") ui.badges.powers = true;
-    if (fx.journalChanged && ui.overlay !== "journal") ui.badges.journal = true;
-    turnFx = fx;
-    const beat = s.currentBeat();
-    ui.fx = fxForBeatLine(ui.beatIndex, beat.lines, ui.storyIndex, fxSeq);
-    prevSnap = takeSnapshot(next);
     s.draw();
   }
 

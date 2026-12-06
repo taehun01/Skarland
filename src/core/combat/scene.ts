@@ -7,6 +7,7 @@ import { castRune, RUNE_PRACTICE } from "../character/magic";
 import { attackOf, defenseOf, type Player } from "../character/player";
 import { sneakChance, type SkillId } from "../character/skills";
 import type { Rng } from "../infra/rng";
+import type { FrameCue } from "../timeline";
 import {
   AMBUSH_COST,
   AMBUSH_FAIL_MULT,
@@ -43,6 +44,7 @@ export function sceneTurn(
   index = 0,
   ally?: Ally,
   ctx: SceneCtx = {},
+  onLine?: (line: string, cue?: FrameCue) => void,
 ): TurnResult {
   const e = b.enemy;
   const foe = FOES[e.id];
@@ -51,21 +53,25 @@ export function sceneTurn(
   const lines: string[] = [];
   const train: Partial<Record<SkillId, number>> = {};
   const add = (s: SkillId, n: number) => n > 0 && (train[s] = (train[s] ?? 0) + n);
-  const noTurn = (line: string): TurnResult => ({ lines: [line], outcome: "ongoing", train: {} });
+  const emit = (line: string, cue?: FrameCue) => {
+    lines.push(line);
+    onLine?.(line, cue);
+  };
+  const noTurn = (line: string): TurnResult => {
+    emit(line);
+    return { lines, outcome: "ongoing", train: {} };
+  };
   const second = b.scene === 2;
   const ongoing = (): TurnResult => ({ lines, outcome: "ongoing", train });
 
   const lose = (n: number, hit: number) => {
     if (n <= 0) return;
-    const atAlly = ally?.takeHit(e, rng);
-    if (atAlly) {
-      lines.push(...atAlly);
-      n = Math.max(0, n - hit);
-    }
+    const atAlly = ally?.takeHit(e, rng, (l) => emit(l));
+    if (atAlly) n = Math.max(0, n - hit);
     if (n <= 0) return;
     p.hp -= n;
-    lines.push(SCENE_TEXT.loss(n));
-    if (p.hp > 0 && ally) lines.push(...ally.siphon(p, e, n));
+    emit(SCENE_TEXT.loss(n));
+    if (p.hp > 0 && ally) for (const l of ally.siphon(p, e, n)) emit(l);
   };
 
   const spread = (n: number, cap: number) =>
@@ -77,7 +83,7 @@ export function sceneTurn(
     if (p.hp <= 0) return ongoing();
     const gold = rng.int(e.gold[0], e.gold[1]);
     p.gold += gold;
-    lines.push(BATTLE_TEXT.won(e.name, gold));
+    emit(BATTLE_TEXT.won(e.name, gold), { enemy: "hidden" });
     return { lines, outcome: "won", train };
   };
 
@@ -88,10 +94,10 @@ export function sceneTurn(
     if (ally) {
       const chilled = ally.chillPush(p, e, dmg);
       dmg = chilled.reduced;
-      lines.push(...chilled.lines);
+      for (const l of chilled.lines) emit(l);
     }
     lose(dmg, hit);
-    if (p.hp > 0) lines.push(SCENE_TEXT.secondAsk(e.name));
+    if (p.hp > 0) emit(SCENE_TEXT.secondAsk(e.name));
     return ongoing();
   };
 
@@ -109,14 +115,16 @@ export function sceneTurn(
     if (tier === "pushed") {
       const n = Math.min(r.hit, Math.ceil(p.maxHp * SCENE.cap.pushed));
       add("block", Math.max(1, Math.round(n / r.hit)));
-      lines.push(told("pushed", SCENE_TEXT.fightPushed));
+      delete b.opening;
+      b.scene = 2;
+      emit(told("pushed", SCENE_TEXT.fightPushed));
       return pushedBack(n, r.hit);
     }
     const n = tier === "clean" ? 0 : spread(hurtBase(r), SCENE.cap.hurt);
     spend(r, n, tier === "clean" ? 0.5 : 1);
-    lines.push(tier === "clean" ? told("clean", SCENE_TEXT.fightClean) : told("hurt", SCENE_TEXT.fightHurt));
-    lose(n, r.hit);
     e.hp = 0;
+    emit(tier === "clean" ? told("clean", SCENE_TEXT.fightClean) : told("hurt", SCENE_TEXT.fightHurt));
+    lose(n, r.hit);
     return win();
   };
 
@@ -127,9 +135,9 @@ export function sceneTurn(
     const n = spread(hurtBase(r) * SCENE.press[tier], SCENE.cap.press[tier]);
     spend(r, n, tier === "clean" ? 0.5 : 1);
     const felt: SceneTier = n <= p.maxHp * SCENE.felt[0] ? "clean" : n <= p.maxHp * SCENE.felt[1] ? "hurt" : "pushed";
-    lines.push(SCENE_TEXT.press[felt](e.name));
-    lose(n, r.hit);
     e.hp = 0;
+    emit(SCENE_TEXT.press[felt](e.name));
+    lose(n, r.hit);
     return win();
   };
 
@@ -146,14 +154,20 @@ export function sceneTurn(
       const hit = Math.max(1, e.atk - defenseOf(p));
       if (action === "sneak") {
         if (ok) {
-          lines.push(SCENE_TEXT.sneaked(e.name));
+          // 몰래 지나가기 성공 줄에서는 적이 여전히 미발견 상태를 유지한다
+          emit(SCENE_TEXT.sneaked(e.name));
+          delete b.opening;
           return { lines, outcome: "sneaked", train };
         }
-        lines.push(SCENE_TEXT.sneakSpotted(e.name));
+        delete b.opening;
+        b.scene = 2;
+        emit(SCENE_TEXT.sneakSpotted(e.name));
         return pushedBack(hit, hit);
       }
       if (!ok) {
-        lines.push(SCENE_TEXT.ambushSpotted(e.name));
+        delete b.opening;
+        b.scene = 2;
+        emit(SCENE_TEXT.ambushSpotted(e.name));
         return pushedBack(Math.min(Math.ceil(hit * AMBUSH_FAIL_MULT), Math.ceil(p.maxHp * SCENE.cap.pushed)), hit);
       }
       delete b.opening;
@@ -161,10 +175,10 @@ export function sceneTurn(
       e.hp = Math.max(0, e.hp - dmg);
       add("weapon", 2);
       if (e.hp <= 0) {
-        lines.push(SCENE_TEXT.ambushClean(e.name));
+        emit(SCENE_TEXT.ambushClean(e.name));
         return win();
       }
-      lines.push(SCENE_TEXT.ambushHit(e.name));
+      emit(SCENE_TEXT.ambushHit(e.name));
       return engage(SCENE.ambushBonus);
     }
     case "fight": {
@@ -191,18 +205,19 @@ export function sceneTurn(
       const tier = rollTier(trickOdds(p, t), rng);
       if (t.skill) add(t.skill, tier === "clean" ? 3 : 1);
       if (t.needs?.rune) add("destruction", RUNE_PRACTICE);
-      lines.push(t.text[tier]);
+      if (tier === "pushed") b.scene = 2;
+      else if (t.end !== "passed") e.hp = 0;
+      emit(t.text[tier]);
       const hit = Math.max(1, e.atk - defenseOf(p));
       if (tier === "pushed") return pushedBack(hit, hit);
       if (tier === "hurt") {
         if (t.hurtGold) {
           const g = Math.min(p.gold, t.hurtGold);
           p.gold -= g;
-          if (g > 0) lines.push(SCENE_TEXT.goldLoss(g));
+          if (g > 0) emit(SCENE_TEXT.goldLoss(g));
         } else lose(hit, hit);
       }
       if (t.end === "passed") return p.hp > 0 ? { lines, outcome: "sneaked", train } : ongoing();
-      e.hp = 0;
       return win();
     }
     case "flee": {
@@ -212,10 +227,10 @@ export function sceneTurn(
       if (breath) p.st -= FLEE_COST;
       add("sneak", 1);
       if (breath && rng.next() < Math.max(FLEE_CHANCE, sneakChance(p))) {
-        lines.push(SCENE_TEXT.fled(e.name));
+        emit(SCENE_TEXT.fled(e.name));
         return { lines, outcome: "fled", train };
       }
-      lines.push(SCENE_TEXT.fledHurt(e.name));
+      emit(SCENE_TEXT.fledHurt(e.name));
       lose(Math.ceil(hit * SCENE.fleeHit), hit);
       return { lines, outcome: p.hp > 0 ? "fled" : "ongoing", train };
     }
@@ -226,13 +241,13 @@ export function sceneTurn(
       if (!cast.ok) return noTurn(cast.lines[0]);
       if (cast.skill) add(cast.skill, RUNE_PRACTICE);
       delete b.opening;
-      lines.push(...cast.lines);
+      for (const l of cast.lines) emit(l);
       return follow();
     }
     case "item": {
       const used = useItem(p, index, e);
       if (!used) return noTurn(BATTLE_TEXT.noItem);
-      lines.push(...used.lines);
+      for (const l of used.lines) emit(l);
       if (used.fled) return { lines, outcome: "fled", train };
       delete b.opening;
       return follow();

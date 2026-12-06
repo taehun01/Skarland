@@ -239,35 +239,41 @@ describe("한 판", () => {
     expect(g.state).toEqual(before);
   });
 
-  it("마을 도착 직전 전투 승리와 던전 클리어 시 장면 전환 경계(onBeat)를 분리해 알린다", () => {
-    const beats: { count: number; inTown: boolean; inDungeon: boolean }[] = [];
+  it("마을 도착 직전 전투 승리와 던전 클리어 시 줄 단위 프레임(onFrame)이 장면 전환 경계를 분리해 알린다", () => {
+    const frames: { line: string; inTown: boolean; inDungeon: boolean; inBattle: boolean }[] = [];
     const g = newGame(1, "northman", {
-      onBeat(count, view) {
-        beats.push({ count, inTown: view.travel === null && view.dungeon === null, inDungeon: view.dungeon !== null });
+      onFrame(frame) {
+        const v = frame.view;
+        frames.push({
+          line: frame.line,
+          inTown: v.travel === null && v.dungeon === null && v.battle === null,
+          inDungeon: v.dungeon !== null,
+          inBattle: v.battle !== null,
+        });
       },
     });
     g.depart("pines");
-    // 마지막 걸음 직전으로 세팅하고 전투 승리 → 길 위 전투 결과(Beat 0)와 마을 도착(Beat 1)이 분리되어야 한다
+    // 마지막 걸음 직전으로 세팅하고 전투 승리 → 전투 결과 프레임(inBattle) → 도착 접근 → 마을 도착(inTown)이 분리되어야 한다
     g.state.travel!.walked = g.state.travel!.total;
     g.state.battle = { enemy: { id: "wolf", name: "늑대", hp: 1, maxHp: 10, atk: 1, def: 0, gold: [1, 1] } };
-    beats.length = 0;
+    frames.length = 0;
     g.act("attack");
     expect(g.state.travel).toBeNull();
-    expect(beats.length).toBeGreaterThanOrEqual(1);
-    expect(beats[0].inTown).toBe(false);
-    expect(beats[0].count).toBeGreaterThan(0);
-    expect(beats[0].count).toBeLessThan(g.state.story.length);
+    expect(frames.length).toBeGreaterThanOrEqual(3);
+    expect(frames[0].inBattle).toBe(true);
+    expect(frames[0].inTown).toBe(false);
+    expect(frames[frames.length - 1].inTown).toBe(true);
 
-    // 던전 우두머리 클리어 → 던전 안 보상(Beat 0)과 밖으로 나온 장면(Beat 1)이 분리되어야 한다
+    // 던전 우두머리 클리어 → 던전 안 보상(inDungeon)과 밖으로 나온 장면(!inDungeon)이 분리되어야 한다
     g.depart("harbor");
     g.state.dungeon = newDungeon(createRng(1), "pines");
     g.state.battle = { enemy: { id: "mother_bear", name: "어미 곰", hp: 1, maxHp: 20, atk: 1, def: 0, gold: [5, 5] }, chief: true };
-    beats.length = 0;
+    frames.length = 0;
     g.act("attack");
     expect(g.state.dungeon).toBeNull();
-    expect(beats.length).toBeGreaterThanOrEqual(1);
-    expect(beats[0].inDungeon).toBe(true);
-    expect(beats[0].count).toBeGreaterThan(0);
-    expect(beats[0].count).toBeLessThan(g.state.story.length);
+    expect(frames.length).toBeGreaterThanOrEqual(4);
+    expect(frames[0].inDungeon).toBe(true);
+    expect(frames[0].inBattle).toBe(true);
+    expect(frames[frames.length - 1].inDungeon).toBe(false);
   });
 });

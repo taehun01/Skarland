@@ -11,6 +11,7 @@ import { castRune, RUNE_PRACTICE } from "../character/magic";
 import { attackOf, type Player } from "../character/player";
 import { sneakChance, type SkillId } from "../character/skills";
 import type { Rng } from "../infra/rng";
+import type { FrameCue } from "../timeline";
 import { BOSS, bossOf, burnWeak, hurtEnemy, runEnemyTurn } from "./boss-turn";
 import type { Enemy } from "./enemy";
 import type { SceneAction } from "./scene-odds";
@@ -76,7 +77,7 @@ export function damage(atk: number, def: number, rng: Rng): number {
 /** 곁에서 거드는 동료 인터페이스(core/world/companion-ops.ts가 생성) */
 export interface Ally {
   help(b: Battle, p: Player, rng: Rng): string[];
-  takeHit(e: Enemy, rng: Rng): string[] | null;
+  takeHit(e: Enemy, rng: Rng, onLine?: (line: string) => void): string[] | null;
   sceneBonus(): number;
   siphon(p: Player, e: Enemy, lost: number): string[];
   chillPush(p: Player, e: Enemy, lost: number): { reduced: number; lines: string[] };
@@ -102,80 +103,91 @@ export function battleTurn(
   index = 0,
   ally?: Ally,
   word?: WeaveId,
+  onLine?: (line: string, cue?: FrameCue) => void,
 ): TurnResult {
   const e = b.enemy;
   const boss = bossOf(b);
   const lines: string[] = [];
   const train: Partial<Record<SkillId, number>> = {};
   const add = (s: SkillId, n: number) => (train[s] = (train[s] ?? 0) + n);
+  const emit = (line: string, cue?: FrameCue) => {
+    lines.push(line);
+    onLine?.(line, cue);
+  };
   let guarding = false;
-  const noTurn = (line: string): TurnResult => ({ lines: [line], outcome: "ongoing", train: {} });
+  const noTurn = (line: string): TurnResult => {
+    emit(line);
+    return { lines, outcome: "ongoing", train: {} };
+  };
 
   const win = (): TurnResult => {
     const gold = rng.int(e.gold[0], e.gold[1]);
     p.gold += gold;
-    lines.push(BATTLE_TEXT.won(e.name, gold));
+    emit(BATTLE_TEXT.won(e.name, gold), { enemy: "hidden" });
     return { lines, outcome: "won", train };
   };
 
   const enemyTurn = (atkMult = 1) =>
-    runEnemyTurn({ b, p, boss, rng, ally, guarding, lines, train, add, win, practice: PRACTICE }, atkMult);
+    runEnemyTurn({ b, p, boss, rng, ally, guarding, lines, emit, train, add, win, practice: PRACTICE }, atkMult);
 
   if (b.opening) {
     if (action !== "sneak" && action !== "ambush" && action !== "fight") return noTurn(BATTLE_TEXT.noItem);
     if (action === "sneak" && b.chief) return noTurn(BATTLE_TEXT.noItem);
     if (action === "ambush" && p.st < AMBUSH_COST) return noTurn(SNEAK_TEXT.ambushNoStamina);
-    delete b.opening;
     if (action === "fight") {
+      delete b.opening;
       const gain = Math.min(FIGHT_ST_GAIN, p.maxSt - p.st);
       p.st += gain;
-      lines.push(SNEAK_TEXT.fight(e.name, gain));
+      emit(SNEAK_TEXT.fight(e.name, gain));
       return { lines, outcome: "ongoing", train };
     }
     if (action === "ambush") p.st -= AMBUSH_COST;
     const ok = rng.next() < sneakChance(p);
     add("sneak", ok ? PRACTICE.sneakOk : PRACTICE.sneakFail);
     if (ok && action === "sneak") {
-      lines.push(SNEAK_TEXT.sneaked(e.name));
+      // 몰래 지나가기 성공 줄에서는 적이 여전히 미발견(어둡고 먼) 상태를 유지한다
+      emit(SNEAK_TEXT.sneaked(e.name));
+      delete b.opening;
       return { lines, outcome: "sneaked", train };
     }
+    delete b.opening;
     if (ok) {
       const weak = boss?.weak === "ambush";
       const dmg = damage(attackOf(p) * (weak ? BOSS.ambush : AMBUSH_MULT), e.def, rng);
       e.hp = Math.max(0, e.hp - dmg);
       add("weapon", PRACTICE.powerHit);
-      lines.push(SNEAK_TEXT.ambushed(e.name, dmg));
-      if (weak) lines.push(BOSS_TEXT.weak.ambush(e.name));
+      emit(SNEAK_TEXT.ambushed(e.name, dmg));
+      if (weak) emit(BOSS_TEXT.weak.ambush(e.name));
       return e.hp <= 0 ? win() : { lines, outcome: "ongoing", train };
     }
     if (action === "ambush") {
-      lines.push(SNEAK_TEXT.ambushSpotted(e.name));
+      emit(SNEAK_TEXT.ambushSpotted(e.name));
       return enemyTurn(AMBUSH_FAIL_MULT);
     }
-    lines.push(SNEAK_TEXT.spotted(e.name));
+    emit(SNEAK_TEXT.spotted(e.name));
     return enemyTurn();
   }
 
   switch (action) {
     case "attack": {
-      const dmg = hurtEnemy(b, damage(attackOf(p), e.def, rng), lines);
+      const dmg = hurtEnemy(b, damage(attackOf(p), e.def, rng), emit);
       add("weapon", PRACTICE.hit);
-      lines.push(BATTLE_TEXT.attack(e.name, dmg));
+      emit(BATTLE_TEXT.attack(e.name, dmg));
       break;
     }
     case "power": {
       if (p.st < POWER_COST) return noTurn(BATTLE_TEXT.noStamina);
       p.st -= POWER_COST;
       const weak = boss?.weak === "power";
-      const dmg = hurtEnemy(b, damage(Math.ceil(attackOf(p) * POWER_MULT * (weak ? BOSS.power : 1)), e.def, rng), lines);
+      const dmg = hurtEnemy(b, damage(Math.ceil(attackOf(p) * POWER_MULT * (weak ? BOSS.power : 1)), e.def, rng), emit);
       add("weapon", PRACTICE.powerHit);
-      lines.push(BATTLE_TEXT.power(e.name, dmg));
-      if (weak) lines.push(BOSS_TEXT.weak.power(e.name));
+      emit(BATTLE_TEXT.power(e.name, dmg));
+      if (weak) emit(BOSS_TEXT.weak.power(e.name));
       break;
     }
     case "guard":
       guarding = true;
-      lines.push(BATTLE_TEXT.guard);
+      emit(BATTLE_TEXT.guard);
       break;
     case "spell": {
       const rune = p.runes[index];
@@ -185,11 +197,11 @@ export function battleTurn(
       const cast = castRune(p, rune, b);
       if (!cast.ok) return noTurn(cast.lines[0]);
       if (cast.skill) add(cast.skill, RUNE_PRACTICE);
-      lines.push(...cast.lines);
-      if (boss?.weak === "fire" && rune === "fire") burnWeak(b, before - e.hp, lines);
+      for (const l of cast.lines) emit(l);
+      if (boss?.weak === "fire" && rune === "fire") burnWeak(b, before - e.hp, emit);
       if (boss?.weak === "frost" && (b.frozen ?? 0) > wasFrozen) {
         b.frozen = (b.frozen ?? 0) + BOSS.frost;
-        lines.push(BOSS_TEXT.weak.frost(e.name));
+        emit(BOSS_TEXT.weak.frost(e.name));
       }
       break;
     }
@@ -197,16 +209,16 @@ export function battleTurn(
       const before = e.hp;
       const used = useItem(p, index, e);
       if (!used) return noTurn(BATTLE_TEXT.noItem);
-      lines.push(...used.lines);
+      for (const l of used.lines) emit(l);
       if (used.fled) return { lines, outcome: "fled", train };
-      if (boss?.weak === "fire" && e.hp < before) burnWeak(b, before - e.hp, lines);
+      if (boss?.weak === "fire" && e.hp < before) burnWeak(b, before - e.hp, emit);
       break;
     }
     case "word":
       if (!word) return noTurn(BATTLE_TEXT.noItem);
       if (b.word) return noTurn(WORD_TEXT.used);
       b.word = true;
-      lines.push(...weave(b, p, word, rng));
+      for (const l of weave(b, p, word, rng)) emit(l);
       break;
     case "flee": {
       if (p.st < FLEE_COST) return noTurn(BATTLE_TEXT.fleeNoStamina);
@@ -214,10 +226,10 @@ export function battleTurn(
       const ok = rng.next() < Math.max(FLEE_CHANCE, sneakChance(p));
       add("sneak", ok ? PRACTICE.fleeOk : PRACTICE.fleeFail);
       if (ok) {
-        lines.push(BATTLE_TEXT.fled);
+        emit(BATTLE_TEXT.fled);
         return { lines, outcome: "fled", train };
       }
-      lines.push(BATTLE_TEXT.fleeFailed);
+      emit(BATTLE_TEXT.fleeFailed);
       break;
     }
     default:
@@ -227,7 +239,7 @@ export function battleTurn(
   if (e.hp <= 0) return win();
   b.turns = (b.turns ?? 0) + 1;
   if (ally) {
-    lines.push(...ally.help(b, p, rng));
+    for (const l of ally.help(b, p, rng)) emit(l);
     if (e.hp <= 0) return win();
   }
   return enemyTurn();

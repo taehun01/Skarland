@@ -9,6 +9,7 @@
 //   첫 장 끝(m_fallen)에서 불·멈춤을 익혀 불타는 족쇄를 엮는다 (data/letters.ts).
 
 import type { FlagCond } from "../core/world/flags";
+import type { SceneCue } from "../core/timeline";
 import type { RegionId } from "./regions";
 import type { BarrowDeed, Deed } from "./events/types";
 import type { LetterId } from "./letters";
@@ -40,6 +41,10 @@ export interface SagaScene {
   /** 머리줄에 보이는 곳 이름. 없으면 지금 있는 곳 */
   place?: string;
   lines: readonly string[];
+  /** 줄별 중간 전환 힌트 (0-based 인덱스) */
+  cues?: Readonly<Record<number, SceneCue>>;
+  /** 이르사 대사 줄의 시각 전환 힌트 */
+  irsaCue?: SceneCue;
   /** 표식에 따라 lines 뒤에 붙는 글 */
   extra?: readonly (FlagCond & { text: readonly string[] })[];
   /** 들어서며 남는 표식 */
@@ -165,6 +170,8 @@ export const SAGA_SCENES: readonly SagaScene[] = [
     id: "m_fallen",
     place: KNEE,
     letters: ["fire", "stop"],
+    cues: { 0: { irsaRunePulse: false }, 3: { apply: "letters" } },
+    irsaCue: { irsaRunePulse: true },
     lines: [
       "무너진 팔뼈 위로 먼지가 가라앉는다. 팔꿈치 마디 한 곳이 이가 빠진 듯 비어 있다.",
       "아슬라크가 준 조각을 꺼내 빈자리에 대 본다. 꼭 맞는다.",
