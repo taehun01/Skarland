@@ -66,3 +66,4 @@ import는 정의 파일을 직접 가리킨다(데이터 배열 조합 레지스
 - `main.ts` 브라우저 진입점
 - `sim/` 밸런스 시뮬레이션 (`npm run sim`): `bot.ts`(전투·길·던전) · `bot-town.ts`(마을·상점·회관) · `run.ts`(단일 판 실행) · `report.ts`(표 출력) · `balance.sim.test.ts`
 - `tests/` 단위·통합 테스트 (`npm test`): `testkit.ts` · `core/*.test.ts` · `ui/*.test.ts`
+- `scripts/pixel-art/` 도트 PNG 후처리·리라이팅 도구 (`scripts/pixel-art/README.md`)

@@ -1,7 +1,7 @@
 # 플레이테스트 기록
 
-직접 플레이한 메모나 `/playtest`·시뮬레이션(`npm run sim`) 결과를 `YYYY-MM-DD-주제.md` 로 저장한다.
-이전 단계(02~04)의 완료된 기록과 시뮬레이션 결과는 `playtests/archive/` 에 보관한다.
+직접 플레이한 메모나 `/playtest`·시뮬레이션(`npm run sim`) 결과를 `YYYY-MM-DD-주제.md`로 저장한다.
+완료된 목표의 기록과 시뮬레이션 결과는 `playtests/archive/`에 보관한다.
 
 각 기록에 포함할 것:
 - 테스트한 범위 (한 판의 흐름 중 어디까지, 어떤 시스템)
@@ -9,4 +9,4 @@
 - 재미없던 지점
 - 의미 없던 선택지
 - 자원이 너무 남거나 부족했던 순간
-- 고칠 것 (`docs/open-questions.md` 로 옮길 항목)
+- 고칠 것 (`docs/open-questions.md`로 옮길 항목)
