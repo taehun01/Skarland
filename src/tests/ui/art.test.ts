@@ -195,7 +195,7 @@ describe("07.5 전체 하이브리드 장면(마을·길·던전·실내·이야
     expect(fxScene).toContain("#bceef7");
   });
 
-  it("일반 장면 싸움은 새 PNG를 쓰고 같은 적의 턴제 전투는 기존 그림을 쓴다", () => {
+  it("모든 일반 적은 장면 싸움과 턴제 전투 구분 없이 전용 PNG를 쓴다", () => {
     const ids = REGION_IDS.flatMap((region) => REGIONS[region].enemies.map(({ id }) => id));
     ids.push("bonejoiner", "rusted_knight", "mimic");
     for (const id of ids) {
@@ -203,13 +203,11 @@ describe("07.5 전체 하이브리드 장면(마을·길·던전·실내·이야
       const marker = `data-sprite="${id}"`;
       expect(enemySpriteSvg(battle)).toContain(marker);
       expect(enemySpriteSvg({ ...battle, scene: 2 })).toContain(marker);
-      expect(enemySpriteSvg({ ...battle, scene: undefined })).not.toContain(marker);
-      expect(enemySpriteSvg({ ...battle, chief: true })).not.toContain(marker);
-      expect(enemySpriteSvg({ ...battle, elite: true })).not.toContain(marker);
+      expect(enemySpriteSvg({ ...battle, scene: undefined })).toContain(marker);
     }
   });
 
-  it("일반 적의 실루엣 보정은 시간대 대신 실제로 표시할 장면의 밝기를 따른다", () => {
+  it("적의 실루엣 보정은 시간대 대신 실제로 표시할 장면의 밝기를 따른다", () => {
     const travel = { from: "bones" as const, to: "plateau" as const, walked: 2, total: 6 };
     const battle = startBattleWith("snow_wolf");
     const dayRoad = sceneSvg(baseState({ here: "plateau", travel, clock: 1, battle }));
@@ -219,10 +217,9 @@ describe("07.5 전체 하이브리드 장면(마을·길·던전·실내·이야
     expect(dayRoad).toContain('filter="url(#enemy-edge-shade)"');
     expect(nightRoad).toContain('filter="url(#enemy-edge-light)"');
     expect(dayDungeon).toContain('filter="url(#enemy-edge-light)"');
-    expect(enemySpriteSvg({ ...battle, chief: true }, true)).not.toContain("enemy-edge-");
   });
 
-  it("지역 정예와 모든 우두머리가 전용 PNG를 쓰고 오프닝 수호자도 교체된다", () => {
+  it("지역 정예·모든 우두머리·오프닝 적 3종이 전용 PNG를 쓰고 잠든 드라우거는 교전 시 일어선다", () => {
     for (const region of REGION_IDS) {
       const battle = startElite(region);
       const image = enemySpriteSvg(battle);
@@ -235,6 +232,33 @@ describe("07.5 전체 하이브리드 장면(마을·길·던전·실내·이야
       expect(image).toContain(`data-sprite="${id}"`);
       expect(image).toContain("#c95a3c");
     }
+
+    const sleeper = openingScene("sleeper").battle;
+    if (!sleeper) throw new Error("잠든 드라우거 전투 없음");
+    const sleeperAsleep = sceneSvg(baseState({
+      opening: { scene: "sleeper" },
+      battle: { enemy: makeEnemy(sleeper.enemy, 1), opening: true },
+    }));
+    expect(sleeperAsleep).toContain('data-sprite="tut_sleeper"');
+    expect(sleeperAsleep).toContain('class="enemy-sprite unaware"');
+    expect(sleeperAsleep).toContain('filter="url(#enemy-edge-light)"');
+
+    const sleeperAwake = sceneSvg(baseState({
+      opening: { scene: "sleeper" },
+      battle: { enemy: makeEnemy(sleeper.enemy, 1) },
+    }));
+    expect(sleeperAwake).toContain('data-sprite="draugr"');
+    expect(sleeperAwake).not.toContain("unaware");
+
+    const doorward = openingScene("door").battle;
+    if (!doorward) throw new Error("문을 막은 드라우거 전투 없음");
+    const doorScene = sceneSvg(baseState({
+      opening: { scene: "door" },
+      battle: { enemy: makeEnemy(doorward.enemy, 1) },
+    }));
+    expect(doorScene).toContain('data-sprite="tut_doorward"');
+    expect(doorScene).toContain('filter="url(#enemy-edge-light)"');
+
     const keeper = openingScene("keeper").battle;
     expect(keeper?.chief).toBe(true);
     if (!keeper) throw new Error("배로우 수호자 전투 없음");

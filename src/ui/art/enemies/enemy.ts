@@ -2,16 +2,9 @@
 
 import type { Battle } from "../../../core/combat/battle";
 import { pngEnemySprite } from "./png-sprites";
-import { buildBeastSprite } from "./render-beasts";
-import { buildFoeSprite } from "./render-foes";
 
 const ELITE_IDS = new Set(["black_bear", "brand_pirate", "bone_armored", "icehorn_troll"]);
 const AIRBORNE_IDS = new Set(["crows", "wisp", "rift_wisp"]);
-
-function buildSprite(id: string, cx: number, baseY: number): string {
-  const sc = 2;
-  return buildBeastSprite(id, cx, baseY, sc) ?? buildFoeSprite(id, cx, baseY, sc);
-}
 
 /** 전투 상태에 맞춰 적 스프라이트 + 상태이상 오버레이를 반환 */
 export function enemySpriteSvg(battle: Battle, brightScene = false): string {
@@ -19,16 +12,15 @@ export function enemySpriteSvg(battle: Battle, brightScene = false): string {
   const chief = Boolean(battle.chief);
   const elite = Boolean(battle.elite) || ELITE_IDS.has(e.id);
   const strong = chief || elite;
+  const spriteId = e.id === "tut_sleeper" && !battle.opening ? "draugr" : e.id;
   const cx = 160;
   const baseY = strong ? 90 : 88;
-  const png = strong || battle.scene !== undefined ? pngEnemySprite(e.id, cx, baseY, brightScene, strong) : undefined;
-  const sprite = png?.svg ?? buildSprite(e.id, cx, baseY);
-  const normal = strong ? undefined : png;
+  const png = pngEnemySprite(spriteId, cx, baseY, brightScene);
   const airborne = AIRBORNE_IDS.has(e.id);
 
-  const shadowRx = normal ? Math.round(normal.width * 0.48) : strong ? 44 : 32;
-  const shadowRy = normal ? (airborne ? 4.5 : 6) : 8;
-  const shadowOpacity = normal ? (airborne ? 0.34 : 0.62) : 0.78;
+  const shadowRx = strong ? 44 : Math.round(png.width * 0.48);
+  const shadowRy = strong ? 8 : airborne ? 4.5 : 6;
+  const shadowOpacity = strong ? 0.78 : airborne ? 0.34 : 0.62;
   const shadow = `
     <defs>
       <radialGradient id="enemy-shadow-grad" cx="50%" cy="50%" r="50%">
@@ -79,7 +71,7 @@ export function enemySpriteSvg(battle: Battle, brightScene = false): string {
       ${shadow}
       ${aura}
       <g class="${bodyCls}">
-        ${sprite}
+        ${png.svg}
         ${bodyFx}
       </g>
       ${frozenFx}

@@ -36,13 +36,16 @@ import ribDraugr from "../../../assets/sprites/enemies/rib_draugr.png";
 import riftWisp from "../../../assets/sprites/enemies/rift_wisp.png";
 import ropeToralf from "../../../assets/sprites/enemies/rope_toralf.png";
 import spadeGunnar from "../../../assets/sprites/enemies/spade_gunnar.png";
+import tutDoorward from "../../../assets/sprites/enemies/tut_doorward.png";
 import tutKeeper from "../../../assets/sprites/enemies/tut_keeper.png";
+import tutSleeper from "../../../assets/sprites/enemies/tut_sleeper.png";
 import wolfkinHunter from "../../../assets/sprites/enemies/wolfkin_hunter.png";
 
 // 표시 폭·높이는 PNG 픽셀 크기와 별개다.
 type Sprite = readonly [url: string, width: number, height: number, airborneTop?: number];
 
-const NORMAL_SPRITES: Partial<Record<string, Sprite>> = {
+const ENEMY_SPRITES: Partial<Record<string, Sprite>> = {
+  // 일반·오프닝 적
   crows: [crows, 44, 42, 26],
   thug: [thug, 38, 51],
   smuggler: [smuggler, 32, 49],
@@ -58,9 +61,9 @@ const NORMAL_SPRITES: Partial<Record<string, Sprite>> = {
   bonejoiner: [bonejoiner, 30, 51],
   rusted_knight: [rustedKnight, 41, 54],
   mimic: [mimic, 38, 35],
-};
-
-const STRONG_SPRITES: Partial<Record<string, Sprite>> = {
+  tut_sleeper: [tutSleeper, 47, 43],
+  tut_doorward: [tutDoorward, 53, 56],
+  // 정예·우두머리
   brand_pirate: [brandPirate, 57, 60],
   black_bear: [blackBear, 64, 53],
   bone_armored: [boneArmored, 56, 62],
@@ -86,11 +89,9 @@ const STRONG_SPRITES: Partial<Record<string, Sprite>> = {
   tut_keeper: [tutKeeper, 45, 62],
 };
 
-export function pngEnemySprite(id: string, cx: number, baseY: number, brightScene: boolean, strong: boolean) {
-  const sprites = strong ? STRONG_SPRITES : NORMAL_SPRITES;
-  if (!Object.hasOwn(sprites, id)) return;
-  const sprite = sprites[id];
-  if (!sprite) return;
+export function pngEnemySprite(id: string, cx: number, baseY: number, brightScene: boolean) {
+  const sprite = Object.hasOwn(ENEMY_SPRITES, id) ? ENEMY_SPRITES[id] : undefined;
+  if (!sprite) throw new Error(`없는 적 스프라이트: ${id}`);
   const [url, width, height, airborneTop] = sprite;
   const topY = airborneTop ?? baseY - height;
   const x = cx - Math.floor(width / 2);
