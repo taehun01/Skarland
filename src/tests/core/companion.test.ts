@@ -56,7 +56,7 @@ describe("합류", () => {
 });
 
 describe("서리피 룬 2종 자동 협공", () => {
-  it("주기적으로 생기 흡수를 발동해 적에게 냉기 피해를 주고 자신과 주인공을 소량 회복한다", () => {
+  it("주기적으로 생기 흡수를 발동해 적에게 냉기 피해를 주고 이르사 자신만 소량 회복한다", () => {
     const g = withIrsa();
     const c = g.state.companion!;
     const p = g.state.player;
@@ -72,9 +72,13 @@ describe("서리피 룬 2종 자동 협공", () => {
       expect(battleTurn(b, p, "guard", rng, 0, ally).lines.join(" ")).not.toContain("이르사");
     }
     const beforeEnemy = b.enemy.hp;
+    const beforePlayer = p.hp;
     const res = battleTurn(b, p, "guard", rng, 0, ally);
-    expect(res.lines.join(" ")).toContain("서리 룬");
+    const joined = res.lines.join(" ");
+    expect(joined).toContain("서리 룬");
+    expect(joined).not.toMatch(/(?<!이르사 )체력 \+/);
     expect(b.enemy.hp).toBeLessThan(beforeEnemy);
+    expect(p.hp).toBeLessThanOrEqual(beforePlayer);
     expect(c.hp).toBeGreaterThan(10);
   });
 
@@ -151,21 +155,24 @@ describe("서리피 룬 2종 자동 협공", () => {
     expect(g.state.companion!.battles).toBe(1);
   });
 
-  it("장면 싸움 생기 흡수(siphon): 둘 다 가득이면 생략, 이르사만 다쳤으면 전용 대사를 쓴다", () => {
+  it("장면 싸움 연계: 피격 시 서리 방해로 피해를 줄이고, 생기 흡수는 이르사가 다쳤을 때만 자기 체력을 회복한다", () => {
     const g = withIrsa();
-    const p = g.state.player;
     const c = g.state.companion!;
     const foe = startBattleWith("wolf").enemy;
     const ally = allyOf(g.state)!;
-    p.hp = p.maxHp;
     c.hp = c.maxHp;
-    expect(ally.siphon(p, foe, 0)).toEqual([]);
+    expect(ally.siphonSelf(foe)).toEqual([]);
+
+    const chilled = ally.chillHit(foe, 6);
+    expect(chilled.reduced).toBeLessThan(6);
+    expect(chilled.lines.length).toBe(1);
+    expect(ally.chillHit(foe, 1)).toEqual({ reduced: 1, lines: [] });
 
     c.hp = c.maxHp - 4;
-    const selfOnly = ally.siphon(p, foe, 0);
+    const selfOnly = ally.siphonSelf(foe);
     expect(selfOnly.length).toBe(1);
     expect(selfOnly[0]).toContain("이르사 체력 +");
-    expect(selfOnly[0]).not.toContain("체력 +0");
+    expect(c.hp).toBe(c.maxHp - 4 + IRSA.sceneHeal);
   });
 });
 

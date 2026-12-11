@@ -79,8 +79,8 @@ export interface Ally {
   help(b: Battle, p: Player, rng: Rng): string[];
   takeHit(e: Enemy, rng: Rng, onLine?: (line: string) => void): string[] | null;
   sceneBonus(): number;
-  siphon(p: Player, e: Enemy, lost: number): string[];
-  chillPush(p: Player, e: Enemy, lost: number): { reduced: number; lines: string[] };
+  siphonSelf(e: Enemy): string[];
+  chillHit(e: Enemy, lost: number): { reduced: number; lines: string[] };
 }
 
 type TurnOutcome = "ongoing" | "won" | "fled" | "sneaked";

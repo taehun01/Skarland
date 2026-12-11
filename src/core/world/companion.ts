@@ -29,17 +29,16 @@ export const IRSA = {
   def: 1,
   hitChance: 0.1,
   campHeal: 0.2,
-  /** 생기 흡수: 몇 턴마다 발동하나, 기본·레벨당 냉기 피해, 자신/주인공 회복 */
+  /** 생기 흡수: 몇 턴마다 발동하나, 기본·레벨당 냉기 피해, 이르사 자가 회복 */
   drainEvery: 3,
   drainBase: 3,
   drainPerLevel: 0.4,
   drainSelfHeal: 2,
-  drainAllyHeal: 2,
   /** 서리 속박: 재사용 대기 턴, 위기 체력 비율, 위기 시 피해 약화 배율 */
   bindCd: 5,
   crisisBelow: 0.4,
   chillRate: 0.65,
-  /** 장면 싸움 연계: 맞서기·밀어붙이기 협공 보정, 생기 흡수 회복, 밀림 피해 경감 */
+  /** 장면 싸움 연계: 맞서기·밀어붙이기 협공 보정, 이르사 자가 흡수 회복, 피격 시 서리 방해 피해 비율 */
   sceneBonus: 0.04,
   sceneHeal: 2,
   sceneChill: 0.8,

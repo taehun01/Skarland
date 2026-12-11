@@ -41,35 +41,29 @@ export function allyOf(s: GameState): Ally | undefined {
         return [IRSA_TEXT.frostBindWeak[stage](b.enemy.name, chip)];
       }
 
-      // ① 생기 흡수: 주기적으로 냉기 피해 + 이르사 자신과 주인공 소량 회복
+      // ① 생기 흡수: 주기적으로 냉기 피해 + 이르사 자신만 소량 회복
       if ((b.turns ?? 0) % IRSA.drainEvery !== 0) return [];
       const raw = IRSA.drainBase + Math.floor((p.level - 1) * IRSA.drainPerLevel);
       const dmg = Math.min(b.enemy.hp, Math.max(2, raw + rng.int(-1, 1)));
       b.enemy.hp -= dmg;
       const selfHeal = Math.min(IRSA.drainSelfHeal, c.maxHp - c.hp);
       c.hp += selfHeal;
-      const allyHeal = Math.min(IRSA.drainAllyHeal, p.maxHp - p.hp);
-      p.hp += allyHeal;
-      return [IRSA_TEXT.drain[stage](b.enemy.name, dmg, allyHeal, selfHeal)];
+      return [IRSA_TEXT.drain[stage](b.enemy.name, dmg, selfHeal)];
     },
 
     sceneBonus(): number {
       return c.down ? 0 : IRSA.sceneBonus;
     },
 
-    siphon(p: Player, e: Enemy, lost: number): string[] {
+    siphonSelf(e: Enemy): string[] {
       if (c.down) return [];
-      const stage = stageOf(c, s.flags);
       const selfHeal = Math.min(IRSA.sceneHeal, c.maxHp - c.hp);
+      if (selfHeal <= 0) return [];
       c.hp += selfHeal;
-      const allyHeal = Math.min(IRSA.sceneHeal, lost, p.maxHp - p.hp);
-      p.hp += allyHeal;
-      if (allyHeal <= 0 && selfHeal <= 0) return [];
-      if (allyHeal <= 0) return [IRSA_TEXT.sceneDrainSelf[stage](e.name, selfHeal)];
-      return [IRSA_TEXT.sceneDrain[stage](e.name, allyHeal, selfHeal)];
+      return [IRSA_TEXT.sceneDrainSelf[stageOf(c, s.flags)](e.name, selfHeal)];
     },
 
-    chillPush(_p: Player, e: Enemy, lost: number): { reduced: number; lines: string[] } {
+    chillHit(e: Enemy, lost: number): { reduced: number; lines: string[] } {
       if (c.down || lost <= 1) return { reduced: lost, lines: [] };
       const reduced = Math.max(1, Math.floor(lost * IRSA.sceneChill));
       if (reduced >= lost) return { reduced: lost, lines: [] };

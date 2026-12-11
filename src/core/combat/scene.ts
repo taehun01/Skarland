@@ -68,10 +68,16 @@ export function sceneTurn(
     if (n <= 0) return;
     const atAlly = ally?.takeHit(e, rng, (l) => emit(l));
     if (atAlly) n = Math.max(0, n - hit);
-    if (n <= 0) return;
-    p.hp -= n;
-    emit(SCENE_TEXT.loss(n));
-    if (p.hp > 0 && ally) for (const l of ally.siphon(p, e, n)) emit(l);
+    if (n > 0) {
+      if (ally) {
+        const chilled = ally.chillHit(e, n);
+        n = chilled.reduced;
+        for (const l of chilled.lines) emit(l);
+      }
+      p.hp -= n;
+      emit(SCENE_TEXT.loss(n));
+    }
+    if (p.hp > 0 && ally) for (const l of ally.siphonSelf(e)) emit(l);
   };
 
   const spread = (n: number, cap: number) =>
@@ -90,13 +96,7 @@ export function sceneTurn(
   const pushedBack = (n: number, hit: number): TurnResult => {
     delete b.opening;
     b.scene = 2;
-    let dmg = n;
-    if (ally) {
-      const chilled = ally.chillPush(p, e, dmg);
-      dmg = chilled.reduced;
-      for (const l of chilled.lines) emit(l);
-    }
-    lose(dmg, hit);
+    lose(n, hit);
     if (p.hp > 0) emit(SCENE_TEXT.secondAsk(e.name));
     return ongoing();
   };

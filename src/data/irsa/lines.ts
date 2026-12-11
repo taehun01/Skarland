@@ -5,25 +5,16 @@
 
 import { josa } from "../../content/format";
 
-type DrainFn = (enemy: string, dmg: number, allyHeal: number, selfHeal: number) => string;
+type DrainFn = (enemy: string, dmg: number, selfHeal: number) => string;
 type BindBreakFn = (enemy: string) => string;
 type BindWeakFn = (enemy: string, dmg: number) => string;
-type SceneDrainFn = (enemy: string, allyHeal: number, selfHeal: number) => string;
 type SceneDrainSelfFn = (enemy: string, selfHeal: number) => string;
 type SceneBindFn = (enemy: string) => string;
 
-function drainTail(dmg: number, allyHeal: number, selfHeal: number): string {
+function drainTail(dmg: number, selfHeal: number): string {
   const parts = [`적 체력 -${dmg}`];
-  if (allyHeal > 0) parts.push(`체력 +${allyHeal}`);
   if (selfHeal > 0) parts.push(`이르사 체력 +${selfHeal}`);
   return `<span class="dim">[${parts.join(" · ")}]</span>`;
-}
-
-function sceneDrainTail(allyHeal: number, selfHeal: number): string {
-  const parts: string[] = [];
-  if (allyHeal > 0) parts.push(`체력 +${allyHeal}`);
-  if (selfHeal > 0) parts.push(`이르사 체력 +${selfHeal}`);
-  return parts.length ? ` <span class="dim">[${parts.join(" · ")}]</span>` : "";
 }
 
 export const IRSA_TEXT = {
@@ -31,12 +22,12 @@ export const IRSA_TEXT = {
   /** 길 위 한마디가 말만 있을 때 앞에 붙는다 */
   speaks: "이르사가 담담하게 말한다.",
 
-  /** ① 서리피 룬 — 생기 흡수 (턴제 협공: 냉기 피해 + 자신·주인공 소량 회복) */
+  /** ① 서리피 룬 — 생기 흡수 (턴제 협공: 냉기 피해 + 이르사 자신만 소량 회복) */
   drain: [
-    (e, d, ah, sh) => `이르사의 손끝에서 청록빛 서리 룬이 혈관처럼 번쩍인다. ${e}의 온기가 빠져나와 옅은 김으로 흩어진다. ${drainTail(d, ah, sh)}`,
-    (e, d, ah, sh) => `이르사가 서리 룬을 뻗어 ${josa(e, "을/를")} 얼린다. "가만히 있어. 온기 좀 빌릴게." ${drainTail(d, ah, sh)}`,
-    (e, d, ah, sh) => `"숨 돌려." 이르사의 서리 룬이 ${e}의 생기를 끌어당겨 이쪽으로 흘려보낸다. ${drainTail(d, ah, sh)}`,
-    (e, d, ah, sh) => `청록빛 룬이 ${josa(e, "을/를")} 감싼다. "식은 기운은 내가 가져갈게. 넌 버텨." 빼앗긴 온기가 스며든다. ${drainTail(d, ah, sh)}`,
+    (e, d, sh) => `이르사의 손끝에서 청록빛 서리 룬이 혈관처럼 번쩍인다. ${e}의 온기가 빠져나와 옅은 김으로 흩어진다. ${drainTail(d, sh)}`,
+    (e, d, sh) => `이르사가 서리 룬을 뻗어 ${josa(e, "을/를")} 얼린다. "가만히 있어. 온기 좀 빌릴게." ${drainTail(d, sh)}`,
+    (e, d, sh) => `이르사의 서리 룬이 ${e}의 생기를 끌어당긴다. 차가운 숨끝에 옅은 김이 스친다. "빈틈 생겼어. 계속 밀어." ${drainTail(d, sh)}`,
+    (e, d, sh) => `청록빛 룬이 ${josa(e, "을/를")} 감싸며 온기를 앗아 간다. 이르사가 차가운 숨을 가다듬는다. "냉기는 내가 잡아 둘게. 넌 앞만 봐." ${drainTail(d, sh)}`,
   ] as readonly [DrainFn, DrainFn, DrainFn, DrainFn],
 
   /** ② 서리피 룬 — 서리 속박 (강적 예고 턴 방해: 빙결) */
@@ -55,15 +46,7 @@ export const IRSA_TEXT = {
     (e, d) => `이르사가 망설임 없이 서리 속박을 펼친다. "여기서 밀릴 순 없지." ${e}의 몸이 둔하게 굳는다. <span class="dim">[적 체력 -${d}]</span>`,
   ] as readonly [BindWeakFn, BindWeakFn, BindWeakFn, BindWeakFn],
 
-  /** 장면 싸움 협공 — 생기 흡수 (주인공 회복 포함) */
-  sceneDrain: [
-    (e, ah, sh) => `이르사가 ${e}에게서 빼앗은 온기를 흘려보낸다.${sceneDrainTail(ah, sh)}`,
-    (_e, ah, sh) => `이르사의 서리 룬이 옅게 빛난다. "조금 덜 아플 거야."${sceneDrainTail(ah, sh)}`,
-    (e, ah, sh) => `"우리 몫은 챙겨야지." 이르사가 ${e}의 생기를 끌어와 상처를 식혀 준다.${sceneDrainTail(ah, sh)}`,
-    (_e, ah, sh) => `청록빛 룬이 스치며 서늘한 기운이 감돈다. "숨 골라. 아직 갈 길이 남았잖아."${sceneDrainTail(ah, sh)}`,
-  ] as readonly [SceneDrainFn, SceneDrainFn, SceneDrainFn, SceneDrainFn],
-
-  /** 장면 싸움 협공 — 생기 흡수 (이르사만 회복) */
+  /** 장면 싸움 협공 — 생기 흡수 (이르사 자가 회복) */
   sceneDrainSelf: [
     (e, sh) => `이르사가 ${e}의 온기를 끌어와 제 숨을 고른다. <span class="dim">[이르사 체력 +${sh}]</span>`,
     (e, sh) => `이르사의 서리 룬이 ${e}의 온기를 거둬들인다. "내 몫만 좀 챙겼어." <span class="dim">[이르사 체력 +${sh}]</span>`,
@@ -71,7 +54,7 @@ export const IRSA_TEXT = {
     (_e, sh) => `이르사가 손끝의 서리를 털어 낸다. "숨 좀 돌렸어. 계속 가자." <span class="dim">[이르사 체력 +${sh}]</span>`,
   ] as readonly [SceneDrainSelfFn, SceneDrainSelfFn, SceneDrainSelfFn, SceneDrainSelfFn],
 
-  /** 장면 싸움 협공 — 밀림 시 서리 속박으로 피해 경감 */
+  /** 장면 싸움 협공 — 피격 시 서리 방해로 피해 경감 */
   sceneBind: [
     (e) => `이르사가 서리 룬으로 ${e}의 발밑을 얼려 충격을 덜어 낸다.`,
     (e) => `"조심해." 이르사의 서리 속박이 ${e}의 기세를 반쯤 꺾는다.`,

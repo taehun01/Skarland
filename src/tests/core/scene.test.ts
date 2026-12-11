@@ -125,18 +125,18 @@ describe("장면 싸움", () => {
     expect(sceneTurn(scene(), player(), "word", fixed(0)).outcome).toBe("ongoing");
   });
 
-  it("이르사가 곁에 있으면 생기 흡수로 다친 만큼을 조금 돌봐 준다", () => {
-    let mended = 0;
+  it("이르사가 곁에 있으면 다칠 때 서리 방해로 애초에 받는 피해를 줄여 준다", () => {
+    let blocked = 0;
     const ally: Ally = {
       help: () => [],
       takeHit: () => null,
       sceneBonus: () => 0,
-      siphon: (p, _e, lost) => {
-        mended = Math.min(2, lost);
-        p.hp += mended;
-        return ["이르사"];
+      siphonSelf: () => [],
+      chillHit: (_e, lost) => {
+        const reduced = Math.max(1, lost - 2);
+        blocked = lost - reduced;
+        return { reduced, lines: ["이르사"] };
       },
-      chillPush: (_p, _e, lost) => ({ reduced: lost, lines: [] }),
     };
     const o = fightOdds(player(), readFight(player(), scene().enemy));
     const alone = player();
@@ -144,7 +144,7 @@ describe("장면 싸움", () => {
     sceneTurn(scene(), alone, "fight", fixed(o.clean + o.hurt / 2));
     const r = sceneTurn(scene(), withIrsa, "fight", fixed(o.clean + o.hurt / 2), 0, ally);
     expect(r.lines).toContain("이르사");
-    expect(withIrsa.hp).toBe(alone.hp + mended);
+    expect(withIrsa.hp).toBe(alone.hp + blocked);
   });
 
   it("개발 모드용 확률은 고를 수 있는 줄마다 있고, 합이 1이다", () => {
