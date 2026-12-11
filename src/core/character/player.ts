@@ -1,40 +1,11 @@
 // 플레이어 만들기와, 장비·무게·기술에서 나오는 수치 (F2, F4).
 // 공격 = 무기 공격력 + atkBonus + 무기술, 방어 = 갑옷 방어력 + 방어 기술. 무게 = 짐 + 장착한 장비.
 
-import { itemDef, type ItemId } from "../../data/items";
-import { RACES, type RaceId } from "../../data/races";
-import { blockBonus, startSkills, weaponBonus, zeroPractice, type SkillId } from "./skills";
-import type { RuneId } from "../../data/runes";
-
-export interface Player {
-  race: RaceId;
-  hp: number;
-  maxHp: number;
-  /** 기력: 강타·도망에 쓴다 (F3) */
-  st: number;
-  maxSt: number;
-  /** 마력: 룬에 쓴다 (F3) */
-  mp: number;
-  maxMp: number;
-  /** 새긴 룬 (F3) */
-  runes: RuneId[];
-  gold: number;
-  /** 짐. 장착한 장비는 여기 없고 weapon·armor 칸에 있다. 무게는 둘 다 센다 (core/player.ts) */
-  bag: ItemId[];
-  weapon: ItemId | null;
-  armor: ItemId | null;
-  /** 숫돌과 이벤트로 오른 공격력 (무기 공격력에 더한다) */
-  atkBonus: number;
-  /** 들 수 있는 무게 */
-  carry: number;
-  /** 레벨 (F4). 기술이 오른 횟수(rises)로 오르고, 적도 이 레벨에 맞춰 강해진다 */
-  level: number;
-  skills: Record<SkillId, number>;
-  /** 다음 단계까지 쌓인 연습량 */
-  practice: Record<SkillId, number>;
-  /** 처음부터 지금까지 기술이 오른 횟수 */
-  rises: number;
-}
+import { itemDef } from "../../data/items";
+import { RACES } from "../../data/races";
+import type { ItemId, RaceId } from "../../shared/ids";
+import type { Player } from "../../shared/state";
+import { blockBonus, startSkills, weaponBonus, zeroPractice } from "./skills";
 
 /** [임시값] 모든 종족 공통 시작 수치. 종족 보너스는 data/races.ts */
 export const BASE = { hp: 20, stamina: 10, magicka: 10, carry: 40 };

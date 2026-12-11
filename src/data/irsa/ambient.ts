@@ -2,8 +2,7 @@
 // 단계별 배열은 [0: 공범, 1: 파트너, 2: 내 편, 3: 유일한 온기] 순서다.
 // 목소리 기준: 무심하고 담백한 관찰자 톤의 자연스러운 반말("너" 호칭). 0·1단계엔 "우리" 금지, 파인쉐이드 옛 집안 언급 금지.
 
-import type { Weather } from "../../core/explore/weather";
-import type { RegionId } from "../regions";
+import type { RegionId, Weather } from "../../shared/ids";
 
 type Pool = readonly string[];
 type ByStage4 = readonly [Pool, Pool, Pool, Pool];

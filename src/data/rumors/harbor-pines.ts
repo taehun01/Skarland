@@ -1,6 +1,6 @@
 // 프로스트비크·파인쉐이드 마을 소문과 인물 한마디.
 
-import type { RumorDef } from "../rumors";
+import type { RumorDef } from "./types";
 
 export const HARBOR_PINES_RUMORS: readonly RumorDef[] = [
   // ── 프로스트비크: 다시 찾아간 사람들 ──

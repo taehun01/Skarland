@@ -1,10 +1,10 @@
-// 룬 쓰기 (F3). 룬 정의는 data/runes.ts. 전투 안(battle.ts)과 밖(play-bag.ts)에서 같이 쓴다.
+// 룬 쓰기 (F3). 룬 정의는 data/runes.ts. 전투 안(core/combat/battle.ts)과 밖(core/actions/bag.ts)에서 같이 쓴다.
 
 import { RUNE_TEXT } from "../../content/character";
-import { RUNES, type RuneId } from "../../data/runes";
-import { destructionBonus, restorationBonus, type SkillId } from "./skills";
-import type { Battle } from "../combat/battle";
-import type { Player } from "./player";
+import { RUNES } from "../../data/runes";
+import type { RuneId, SkillId } from "../../shared/ids";
+import type { Battle, Player } from "../../shared/state";
+import { destructionBonus, restorationBonus } from "./skills";
 
 /** [임시값] 룬을 한 번 쓸 때 그 룬의 기술(파괴·회복)이 오르는 양 */
 export const RUNE_PRACTICE = 2;

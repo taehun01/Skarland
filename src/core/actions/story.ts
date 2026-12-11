@@ -1,21 +1,22 @@
 // 고정 장면 진행: 오프닝(F7, data/opening.ts)과 메인 이야기 장면 틀(03 G8, data/main.ts), 그 고르기 행동.
 
 import { SAGA_ENTRIES, sagaScene } from "../../data/main";
-import { IRSA_TEXT } from "../../data/irsa/lines";
 import { openingScene } from "../../data/opening";
-import { onBarrow } from "../world/brotherhood";
-import { activeClues } from "../world/clues";
-import { onDeed, onFollow, onIgnore, stageOf, syncCompanion, withMe } from "../world/companion";
-import { makeEnemy } from "../combat/enemy";
-import { mark, meets } from "../world/flags";
-import { arrive, leaveToRoad } from "../flow";
-import { learnLetters } from "../character/letters";
+import { START_REGION } from "../../data/regions";
+import type { FrameCue } from "../../shared/cues";
+import { mark, meets } from "../../shared/flags";
 import { castRune, RUNE_PRACTICE } from "../character/magic";
 import { grantStartKit, newPlayer } from "../character/player";
+import { makeEnemy } from "../combat/enemy";
+import type { Run } from "../context";
+import { arrive, leaveToRoad } from "../flow";
+import { inTown, noteClue, practice } from "../run";
+import { clearStory, emitReturn, pushLine, pushLines, toFrameCue } from "../timeline";
+import { onBarrow } from "../world/brotherhood";
+import { activeClues } from "../world/clues";
+import { onDeed, onFollow, onIgnore, syncCompanion, withMe } from "../world/companion";
 import { logPast } from "../world/quests";
-import { inTown, noteClue, practice, type Run } from "../run";
-import { clearStory, emitReturn, pushLine, pushLines, toFrameCue, type FrameCue } from "../timeline";
-import { START_REGION } from "../../data/regions";
+import { openSaga } from "../world/saga";
 
 export interface StoryActions {
   /** 오프닝 장면의 index 번 고를 거리를 고른다. 싸움 중이거나 오프닝이 아니면 아무 일도 없다. */
@@ -100,40 +101,11 @@ export function enterScene(run: Run, id: string, append = false) {
  * append 가 true 면 앞 장면 결과 줄 뒤에 이어서 기록한다.
  */
 export function enterSaga(run: Run, id: string, append = false, before = activeClues(run.state.flags)) {
-  const { state } = run;
-  if (!append) clearStory(run);
-  if (id === "end") return endSaga(run, before);
-  const sc = sagaScene(id);
-  state.saga = { scene: id };
-
-  let activeCue: FrameCue | undefined;
-  let lettersDone = false;
-
-  for (let i = 0; i < sc.lines.length; i++) {
-    const scCue = sc.cues?.[i];
-    if (scCue) {
-      const nextCue = toFrameCue(scCue);
-      if (nextCue) activeCue = { ...activeCue, ...nextCue };
-      if (scCue.apply === "letters" && sc.letters && !lettersDone) {
-        lettersDone = true;
-        pushLine(run, sc.lines[i], activeCue);
-        pushLines(run, learnLetters(state.flags, sc.letters), activeCue);
-        continue;
-      }
-    }
-    pushLine(run, sc.lines[i], activeCue);
+  if (id === "end") {
+    if (!append) clearStory(run);
+    return endSaga(run, before);
   }
-  for (const x of sc.extra ?? []) if (meets(x, state.flags)) pushLines(run, x.text, activeCue);
-  const c = withMe(state);
-  if (c && sc.irsa) {
-    const irsaCue = toFrameCue(sc.irsaCue);
-    if (irsaCue) activeCue = { ...activeCue, ...irsaCue };
-    const line = stageOf(c, state.flags) >= 2 ? sc.irsa.near : sc.irsa.say;
-    pushLine(run, line.includes("이르사") ? line : `${IRSA_TEXT.speaks} ${line}`, activeCue);
-  }
-  if (sc.marks) mark(state.flags, ...sc.marks);
-  if (sc.letters && !lettersDone) pushLines(run, learnLetters(state.flags, sc.letters), activeCue);
-  noteClue(run, before, activeCue);
+  openSaga(run, id, append, before);
 }
 
 /** 고정 장면 틀이 닫혔다. 고분 끝 장면이면 밖으로 나오고, 마을이면 저장 후 복귀 전환 프레임을 붙인다 */

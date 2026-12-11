@@ -1,12 +1,9 @@
 // 이벤트 형식. 이벤트 하나 = 단서 + 처음 문장 + 고를 거리 2~3개, 고를 거리마다 결과가 가중치로 갈린다.
-// 결과의 숫자 변화(체력 +8 등)는 처리하는 쪽(core/events.ts)이 문장 끝에 붙이므로, 문장에는 숫자를 쓰지 않는다.
+// 결과의 숫자 변화(체력 +8 등)는 처리하는 쪽(core/world/events.ts)이 문장 끝에 붙이므로, 문장에는 숫자를 쓰지 않는다.
 
-import type { RegionId } from "../regions";
-import type { ItemId } from "../items";
-import type { LetterId } from "../letters";
-import type { SkillId } from "../../core/character/skills";
-import type { FlagCond } from "../../core/world/flags";
-import type { SceneCue } from "../../core/timeline";
+import type { SceneCue } from "../../shared/cues";
+import type { FlagCond } from "../../shared/flags";
+import type { ItemId, LetterId, RegionId, SkillId } from "../../shared/ids";
 
 /** 고정값 또는 [최소, 최대] 범위 */
 export type Amount = number | [number, number];
@@ -23,19 +20,19 @@ export interface EventEffect {
   /** 결과 문장 뒤에 전투가 시작된다. 적은 지금 지역 적 가운데 무작위, enemy 가 있으면 그 적 (data/regions.ts id) */
   battle?: true;
   enemy?: string;
-  /** 표식을 남긴다 (core/flags.ts) */
+  /** 표식을 남긴다 (shared/flags.ts) */
   mark?: readonly string[];
-  /** 이르사가 곁에 있으면 숨은 신뢰가 이만큼 바뀐다 (모닥불 장면, core/companion.ts) */
+  /** 이르사가 곁에 있으면 숨은 신뢰가 이만큼 바뀐다 (모닥불 장면, core/world/companion.ts) */
   trust?: number;
   /** 결과 뒤에 이 고정 장소로 바로 들어간다 (숨은 장소의 샛길, 03 G5) */
   enter?: string;
-  /** 형제단 자리를 이 단으로 올린다 (03 G6, core/brotherhood.ts). 아직 안 들었으면 들인다 */
+  /** 형제단 자리를 이 단으로 올린다 (03 G6, core/world/brotherhood.ts). 아직 안 들었으면 들인다 */
   rank?: number;
   /** 쫓겨났던 형제단에 다시 든다 */
   rejoin?: true;
   /** 떠났던 이르사가 대화·설득 또는 의리로 다시 합류한다 */
   irsaRejoin?: true;
-  /** 옛 글자를 익힌다 (03 G9, core/letters.ts) */
+  /** 옛 글자를 익힌다 (03 G9, core/character/letters.ts) */
   letter?: LetterId;
 }
 
@@ -43,7 +40,7 @@ export interface EventEffect {
  * 이르사가 곁에 있을 때의 한마디 (08 개편). 고를 거리 하나를 권한다. 따르면 숨은 신뢰가 오른다.
  * say 는 공범·파트너(0·1단계), near 는 내 편·유일한 온기(2·3단계)의 말 (core/world/companion.ts).
  */
-export interface IrsaHint {
+interface IrsaHint {
   /** 권하는 고를 거리 번호 */
   pick: number;
   say: string;
@@ -59,7 +56,7 @@ export type Deed = "kind" | "cruel";
 
 /**
  * 형제단이 보는 선택 (03 G6). rob: 고분을 털거나 거인 뼈를 떼어 감, keep: 무덤을 지킴.
- * 형제단에 든 뒤에만 자리 점수를 바꾼다 (core/brotherhood.ts).
+ * 형제단에 든 뒤에만 자리 점수를 바꾼다 (core/world/brotherhood.ts).
  */
 export type BarrowDeed = "rob" | "keep";
 

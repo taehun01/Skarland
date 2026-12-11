@@ -1,11 +1,11 @@
 // 물건 쓰기, 사고팔기, 전리품 (4단계 + F2). 물건 정의와 이름은 data/items.ts.
 
 import { ITEM_TEXT } from "../../content/character";
-import { ARMED, DROPS, ITEM_IDS, itemDef, type ItemId } from "../../data/items";
+import { ARMED, DROPS, ITEM_IDS, itemDef } from "../../data/items";
+import type { ItemId } from "../../shared/ids";
+import type { Enemy, Player } from "../../shared/state";
 import type { Rng } from "../infra/rng";
 import { buyRate } from "./skills";
-import type { Enemy } from "../combat/enemy";
-import type { Player } from "./player";
 
 /** [임시값] 효과 크기 */
 export const POTION_HEAL = 10;

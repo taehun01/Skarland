@@ -1,10 +1,10 @@
 // 이벤트 데이터 모음. 이벤트를 고칠 때는 지역·역할별 하위 파일만 연다.
 // 순서가 바뀌면 시드 결과가 달라지므로 기존 배열 순서를 그대로 유지한다.
 
-import { meets } from "../../core/world/flags";
+import { meets } from "../../shared/flags";
+import type { RegionId } from "../../shared/ids";
 import { IRSA_CAMP_EVENTS } from "../irsa/camp";
 import { IRSA_LATE_EVENTS } from "../irsa/scenes-late";
-import type { RegionId } from "../regions";
 import { BONES_CHAIN_EVENTS } from "./bones/chain";
 import { BONES_FIELD_EVENTS } from "./bones/field";
 import { BONES_HIDDEN_EVENTS } from "./bones/hidden";

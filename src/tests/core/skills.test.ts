@@ -1,17 +1,19 @@
-import { newDungeon } from "../../core/explore/dungeon";
-// 기술 성장 (F4, core/skills.ts): 연습과 오름, 레벨업, 은신·흥정 수치, 적 세기.
+// 기술 성장 (F4, core/character/skills.ts): 연습과 오름, 레벨업, 은신·흥정 수치, 적 세기.
 
 import { describe, expect, it } from "vitest";
-import { RACES } from "../../data/races";
-import { itemDef } from "../../data/items";
-import { REGIONS } from "../../data/regions";
-import { AMBUSH_COST, AMBUSH_FAIL_MULT, battleTurn, FIGHT_ST_GAIN, type Battle } from "../../core/combat/battle";
-import { enemyScale } from "../../core/combat/enemy";
-import { newGame } from "../../core/game";
-import { DAY_STEPS, isDarkUi, isNight } from "../../core/explore/time";
 import { buyPrice, gearTier, sellPrice } from "../../core/character/items";
 import { newPlayer } from "../../core/character/player";
+import { battleTurn } from "../../core/combat/battle";
+import { enemyScale } from "../../core/combat/enemy";
+import { AMBUSH_COST, AMBUSH_FAIL_MULT, FIGHT_ST_GAIN } from "../../core/combat/rules";
+import { newDungeon } from "../../core/explore/dungeon";
+import { DAY_STEPS, isDarkUi, isNight } from "../../core/explore/time";
+import { newGame } from "../../core/game";
 import { createRng } from "../../core/infra/rng";
+import { itemDef } from "../../data/items";
+import { RACES } from "../../data/races";
+import { REGIONS } from "../../data/regions";
+import type { Battle } from "../../shared/state";
 import {
   buyRate,
   dodgeChance,

@@ -3,93 +3,29 @@
 
 import { BATTLE_TEXT, BOSS_TEXT, SNEAK_TEXT } from "../../content/combat";
 import { WORD_TEXT } from "../../content/character";
-import { itemDef } from "../../data/items";
-import type { WeaveId } from "../../data/letters";
+import type { FrameCue } from "../../shared/cues";
+import type { BattleAction, SkillId, WeaveId } from "../../shared/ids";
+import type { Battle, Player } from "../../shared/state";
 import { useItem } from "../character/items";
 import { weave } from "../character/letters";
 import { castRune, RUNE_PRACTICE } from "../character/magic";
-import { attackOf, type Player } from "../character/player";
-import { sneakChance, type SkillId } from "../character/skills";
+import { attackOf } from "../character/player";
+import { sneakChance } from "../character/skills";
 import type { Rng } from "../infra/rng";
-import type { FrameCue } from "../timeline";
 import { BOSS, bossOf, burnWeak, hurtEnemy, runEnemyTurn } from "./boss-turn";
-import type { Enemy } from "./enemy";
-import type { SceneAction } from "./scene-odds";
-
-/** 공격 / 강타 / 방어 / 옛 글자는 턴제 전용, 나머지는 장면 싸움과 공용 */
-export type BattleAction = "attack" | "power" | "guard" | "word" | SceneAction;
-
-/** 진행 중인 전투 상태 */
-export interface Battle {
-  enemy: Enemy;
-  /** 일반 싸움 장면 화면(1: 첫 화면, 2: 밀린 뒤 둘째 화면). 없으면 턴제 */
-  scene?: 1 | 2;
-  /** 던전 우두머리전이면 true */
-  chief?: true;
-  /** 길 위 정예 적(턴제) */
-  elite?: true;
-  /** 서리 룬에 얼어 남은 턴 */
-  frozen?: number;
-  /** 적이 아직 나를 못 봤다: 몰래 지나가기 / 기습 / 맞서기 */
-  opening?: true;
-  /** 맞선 뒤 지난 턴 수 */
-  turns?: number;
-  /** 이번 싸움에서 옛 글자를 이미 엮었다 */
-  word?: true;
-  /** 불타는 족쇄 남은 턴과 매 턴 화상 피해 */
-  bound?: number;
-  burn?: number;
-  /** 멎은 숨 남은 회피 횟수 */
-  still?: number;
-  /** 우두머리 상태: 예고 / 차례 카운트 / 부하 남은 차례 / 굳힘 / 빈틈 */
-  charge?: true;
-  beat?: number;
-  minion?: number;
-  braced?: true;
-  opened?: true;
-  /** 이르사 서리 속박 재사용 대기 턴과 냉기 약화 */
-  irsaBindCd?: number;
-  chilled?: true;
-}
-
-/** [임시값] 도망·강타·기습·맞서기 수치 */
-export const FLEE_CHANCE = 0.5;
-export const POWER_COST = 4;
-export const POWER_MULT = 1.8;
-export const FLEE_COST = 3;
-export const AMBUSH_COST = 3;
-export const AMBUSH_MULT = 2;
-export const AMBUSH_FAIL_MULT = 1.5;
-export const FIGHT_ST_GAIN = 2;
-
-/** [임시값] 방어 행동 때 받는 피해 비율 (한손 무기 > 빈손 > 양손 무기) */
-export const GUARD_RATE = { one: 0.34, two: 0.67, none: 0.5 };
-
-export function guardRate(p: Player): number {
-  return p.weapon ? GUARD_RATE[itemDef(p.weapon).hand!] : GUARD_RATE.none;
-}
-
-/** 공격력 - 방어력 ±1, 최소 1 */
-export function damage(atk: number, def: number, rng: Rng): number {
-  return Math.max(1, atk - def + rng.int(-1, 1));
-}
-
-/** 곁에서 거드는 동료 인터페이스(core/world/companion-ops.ts가 생성) */
-export interface Ally {
-  help(b: Battle, p: Player, rng: Rng): string[];
-  takeHit(e: Enemy, rng: Rng, onLine?: (line: string) => void): string[] | null;
-  sceneBonus(): number;
-  siphonSelf(e: Enemy): string[];
-  chillHit(e: Enemy, lost: number): { reduced: number; lines: string[] };
-}
-
-type TurnOutcome = "ongoing" | "won" | "fled" | "sneaked";
-
-export interface TurnResult {
-  lines: string[];
-  outcome: TurnOutcome;
-  train: Partial<Record<SkillId, number>>;
-}
+import {
+  AMBUSH_COST,
+  AMBUSH_FAIL_MULT,
+  AMBUSH_MULT,
+  damage,
+  FIGHT_ST_GAIN,
+  FLEE_CHANCE,
+  FLEE_COST,
+  POWER_COST,
+  POWER_MULT,
+  type Ally,
+  type TurnResult,
+} from "./rules";
 
 /** [임시값] 기술 연습량 */
 const PRACTICE = { hit: 1, powerHit: 2, struck: 1, guarded: 2, dodged: 2, sneakOk: 3, sneakFail: 1, fleeOk: 2, fleeFail: 1 };

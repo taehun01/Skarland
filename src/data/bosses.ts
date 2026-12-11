@@ -1,11 +1,11 @@
-// 우두머리의 약점 하나와 고유 행동 하나 (05 S3). 공통 틀에서 골라 붙인다. 효과는 core/battle.ts.
+// 우두머리의 약점 하나와 고유 행동 하나 (05 S3). 공통 틀에서 골라 붙인다. 효과는 core/combat/boss-turn.ts.
 // 고유 행동은 몇 턴에 한 번, 한 턴 앞서 문장으로 예고한다. 그 턴에 방어·서리·옛 글자를 쓸 이유가 생긴다.
 // 오프닝 배로우 수호자처럼 여기 없는 우두머리는 예고도 약점도 없다.
 
 /** fire: 불꽃 룬·기름 단지가 더 아프다 / frost: 서리에 오래 멈춘다 / ambush: 기습이 더 아프다 / power: 강타가 더 아프다 */
-export type Weak = "fire" | "frost" | "ambush" | "power";
+type Weak = "fire" | "frost" | "ambush" | "power";
 /** heavy: 크게 내려친다 / double: 두 번 친다 / summon: 부하를 부른다 / brace: 몸을 굳혀 다음 공격을 버틴다 */
-export type Move = "heavy" | "double" | "summon" | "brace";
+type Move = "heavy" | "double" | "summon" | "brace";
 
 export interface Boss {
   weak: Weak;

@@ -3,18 +3,18 @@
 import { BAG_TEXT, SKILL_NAMES, SKILL_TEXT } from "../../content/character";
 import { CAMP_TEXT, TOWN_TEXT, TRAVEL_TEXT } from "../../content/explore";
 import { RESUME_TEXT } from "../../content/world";
+import { overloaded } from "../../core/character/player";
+import { LEVEL_GAIN, pendingLevels, skillCheckChance } from "../../core/character/skills";
 import { filledSaveEntries } from "../../core/infra/save";
 import { canChoose, shownOptions } from "../../core/world/events";
-import { meets } from "../../core/world/flags";
-import { overloaded, type Player } from "../../core/character/player";
-import { LEVEL_GAIN, pendingLevels, skillCheckChance } from "../../core/character/skills";
-import type { GameState } from "../../core/state";
 import { eventById } from "../../data/events/registry";
 import { itemDef } from "../../data/items";
 import { sagaScene } from "../../data/main";
 import { openingScene } from "../../data/opening";
 import { RACES } from "../../data/races";
 import { REGIONS } from "../../data/regions";
+import { meets } from "../../shared/flags";
+import type { GameState, Player } from "../../shared/state";
 import { battleChoices } from "./battle";
 import { dungeonChoices } from "./dungeon";
 import { shopChoices, runeShopChoices } from "./shop";
@@ -42,9 +42,9 @@ export function renderChoices(box: HTMLElement, s: GameState, p: Player, ui: UiS
   if (s.dead) {
     note(RESUME_TEXT.deathAsk);
     for (const entry of filledSaveEntries(ui.saves)) {
-      add(formatSaveSlot(entry.id, entry.file), () => h.onLoadSlot(entry.id));
+      add(formatSaveSlot(entry.id, entry.file), () => h.title.load(entry.id));
     }
-    add(RESUME_TEXT.newGame, h.onStartPrologue);
+    add(RESUME_TEXT.newGame, h.title.startPrologue);
     return;
   }
 
@@ -111,8 +111,8 @@ export function renderChoices(box: HTMLElement, s: GameState, p: Player, ui: UiS
   // 길 위: 지도 보기를 열면 방향 전환 선택지, 평소에는 앞길 단서만 표시
   if (s.travel) {
     if (ui.artView === "map") {
-      add(TOWN_TEXT.mapBack, () => h.onArtView("scene"));
-      const btn = add(TRAVEL_TEXT.turnBack(REGIONS[s.travel.from].town), () => h.onTurnBack(), heavy, "과적");
+      add(TOWN_TEXT.mapBack, () => h.nav.artView("scene"));
+      const btn = add(TRAVEL_TEXT.turnBack(REGIONS[s.travel.from].town), () => h.nav.turnBack(), heavy, "과적");
       btn.dataset.mapTarget = `turnback:${s.travel.from}`;
       return;
     }

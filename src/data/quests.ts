@@ -1,14 +1,13 @@
 // 의뢰 데이터 (F5). 반복 의뢰의 배달 물건과, 마을마다 하나씩 있는 고유 인물의 한 번짜리 의뢰.
 // 고유 의뢰는 이야기로 이어지지 않는다 (docs/systems/exploration.md 마을·의뢰). 인물은 docs/world/people.md.
-// 숫자는 모두 [임시값]. 처리하는 쪽은 core/quests.ts.
+// 숫자는 모두 [임시값]. 처리하는 쪽은 core/world/quests.ts.
 
-import type { RegionId } from "./regions";
-import type { ItemId } from "./items";
+import type { ItemId, RegionId } from "../shared/ids";
 
 /** 반복 배달 의뢰에 쓰는 물건 (data/items.ts 의 kind: "quest") */
 export const PARCELS: readonly ItemId[] = ["sealed_letter", "fish_barrel", "herb_bundle"];
 
-export interface UniqueQuestDef {
+interface UniqueQuestDef {
   id: string;
   /** 의뢰를 주는 마을 */
   town: RegionId;

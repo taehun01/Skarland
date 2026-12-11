@@ -4,10 +4,11 @@
 import { TIME_TEXT, WEATHER_TEXT } from "../content/explore";
 import { OPENING_TEXT } from "../content/world";
 import { overloaded } from "../core/character/player";
-import { screenOpen, type GameState } from "../core/state";
 import { isDarkUi, isNight } from "../core/explore/time";
+import { screenOpen } from "../core/state";
 import { OPENING_START } from "../data/opening";
 import { REGIONS } from "../data/regions";
+import type { GameState } from "../shared/state";
 import { sceneSvg } from "./art/scene";
 import { renderChoices } from "./choices/choices";
 import { dungeonMap } from "./art/dungeon-map";
@@ -32,7 +33,7 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
   const stPct = pct(p.st, p.maxSt);
   const mpPct = pct(p.mp, p.maxMp);
   const canMap = !vs.opening;
-  const showMap = canMap && (ui.mapMenu || ui.artView === "map");
+  const showMap = canMap && (ui.subMenu === "map" || ui.artView === "map");
   const localMap = vs.dungeon ? dungeonMap(vs.dungeon) : "";
   const fx = ui.fx;
 
@@ -146,22 +147,19 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
 
   const bindHudButtons = () => {
     root.querySelector<HTMLButtonElement>(".bag-btn")?.addEventListener("click", () => {
-      h.onOverlay(ui.overlay !== null ? null : beforeRace ? "log" : "gear");
+      h.nav.overlay(ui.overlay !== null ? null : beforeRace ? "log" : "gear");
     });
     root.querySelector<HTMLButtonElement>(".map-btn")?.addEventListener("click", () => {
       if (ui.overlay !== null) {
-        h.onArtView("map");
+        h.nav.artView("map");
         return;
       }
       if (showMap) {
-        if (ui.mapMenu) h.onMapMenu(false);
-        h.onArtView("scene");
+        h.nav.artView("scene");
+      } else if (canMapDepart) {
+        h.nav.subMenu("map");
       } else {
-        if (canMapDepart) {
-          h.onMapMenu(true);
-        } else {
-          h.onArtView("map");
-        }
+        h.nav.artView("map");
       }
     });
   };
@@ -224,9 +222,9 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
   if (ui.devMode) {
     const devActs = root.querySelector<HTMLElement>(".dev-panel-actions");
     if (devActs && s.opening && !s.dead) {
-      const skip = small(OPENING_TEXT.skip, h.onSkipOpening);
+      const skip = small(OPENING_TEXT.skip, h.dev.skipOpening);
       skip.classList.add("dev");
-      const withIrsa = small("이르사 동행 (개발)", h.onSkipWithIrsa);
+      const withIrsa = small("이르사 동행 (개발)", h.dev.skipWithIrsa);
       withIrsa.classList.add("dev");
       devActs.append(skip, withIrsa);
     }
@@ -234,7 +232,7 @@ export function render(root: HTMLElement, s: GameState, ui: UiState, h: Handlers
 
   // 아직 읽을 문장이나 다음 장면 구간이 남아 있으면 '다음'을 키보드 선택지로 보여 준다
   if (hasMoreLines) {
-    box.append(button(choiceHtml("다음"), h.onNextLine));
+    box.append(button(choiceHtml("다음"), h.nav.nextLine));
     return;
   }
 

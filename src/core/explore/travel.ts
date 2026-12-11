@@ -1,15 +1,9 @@
 // 길 걷기 계산 (F1): 이웃·거리·길 위 걸음의 지역·되돌아가기. 길 목록 자체는 data/regions.ts ROADS.
 // 여행 중 길의 앞쪽 절반은 떠난 지역, 뒤쪽 절반은 갈 지역의 조우가 나온다.
 
-import { ROADS, type Road, type RegionId } from "../../data/regions";
-
-/** 지역 사이를 걷는 중. walked 가 total 에 닿으면 도착한다 */
-export interface Travel {
-  from: RegionId;
-  to: RegionId;
-  total: number;
-  walked: number;
-}
+import { ROADS, type Road } from "../../data/regions";
+import type { RegionId } from "../../shared/ids";
+import type { Travel } from "../../shared/state";
 
 /** 두 지역 사이 길. 없으면 undefined */
 export function roadBetween(x: RegionId, y: RegionId): Road | undefined {
@@ -44,7 +38,7 @@ export function regionAt(t: Travel, index: number): RegionId {
 }
 
 /** 길 위 4단계 구간: [출발] 근처 → [출발] 외곽 → [도착] 외곽 → [도착] 근처 */
-export type TravelZone = "near" | "outskirts";
+type TravelZone = "near" | "outskirts";
 
 export function travelStage(t: Travel): { region: RegionId; zone: TravelZone } {
   const half = t.total / 2;

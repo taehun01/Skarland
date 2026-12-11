@@ -1,13 +1,14 @@
-// 의뢰 (F5, core/quests.ts): 게시판, 맡기·포기, 처치·배달·던전, 보상과 고유 의뢰.
+// 의뢰 (F5, core/world/quests.ts): 게시판, 맡기·포기, 처치·배달·던전, 보상과 고유 의뢰.
 
 import { describe, expect, it } from "vitest";
+import { distance, roadBetween } from "../../core/explore/travel";
+import { newGame, type Game } from "../../core/game";
+import { createRng } from "../../core/infra/rng";
+import { BOARD_SIZE, checkDeliveries, completable, MAX_QUESTS, onChief, onKill, questProgress, questTitle, rollQuest, turnIn } from "../../core/world/quests";
 import { itemDef } from "../../data/items";
 import { UNIQUE_QUESTS } from "../../data/quests";
 import { REGIONS, REGION_IDS } from "../../data/regions";
-import { newGame, type Game } from "../../core/game";
-import { distance, roadBetween } from "../../core/explore/travel";
-import { BOARD_SIZE, checkDeliveries, completable, MAX_QUESTS, onChief, onKill, questProgress, questTitle, rollQuest, turnIn, type Quest } from "../../core/world/quests";
-import { createRng } from "../../core/infra/rng";
+import type { Quest } from "../../shared/state";
 import { fightOnce, lastOption } from "../testkit";
 
 /** 게시판에 원하는 의뢰를 직접 붙인 판 (서리항 마을) */

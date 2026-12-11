@@ -1,16 +1,14 @@
 // 장면 배경(320x110) 위 플레이어·이르사 하이브리드 투명 도트 PNG 스프라이트(5종 × 낮/밤).
 
-import irsaDownDayPng from "../../../assets/sprites/irsa-down-day.png";
-import irsaDownNightPng from "../../../assets/sprites/irsa-down-night.png";
-import irsaRuneDayPng from "../../../assets/sprites/irsa-rune-day.png";
-import irsaRuneNightPng from "../../../assets/sprites/irsa-rune-night.png";
-import irsaStandDayPng from "../../../assets/sprites/irsa-stand-day.png";
-import irsaStandNightPng from "../../../assets/sprites/irsa-stand-night.png";
-import playerSitDayPng from "../../../assets/sprites/player-sit-day.png";
-import playerSitNightPng from "../../../assets/sprites/player-sit-night.png";
-import playerStandDayPng from "../../../assets/sprites/player-stand-day.png";
-import playerStandNightPng from "../../../assets/sprites/player-stand-night.png";
 import { pointGlowOverlay } from "./weather";
+
+const CHAR_PNGS = import.meta.glob<string>("../../../assets/sprites/*.png", { eager: true, import: "default" });
+
+function charPng(name: string): string {
+  const url = CHAR_PNGS[`../../../assets/sprites/${name}.png`];
+  if (!url) throw new Error(`없는 캐릭터 스프라이트 PNG: ${name}`);
+  return url;
+}
 
 interface SpriteAsset {
   day: string;
@@ -22,11 +20,19 @@ interface SpriteAsset {
   anchorX: number;
 }
 
-const PLAYER_STAND: SpriteAsset = { day: playerStandDayPng, night: playerStandNightPng, w: 23, h: 34, anchorX: 10 };
-const PLAYER_SIT: SpriteAsset = { day: playerSitDayPng, night: playerSitNightPng, w: 21, h: 26, anchorX: 10.25 };
-const IRSA_STAND: SpriteAsset = { day: irsaStandDayPng, night: irsaStandNightPng, w: 14, h: 34, anchorX: 7 };
-const IRSA_DOWN: SpriteAsset = { day: irsaDownDayPng, night: irsaDownNightPng, w: 20, h: 26, anchorX: 10.25 };
-const IRSA_RUNE: SpriteAsset = { day: irsaRuneDayPng, night: irsaRuneNightPng, w: 21, h: 34, anchorX: 7 };
+const spritePair = (base: string, w: number, h: number, anchorX: number): SpriteAsset => ({
+  day: charPng(`${base}-day`),
+  night: charPng(`${base}-night`),
+  w,
+  h,
+  anchorX,
+});
+
+const PLAYER_STAND = spritePair("player-stand", 23, 34, 10);
+const PLAYER_SIT = spritePair("player-sit", 21, 26, 10.25);
+const IRSA_STAND = spritePair("irsa-stand", 14, 34, 7);
+const IRSA_DOWN = spritePair("irsa-down", 20, 26, 10.25);
+const IRSA_RUNE = spritePair("irsa-rune", 21, 34, 7);
 
 function spriteImageTag(asset: SpriteAsset, x: number, y: number, night: boolean, flipX = false): string {
   const href = night ? asset.night : asset.day;

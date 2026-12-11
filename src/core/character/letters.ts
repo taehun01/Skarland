@@ -4,11 +4,12 @@
 // - 세기는 내 공격력을 따른다: 우두머리 한 판을 눈에 띄게 줄여 주는 정도 (룬·강타 두세 번 몫).
 
 import { WORD_TEXT } from "../../content/character";
-import { LETTER_IDS, LETTERS, WEAVE_IDS, WEAVES, type LetterId, type WeaveId } from "../../data/letters";
-import { mark } from "../world/flags";
-import { attackOf, type Player } from "./player";
+import { LETTER_IDS, LETTERS, WEAVE_IDS, WEAVES } from "../../data/letters";
+import { mark } from "../../shared/flags";
+import type { LetterId, WeaveId } from "../../shared/ids";
+import type { Battle, Player } from "../../shared/state";
 import type { Rng } from "../infra/rng";
-import type { Battle } from "../combat/battle";
+import { attackOf } from "./player";
 
 /**
  * [임시값] 능력의 세기. 배율은 모두 내 공격력(attackOf)에 곱하고 적의 방어를 무시한다.

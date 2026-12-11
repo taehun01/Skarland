@@ -1,58 +1,27 @@
-// 이벤트 장면 진행: 열기(처음 문장·표식)와 고르기(결과·이르사·형제단 반응·뒤이은 싸움). 이벤트 글은 data/events/.
+// 이벤트 장면 고르기 처리(결과·이르사·형제단 반응·뒤이은 싸움). 열기는 core/world/events.ts, 데이터는 data/events/.
 
 import { BATTLE_TEXT } from "../../content/combat";
-import { PLACE_TEXT } from "../../content/explore";
 import { eventById } from "../../data/events/registry";
 import { placeById } from "../../data/places";
+import { meets } from "../../shared/flags";
+import type { SkillId } from "../../shared/ids";
+import { learnLetters } from "../character/letters";
+import { startBattle, startBattleWith } from "../combat/enemy";
+import type { Run } from "../context";
+import { newPlace } from "../explore/dungeon";
+import { leaveToRoad } from "../flow";
+import { checkDeath, noteClue, practice } from "../run";
+import { clearStory, emitReturn, pushLine, pushLines } from "../timeline";
 import { onBarrow, rejoin, setRank } from "../world/brotherhood";
 import { activeClues } from "../world/clues";
-import { irsaSays, onDeed, onFollow, onIgnore, onSceneTrust, syncCompanion } from "../world/companion";
+import { onDeed, onFollow, onIgnore, onSceneTrust, syncCompanion } from "../world/companion";
 import { rejoinIrsa } from "../world/companion-ops";
-import { newPlace } from "../explore/dungeon";
-import { startBattle, startBattleWith } from "../combat/enemy";
 import { canChoose, resolveOption } from "../world/events";
-import { mark, meets } from "../world/flags";
-import { leaveToRoad, sceneDone } from "../flow";
-import { learnLetters } from "../character/letters";
-import type { SkillId } from "../character/skills";
-import { checkDeath, noteClue, practice, type Run } from "../run";
-import { clearStory, emitReturn, pushLine, pushLines, toFrameCue, type FrameCue } from "../timeline";
-import type { EventDef } from "../../data/events/types";
+import { sceneDone } from "./dungeon";
 
 export interface EventActions {
   /** 이벤트에서 index 번 고를 거리를 고른다. 조건이 안 되면 아무 일도 없다. */
   answer(index: number): void;
-}
-
-/** 이벤트를 연다: 처음 문장(표식에 맞는 덧붙임 포함)을 줄별로 기록하고, 만나기만 해도 남는 표식을 남긴다 */
-export function openEvent(run: Run, ev: EventDef, append = false) {
-  const { state } = run;
-  const clues = activeClues(state.flags);
-  if (!append) clearStory(run);
-  state.seenEvents[ev.id] = state.step;
-  state.event = { id: ev.id };
-
-  let activeCue: FrameCue | undefined;
-  for (let i = 0; i < ev.intro.length; i++) {
-    const nextCue = toFrameCue(ev.cues?.[i]);
-    if (nextCue) activeCue = { ...activeCue, ...nextCue };
-    pushLine(run, ev.intro[i], activeCue);
-  }
-  for (const x of ev.extra ?? []) {
-    if (meets(x, state.flags)) pushLines(run, x.text, activeCue);
-  }
-  const say = irsaSays(state, ev);
-  if (say) {
-    const irsaCue = toFrameCue(ev.irsaCue);
-    pushLine(run, say, irsaCue ? { ...activeCue, ...irsaCue } : activeCue);
-  }
-  if (ev.marks) {
-    const fresh = ev.marks.filter((f) => !state.flags.includes(f));
-    mark(state.flags, ...ev.marks);
-    // 숨은 장소를 찾았다 (03 G5): 지도에 적는다
-    for (const f of fresh) if (f.startsWith("found:")) pushLine(run, PLACE_TEXT.found(placeById(f.slice(6)).name), activeCue);
-  }
-  noteClue(run, clues, activeCue);
 }
 
 export function eventActions(run: Run): EventActions {

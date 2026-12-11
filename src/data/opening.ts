@@ -3,11 +3,11 @@
 // 오프닝 안에서는 죽지 않는다: 쓰러지면 스스로 정신을 차리고 입구로 물러나 재도전한다 (core/actions/battle.ts).
 // 무작위 없이 매번 같다. 숫자는 [임시값].
 
-import type { SceneCue } from "../core/timeline";
-import type { RaceId } from "./races";
-import type { EnemyDef } from "./regions";
+import type { SceneCue } from "../shared/cues";
+import type { RaceId } from "../shared/ids";
+import type { EnemyDef } from "./regions-types";
 
-export interface OpeningOption {
+interface OpeningOption {
   label: string;
   /** 다음 장면 id. "end" 면 오프닝이 끝나고 프로스트비크에 닿는다 */
   next: string;
@@ -23,7 +23,7 @@ export interface OpeningOption {
   mark?: readonly string[];
 }
 
-export interface OpeningScene {
+interface OpeningScene {
   id: string;
   /** 머리줄에 보이는 곳 이름 */
   place: string;

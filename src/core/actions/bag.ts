@@ -5,10 +5,11 @@ import { itemDef } from "../../data/items";
 import { useItem } from "../character/items";
 import { castRune, RUNE_PRACTICE } from "../character/magic";
 import { equip, unequip } from "../character/player";
-import { abandonQuest } from "../world/quests";
-import { atFork, busy, canHandleBag, emitBroken, practice, type Run } from "../run";
-import { clearStory, pushLine, pushLines } from "../timeline";
 import { levelUp, type LevelStat } from "../character/skills";
+import type { Run } from "../context";
+import { atFork, busy, canHandleBag, emitBroken, practice } from "../run";
+import { clearStory, pushLine, pushLines } from "../timeline";
+import { abandonQuest } from "../world/quests";
 
 export interface BagActions {
   /** 쌓인 레벨업 하나를 써서 체력·기력·마력 중 하나를 키운다. 전투·이벤트 중에는 안 된다. */

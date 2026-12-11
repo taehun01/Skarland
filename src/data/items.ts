@@ -1,11 +1,12 @@
 // 아이템 데이터 (F2). 쓰는 물건, 무기, 갑옷, 잡동사니. 모든 물건에 무게와 값이 있다.
-// 값(price)은 살 때 가격이고, 팔면 값의 일부를 받는다 (core/items.ts SELL_RATE).
-// 숫자는 모두 [임시값]. 이 파일만 고치면 물건을 더하고 빼고 바꿀 수 있다. 쓰는 효과는 core/items.ts.
+// 값(price)은 살 때 가격이고, 팔면 값의 일부를 받는다 (core/character/items.ts SELL_RATE).
+// 숫자는 모두 [임시값]. 이 파일만 고치면 물건을 더하고 빼고 바꿀 수 있다. 쓰는 효과는 core/character/items.ts.
 
-import { keysOf } from "../core/infra/keys";
+import type { ItemId } from "../shared/ids";
+import { keysOf } from "../shared/keys";
 
 /** quest: 배달 의뢰 물건 (F5). 버리거나 팔면 그 의뢰가 실패한다 */
-export type ItemKind = "use" | "weapon" | "armor" | "junk" | "quest";
+type ItemKind = "use" | "weapon" | "armor" | "junk" | "quest";
 
 export interface ItemDef {
   name: string;
@@ -32,7 +33,7 @@ export interface ItemDef {
   named?: true;
 }
 
-const ITEMS = {
+const ITEMS: Record<ItemId, ItemDef> = {
   // ── 쓰는 물건 ──
   potion: { name: "약초 물약", desc: "체력 회복", kind: "use", price: 6, weight: 1, shop: true, battle: true, field: true },
   bomb: { name: "기름 단지", desc: "불을 붙여 던짐 · 큰 피해", kind: "use", price: 8, weight: 2, shop: true, battle: true },
@@ -96,9 +97,7 @@ const ITEMS = {
   fish_barrel: { name: "소금 절인 생선 통", desc: "배달할 물건", kind: "quest", price: 4, weight: 6 },
   herb_bundle: { name: "약초 꾸러미", desc: "배달할 물건", kind: "quest", price: 3, weight: 2 },
   hild_axe: { name: "천에 싼 도끼", desc: "힐드가 맡긴 물건", kind: "quest", price: 15, weight: 5 },
-} satisfies Record<string, ItemDef>;
-
-export type ItemId = keyof typeof ITEMS;
+};
 
 export const ITEM_IDS = keysOf(ITEMS);
 
@@ -106,7 +105,7 @@ export function itemDef(id: ItemId): ItemDef {
   return ITEMS[id];
 }
 
-/** 적마다 떨어뜨리는 잡동사니와 확률 [임시값]. 사람 적(armed)은 가끔 장비도 떨어뜨린다 (core/items.ts) */
+/** 적마다 떨어뜨리는 잡동사니와 확률 [임시값]. 사람 적(armed)은 가끔 장비도 떨어뜨린다 (core/character/items.ts) */
 export const DROPS: Record<string, { item: ItemId; chance: number }[]> = {
   crows: [{ item: "feather", chance: 0.6 }],
   thug: [{ item: "brass_ring", chance: 0.4 }],

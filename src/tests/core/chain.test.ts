@@ -6,7 +6,7 @@ import { placeById } from "../../data/places";
 import { chiefOf, REGIONS } from "../../data/regions";
 import { UNIQUE_QUESTS } from "../../data/quests";
 import { activeClues } from "../../core/world/clues";
-import { mark, meets } from "../../core/world/flags";
+import { mark, meets } from "../../shared/flags";
 import { newGame, type Game } from "../../core/game";
 import { neighbors } from "../../core/explore/travel";
 import { questTitle, turnIn } from "../../core/world/quests";

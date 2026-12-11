@@ -1,6 +1,7 @@
 // 네 지역(프로스트비크·파인쉐이드·본베일·윈드워치)의 마을·단서·적·던전 정의.
 
-import type { RegionDef, RegionId } from "./regions";
+import type { RegionId } from "../shared/ids";
+import type { RegionDef } from "./regions-types";
 
 // 적 세 갈래 (MVP의 약함·단단함·사나움): 흔하고 약한 것 / 오래 버티는 것 / 아프게 때리는 것
 export const REGIONS: Record<RegionId, RegionDef> = {

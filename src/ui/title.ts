@@ -10,7 +10,7 @@ import {
   type SaveSlotId,
   type SaveStore,
 } from "../core/infra/save";
-import type { GameState } from "../core/state";
+import type { GameState } from "../shared/state";
 import { sceneSvg } from "./art/scene";
 import { prologueArtSvg, titleArtSvg } from "./art/story";
 import type { Handlers, UiState } from "./ui-state";
@@ -77,34 +77,34 @@ export function renderTitle(
       const slot = i as 0 | 1 | 2;
       addTitle(
         formatSaveSlot(slot, saves.manual[slot]),
-        () => h.onSaveSlot(slot),
+        () => h.title.save(slot),
         !check.ok,
         check.ok ? undefined : check.reason
       );
     }
-    addTitle(RESUME_TEXT.menuBack, () => h.onTitleView("menu"));
+    addTitle(RESUME_TEXT.menuBack, () => h.title.view("menu"));
     return;
   }
 
   if (titleView === "load") {
-    addTitle(formatSaveSlot("auto", saves.auto), () => h.onLoadSlot("auto"), saves.auto === null);
+    addTitle(formatSaveSlot("auto", saves.auto), () => h.title.load("auto"), saves.auto === null);
     for (let i = 0; i < MANUAL_SLOTS; i++) {
       const slot = i as 0 | 1 | 2;
-      addTitle(formatSaveSlot(slot, saves.manual[slot]), () => h.onLoadSlot(slot), saves.manual[slot] === null);
+      addTitle(formatSaveSlot(slot, saves.manual[slot]), () => h.title.load(slot), saves.manual[slot] === null);
     }
-    addTitle(RESUME_TEXT.menuBack, () => h.onTitleView("menu"));
+    addTitle(RESUME_TEXT.menuBack, () => h.title.view("menu"));
     return;
   }
 
   if (pausedInGame) {
-    addTitle("여행으로 돌아간다", h.onResumeCurrent);
+    addTitle("여행으로 돌아간다", h.title.resume);
     const check = currentState ? canManualSave(currentState) : { ok: false as const, reason: "저장 불가" };
-    addTitle(RESUME_TEXT.saveMenu, () => h.onTitleView("save"), !check.ok, check.ok ? undefined : check.reason);
+    addTitle(RESUME_TEXT.saveMenu, () => h.title.view("save"), !check.ok, check.ok ? undefined : check.reason);
   }
   if (hasAnySave(saves)) {
-    addTitle(RESUME_TEXT.loadMenu, () => h.onTitleView("load"));
+    addTitle(RESUME_TEXT.loadMenu, () => h.title.view("load"));
   }
-  addTitle(RESUME_TEXT.newGame, h.onStartPrologue);
+  addTitle(RESUME_TEXT.newGame, h.title.startPrologue);
 }
 
 /** 새로 시작 전 짧은 세계 도입(프롤로그) 카드 화면 */
@@ -138,8 +138,8 @@ export function renderPrologue(root: HTMLElement, step: number, h: Handlers): vo
     box.append(button(choiceHtml(label), onClick));
   };
   if (isLast) {
-    addBtn(RESUME_TEXT.prologueBegin, h.onRestart);
+    addBtn(RESUME_TEXT.prologueBegin, h.title.restart);
   } else {
-    addBtn(RESUME_TEXT.prologueNext, h.onPrologueNext);
+    addBtn(RESUME_TEXT.prologueNext, h.title.nextPrologue);
   }
 }

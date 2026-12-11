@@ -1,7 +1,8 @@
 // 던전 갈림길 화면의 선택지: 방 단서와 나가기. 단서는 스포일러를 막으려고 모두 같은 통로 아이콘이다.
 
 import { DUNGEON_TEXT } from "../../content/explore";
-import { currentRoom, roomDoor, type Dungeon } from "../../core/explore/dungeon";
+import { currentRoom, roomDoor } from "../../core/explore/dungeon";
+import type { Dungeon } from "../../shared/state";
 import type { Handlers } from "../ui-state";
 import type { ChoiceList } from "../widgets";
 

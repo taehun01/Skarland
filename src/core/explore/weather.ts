@@ -2,12 +2,9 @@
 // 지금은 시각 연출과 변화 지문만 다루며, 규칙 효과는 두지 않는다.
 
 import { WEATHER_TEXT } from "../../content/explore";
-import type { RegionId } from "../../data/regions";
+import type { RegionId, Weather } from "../../shared/ids";
+import type { GameState } from "../../shared/state";
 import type { Rng } from "../infra/rng";
-import type { GameState } from "../state";
-
-/** 눈 날씨 4단계: 맑음(눈 없음) · 잔눈 · 눈보라 · 눈폭풍 */
-export type Weather = "clear" | "snow" | "blizzard" | "snowstorm";
 
 /** [임시값] 지역별 눈 날씨 확률 (합 = 1). 프로스트비크는 눈보라·눈폭풍 없음, 눈폭풍은 윈드워치 전용, 윈드워치는 맑음 없음 */
 export const REGION_WEATHER: Record<RegionId, Readonly<Record<Weather, number>>> = {

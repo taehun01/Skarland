@@ -3,56 +3,10 @@
 
 import { RETURN_TEXT } from "../content/explore";
 import { REGIONS } from "../data/regions";
-import type { GameState } from "./state";
-import type { Run } from "./run";
-
-/** 스냅샷 차분으로 잡기 어려운 명시적 연출 신호 */
-export interface FxCue {
-  hpDelta?: number;
-  enemyDmg?: number;
-  levelUp?: boolean;
-  wordBurst?: boolean;
-  skillUp?: boolean;
-}
-
-/** 자막 1줄 시점의 화면·연출 보조 힌트 (저장 대상 아님) */
-export interface FrameCue {
-  /** 장면 배경 키 강제 지정 (예: "opening:hold" → "opening:wreck") */
-  sceneKey?: string;
-  /** 장면 머리줄 장소 이름 강제 지정 */
-  placeLabel?: string;
-  /** 이르사 서리 룬 발현 점멸 명시 제어 */
-  irsaRunePulse?: boolean;
-  /** 전투 상태에서 적 표시 제어 ("hidden": 등장 전 또는 쓰러진 뒤 숨김) */
-  enemy?: "hidden";
-  /** 추가 연출 신호 */
-  fx?: FxCue;
-  /** 결과 자막 구간을 끝내고 새 장면으로 복귀하는 전환 프레임 여부 */
-  returnFrame?: true;
-}
-
-/** 대본(opening·main·events) 줄별 중간 전환 선언 */
-export interface SceneCue {
-  /** 이 줄부터 적용할 배경 키 */
-  sceneKey?: string;
-  /** 이 줄부터 적용할 장소 라벨 */
-  placeLabel?: string;
-  /** 이 줄부터 이르사 서리 룬 발현 점멸 여부 */
-  irsaRunePulse?: boolean;
-  /** 적 숨김 여부 */
-  enemy?: "hidden";
-  /** 이 줄 시점에 발동할 장면 효과 */
-  apply?: "hurt" | "breath" | "battle" | "letters" | "effect";
-  /** 추가 연출 신호 */
-  fx?: FxCue;
-}
-
-/** 자막 1줄 = 1프레임 */
-export interface StoryFrame {
-  line: string;
-  view: GameState;
-  cue?: FrameCue;
-}
+import type { FrameCue, SceneCue, StoryFrame } from "../shared/cues";
+import type { GameState } from "../shared/state";
+import type { Run } from "./context";
+import { activeScreen } from "./state";
 
 /** 현재 행동의 이야기 칸을 비운다 */
 export function clearStory(run: Run): void {
@@ -106,7 +60,7 @@ export function replayFrames(run: Run, frames: readonly StoryFrame[]): void {
 }
 
 /** 현재 상태에 맞는 복귀 전환 문장 1줄 */
-export function returnLineFor(s: GameState): string {
+function returnLineFor(s: GameState): string {
   if (s.dungeon) return RETURN_TEXT.dungeon;
   if (s.travel) return RETURN_TEXT.road;
   if (s.hall) return RETURN_TEXT.hall;
@@ -130,17 +84,32 @@ export function emitReturn(run: Run): void {
 export function sceneSegmentKey(f: StoryFrame): string {
   const s = f.view;
   if (f.cue?.sceneKey) return `cue:${f.cue.sceneKey}:${s.battle ? "b" : "n"}`;
-  if (s.opening) return `opening:${s.opening.scene}:${s.battle ? "b" : "n"}`;
-  if (s.saga) return `saga:${s.saga.scene}`;
-  if (s.battle) return `battle:${s.battle.enemy.id}:${s.dungeon ? `d:${s.dungeon.place ?? s.dungeon.region}` : `r:${s.here}`}`;
-  if (s.event) return `event:${s.event.id}`;
-  if (s.camp) return `camp:${s.here}`;
-  if (s.hall) return "hall";
-  if (s.shop) return `shop:${s.shop.town ? s.at : s.here}`;
-  if (s.runeShop) return `rune:${s.at}`;
-  if (s.dungeon) return `dungeon:${s.dungeon.place ?? s.dungeon.region}`;
-  if (s.travel) return `road:${s.here}`;
-  return `town:${s.at}`;
+  switch (activeScreen(s)) {
+    case "opening":
+      return `opening:${s.opening!.scene}:${s.battle ? "b" : "n"}`;
+    case "saga":
+      return `saga:${s.saga!.scene}`;
+    case "battle":
+      return `battle:${s.battle!.enemy.id}:${s.dungeon ? `d:${s.dungeon.place ?? s.dungeon.region}` : `r:${s.here}`}`;
+    case "event":
+      return `event:${s.event!.id}`;
+    case "camp":
+      return `camp:${s.here}`;
+    case "hall":
+      return "hall";
+    case "shop":
+      return `shop:${s.shop!.town ? s.at : s.here}`;
+    case "runeShop":
+      return `rune:${s.at}`;
+    case "dungeon":
+      return `dungeon:${s.dungeon!.place ?? s.dungeon!.region}`;
+    case "road":
+      return `road:${s.here}`;
+    case "dead":
+      return s.travel ? `road:${s.here}` : `town:${s.at}`;
+    case "town":
+      return `town:${s.at}`;
+  }
 }
 
 /** SceneCue에서 시각 전용 FrameCue를 뽑아낸다 */

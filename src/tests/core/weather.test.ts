@@ -1,13 +1,14 @@
-// 눈 날씨 시스템(core/weather.ts): 지역별 확률, 낮밤 전환·여관 취침·지역 진입 시 갱신과 변화 지문.
+// 눈 날씨 시스템(core/explore/weather.ts): 지역별 확률, 낮밤 전환·여관 취침·지역 진입 시 갱신과 변화 지문.
 
 import { describe, expect, it } from "vitest";
 import { WEATHER_TEXT } from "../../content/explore";
-import { REGION_IDS } from "../../data/regions";
-import { newGame } from "../../core/game";
 import { innPrice } from "../../core/actions/town";
-import { createRng } from "../../core/infra/rng";
 import { DAY_STEPS } from "../../core/explore/time";
-import { REGION_WEATHER, rollWeather, weatherChangeLine, type Weather } from "../../core/explore/weather";
+import { REGION_WEATHER, rollWeather, weatherChangeLine } from "../../core/explore/weather";
+import { newGame } from "../../core/game";
+import { createRng } from "../../core/infra/rng";
+import { REGION_IDS } from "../../data/regions";
+import type { Weather } from "../../shared/ids";
 
 describe("지역별 눈 날씨 확률", () => {
   it("모든 지역의 확률 합은 1이다", () => {

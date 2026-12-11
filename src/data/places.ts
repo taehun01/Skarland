@@ -1,15 +1,13 @@
 // 고정·숨은 장소 레지스트리와 조회 함수 (세부 데이터는 data/places/ 아래).
 
-import { meets } from "../core/world/flags";
+import { meets } from "../shared/flags";
+import type { RegionId } from "../shared/ids";
 import { eventById } from "./events/registry";
 import type { EventDef } from "./events/types";
-import type { RegionId } from "./regions";
 import { CHAIN_PLACES } from "./places/chains";
 import { HIDDEN_PLACES } from "./places/hidden";
 import { BROTHERHOOD_PLACES, MAIN_PLACES } from "./places/special";
 import type { PlaceChief, PlaceDef } from "./places/types";
-
-export type { PlaceChief, PlaceDef };
 
 export const PLACES: readonly PlaceDef[] = [
   ...CHAIN_PLACES,

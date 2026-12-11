@@ -4,9 +4,10 @@
 import { TRAVEL_TEXT } from "../../content/explore";
 import { placeById } from "../../data/places";
 import { REGIONS } from "../../data/regions";
+import type { GameState } from "../../shared/state";
 import { travelStage } from "../explore/travel";
 import { isWeather } from "../explore/weather";
-import type { GameState } from "../state";
+import { activeScreen, type ScreenMode } from "../state";
 
 /** 저장 형식 버전. 현재 버전과 일치하는 저장만 읽는다. */
 export const SAVE_VERSION = 11;
@@ -14,7 +15,7 @@ export const SAVE_VERSION = 11;
 /** 수동 저장 칸 수 (자동 저장 1칸과 별도) */
 export const MANUAL_SLOTS = 3;
 
-export type SaveKind = "auto" | "manual";
+type SaveKind = "auto" | "manual";
 export type SaveSlotId = "auto" | 0 | 1 | 2;
 
 export interface SaveFile {
@@ -83,11 +84,6 @@ export function hasAnySave(store: SaveStore): boolean {
   return store.auto !== null || store.manual.some((s) => s !== null);
 }
 
-/** 저장 칸 ID로 해당 저장 파일 조회 */
-export function getSaveById(store: SaveStore, id: SaveSlotId): SaveFile | null {
-  return id === "auto" ? store.auto : store.manual[id] ?? null;
-}
-
 /** 저장이 들어 있는 칸 목록(자동 먼저, 이어서 수동 1~3번) */
 export function filledSaveEntries(store: SaveStore): { id: SaveSlotId; file: SaveFile }[] {
   const out: { id: SaveSlotId; file: SaveFile }[] = [];
@@ -98,17 +94,22 @@ export function filledSaveEntries(store: SaveStore): { id: SaveSlotId; file: Sav
   return out;
 }
 
+const SAVE_BLOCK_REASON: Partial<Record<ScreenMode, string>> = {
+  dead: "쓰러진 상태",
+  opening: "오프닝 중",
+  saga: "이야기 진행 중",
+  battle: "전투 중",
+  event: "사건 진행 중",
+  shop: "상점 안",
+  runeShop: "상점 안",
+  camp: "야영 중",
+  hall: "회관 안",
+};
+
 /** 수동 저장 허용 여부: 자유 행동 상태(마을·길 위 선택지·던전 방 갈림길)에서만 허용한다. */
 export function canManualSave(state: GameState): { ok: true } | { ok: false; reason: string } {
-  if (state.dead) return { ok: false, reason: "쓰러진 상태" };
-  if (state.opening) return { ok: false, reason: "오프닝 중" };
-  if (state.saga) return { ok: false, reason: "이야기 진행 중" };
-  if (state.battle) return { ok: false, reason: "전투 중" };
-  if (state.event) return { ok: false, reason: "사건 진행 중" };
-  if (state.shop || state.runeShop) return { ok: false, reason: "상점 안" };
-  if (state.camp) return { ok: false, reason: "야영 중" };
-  if (state.hall) return { ok: false, reason: "회관 안" };
-  return { ok: true };
+  const reason = SAVE_BLOCK_REASON[activeScreen(state)];
+  return reason ? { ok: false, reason } : { ok: true };
 }
 
 /** 저장 칸에 보여 줄 현재 위치 이름 */

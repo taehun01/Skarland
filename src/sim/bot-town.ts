@@ -8,14 +8,18 @@ import type { Game } from "../core/game";
 import type { Rng } from "../core/infra/rng";
 import { canUse, hallEvents, RANK_ARMORY, RANK_FREE_REST } from "../core/world/brotherhood";
 import { needsRest, townAction } from "../core/world/companion-ops";
-import { meets } from "../core/world/flags";
 import { MAX_QUESTS } from "../core/world/quests";
 import { townEvents } from "../data/events/registry";
-import { itemDef, type ItemId } from "../data/items";
+import { itemDef } from "../data/items";
 import { SAGA_ENTRIES } from "../data/main";
 import { knownPlaces, placeDone } from "../data/places";
-import type { RegionId } from "../data/regions";
-import type { BotOptions } from "./bot";
+import { meets } from "../shared/flags";
+import type { ItemId, RegionId } from "../shared/ids";
+
+export interface BotOptions {
+  /** 이르사를 데리고 다니지 않는다 */
+  noAlly?: boolean;
+}
 
 /** 마을: 여관 → 장비 정리 → 상점 → 룬 → 의뢰 → 떠나기. 한 번에 한 가지씩 한다 */
 export function town(g: Game, rng: Rng, opts: BotOptions) {

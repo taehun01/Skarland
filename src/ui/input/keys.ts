@@ -29,34 +29,25 @@ export function bindKeys(s: Session, handlers: Handlers) {
     // 백틱(`): 개발 모드 전환
     if (e.key === "`" || e.code === "Backquote") {
       e.preventDefault();
-      handlers.onToggleDevMode();
+      handlers.dev.toggle();
       return;
     }
 
     if (e.key === "Escape") {
       e.preventDefault();
       if (ui.prologueStep !== null) {
-        handlers.onPrologueBack();
+        handlers.title.backPrologue();
       } else if (ui.title) {
-        if (ui.titleView !== "menu") handlers.onTitleView("menu");
-        else if (ui.pausedInGame) handlers.onResumeCurrent();
+        if (ui.titleView !== "menu") handlers.title.view("menu");
+        else if (ui.pausedInGame) handlers.title.resume();
       } else if (ui.overlay !== null) {
-        handlers.onOverlay(null);
-      } else if (ui.artView === "map" || ui.mapMenu) {
-        ui.mapMenu = false;
-        handlers.onArtView("scene");
-      } else if (ui.boardMenu) {
-        handlers.onBoardMenu(false);
-      } else if (ui.sellMenu) {
-        handlers.onSellMenu(false);
-      } else if (ui.itemMenu) {
-        handlers.onItemMenu(false);
-      } else if (ui.runeMenu) {
-        handlers.onRuneMenu(false);
-      } else if (ui.wordMenu) {
-        handlers.onWordMenu(false);
+        handlers.nav.overlay(null);
+      } else if (ui.artView === "map" || ui.subMenu === "map") {
+        handlers.nav.artView("scene");
+      } else if (ui.subMenu !== null) {
+        handlers.nav.subMenu(null);
       } else {
-        handlers.onOpenTitle();
+        handlers.title.open();
       }
       return;
     }
@@ -65,9 +56,9 @@ export function bindKeys(s: Session, handlers: Handlers) {
     if (e.key === "Tab" && inGame) {
       e.preventDefault();
       if (ui.overlay !== null) {
-        handlers.onOverlay(null);
+        handlers.nav.overlay(null);
       } else {
-        handlers.onOverlay(beforeRace ? "log" : "gear");
+        handlers.nav.overlay(beforeRace ? "log" : "gear");
       }
       return;
     }
@@ -75,28 +66,27 @@ export function bindKeys(s: Session, handlers: Handlers) {
     // I: 가방 바로 열기/닫기
     if ((k === "i" || e.code === "KeyI") && inGame && !beforeRace) {
       e.preventDefault();
-      handlers.onOverlay(ui.overlay === "gear" ? null : "gear");
+      handlers.nav.overlay(ui.overlay === "gear" ? null : "gear");
       return;
     }
 
     // M: 세계 지도 바로 열기/닫기 (마을이면 출발 선택지도 함께 열어 키보드 출발 지원)
     if ((k === "m" || e.code === "KeyM") && inGame && !viewState.opening) {
       e.preventDefault();
+      const canDepart = !s.game.state.travel && !screenOpen(s.game.state) && !s.game.state.dead && !s.hasMoreStory();
       if (ui.overlay !== null) {
         ui.overlay = null;
-        const canDepart = !s.game.state.travel && !screenOpen(s.game.state) && !s.game.state.dead && !s.hasMoreStory();
-        ui.mapMenu = canDepart;
+        ui.subMenu = canDepart ? "map" : null;
         ui.artView = "map";
         ui.cursor = 0;
         s.drawUiOnly();
         return;
       }
-      if (ui.mapMenu || ui.artView === "map") {
-        ui.mapMenu = false;
+      if (ui.subMenu === "map" || ui.artView === "map") {
+        if (ui.subMenu === "map") ui.subMenu = null;
         ui.artView = "scene";
       } else {
-        const canDepart = !s.game.state.travel && !screenOpen(s.game.state) && !s.game.state.dead && !s.hasMoreStory();
-        ui.mapMenu = canDepart;
+        ui.subMenu = canDepart ? "map" : null;
         ui.artView = "map";
       }
       ui.cursor = 0;
@@ -152,7 +142,7 @@ export function bindKeys(s: Session, handlers: Handlers) {
           const count = Number(tabBar.dataset.tabCount ?? "0");
           if (count > 1) {
             const next = Math.max(0, Math.min(count - 1, ui.townTab + dir));
-            if (next !== ui.townTab) handlers.onTownTab(next);
+            if (next !== ui.townTab) handlers.nav.townTab(next);
           }
           return;
         }

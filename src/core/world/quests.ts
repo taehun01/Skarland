@@ -7,39 +7,16 @@
 // 표식 (03 G1): 고유 의뢰를 맡으면 took:<id>, 마치면 quest:<id>, 우두머리를 쓰러뜨리면 chief:<적 id>.
 
 import { QUEST_TEXT } from "../../content/world";
-import { itemDef, type ItemId } from "../../data/items";
+import { itemDef } from "../../data/items";
 import { PARCELS, UNIQUE_QUESTS, uniqueQuest } from "../../data/quests";
-import { chiefOf, REGIONS, REGION_IDS, type RegionId } from "../../data/regions";
-import { mark } from "./flags";
+import { chiefOf, REGIONS, REGION_IDS } from "../../data/regions";
+import { mark } from "../../shared/flags";
+import type { RegionId } from "../../shared/ids";
+import { keysOf } from "../../shared/keys";
+import type { GameState, Quest, QuestKind } from "../../shared/state";
 import { GEAR_IDS, gearTier } from "../character/items";
 import { distance } from "../explore/travel";
 import type { Rng } from "../infra/rng";
-import type { GameState } from "../state";
-import { keysOf } from "../infra/keys";
-
-/** 의뢰 종류 (F5): 처치 / 배달 / 던전(그 지역 던전 우두머리) */
-type QuestKind = "hunt" | "deliver" | "clear";
-
-/** 의뢰 하나. 게시판에 붙어 있을 때도, 받아서 진행 중일 때도 같은 모양 */
-export interface Quest {
-  /** 한 판 안에서 겹치지 않는 번호 */
-  id: number;
-  kind: QuestKind;
-  /** 의뢰를 붙인 마을. 처치·던전은 해내고 이 마을로 돌아와야 보상을 받는다 */
-  giver: RegionId;
-  /** 처치: 적이 나오는 지역, 던전: 던전이 있는 지역, 배달: 목적지 마을 */
-  region: RegionId;
-  /** 처치할 적 id 와 수 */
-  enemy?: string;
-  count?: number;
-  /** 지금까지 해낸 양 (처치 수, 던전은 0/1) */
-  progress: number;
-  /** 배달 물건 */
-  item?: ItemId;
-  reward: { gold: number; item?: ItemId };
-  /** 마을 고유 인물의 의뢰면 그 id (data/quests.ts) */
-  unique?: string;
-}
 
 export const MAX_QUESTS = 3;
 /** [임시값] 게시판의 반복 의뢰 수 */

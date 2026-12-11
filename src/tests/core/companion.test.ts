@@ -12,7 +12,7 @@ import { battleTurn } from "../../core/combat/battle";
 import { startBattleWith } from "../../core/combat/enemy";
 import { bondScore, campScene, FIRST_CAMP_SCENE, innScene, IRSA, newCompanion, onDeed, onFollow, onIgnore, REACT_CHANCE, stageOf, STAGE, TRUST } from "../../core/world/companion";
 import { allyOf } from "../../core/world/companion-ops";
-import { mark } from "../../core/world/flags";
+import { mark } from "../../shared/flags";
 import type { Game } from "../../core/game";
 import { neighbors } from "../../core/explore/travel";
 import { createRng } from "../../core/infra/rng";

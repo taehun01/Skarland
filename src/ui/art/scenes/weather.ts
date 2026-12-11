@@ -1,6 +1,6 @@
 // 장면 배경 위 날씨(눈·눈보라·눈폭풍)·굴뚝 연기·창불·빛 오버레이.
 
-import type { Weather } from "../../../core/explore/weather";
+import type { Weather } from "../../../shared/ids";
 
 // ── 잔잔한 환경 오버레이 ──
 

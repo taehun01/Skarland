@@ -3,7 +3,7 @@
 // 단계별 배열은 [0: 공범, 1: 파트너, 2: 내 편, 3: 유일한 온기] 순서다 (core/world/companion.ts stageOf).
 // 목소리 기준: 무심하고 담백한 관찰자 톤의 자연스러운 반말("너" 호칭). 과도한 다정함·비꼼·도발·허세·연애/사랑 표현 금지.
 
-import { josa } from "../../content/format";
+import { josa } from "../../shared/format";
 
 type DrainFn = (enemy: string, dmg: number, selfHeal: number) => string;
 type BindBreakFn = (enemy: string) => string;

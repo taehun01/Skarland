@@ -1,37 +1,21 @@
-// 한 판을 돌리는 문맥(상태·난수·바깥 알림)과, 여러 행동 파일(play-*.ts)이 함께 쓰는 화면 판정·공용 처리.
+// 여러 행동 파일(core/actions/*.ts)이 함께 쓰는 화면 판정과 공용 처리. 문맥 모양(Run·GameHooks)은 core/context.ts.
 
 import { BAG_TEXT, ITEM_TEXT } from "../content/character";
 import { DEATH } from "../content/combat";
 import { DECEIVED } from "../content/explore";
 import { QUEST_TEXT } from "../content/world";
+import type { FrameCue } from "../shared/cues";
+import type { SkillId } from "../shared/ids";
+import { CHARM_REVIVE, gearTier } from "./character/items";
+import { overloaded, regen } from "./character/player";
+import { train } from "./character/skills";
+import type { Run } from "./context";
+import { advanceClock } from "./explore/time";
+import { screenOpen } from "./state";
+import { clearStory, pushLine } from "./timeline";
 import { activeClues } from "./world/clues";
 import { onDeed, onStep } from "./world/companion";
-import { CHARM_REVIVE, gearTier } from "./character/items";
-import { overloaded, regen, type Player } from "./character/player";
 import { checkDeliveries } from "./world/quests";
-import { train, type SkillId } from "./character/skills";
-import { advanceClock } from "./explore/time";
-import type { Rng } from "./infra/rng";
-import { screenOpen, type GameState } from "./state";
-import { clearStory, pushLine, type FrameCue, type StoryFrame } from "./timeline";
-
-/** 게임 밖(화면)에 알리는 일 */
-export interface GameHooks {
-  /** 자동 저장할 때 (마을에 닿을 때, 여관에서 잘 때). 상태를 그대로 넘긴다 */
-  onSave?(state: GameState): void;
-  /** 자막 1줄이 쌓일 때 그 시점의 화면·수치 스냅샷 프레임을 알린다 */
-  onFrame?(frame: StoryFrame): void;
-}
-
-/** 한 판의 문맥. p 는 state.player 와 같은 객체다 */
-export interface Run {
-  state: GameState;
-  p: Player;
-  rng: Rng;
-  /** 날씨 전용 난수 (전투·이벤트 등 본편 시드 재현성을 흔들지 않게 분리) */
-  weatherRng: Rng;
-  hooks: GameHooks;
-}
 
 /** [임시값] 단서가 속였을 때 그렇다고 알려 주는 확률 */
 const DECEIVED_SHOW = 0.3;

@@ -1,12 +1,13 @@
 // 북방 도트 지도 (07.5 하이브리드 PNG 지형 + SVG 오버레이, 지형 곡선 경로·선택지 포커스 단방향 연동).
 // 위치는 그림용일 뿐이고, 실제 거리는 data/regions.ts ROADS 가 정한다. 이동은 아래 선택지로만 한다.
 
-import { REGIONS, ROADS, type RegionId } from "../../data/regions";
-import { PLACES, foundFlag, placeDone } from "../../data/places";
-import { neighbors, type Travel } from "../../core/explore/travel";
 import { isDarkUi } from "../../core/explore/time";
-import type { GameState } from "../../core/state";
-import { keysOf } from "../../core/infra/keys";
+import { neighbors } from "../../core/explore/travel";
+import { PLACES, foundFlag, placeDone } from "../../data/places";
+import { REGIONS, ROADS } from "../../data/regions";
+import type { RegionId } from "../../shared/ids";
+import { keysOf } from "../../shared/keys";
+import type { GameState, Travel } from "../../shared/state";
 import worldMapDayPng from "../../assets/scenes/world-map-day.png";
 import worldMapNightPng from "../../assets/scenes/world-map-night.png";
 import {

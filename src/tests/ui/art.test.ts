@@ -1,15 +1,14 @@
 // 07.5 전체 하이브리드 장면(마을·길·던전·고정 장소·실내·야영·이야기·메인/프롤로그), 적 스프라이트, 지도 단위 테스트.
 
 import { describe, expect, it } from "vitest";
-import type { Companion } from "../../core/world/companion";
 import { makeEnemy, startBattleWith, startElite } from "../../core/combat/enemy";
 import { newDungeon } from "../../core/explore/dungeon";
 import { createRng } from "../../core/infra/rng";
 import { newState } from "../../core/state";
-import type { GameState } from "../../core/state";
 import { BOSSES } from "../../data/bosses";
 import { openingScene } from "../../data/opening";
 import { REGIONS, REGION_IDS } from "../../data/regions";
+import type { Companion, GameState } from "../../shared/state";
 import { sceneSvg } from "../../ui/art/scene";
 import { enemySpriteSvg } from "../../ui/art/enemies/enemy";
 import { prologueArtSvg, titleArtSvg } from "../../ui/art/story";

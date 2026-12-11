@@ -1,7 +1,7 @@
 // 보조 화면(기술 / 가방 / 기록 / 일지): Tab 으로 가방이 먼저 열리고 WASD 키보드 커서와 E 로 조작한다.
 
 import { QUEST_TEXT } from "../../content/world";
-import type { GameState } from "../../core/state";
+import type { GameState } from "../../shared/state";
 import { renderGearTab } from "./gear";
 import { renderJournalTab } from "./journal";
 import { renderPowersTab } from "./powers";
@@ -47,7 +47,7 @@ export function renderSubscreen(
     b.dataset.kbdCell = "1";
     b.dataset.subTab = t.id;
     b.innerHTML = `${t.label}${t.badge ? `<span class="dot-badge" aria-label="새 변화"></span>` : ""}`;
-    b.addEventListener("click", () => h.onOverlay(t.id));
+    b.addEventListener("click", () => h.nav.overlay(t.id));
     tabsWrap.append(b);
   }
 
@@ -60,7 +60,7 @@ export function renderSubscreen(
   titleBtn.dataset.kbdCell = "1";
   titleBtn.textContent = "메인";
   titleBtn.title = "메인 화면";
-  titleBtn.addEventListener("click", () => h.onOpenTitle());
+  titleBtn.addEventListener("click", () => h.title.open());
 
   const closeBtn = document.createElement("button");
   closeBtn.type = "button";
@@ -68,7 +68,7 @@ export function renderSubscreen(
   closeBtn.dataset.kbdCell = "1";
   closeBtn.textContent = "닫기";
   closeBtn.title = "닫기 (Tab / Esc)";
-  closeBtn.addEventListener("click", () => h.onOverlay(null));
+  closeBtn.addEventListener("click", () => h.nav.overlay(null));
 
   rightBtns.append(titleBtn, closeBtn);
   nav.append(tabsWrap, rightBtns);

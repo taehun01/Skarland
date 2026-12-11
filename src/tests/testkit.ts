@@ -1,18 +1,18 @@
 // 테스트에서 판을 진행시키는 도우미. 게임 코드는 이 파일을 쓰지 않는다.
 // 화면마다 무난한 행동 하나를 골라 한 번 움직인다. 규칙이 바뀌면 여기만 고치면 된다.
 
-import { eventById } from "../data/events/registry";
-import { currentRoom, roomDoor } from "../core/explore/dungeon";
-import { sagaScene } from "../data/main";
-import { meets, mark } from "../core/world/flags";
-import { shownOptions } from "../core/world/events";
-import { newGame, type Game } from "../core/game";
-import { newPlayer, overloaded, type Player } from "../core/character/player";
-import { createRng, type Rng } from "../core/infra/rng";
-import type { RegionId } from "../data/regions";
-import { neighbors } from "../core/explore/travel";
+import { newPlayer, overloaded } from "../core/character/player";
 import { pendingLevels } from "../core/character/skills";
-import type { SceneKind } from "../core/explore/choices";
+import { currentRoom, roomDoor } from "../core/explore/dungeon";
+import { neighbors } from "../core/explore/travel";
+import { newGame, type Game } from "../core/game";
+import { createRng, type Rng } from "../core/infra/rng";
+import { shownOptions } from "../core/world/events";
+import { eventById } from "../data/events/registry";
+import { sagaScene } from "../data/main";
+import { mark, meets } from "../shared/flags";
+import type { RegionId, SceneKind } from "../shared/ids";
+import type { Player } from "../shared/state";
 
 /** 이벤트에서 지금 보이는 마지막 고를 거리 (길 이벤트는 늘 "지나간다", 조건 없음) */
 export const lastOption = (g: Game) => {

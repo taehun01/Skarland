@@ -2,15 +2,15 @@
 
 import { describe, expect, it } from "vitest";
 import { RETURN_TEXT, TIME_TEXT } from "../../content/explore";
-import { newGame } from "../../core/game";
-import type { StoryFrame } from "../../core/timeline";
-import { newCompanion } from "../../core/world/companion";
-import { mark } from "../../core/world/flags";
-import { newDungeon } from "../../core/explore/dungeon";
-import { createRng } from "../../core/infra/rng";
-import { eventById } from "../../data/events/registry";
-import { openEvent } from "../../core/actions/event";
 import { enterSaga } from "../../core/actions/story";
+import { newDungeon } from "../../core/explore/dungeon";
+import { newGame } from "../../core/game";
+import { createRng } from "../../core/infra/rng";
+import { newCompanion } from "../../core/world/companion";
+import { openEvent } from "../../core/world/events";
+import { eventById } from "../../data/events/registry";
+import type { StoryFrame } from "../../shared/cues";
+import { mark } from "../../shared/flags";
 import { diffFrameFx, takeSnapshot } from "../../ui/fx";
 
 function startWithFrames(seed: number, race: "northman" | null = "northman") {

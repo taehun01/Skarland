@@ -1,7 +1,7 @@
 // 전투·장면 싸움·은신·우두머리·적 상태·죽음 공통 글.
 
 import { FOE_KINDS, type EnemyKind } from "../data/foes";
-import { josa, vary } from "./format";
+import { josa, vary } from "../shared/format";
 
 const ENEMY_STATUS: readonly { min: number; text: string }[] = [
   { min: 1, text: "멀쩡하다" },

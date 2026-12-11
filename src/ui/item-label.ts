@@ -1,7 +1,8 @@
 // 물건 한 줄 글: 장비 수치, 지금 장비와의 공격·방어 차이, 상점·싸움 목록의 물건 이름 줄.
 
-import type { Player } from "../core/character/player";
-import { itemDef, type ItemId } from "../data/items";
+import { itemDef } from "../data/items";
+import type { ItemId } from "../shared/ids";
+import type { Player } from "../shared/state";
 
 /** 현재 장착 장비 대비 공격·방어 증감 표시 (무게 제외) */
 export function equipDiffHtml(p: Player, id: ItemId): string {

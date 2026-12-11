@@ -83,7 +83,7 @@ export const BROTHERHOOD_HALL_EVENTS: readonly EventDef[] = [
     ],
   },
   {
-    // 둘째 의뢰의 조건(core/brotherhood.ts RANK_NEEDS)이 모자랄 때 (03 G10)
+    // 둘째 의뢰의 조건(core/world/brotherhood.ts RANK_NEEDS)이 모자랄 때 (03 G10)
     id: "bro_t2_wait",
     place: "town",
     region: "bones",
@@ -185,7 +185,7 @@ export const BROTHERHOOD_HALL_EVENTS: readonly EventDef[] = [
     ],
   },
   {
-    // 쫓겨난 뒤 무덤을 지키는 일을 쌓으면 보인다 (core/brotherhood.ts)
+    // 쫓겨난 뒤 무덤을 지키는 일을 쌓으면 보인다 (core/world/brotherhood.ts)
     id: "bro_return",
     place: "town",
     region: "bones",

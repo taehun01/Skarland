@@ -1,4 +1,4 @@
-// 길 위 선택지 뽑기 (core/choices.ts): 개수·종류 겹침 없음, 지역 단서, 회복 가중치, 속임, 밤 가중치.
+// 길 위 선택지 뽑기 (core/explore/choices.ts): 개수·종류 겹침 없음, 지역 단서, 회복 가중치, 속임, 밤 가중치.
 
 import { describe, expect, it } from "vitest";
 import { WALK_LINES } from "../../content/explore";

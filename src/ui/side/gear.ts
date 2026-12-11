@@ -1,8 +1,9 @@
 // 보조 화면 "가방": 상단 공격·방어 요약, 장비 칸, SkyUI식 카테고리 짐 목록, 하단 골드·무게 분리 표시.
 
 import { attackOf, defenseOf, loadOf, overloaded } from "../../core/character/player";
-import type { GameState } from "../../core/state";
-import { itemDef, type ItemDef, type ItemId } from "../../data/items";
+import { itemDef, type ItemDef } from "../../data/items";
+import type { ItemId } from "../../shared/ids";
+import type { GameState } from "../../shared/state";
 import { equipDiffHtml, gearInfo } from "../item-label";
 import type { BagCategory, Handlers, UiState } from "../ui-state";
 import { small } from "../widgets";
@@ -59,7 +60,7 @@ export function renderGearTab(
     row.append(info);
     if (canUnequip && def) {
       const btn = small("해제", () => {
-        h.onRecordChoice(`${def.name} 해제`);
+        h.recordChoice(`${def.name} 해제`);
         h.keep((g) => g.unequip(which));
       });
       btn.dataset.kbdCell = "1";
@@ -94,7 +95,7 @@ export function renderGearTab(
     b.dataset.bagCat = cat.id;
     b.setAttribute("aria-selected", String(ui.bagCategory === cat.id));
     b.textContent = `${cat.label} (${count})`;
-    b.addEventListener("click", () => h.onBagCategory(cat.id));
+    b.addEventListener("click", () => h.nav.bagCategory(cat.id));
     catBar.append(b);
   }
   bagSec.append(catBar);
@@ -108,7 +109,7 @@ export function renderGearTab(
     const diff = equipDiffHtml(p, id);
     const canUse = d.kind === "use" && d.field && field;
     const canEquip = (d.kind === "weapon" || d.kind === "armor") && free;
-    const canDrop = free && !(s.shop && ui.sellMenu);
+    const canDrop = free && !(s.shop && ui.subMenu === "sell");
     const hasAction = Boolean(canUse || canEquip || canDrop);
 
     const row = document.createElement("div");
@@ -129,7 +130,7 @@ export function renderGearTab(
     acts.className = "item-actions";
     if (canUse) {
       const btn = small("쓰기", () => {
-        h.onRecordChoice(`${d.name} 사용`);
+        h.recordChoice(`${d.name} 사용`);
         h.keep((g) => g.use(i));
       });
       btn.dataset.kbdCell = "1";
@@ -138,7 +139,7 @@ export function renderGearTab(
     }
     if (canEquip) {
       const btn = small("장착", () => {
-        h.onRecordChoice(`${d.name} 장착`);
+        h.recordChoice(`${d.name} 장착`);
         h.keep((g) => g.equip(i));
       });
       btn.dataset.kbdCell = "1";
@@ -147,7 +148,7 @@ export function renderGearTab(
     }
     if (canDrop) {
       const btn = small("버리기", () => {
-        h.onRecordChoice(`${d.name} 버리기`);
+        h.recordChoice(`${d.name} 버리기`);
         h.keep((g) => g.drop(i));
       });
       btn.dataset.kbdCell = "1";

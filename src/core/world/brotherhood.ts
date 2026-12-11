@@ -1,4 +1,4 @@
-// 배로우워든 브라더후드 (03 G6). 데이터는 data/events/brotherhood.ts, 장소는 data/places.ts.
+// 배로우워든 브라더후드 (03 G6). 데이터는 data/events/brotherhood/, 장소는 data/places.ts.
 // - 시험을 마치고 회관에서 자리를 받으면 든다 (state.brotherhood 가 생긴다).
 // - 자리: 1 게이트워든(회관 숙소 공짜) · 2 케른워든(브라더후드 무기고 할인) · 3 배로우워든(이름 있는 물건, 장면이 준다).
 // - 숨은 자리 점수: 배로우를 털거나 거인 뼈를 떼어 가는 선택(barrow: "rob")에 깎이고, 무덤을 지키는 선택(keep)에 조금 오른다.
@@ -10,24 +10,9 @@
 import { BROTHER_NEED_TEXT, BROTHER_TEXT } from "../../content/world";
 import { hallScenes } from "../../data/events/registry";
 import type { BarrowDeed, EventDef } from "../../data/events/types";
-import { mark } from "./flags";
+import { mark } from "../../shared/flags";
+import type { Brotherhood, GameState } from "../../shared/state";
 import { withMe } from "./companion";
-import type { GameState } from "../state";
-
-/**
- * 배로우워든 브라더후드 (03 G6, core/brotherhood.ts). 시험을 마치고 들어가면 생긴다.
- * standing 은 숨은 자리 점수: 배로우를 털면 깎이고 무덤을 지키면 오른다. 바닥에 닿으면 쫓겨난다(out).
- */
-export interface Brotherhood {
-  /** 1 게이트워든 · 2 케른워든 · 3 배로우워든 */
-  rank: number;
-  standing: number;
-  out: boolean;
-  /** 쫓겨난 뒤 쌓은 좋은 일 (다시 받아 줄지) */
-  amends: number;
-  /** 든 뒤 무덤을 지킨 일 수 (다음 자리 의뢰의 조건, 03 G10) */
-  kept: number;
-}
 
 /** [임시값] 자리 점수: 처음, 시험 중에 털었으면 처음, 한도, 털면, 지키면. 쫓겨난 뒤 다시 받아 주는 좋은 일 수와 그때 점수 */
 export const STANDING = { start: 3, robbedStart: 2, max: 5, rob: -1, keep: 1, back: 3, backAt: 2 };

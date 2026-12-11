@@ -1,21 +1,11 @@
 // 싸울 적 만들기: 지역 적 고르기, 이벤트가 고른 적, 정예, 플레이어 레벨과 우두머리 몫에 맞춘 세기 (F4, 05 S4).
 
 import { ELITES } from "../../data/elites";
-import { enemyById, REGIONS, type EnemyDef, type RegionId } from "../../data/regions";
-import type { Battle } from "./battle";
+import { enemyById, REGIONS } from "../../data/regions";
+import type { EnemyDef } from "../../data/regions-types";
+import type { RegionId } from "../../shared/ids";
+import type { Battle, Enemy } from "../../shared/state";
 import type { Rng } from "../infra/rng";
-
-export interface Enemy {
-  /** data/regions.ts 의 적 id */
-  id: string;
-  name: string;
-  hp: number;
-  maxHp: number;
-  atk: number;
-  def: number;
-  /** 이기면 얻는 골드 [최소, 최대] */
-  gold: [number, number];
-}
 
 /** region 지역의 정예 적과 마주친다 (05 S4). 아직 나를 못 봤다: 몰래 지나갈 수도 있다. 우두머리만큼 세다 */
 export function startElite(region: RegionId, level = 1): Battle {

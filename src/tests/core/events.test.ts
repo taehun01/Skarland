@@ -1,4 +1,4 @@
-// 이벤트 데이터와 처리 (core/events.ts·play-event.ts): 형식, 조건, 결과 적용, 뒤이은 싸움.
+// 이벤트 데이터와 처리 (core/world/events.ts·core/actions/event.ts): 형식, 조건, 결과 적용, 뒤이은 싸움.
 
 import { describe, expect, it } from "vitest";
 import { DUNGEON_EVENTS, EVENTS, FIELD_EVENTS, eventById } from "../../data/events/registry";

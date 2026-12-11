@@ -3,10 +3,11 @@
 // 우두머리처럼 약점 하나와 고유 행동 하나가 있다 (data/bosses.ts 의 틀). 쓰러뜨리면 좋은 전리품 한 점.
 // 숫자는 모두 [임시값].
 
-import type { RegionId, EnemyDef } from "./regions";
+import type { RegionId } from "../shared/ids";
 import type { Boss } from "./bosses";
+import type { EnemyDef } from "./regions-types";
 
-export interface EliteDef extends EnemyDef, Boss {
+interface EliteDef extends EnemyDef, Boss {
   /** 길 위 단서 (강한 기척) */
   sign: string;
   /** 마주쳤을 때 */

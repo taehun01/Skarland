@@ -4,24 +4,11 @@
 import type { Deed, EventDef } from "../../data/events/types";
 import { IRSA_TEXT } from "../../data/irsa/lines";
 import { IRSA_FROWN, IRSA_IGNORED, IRSA_LIKED } from "../../data/irsa/reactions";
-import { REGIONS, type RegionId } from "../../data/regions";
+import { REGIONS } from "../../data/regions";
+import { mark } from "../../shared/flags";
+import type { RegionId } from "../../shared/ids";
+import type { Companion, GameState } from "../../shared/state";
 import type { Rng } from "../infra/rng";
-import type { GameState } from "../state";
-import { mark } from "./flags";
-
-/** 동료 이르사 상태 (with: 동행 / waiting: 마을 대기 / left: 신뢰 바닥으로 떠남) */
-export interface Companion {
-  mode: "with" | "waiting" | "left";
-  town: RegionId;
-  hp: number;
-  maxHp: number;
-  down: boolean;
-  trust: number;
-  warned: number;
-  steps: number;
-  battles: number;
-  amends: number;
-}
 
 /** [임시값] 이르사의 몸과 서리피 룬 협공 수치 */
 export const IRSA = {
@@ -66,10 +53,10 @@ export const STAGE = { stepsPer: 28, battlesPer: 9, at: [0, 16, 30, 44] as const
 /** [임시값] 첫 모닥불 전용 장면(irsa_scene_0)이 열리기 위한 최소 동행 걸음·전투 수 */
 export const FIRST_CAMP_SCENE = { steps: 15, battles: 3 };
 
-export type Stage = 0 | 1 | 2 | 3;
+type Stage = 0 | 1 | 2 | 3;
 
 /** 장면 선택 표식별 감정선 점수 */
-export const SCENE_POINTS: Readonly<Record<string, number>> = {
+const SCENE_POINTS: Readonly<Record<string, number>> = {
   "hoar:accepted": 2,
   "irsa:s0_fire": 1,
   "irsa:s1_same": 1,

@@ -8,12 +8,12 @@ import { RUMORS } from "../../data/rumors";
 import { activeClues } from "../../core/world/clues";
 import { hallEvents, onBarrow, RANK_NEEDS, STANDING } from "../../core/world/brotherhood";
 import { shownOptions } from "../../core/world/events";
-import { mark } from "../../core/world/flags";
+import { mark } from "../../shared/flags";
 import { resumeGame, type Game } from "../../core/game";
 import { GEAR_IDS, shopPrice } from "../../core/character/items";
 import { deserialize, serialize } from "../../core/infra/save";
 import { nextDungeonDoor, inScene, stepOnce, finishBattle, atTown, walkInto } from "../testkit";
-import type { RegionId } from "../../data/regions";
+import type { RegionId } from "../../shared/ids";
 
 /** region 마을에 있는 판 (사슬 표식을 바로 붙여 시작한다). 골드는 200 */
 function at(region: RegionId, flags: string[] = [], seed = 1): Game {

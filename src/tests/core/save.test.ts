@@ -1,8 +1,10 @@
-// 저장 (F6, core/save.ts): 쓰고 읽기, 옛 버전 옮기기, 깨진 저장 거르기, 이어 하기.
+// 저장 (F6, core/infra/save.ts): 쓰고 읽기, 옛 버전 옮기기, 깨진 저장 거르기, 이어 하기.
 
 import { describe, expect, it } from "vitest";
-import { newGame, resumeGame } from "../../core/game";
 import { innPrice } from "../../core/actions/town";
+import { newDungeon } from "../../core/explore/dungeon";
+import { newGame, resumeGame } from "../../core/game";
+import { createRng } from "../../core/infra/rng";
 import {
   canManualSave,
   deserialize,
@@ -13,10 +15,8 @@ import {
   serialize,
   type SaveStore,
 } from "../../core/infra/save";
-import { newDungeon } from "../../core/explore/dungeon";
-import { createRng } from "../../core/infra/rng";
+import type { GameState } from "../../shared/state";
 import { stepOnce } from "../testkit";
-import type { GameState } from "../../core/state";
 
 /** 저장될 때마다 상태 사본을 모아 두는 판 */
 function recorded(seed: number) {

@@ -2,60 +2,11 @@
 // 지역 이벤트는 data/events/ 에 region 으로 붙어 있다.
 // 이 파일만 고치면 지역의 글과 적을 바꿀 수 있다. 숫자는 모두 [임시값].
 
-import { meets, type FlagCond } from "../core/world/flags";
-import { keysOf } from "../core/infra/keys";
+import { meets } from "../shared/flags";
+import type { RegionId } from "../shared/ids";
+import { keysOf } from "../shared/keys";
 import { REGIONS } from "./regions-defs";
-
-/** 지역 4곳 (docs/world/regions.md, data/regions.ts) */
-export type RegionId = "harbor" | "pines" | "bones" | "plateau";
-
-/** 적 하나의 기본 능력치 (레벨 1 기준). 실제 능력치는 core/enemy.ts 가 레벨에 맞춰 키운다 */
-export interface EnemyDef {
-  id: string;
-  name: string;
-  maxHp: number;
-  atk: number;
-  def: number;
-  /** 이기면 얻는 골드 [최소, 최대] */
-  gold: [number, number];
-  /** 이 지역에서 나올 가중치 */
-  weight: number;
-}
-
-/** 길 위 단서 (이벤트 단서는 이벤트마다 data/events/ 에 있다) */
-export interface RoadHints {
-  battle: readonly string[];
-  walk: readonly string[];
-  rest: readonly string[];
-  shop: readonly string[];
-  dungeon: readonly string[];
-}
-
-export interface RegionDef {
-  id: RegionId;
-  name: string;
-  /** 지역 마을 이름 */
-  town: string;
-  /** 여관 이름 */
-  inn: string;
-  /** 마을에 닿았을 때 */
-  arrive: readonly string[];
-  /** 표식에 따라 arrive 뒤에 붙는 줄. 맞는 것 가운데 마지막 하나만 붙는다 (arriveLines) */
-  arriveIf?: readonly (FlagCond & { text: string })[];
-  /** 길을 떠날 때 (이 지역에서 출발) */
-  depart: string;
-  hints: RoadHints;
-  enemies: readonly EnemyDef[];
-  dungeon: {
-    name: string;
-    enter: readonly string[];
-    chief: ChiefDef;
-    /** 우두머리를 쓰러뜨린 뒤 자리를 잇는 자들 (03 G3). 표식이 맞는 마지막 것이 지금 우두머리다 */
-    heirs?: readonly (FlagCond & { chief: ChiefDef })[];
-  };
-}
-
-export type ChiefDef = EnemyDef & { intro: readonly string[]; won: string };
+import type { ChiefDef, EnemyDef } from "./regions-types";
 
 export { REGIONS };
 

@@ -3,17 +3,15 @@
 import { PLACE_TEXT, ROOM_HINTS } from "../../content/explore";
 import { DUNGEON_FEATURES } from "../../data/events/dungeon";
 import { dungeonEvents, eventAvailable, eventById } from "../../data/events/registry";
-import { itemDef, type ItemId } from "../../data/items";
+import { itemDef } from "../../data/items";
 import { placeById, placeDone, placeRoom } from "../../data/places";
-import type { RegionId } from "../../data/regions";
-import type { Battle } from "../combat/battle";
-import { DECEIVE_CHANCE } from "./choices";
-import { meets } from "../world/flags";
+import { meets } from "../../shared/flags";
+import type { ItemId, RegionId, RoomKind } from "../../shared/ids";
+import { keysOf } from "../../shared/keys";
+import type { Dungeon, DungeonRoom } from "../../shared/state";
 import { GEAR_IDS, SHOP_ITEM_IDS } from "../character/items";
-import { keysOf } from "../infra/keys";
 import type { Rng } from "../infra/rng";
-
-export type RoomKind = "battle" | "event" | "empty" | "shelter" | "chief";
+import { DECEIVE_CHANCE } from "./choices";
 
 interface RoomContent {
   kind: RoomKind;
@@ -24,33 +22,12 @@ interface RoomContent {
   finishesPlace?: true;
 }
 
-export interface DungeonRoom extends RoomContent {
-  parent: number | null;
-  children: number[];
-  depth: number;
-  visited: boolean;
-  settled: boolean;
-  shelterUsed?: true;
-  chest?: "plain" | "trapped";
-  /** 달아났을 때 남은 적과 싸움 상태 */
-  encounter?: Battle;
-}
-
-export interface Dungeon {
-  region: RegionId;
-  rooms: DungeonRoom[];
-  current: number;
-  place?: string;
-  ending?: true;
-  hollow?: true;
-}
-
 /** [임시값] 입구를 포함한 일반 던전 방 수 */
 export const DUNGEON_ROOMS = [6, 9] as const;
 /** [임시값] 입구·우두머리·이벤트 방을 제외한 일반 방 가중치 */
 const ROOM_WEIGHTS = { battle: 50, empty: 32, shelter: 18 };
 /** [임시값] 일반 던전에 이벤트 방 1개가 들어갈 확률 (나머지는 이벤트 방 0개) */
-export const DUNGEON_EVENT_CHANCE = 0.6;
+const DUNGEON_EVENT_CHANCE = 0.6;
 /** [임시값] 막다른 방 궤짝의 덫 확률, 깊은 궤짝의 최소 깊이와 장비 확률 */
 const TRAP_CHANCE = 0.18;
 const DEEP_DEPTH = 3;

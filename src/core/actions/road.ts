@@ -1,32 +1,30 @@
-// 길 위 행동: 선택지 고르기(무엇이 벌어지나), 되돌아가기, 쉴 곳의 모닥불. 다음 선택지를 뽑는 규칙은 core/choices.ts.
+// 길 위 행동: 선택지 고르기(무엇이 벌어지나), 되돌아가기, 쉴 곳의 모닥불. 다음 선택지를 뽑는 규칙은 core/explore/choices.ts.
 
+import { SHOP_TEXT } from "../../content/character";
 import { BATTLE_TEXT } from "../../content/combat";
 import { CAMP_TEXT, TIME_TEXT, TRAVEL_TEXT, WALK_FIND_TEXT, WALK_LINES } from "../../content/explore";
-import { SHOP_TEXT } from "../../content/character";
 import { ELITES } from "../../data/elites";
 import { eventById } from "../../data/events/registry";
 import { IRSA_AMBIENT } from "../../data/irsa/ambient";
 import { REGIONS } from "../../data/regions";
-import { campScene, stageOf, withMe } from "../world/companion";
-import { onCampfire, onWeather } from "../world/companion-ops";
-import { startBattle, startElite } from "../combat/enemy";
-import { nextStep } from "../flow";
+import { keysOf } from "../../shared/keys";
 import { rollStock } from "../character/items";
-import { enterDungeon } from "./dungeon";
-import { openEvent } from "./event";
 import { regen } from "../character/player";
-import { blocked, onRoad, rollDeceived, tier, walk, type Run } from "../run";
-import { captureFrames, clearStory, emitSnapshotFrame, pushLine, pushLines, replayFrames } from "../timeline";
-import { advanceClock, CAMP_STEPS, isNight } from "../explore/time";
+import { startBattle, startElite } from "../combat/enemy";
+import type { Run } from "../context";
+import { advanceClock, CAMP_STEPS, CAMPFIRE_HEAL, CAMPFIRE_RESOURCE, isNight } from "../explore/time";
 import { regionAt, reverse } from "../explore/travel";
 import { changeWeather } from "../explore/weather";
-import { keysOf } from "../infra/keys";
+import { nextStep } from "../flow";
+import { blocked, onRoad, rollDeceived, tier, walk } from "../run";
+import { captureFrames, clearStory, emitSnapshotFrame, pushLine, pushLines, replayFrames } from "../timeline";
+import { campScene, stageOf, withMe } from "../world/companion";
+import { onCampfire, onWeather } from "../world/companion-ops";
+import { openEvent } from "../world/events";
+import { enterDungeon } from "./dungeon";
 
-/** [임시값] 모닥불·던전 쉼터 회복 비율 (체력 20%, 기력·마력 50%) */
-export const CAMPFIRE_HEAL = 0.2;
-export const CAMPFIRE_RESOURCE = 0.5;
 /** [임시값] 조용한 길을 걸을 때 사소한 발견이 덧붙을 확률 */
-export const WALK_FIND_CHANCE = 0.16;
+const WALK_FIND_CHANCE = 0.16;
 
 function resolveWalk(run: Run) {
   const { state, p, rng } = run;

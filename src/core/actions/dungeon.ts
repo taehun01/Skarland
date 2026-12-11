@@ -7,23 +7,23 @@ import { eventById } from "../../data/events/registry";
 import { itemDef } from "../../data/items";
 import { placeById, placeChief } from "../../data/places";
 import { chiefOf, REGIONS } from "../../data/regions";
-import type { Battle } from "../combat/battle";
+import { mark } from "../../shared/flags";
+import type { Battle } from "../../shared/state";
+import { regen } from "../character/player";
+import { sneakChance } from "../character/skills";
+import { makeEnemy, startBattle } from "../combat/enemy";
+import type { Run } from "../context";
+import { currentRoom, newDungeon, newPlace, rollChest, rollReward, roomDoor, TRAP_DAMAGE } from "../explore/dungeon";
+import { advanceClock, CAMP_STEPS, CAMPFIRE_HEAL, CAMPFIRE_RESOURCE, isNight } from "../explore/time";
+import { changeWeather } from "../explore/weather";
+import { nextStep } from "../flow";
+import { atFork, blocked, checkDeath, noteClue, practice, rollDeceived, tier, walk } from "../run";
+import { captureFrames, clearStory, emitReturn, emitSnapshotFrame, pushLine, pushLines, replayFrames } from "../timeline";
 import { activeClues } from "../world/clues";
 import { onDungeonEnter, onDungeonRoom } from "../world/companion-ops";
-import { currentRoom, newDungeon, newPlace, rollChest, rollReward, roomDoor, TRAP_DAMAGE } from "../explore/dungeon";
-import { makeEnemy, startBattle } from "../combat/enemy";
-import { mark } from "../world/flags";
-import { nextStep } from "../flow";
-import { openEvent } from "./event";
-import { CAMPFIRE_HEAL, CAMPFIRE_RESOURCE } from "./road";
-import { enterSaga } from "./story";
-import { regen } from "../character/player";
+import { openEvent } from "../world/events";
 import { logPast, onChief, onPlaceChief } from "../world/quests";
-import { atFork, blocked, checkDeath, noteClue, practice, rollDeceived, tier, walk, type Run } from "../run";
-import { captureFrames, clearStory, emitReturn, emitSnapshotFrame, pushLine, pushLines, replayFrames } from "../timeline";
-import { sneakChance } from "../character/skills";
-import { advanceClock, CAMP_STEPS, isNight } from "../explore/time";
-import { changeWeather } from "../explore/weather";
+import { openSaga } from "../world/saga";
 
 export interface DungeonActions {
   /** 현재 방에서 index 번째 문으로 간다. */
@@ -51,7 +51,7 @@ export function enterDungeon(run: Run, placeId?: string) {
   pushLines(run, onDungeonEnter(state, state.here, rng));
 }
 
-export function roomDone(run: Run, fromScene = false) {
+function roomDone(run: Run, fromScene = false) {
   const { state } = run;
   const room = currentRoom(state.dungeon!);
   room.settled = true;
@@ -61,6 +61,12 @@ export function roomDone(run: Run, fromScene = false) {
     return;
   }
   if (fromScene) emitReturn(run);
+}
+
+/** 장면(전투·이벤트)이 끝났다. 던전 안이면 방 하나를 지난 것이고, 아니면 다음 걸음 */
+export function sceneDone(run: Run, fromScene = false) {
+  if (run.state.dungeon) roomDone(run, fromScene);
+  else nextStep(run, fromScene);
 }
 
 function startChief(run: Run) {
@@ -105,7 +111,7 @@ function placeChiefDone(run: Run) {
   if (place.saga) {
     // 메인 이야기의 끝 장면은 고정 장면 틀로 (03 G8)
     d.ending = true;
-    enterSaga(run, place.saga, true, clues);
+    openSaga(run, place.saga, true, clues);
     return;
   }
   if (place.ending) {

@@ -1,12 +1,12 @@
 // 보조 화면 "일지": 메인 이야기 줄, 실마리, 브라더후드 자리, 맡은 의뢰(키보드 포기 가능), 지난 일.
 
-import { BROTHER_TEXT, QUEST_TEXT, MAIN_TEXT } from "../../content/world";
+import { BROTHER_TEXT, MAIN_TEXT, QUEST_TEXT } from "../../content/world";
 import { factionLine, nextRankNeed } from "../../core/world/brotherhood";
 import { activeClues } from "../../core/world/clues";
-import { meets } from "../../core/world/flags";
 import { MAX_QUESTS, questProgress, questTitle } from "../../core/world/quests";
-import type { GameState } from "../../core/state";
 import { CHAPTER_LINES } from "../../data/main";
+import { meets } from "../../shared/flags";
+import type { GameState } from "../../shared/state";
 import type { Handlers } from "../ui-state";
 import { small } from "../widgets";
 
@@ -53,7 +53,7 @@ export function renderJournalTab(body: HTMLElement, s: GameState, h: Handlers, f
     }${questTitle(q, s.flags)} <span class="dim">— ${questProgress(q)}</span></span>`;
     if (free) {
       const btn = small(QUEST_TEXT.abandon, () => {
-        h.onRecordChoice(`${questTitle(q, s.flags)} 포기`);
+        h.recordChoice(`${questTitle(q, s.flags)} 포기`);
         h.keep((g) => g.abandonQuest(q.id));
       });
       btn.dataset.kbdCell = "1";

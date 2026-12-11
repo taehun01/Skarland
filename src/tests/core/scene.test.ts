@@ -1,14 +1,15 @@
-// 일반 싸움 장면 (05 S1·S2, core/scene.ts): 세 단계 판정, 둘째 화면, 적마다 다른 넷째 줄.
+// 일반 싸움 장면 (05 S1·S2, core/combat/scene.ts): 세 단계 판정, 둘째 화면, 적마다 다른 넷째 줄.
 
 import { describe, expect, it } from "vitest";
-import type { Ally, Battle, BattleAction } from "../../core/combat/battle";
 import { startBattle, startBattleWith } from "../../core/combat/enemy";
-import type { Player } from "../../core/character/player";
+import type { Ally } from "../../core/combat/rules";
+import { sceneTurn } from "../../core/combat/scene";
+import { fightOdds, readFight, sceneOdds, trickOdds, trickOf } from "../../core/combat/scene-odds";
 import { createRng, type Rng } from "../../core/infra/rng";
 import { FOES } from "../../data/foes";
 import { REGIONS } from "../../data/regions";
-import { sceneTurn } from "../../core/combat/scene";
-import { fightOdds, readFight, sceneOdds, trickOdds, trickOf } from "../../core/combat/scene-odds";
+import type { BattleAction } from "../../shared/ids";
+import type { Battle, Player } from "../../shared/state";
 import { fixedRng, testPlayer } from "../testkit";
 
 const player = (over: Partial<Player> = {}) => testPlayer({ hp: 30, maxHp: 30, bag: ["potion", "smoke"], ...over });

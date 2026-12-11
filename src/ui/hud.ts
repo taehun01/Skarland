@@ -2,14 +2,13 @@
 
 import { enemyStatus } from "../content/combat";
 import { TRAVEL_TEXT } from "../content/explore";
-import type { Battle } from "../core/combat/battle";
 import { travelStage } from "../core/explore/travel";
-import type { GameState } from "../core/state";
 import { IRSA_TEXT } from "../data/irsa/lines";
 import { sagaScene } from "../data/main";
 import { openingScene } from "../data/opening";
 import { placeById } from "../data/places";
 import { REGIONS } from "../data/regions";
+import type { Battle, GameState } from "../shared/state";
 
 /** 머리줄의 지금 위치 */
 export function where(s: GameState): string {

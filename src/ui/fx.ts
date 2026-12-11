@@ -1,11 +1,11 @@
 // 직전 프레임 스냅샷과 현재 프레임 스냅샷을 비교해 연출(피격·회복·적 타격·레벨업·옛 글자·기술 상승·탭 알림)을 계산한다.
 // 문자열 정규식 추측 없이 스냅샷 차분과 명시적 FrameCue.fx 신호만으로 해당 자막 줄의 이펙트를 발동한다.
 
-import { activeClues } from "../core/world/clues";
 import { knownLetters } from "../core/character/letters";
 import { pendingLevels } from "../core/character/skills";
-import type { GameState } from "../core/state";
-import type { StoryFrame } from "../core/timeline";
+import { activeClues } from "../core/world/clues";
+import type { StoryFrame } from "../shared/cues";
+import type { GameState } from "../shared/state";
 
 export interface StateSnapshot {
   seed: number;

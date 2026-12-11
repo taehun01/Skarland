@@ -1,8 +1,8 @@
 // 북방 도트 세계 지도의 고정 SVG 장식·아이콘·화살표·지형 곡선 경로 계산.
 
-import type { RegionId } from "../../data/regions";
+import type { RegionId } from "../../shared/ids";
 
-export type Point = readonly [number, number];
+type Point = readonly [number, number];
 
 /** 지역별 마을 좌표 (viewBox 640×280 — 320×140 지형 PNG 의 2배 좌표계) */
 export const MAP_POS: Record<RegionId, Point> = {

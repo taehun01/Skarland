@@ -1,16 +1,16 @@
 // 싸움 중 선택지: 장면 싸움(05 S1)의 맞서기·덮치기·넷째 줄, 턴제의 은신 고르기와 공격·룬·옛 글자·아이템 메뉴.
 
-import { SCENE_TEXT, SNEAK_TEXT } from "../../content/combat";
 import { WORD_TEXT } from "../../content/character";
-import { AMBUSH_COST, FIGHT_ST_GAIN, FLEE_COST, POWER_COST, type BattleAction } from "../../core/combat/battle";
+import { SCENE_TEXT, SNEAK_TEXT } from "../../content/combat";
 import { wovenOf } from "../../core/character/letters";
-import type { Player } from "../../core/character/player";
-import { sceneCtx, sceneOdds, trickOf } from "../../core/combat/scene-odds";
 import { sneakChance } from "../../core/character/skills";
-import type { GameState } from "../../core/state";
+import { AMBUSH_COST, FIGHT_ST_GAIN, FLEE_COST, POWER_COST } from "../../core/combat/rules";
+import { sceneCtx, sceneOdds, trickOf } from "../../core/combat/scene-odds";
 import { itemDef } from "../../data/items";
 import { WEAVES } from "../../data/letters";
 import { RUNES } from "../../data/runes";
+import type { BattleAction } from "../../shared/ids";
+import type { GameState, Player } from "../../shared/state";
 import { itemLabel } from "../item-label";
 import type { Handlers, UiState } from "../ui-state";
 import type { ChoiceList } from "../widgets";
@@ -22,7 +22,7 @@ export function battleChoices(c: ChoiceList, s: GameState, p: Player, ui: UiStat
   const hasBattleItem = p.bag.some((id) => itemDef(id).kind === "use" && itemDef(id).battle);
 
   // 일반 싸움 장면 (05 S1). 룬·아이템 메뉴는 아래 턴제와 같이 쓴다
-  if (s.battle?.scene && !ui.itemMenu && !ui.runeMenu) {
+  if (s.battle?.scene && ui.subMenu !== "item" && ui.subMenu !== "rune") {
     const b = s.battle;
     const e = b.enemy;
     // 확률은 개발 모드에서만 보인다
@@ -65,8 +65,8 @@ export function battleChoices(c: ChoiceList, s: GameState, p: Player, ui: UiStat
                 : undefined;
       add(`${t.label}${pay ? ` ${pay}` : ""}${tag("trick")}`, () => h.play((g) => g.act("trick")), !trick.usable, trickReason);
     }
-    add(SCENE_TEXT.runeLabel, () => h.onRuneMenu(true), !canCastAny, runeReason);
-    add(SCENE_TEXT.itemLabel, () => h.onItemMenu(true), !hasBattleItem, "쓸 아이템 없음");
+    add(SCENE_TEXT.runeLabel, () => h.nav.subMenu("rune"), !canCastAny, runeReason);
+    add(SCENE_TEXT.itemLabel, () => h.nav.subMenu("item"), !hasBattleItem, "쓸 아이템 없음");
     return;
   }
 
@@ -83,42 +83,42 @@ export function battleChoices(c: ChoiceList, s: GameState, p: Player, ui: UiStat
   }
 
   if (s.battle) {
-    if (ui.itemMenu) {
+    if (ui.subMenu === "item") {
       p.bag.forEach((id, i) => {
         const d = itemDef(id);
         if (d.kind === "use" && d.battle) add(itemLabel(id, p), () => h.play((g) => g.act("item", i)));
       });
-      add("돌아가기", () => h.onItemMenu(false));
+      add("돌아가기", () => h.nav.subMenu(null));
       return;
     }
-    if (ui.runeMenu) {
+    if (ui.subMenu === "rune") {
       p.runes.forEach((id, i) => {
         const r = RUNES[id];
         add(`${r.name} <span class="dim">${r.desc}</span> <span class="mp">마력 ${r.cost}</span>`, () => h.play((g) => g.act("spell", i)), p.mp < r.cost, "마력 부족");
       });
-      add("돌아가기", () => h.onRuneMenu(false));
+      add("돌아가기", () => h.nav.subMenu(null));
       return;
     }
-    if (ui.wordMenu) {
+    if (ui.subMenu === "word") {
       wovenOf(s.flags).forEach((id, i) => {
         const w = WEAVES[id];
         add(`${w.name} <span class="dim">${w.desc}</span>`, () => h.play((g) => g.act("word", i)), s.battle!.word === true, "이미 씀");
       });
-      add(WORD_TEXT.back, () => h.onWordMenu(false));
+      add(WORD_TEXT.back, () => h.nav.subMenu(null));
       return;
     }
     add("공격", () => h.play((g) => g.act("attack")));
     add(`강타 <span class="st">기력 -${POWER_COST}</span>`, () => h.play((g) => g.act("power")), p.st < POWER_COST, "기력 부족");
     add("방어", () => h.play((g) => g.act("guard")));
-    add("룬", () => h.onRuneMenu(true), !canCastAny, runeReason);
+    add("룬", () => h.nav.subMenu("rune"), !canCastAny, runeReason);
     if (wovenOf(s.flags).length && !s.opening)
       add(
         `${WORD_TEXT.button} <span class="dim">${s.battle.word ? WORD_TEXT.usedTag : WORD_TEXT.once}</span>`,
-        () => h.onWordMenu(true),
+        () => h.nav.subMenu("word"),
         s.battle.word === true,
         "이미 씀"
       );
-    add("아이템", () => h.onItemMenu(true), !hasBattleItem, "쓸 아이템 없음");
+    add("아이템", () => h.nav.subMenu("item"), !hasBattleItem, "쓸 아이템 없음");
     add(`도망 <span class="st">기력 -${FLEE_COST}</span>`, () => h.play((g) => g.act("flee")), p.st < FLEE_COST, "기력 부족");
     return;
   }

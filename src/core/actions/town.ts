@@ -1,25 +1,27 @@
 // 마을 행동: 여관, 말 섞기, 마을 장면, 곁길, 형제단 회관, 동료 맡기기, 상점·룬새김이 들어가기, 게시판, 길 떠나기.
 
-import { BROTHER_TEXT, QUEST_TEXT } from "../../content/world";
 import { innPoorAt, PLACE_TEXT, runeShopEnterAt, shopEnterAt, TOWN_TEXT } from "../../content/explore";
+import { BROTHER_TEXT, QUEST_TEXT } from "../../content/world";
 import { eventById, townEvents } from "../../data/events/registry";
 import { foundFlag, PLACES } from "../../data/places";
-import { REGIONS, type RegionId } from "../../data/regions";
-import { ARMORY, canUse, hallEvents, hallIntro, RANK_ARMORY, RANK_FREE_REST } from "../world/brotherhood";
-import { innScene } from "../world/companion";
-import { bringBack, onInn, onWeather, sendAway, townAction } from "../world/companion-ops";
-import { newPlace } from "../explore/dungeon";
-import { nextStep } from "../flow";
+import { REGIONS } from "../../data/regions";
+import type { RegionId } from "../../shared/ids";
 import { rollArmory } from "../character/items";
-import { openEvent } from "./event";
 import { restoreAll } from "../character/player";
-import { MAX_QUESTS, takeQuest } from "../world/quests";
-import { blocked, inHall, inTown, tier, walk, type Run } from "../run";
-import { clearStory, pushLine, pushLines } from "../timeline";
-import { hasTalk, talk } from "../world/talk";
+import type { Run } from "../context";
+import { newPlace } from "../explore/dungeon";
 import { isNight } from "../explore/time";
 import { roadBetween } from "../explore/travel";
 import { changeWeather } from "../explore/weather";
+import { nextStep } from "../flow";
+import { blocked, inHall, inTown, tier, walk } from "../run";
+import { clearStory, pushLine, pushLines } from "../timeline";
+import { ARMORY, canUse, hallEvents, hallIntro, RANK_ARMORY, RANK_FREE_REST } from "../world/brotherhood";
+import { innScene } from "../world/companion";
+import { bringBack, onInn, onWeather, sendAway, townAction } from "../world/companion-ops";
+import { openEvent } from "../world/events";
+import { MAX_QUESTS, takeQuest } from "../world/quests";
+import { hasTalk, talk } from "../world/talk";
 
 /** [임시값] 여관 가격 (전부 회복): 기본값에 레벨 1 위로 한 레벨마다 더한다 (F8: 골드가 너무 남아서) */
 const INN_PRICE = { base: 10, perLevel: 3 };

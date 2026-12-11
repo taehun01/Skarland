@@ -1,6 +1,6 @@
 // 다녀온 방과 그 갈래의 미탐색 다음 방(점선)을 펼치는 가로 던전 지도 (07.5 녹색+포인트 도트 아이콘 리뉴얼).
 
-import type { Dungeon } from "../../core/explore/dungeon";
+import type { Dungeon } from "../../shared/state";
 
 const ICONS = {
   // 싸움: 교차된 강철 검 + 호박빛 코등이

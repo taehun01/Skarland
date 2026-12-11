@@ -1,30 +1,26 @@
 // 밸런스 시뮬레이션용 봇(전투·길·던전·이벤트 의사결정). 마을·회관·상점은 sim/bot-town.ts.
 
-import { AMBUSH_COST, FLEE_COST, POWER_COST } from "../core/combat/battle";
-import { bossOf } from "../core/combat/boss-turn";
-import { sceneCtx, trickOf } from "../core/combat/scene-odds";
 import { buyPrice } from "../core/character/items";
 import { wovenOf } from "../core/character/letters";
 import { overloaded } from "../core/character/player";
 import { pendingLevels, sneakChance } from "../core/character/skills";
-import { currentRoom, TRAP_DAMAGE, type Dungeon } from "../core/explore/dungeon";
+import { bossOf } from "../core/combat/boss-turn";
+import { AMBUSH_COST, FLEE_COST, POWER_COST } from "../core/combat/rules";
+import { sceneCtx, trickOf } from "../core/combat/scene-odds";
+import { currentRoom, TRAP_DAMAGE } from "../core/explore/dungeon";
 import type { Game } from "../core/game";
 import type { Rng } from "../core/infra/rng";
 import { canChoose, shownOptions } from "../core/world/events";
-import { meets } from "../core/world/flags";
 import { eventById } from "../data/events/registry";
 import { itemDef } from "../data/items";
 import { sagaScene } from "../data/main";
 import { RUNES } from "../data/runes";
-import { hall, shop, town } from "./bot-town";
+import { meets } from "../shared/flags";
+import type { Dungeon } from "../shared/state";
+import { hall, shop, town, type BotOptions } from "./bot-town";
 
 /** [임시값] 봇이 이르사가 권한 것을 따를 확률 */
 const FOLLOW = 0.4;
-
-export interface BotOptions {
-  /** 이르사를 데리고 다니지 않는다 */
-  noAlly?: boolean;
-}
 
 /** 지금 화면에서 한 번 움직인다 */
 export function botStep(g: Game, rng: Rng, opts: BotOptions = {}) {

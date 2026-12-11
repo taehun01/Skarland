@@ -8,7 +8,7 @@ import {
   type SaveSlotId,
   type SaveStore,
 } from "../core/infra/save";
-import type { GameState } from "../core/state";
+import type { GameState } from "../shared/state";
 
 const AUTO_KEY = "text-skyrim.save.auto";
 const manualKey = (index: number) => `text-skyrim.save.manual.${index}`;

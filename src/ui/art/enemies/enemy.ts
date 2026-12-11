@@ -1,6 +1,6 @@
 // 전투 적 스프라이트 조합과 상태이상 오버레이(얼음·불타는 족쇄·미발견 거리감).
 
-import type { Battle } from "../../../core/combat/battle";
+import type { Battle } from "../../../shared/state";
 import { pngEnemySprite } from "./png-sprites";
 
 const ELITE_IDS = new Set(["black_bear", "brand_pirate", "bone_armored", "icehorn_troll"]);

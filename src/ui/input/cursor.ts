@@ -17,7 +17,7 @@ function choiceItems(app: HTMLElement): HTMLButtonElement[] {
 }
 
 /** 현재 포커스된 선택지(data-map-target)에 맞춰 세계 지도 SVG 강조를 단방향 동기화한다 */
-export function syncMapFocus(app: HTMLElement, selected: HTMLButtonElement | undefined): void {
+function syncMapFocus(app: HTMLElement, selected: HTMLButtonElement | undefined): void {
   const map = app.querySelector<SVGSVGElement>(".map");
   if (!map) return;
   map.querySelectorAll(".focused").forEach((el) => el.classList.remove("focused"));
@@ -198,7 +198,7 @@ export function moveSubHorizontal(app: HTMLElement, ui: UiState, handlers: Handl
   if (cell.dataset.subTab) {
     const nextTab = cell.dataset.subTab as OverlayView;
     if (nextTab !== ui.overlay) {
-      handlers.onOverlay(nextTab);
+      handlers.nav.overlay(nextTab);
     } else {
       applySubFocus(app, grid, ui);
     }
@@ -207,7 +207,7 @@ export function moveSubHorizontal(app: HTMLElement, ui: UiState, handlers: Handl
   if (cell.dataset.bagCat) {
     const nextCat = cell.dataset.bagCat as BagCategory;
     if (nextCat !== ui.bagCategory) {
-      handlers.onBagCategory(nextCat);
+      handlers.nav.bagCategory(nextCat);
     } else {
       applySubFocus(app, grid, ui);
     }

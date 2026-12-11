@@ -1,20 +1,21 @@
-// 장면 사이의 흐름: 마을에 닿기, 길 위 다음 걸음, 장면(전투·이벤트)이 끝난 뒤 어디로 가나.
+// 장면 사이의 흐름: 마을에 닿기, 길 위 다음 걸음, 던전·고정 장소에서 길로 돌아가기.
 
 import { TRAVEL_TEXT } from "../content/explore";
 import { MAIN_LEVEL, SAGA_TRIGGER } from "../data/main";
-import { arriveLines, REGIONS, type RegionId } from "../data/regions";
-import { eliteReady, rollChoices } from "./explore/choices";
-import { onDeed } from "./world/companion";
-import { onArrive, onWeather } from "./world/companion-ops";
+import { arriveLines, REGIONS } from "../data/regions";
+import type { RegionId } from "../shared/ids";
 import { rollStock } from "./character/items";
-import { roomDone } from "./actions/dungeon";
-import { enterSaga } from "./actions/story";
-import { postBoard, turnIn } from "./world/quests";
-import { tier, type Run } from "./run";
-import { emitReturn, pushLine, pushLines } from "./timeline";
+import type { Run } from "./context";
+import { eliteReady, rollChoices } from "./explore/choices";
 import { isNight } from "./explore/time";
 import { regionAt } from "./explore/travel";
 import { changeWeather } from "./explore/weather";
+import { tier } from "./run";
+import { emitReturn, pushLine, pushLines } from "./timeline";
+import { onDeed } from "./world/companion";
+import { onArrive, onWeather } from "./world/companion-ops";
+import { postBoard, turnIn } from "./world/quests";
+import { openSaga } from "./world/saga";
 
 /** 마을에 닿았다 (처음 시작, 도착, 되돌아와 도착). initial 이 true 면 첫 도착이라 날씨 변화 지문을 붙이지 않는다 */
 export function arrive(run: Run, region: RegionId, initial = false) {
@@ -50,7 +51,7 @@ export function arrive(run: Run, region: RegionId, initial = false) {
   hooks.onSave?.(state);
   // 메인 첫 장의 계기 (03 G8): 레벨이 차면 어느 마을에 닿든 소문이 붙는다
   if (p.level >= MAIN_LEVEL && !state.flags.includes("main:rumor")) {
-    enterSaga(run, SAGA_TRIGGER, true);
+    openSaga(run, SAGA_TRIGGER, true);
   }
 }
 
@@ -88,12 +89,6 @@ export function nextStep(run: Run, fromScene = false) {
     elite: eliteReady(p.level, state.step, state.lastElite),
   });
   if (fromScene && !emitted) emitReturn(run);
-}
-
-/** 장면(전투·이벤트)이 끝났다. 던전 안이면 방 하나를 지난 것이고, 아니면 다음 걸음 */
-export function sceneDone(run: Run, fromScene = false) {
-  if (run.state.dungeon) roomDone(run, fromScene);
-  else nextStep(run, fromScene);
 }
 
 /** 던전·고정 장소에서 나와 길로 돌아간다 */

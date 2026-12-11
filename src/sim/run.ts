@@ -3,10 +3,12 @@
 import { loadOf } from "../core/character/player";
 import { newGame, resumeGame, type Game } from "../core/game";
 import { createRng } from "../core/infra/rng";
-import type { GameState } from "../core/state";
 import { stageOf } from "../core/world/companion";
-import { RACE_IDS, type RaceId } from "../data/races";
-import { botStep, type BotOptions } from "./bot";
+import { RACE_IDS } from "../data/races";
+import type { RaceId } from "../shared/ids";
+import type { GameState } from "../shared/state";
+import { botStep } from "./bot";
+import type { BotOptions } from "./bot-town";
 
 export interface RunResult {
   race: RaceId;

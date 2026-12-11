@@ -12,28 +12,11 @@ import { ELITE, ELITES } from "../../data/elites";
 import { eventByHint, fieldEvents } from "../../data/events/registry";
 import type { EventDef } from "../../data/events/types";
 import { placesOn } from "../../data/places";
-import { REGIONS, type RegionId } from "../../data/regions";
+import { REGIONS } from "../../data/regions";
+import type { RegionId, SceneKind } from "../../shared/ids";
+import { keysOf } from "../../shared/keys";
+import type { Choice, Quest } from "../../shared/state";
 import type { Rng } from "../infra/rng";
-import type { Quest } from "../world/quests";
-import { keysOf } from "../infra/keys";
-
-/** 길 위에서 선택지를 고르면 벌어지는 일의 종류 */
-export type SceneKind = "battle" | "walk" | "event" | "rest" | "shop" | "dungeon";
-
-/** 화면에 보이는 선택지 하나. 단서만 보이고, 무엇이 벌어질지는 고른 뒤에 안다. */
-export interface Choice {
-  /** 단서가 가리키는 종류 */
-  hintKind: SceneKind;
-  hint: string;
-  /** 실제로 벌어질 종류. 대개 hintKind 와 같고, 가끔 속임이면 다르다 */
-  kind: SceneKind;
-  /** kind 가 "event" 면 벌어질 이벤트 id (data/events/) */
-  eventId?: string;
-  /** kind 가 "dungeon" 이고 이 값이 있으면 그 고정 장소에 들어간다 (data/places.ts). 고정 장소 단서는 속이지 않는다 */
-  placeId?: string;
-  /** 정예 적 (05 S4): 단서가 "강한 기척"이고 속이지 않는다 */
-  elite?: true;
-}
 
 /** [임시값] 낮 기준 장면 종류가 선택지로 나올 가중치. 플레이해 보고 조정한다. */
 export const SCENE_WEIGHTS: Record<SceneKind, number> = {

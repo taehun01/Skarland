@@ -2,8 +2,8 @@
 
 import { describe, expect, it } from "vitest";
 import { newState } from "../../core/state";
-import type { StoryFrame } from "../../core/timeline";
 import { newCompanion } from "../../core/world/companion";
+import type { StoryFrame } from "../../shared/cues";
 import { diffFrameFx, takeSnapshot } from "../../ui/fx";
 import { sceneSvg } from "../../ui/art/scene";
 

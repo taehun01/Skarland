@@ -1,52 +1,18 @@
 // 전체 하이브리드 장면 레지스트리(320x110 PNG 배경 + SVG 오버레이 조합과 조회).
 
-import bonesRoadDayPng from "../../../assets/scenes/bones-road-day.png";
-import bonesRoadNightPng from "../../../assets/scenes/bones-road-night.png";
-import bonesTownDayPng from "../../../assets/scenes/bones-town-day.png";
-import bonesTownNightPng from "../../../assets/scenes/bones-town-night.png";
-import campDayPng from "../../../assets/scenes/camp-day.png";
-import campNightPng from "../../../assets/scenes/camp-night.png";
-import dungeonBonesPng from "../../../assets/scenes/dungeon-bones.png";
-import dungeonHarborPng from "../../../assets/scenes/dungeon-harbor.png";
-import dungeonPinesPng from "../../../assets/scenes/dungeon-pines.png";
-import dungeonPlateauPng from "../../../assets/scenes/dungeon-plateau.png";
-import hallBrotherhoodPng from "../../../assets/scenes/hall-brotherhood.png";
-import harborRoadDayPng from "../../../assets/scenes/harbor-road-day.png";
-import harborRoadNightPng from "../../../assets/scenes/harbor-road-night.png";
-import harborTownDayPng from "../../../assets/scenes/harbor-town-day.png";
-import harborTownNightPng from "../../../assets/scenes/harbor-town-night.png";
-import openingHoldPng from "../../../assets/scenes/opening-hold.png";
-import openingIcePng from "../../../assets/scenes/opening-ice.png";
-import openingOutPng from "../../../assets/scenes/opening-out.png";
-import openingWreckPng from "../../../assets/scenes/opening-wreck.png";
-import pinesRoadDayPng from "../../../assets/scenes/pines-road-day.png";
-import pinesRoadNightPng from "../../../assets/scenes/pines-road-night.png";
-import pinesTownDayPng from "../../../assets/scenes/pines-town-day.png";
-import pinesTownNightPng from "../../../assets/scenes/pines-town-night.png";
-import placeHoarcliffCavePng from "../../../assets/scenes/place-hoarcliff-cave.png";
-import placeSkullRiftPng from "../../../assets/scenes/place-skull-rift.png";
-import placeStruckPinePng from "../../../assets/scenes/place-struck-pine.png";
-import placeSunkenLightPng from "../../../assets/scenes/place-sunken-light.png";
-import plateauRoadDayPng from "../../../assets/scenes/plateau-road-day.png";
-import plateauRoadNightPng from "../../../assets/scenes/plateau-road-night.png";
-import plateauTownDayPng from "../../../assets/scenes/plateau-town-day.png";
-import plateauTownNightPng from "../../../assets/scenes/plateau-town-night.png";
-import prologue0Png from "../../../assets/scenes/prologue-0.png";
-import prologue1Png from "../../../assets/scenes/prologue-1.png";
-import prologue2Png from "../../../assets/scenes/prologue-2.png";
-import roadShopDayPng from "../../../assets/scenes/road-shop-day.png";
-import roadShopNightPng from "../../../assets/scenes/road-shop-night.png";
-import sagaGiantBonePng from "../../../assets/scenes/saga-giant-bone.png";
-import sagaRumorPng from "../../../assets/scenes/saga-rumor.png";
-import shopRunePng from "../../../assets/scenes/shop-rune.png";
-import shopTownPng from "../../../assets/scenes/shop-town.png";
-import titleSkarlandPng from "../../../assets/scenes/title-skarland.png";
-import type { Weather } from "../../../core/explore/weather";
-import type { RegionId } from "../../../data/regions";
+import type { RegionId, Weather } from "../../../shared/ids";
 import { irsaDotSprite, seatedTravelerDotSprite, travelerDotSprite } from "./sprites";
 import { chimneySmoke, pointGlowOverlay, SCENE_GLOW_DEFS, snowOverlay, warmWindowsGlow } from "./weather";
 
-export interface SceneOverlayContext {
+const SCENE_PNGS = import.meta.glob<string>("../../../assets/scenes/*.png", { eager: true, import: "default" });
+
+function sceneBg(name: string): string {
+  const url = SCENE_PNGS[`../../../assets/scenes/${name}.png`];
+  if (!url) throw new Error(`없는 장면 PNG: ${name}`);
+  return url;
+}
+
+interface SceneOverlayContext {
   night: boolean;
   weather: Weather;
   showTraveler: boolean;
@@ -55,7 +21,7 @@ export interface SceneOverlayContext {
   irsaRunePulse?: boolean;
 }
 
-export interface HybridSceneDef {
+interface HybridSceneDef {
   /** 320x110 도트 배경 PNG (Vite 정적 에셋 URL) */
   bg: string;
   /** 배경 PNG 위 320x110 좌표계에 겹치는 SVG 오버레이 조각 */
@@ -168,94 +134,94 @@ function makeRoadOverlay(region: RegionId) {
 
 const HYBRID_SCENES: Record<string, HybridSceneDef> = {
   // 야영지 · 길가 떠돌이 상인 (낮/밤)
-  "camp:day": { bg: campDayPng, overlay: campSceneOverlay },
-  "camp:night": { bg: campNightPng, overlay: campSceneOverlay },
-  "road_shop:day": { bg: roadShopDayPng, overlay: roadShopSceneOverlay },
-  "road_shop:night": { bg: roadShopNightPng, overlay: roadShopSceneOverlay },
+  "camp:day": { bg: sceneBg("camp-day"), overlay: campSceneOverlay },
+  "camp:night": { bg: sceneBg("camp-night"), overlay: campSceneOverlay },
+  "road_shop:day": { bg: sceneBg("road-shop-day"), overlay: roadShopSceneOverlay },
+  "road_shop:night": { bg: sceneBg("road-shop-night"), overlay: roadShopSceneOverlay },
   // 마을 4곳 × 낮/밤
-  "town:harbor:day": { bg: harborTownDayPng, overlay: makeTownOverlay("harbor") },
-  "town:harbor:night": { bg: harborTownNightPng, overlay: makeTownOverlay("harbor") },
-  "town:pines:day": { bg: pinesTownDayPng, overlay: makeTownOverlay("pines") },
-  "town:pines:night": { bg: pinesTownNightPng, overlay: makeTownOverlay("pines") },
-  "town:bones:day": { bg: bonesTownDayPng, overlay: makeTownOverlay("bones") },
-  "town:bones:night": { bg: bonesTownNightPng, overlay: makeTownOverlay("bones") },
-  "town:plateau:day": { bg: plateauTownDayPng, overlay: makeTownOverlay("plateau") },
-  "town:plateau:night": { bg: plateauTownNightPng, overlay: makeTownOverlay("plateau") },
+  "town:harbor:day": { bg: sceneBg("harbor-town-day"), overlay: makeTownOverlay("harbor") },
+  "town:harbor:night": { bg: sceneBg("harbor-town-night"), overlay: makeTownOverlay("harbor") },
+  "town:pines:day": { bg: sceneBg("pines-town-day"), overlay: makeTownOverlay("pines") },
+  "town:pines:night": { bg: sceneBg("pines-town-night"), overlay: makeTownOverlay("pines") },
+  "town:bones:day": { bg: sceneBg("bones-town-day"), overlay: makeTownOverlay("bones") },
+  "town:bones:night": { bg: sceneBg("bones-town-night"), overlay: makeTownOverlay("bones") },
+  "town:plateau:day": { bg: sceneBg("plateau-town-day"), overlay: makeTownOverlay("plateau") },
+  "town:plateau:night": { bg: sceneBg("plateau-town-night"), overlay: makeTownOverlay("plateau") },
 
   // 길 4곳 × 낮/밤
-  "road:harbor:day": { bg: harborRoadDayPng, overlay: makeRoadOverlay("harbor") },
-  "road:harbor:night": { bg: harborRoadNightPng, overlay: makeRoadOverlay("harbor") },
-  "road:pines:day": { bg: pinesRoadDayPng, overlay: makeRoadOverlay("pines") },
-  "road:pines:night": { bg: pinesRoadNightPng, overlay: makeRoadOverlay("pines") },
-  "road:bones:day": { bg: bonesRoadDayPng, overlay: makeRoadOverlay("bones") },
-  "road:bones:night": { bg: bonesRoadNightPng, overlay: makeRoadOverlay("bones") },
-  "road:plateau:day": { bg: plateauRoadDayPng, overlay: makeRoadOverlay("plateau") },
-  "road:plateau:night": { bg: plateauRoadNightPng, overlay: makeRoadOverlay("plateau") },
+  "road:harbor:day": { bg: sceneBg("harbor-road-day"), overlay: makeRoadOverlay("harbor") },
+  "road:harbor:night": { bg: sceneBg("harbor-road-night"), overlay: makeRoadOverlay("harbor") },
+  "road:pines:day": { bg: sceneBg("pines-road-day"), overlay: makeRoadOverlay("pines") },
+  "road:pines:night": { bg: sceneBg("pines-road-night"), overlay: makeRoadOverlay("pines") },
+  "road:bones:day": { bg: sceneBg("bones-road-day"), overlay: makeRoadOverlay("bones") },
+  "road:bones:night": { bg: sceneBg("bones-road-night"), overlay: makeRoadOverlay("bones") },
+  "road:plateau:day": { bg: sceneBg("plateau-road-day"), overlay: makeRoadOverlay("plateau") },
+  "road:plateau:night": { bg: sceneBg("plateau-road-night"), overlay: makeRoadOverlay("plateau") },
 
   // 지역 던전 4곳
-  "dungeon:harbor": { bg: dungeonHarborPng, overlay: () => pointGlowOverlay(71, 53, 18, 16, false, "2.4s") },
-  "dungeon:pines": { bg: dungeonPinesPng, overlay: () => pointGlowOverlay(58, 43, 18, 16, false, "2.2s") },
+  "dungeon:harbor": { bg: sceneBg("dungeon-harbor"), overlay: () => pointGlowOverlay(71, 53, 18, 16, false, "2.4s") },
+  "dungeon:pines": { bg: sceneBg("dungeon-pines"), overlay: () => pointGlowOverlay(58, 43, 18, 16, false, "2.2s") },
   "dungeon:bones": {
-    bg: dungeonBonesPng,
+    bg: sceneBg("dungeon-bones"),
     overlay: () => `${pointGlowOverlay(84, 34, 14, 14, true, "2.4s")}${pointGlowOverlay(234, 36, 14, 14, true, "2.9s")}`,
   },
-  "dungeon:plateau": { bg: dungeonPlateauPng, overlay: () => pointGlowOverlay(160, 18, 28, 12, true, "3.0s") },
+  "dungeon:plateau": { bg: sceneBg("dungeon-plateau"), overlay: () => pointGlowOverlay(160, 18, 28, 12, true, "3.0s") },
 
   // 고정·숨은 장소 4곳 (야외 장소는 현재 날씨 반영)
   "place:hoarcliff_cave": {
-    bg: placeHoarcliffCavePng,
+    bg: sceneBg("place-hoarcliff-cave"),
     overlay: () => `${pointGlowOverlay(181, 44, 24, 20, true, "2.3s")}${pointGlowOverlay(172, 66, 16, 10, true, "2.8s")}`,
   },
   "place:sunken_light": {
-    bg: placeSunkenLightPng,
+    bg: sceneBg("place-sunken-light"),
     overlay: (ctx) => `${pointGlowOverlay(224, 24, 16, 10, false, "2.2s")}${snowOverlay(true, "town", ctx.weather)}`,
   },
   "place:struck_pine": {
-    bg: placeStruckPinePng,
+    bg: sceneBg("place-struck-pine"),
     overlay: (ctx) => `${pointGlowOverlay(161, 84, 12, 14, true, "2.1s")}${snowOverlay(true, "road", ctx.weather)}`,
   },
   "place:skull_rift": {
-    bg: placeSkullRiftPng,
+    bg: sceneBg("place-skull-rift"),
     overlay: () => `${pointGlowOverlay(143, 52, 8, 6, true, "2.4s")}${pointGlowOverlay(177, 52, 8, 6, true, "2.8s")}`,
   },
 
   // 마을 실내 3곳
-  "interior:shop": { bg: shopTownPng, overlay: () => pointGlowOverlay(134, 48, 20, 16, false, "2.5s") },
+  "interior:shop": { bg: sceneBg("shop-town"), overlay: () => pointGlowOverlay(134, 48, 20, 16, false, "2.5s") },
   "interior:rune": {
-    bg: shopRunePng,
+    bg: sceneBg("shop-rune"),
     overlay: () =>
       `${pointGlowOverlay(98, 52, 12, 16, true, "2.6s")}${pointGlowOverlay(162, 50, 14, 16, false, "2.1s")}${pointGlowOverlay(223, 50, 12, 16, true, "2.9s")}`,
   },
-  "interior:hall": { bg: hallBrotherhoodPng, overlay: () => pointGlowOverlay(160, 86, 22, 14, false, "2.1s") },
+  "interior:hall": { bg: sceneBg("hall-brotherhood"), overlay: () => pointGlowOverlay(160, 86, 22, 14, false, "2.1s") },
 
   // 메인 화면 · 프롤로그 3장
   "story:title": {
-    bg: titleSkarlandPng,
+    bg: sceneBg("title-skarland"),
     overlay: () => `${pointGlowOverlay(200, 88, 18, 12, false, "2.2s")}${snowOverlay(true, "town")}`,
   },
   "story:prologue:0": {
-    bg: prologue0Png,
+    bg: sceneBg("prologue-0"),
     overlay: () => `${pointGlowOverlay(242, 18, 10, 8, false, "2.3s")}${snowOverlay(true, "town")}`,
   },
   "story:prologue:1": {
-    bg: prologue1Png,
+    bg: sceneBg("prologue-1"),
     overlay: () => `${pointGlowOverlay(266, 65, 14, 12, false, "2.4s")}${snowOverlay(true, "road")}`,
   },
-  "story:prologue:2": { bg: prologue2Png, overlay: () => pointGlowOverlay(158, 49, 20, 16, false, "2.3s") },
+  "story:prologue:2": { bg: sceneBg("prologue-2"), overlay: () => pointGlowOverlay(158, 49, 20, 16, false, "2.3s") },
 
   // 오프닝 장면
-  "opening:hold": { bg: openingHoldPng, overlay: () => pointGlowOverlay(104, 38, 18, 14, false, "2.4s") },
-  "opening:wreck": { bg: openingWreckPng, overlay: () => pointGlowOverlay(104, 38, 18, 14, false, "2.0s") },
-  "opening:ice": { bg: openingIcePng, overlay: () => snowOverlay(true, "road") },
-  "opening:out": { bg: openingOutPng, overlay: () => snowOverlay(false, "town") },
+  "opening:hold": { bg: sceneBg("opening-hold"), overlay: () => pointGlowOverlay(104, 38, 18, 14, false, "2.4s") },
+  "opening:wreck": { bg: sceneBg("opening-wreck"), overlay: () => pointGlowOverlay(104, 38, 18, 14, false, "2.0s") },
+  "opening:ice": { bg: sceneBg("opening-ice"), overlay: () => snowOverlay(true, "road") },
+  "opening:out": { bg: sceneBg("opening-out"), overlay: () => snowOverlay(false, "town") },
 
   // 여관 이르사 전용 장면
-  "inn:irsa": { bg: sagaRumorPng, overlay: innIrsaOverlay },
+  "inn:irsa": { bg: sceneBg("saga-rumor"), overlay: innIrsaOverlay },
 
   // 메인 이야기 장면
-  "saga:rumor": { bg: sagaRumorPng, overlay: () => pointGlowOverlay(201, 56, 26, 20, false, "2.2s") },
+  "saga:rumor": { bg: sceneBg("saga-rumor"), overlay: () => pointGlowOverlay(201, 56, 26, 20, false, "2.2s") },
   "saga:giant_bone": {
-    bg: sagaGiantBonePng,
+    bg: sceneBg("saga-giant-bone"),
     overlay: (ctx) =>
       `${pointGlowOverlay(161, 59, 24, 12, false, "2.1s")}${pointGlowOverlay(41, 25, 8, 10, true, "2.5s")}${pointGlowOverlay(278, 25, 8, 10, true, "2.9s")}${ctx.withIrsa ? irsaDotSprite(226, 94, ctx.irsaDown, true, Boolean(ctx.irsaRunePulse), true) : ""}`,
   },

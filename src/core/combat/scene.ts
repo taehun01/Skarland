@@ -2,12 +2,14 @@
 
 import { BATTLE_TEXT, SCENE_TEXT } from "../../content/combat";
 import { FOES } from "../../data/foes";
+import type { FrameCue } from "../../shared/cues";
+import type { BattleAction, SkillId } from "../../shared/ids";
+import type { Battle, Player } from "../../shared/state";
 import { useItem } from "../character/items";
 import { castRune, RUNE_PRACTICE } from "../character/magic";
-import { attackOf, defenseOf, type Player } from "../character/player";
-import { sneakChance, type SkillId } from "../character/skills";
+import { attackOf, defenseOf } from "../character/player";
+import { sneakChance } from "../character/skills";
 import type { Rng } from "../infra/rng";
-import type { FrameCue } from "../timeline";
 import {
   AMBUSH_COST,
   AMBUSH_FAIL_MULT,
@@ -18,10 +20,8 @@ import {
   FLEE_COST,
   POWER_COST,
   type Ally,
-  type Battle,
-  type BattleAction,
   type TurnResult,
-} from "./battle";
+} from "./rules";
 import {
   fightOdds,
   hurtBase,

@@ -1,6 +1,6 @@
 // 처음 화면·프롤로그·의뢰·일지·브라더후드·메인 이야기 공통 글.
 
-import { josa } from "./format";
+import { josa } from "../shared/format";
 
 export const RESUME_TEXT = {
   woke: ["눈을 뜬다. 여관 천장이다. 어디까지가 꿈이었는지 잘 모르겠다.", "마지막으로 머문 마을이다."],

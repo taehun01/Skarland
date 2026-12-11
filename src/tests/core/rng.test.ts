@@ -1,4 +1,4 @@
-// 난수 (core/rng.ts): 같은 시드는 같은 결과, 범위.
+// 난수 (core/infra/rng.ts)와 조사 (shared/format.ts): 같은 시드는 같은 결과, 범위.
 
 import { describe, expect, it } from "vitest";
 import { createRng } from "../../core/infra/rng";
@@ -31,7 +31,7 @@ describe("createRng", () => {
   });
 });
 
-import { josa } from "../../content/format";
+import { josa } from "../../shared/format";
 
 describe("조사", () => {
   it("받침에 따라 조사를 고른다", () => {

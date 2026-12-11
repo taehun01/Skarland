@@ -1,15 +1,17 @@
-// 세 자원과 룬 (F3, core/magic.ts): 기력·마력 소모와 회복, 룬 효과, 걸음·여관 회복.
+// 세 자원과 룬 (F3, core/character/magic.ts): 기력·마력 소모와 회복, 룬 효과, 걸음·여관 회복.
 
 import { describe, expect, it } from "vitest";
-import { RUNES } from "../../data/runes";
-import { RACES } from "../../data/races";
-import { battleTurn, FLEE_COST, POWER_COST, type Battle } from "../../core/combat/battle";
-import { newGame } from "../../core/game";
 import { innPrice } from "../../core/actions/town";
-import { STEP_REGEN } from "../../core/run";
 import { castRune, runeHeal } from "../../core/character/magic";
 import { BASE, newPlayer } from "../../core/character/player";
+import { battleTurn } from "../../core/combat/battle";
+import { FLEE_COST, POWER_COST } from "../../core/combat/rules";
+import { newGame } from "../../core/game";
 import { createRng } from "../../core/infra/rng";
+import { STEP_REGEN } from "../../core/run";
+import { RACES } from "../../data/races";
+import { RUNES } from "../../data/runes";
+import type { Battle } from "../../shared/state";
 import { asTurns, onRoad, reach, testPlayer as player } from "../testkit";
 
 const battle = (over: Partial<Battle["enemy"]> = {}): Battle => ({

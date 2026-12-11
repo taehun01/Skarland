@@ -3,13 +3,11 @@
 
 import { IRSA_AMBIENT } from "../../data/irsa/ambient";
 import { IRSA_TEXT } from "../../data/irsa/lines";
-import { REGIONS, type RegionId } from "../../data/regions";
-import type { Player } from "../character/player";
-import { damage, type Ally, type Battle } from "../combat/battle";
-import type { Enemy } from "../combat/enemy";
-import type { Weather } from "../explore/weather";
+import { REGIONS } from "../../data/regions";
+import type { RegionId, Weather } from "../../shared/ids";
+import type { Battle, Enemy, GameState, Player } from "../../shared/state";
+import { damage, type Ally } from "../combat/rules";
 import type { Rng } from "../infra/rng";
-import type { GameState } from "../state";
 import { IRSA, stageOf, TRUST, withMe } from "./companion";
 
 /** [임시값] 날씨 변화·던전 방에서 이르사가 한마디 보탤 확률 */

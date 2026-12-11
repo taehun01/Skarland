@@ -1,12 +1,13 @@
-// 턴제 싸움 한 턴(core/battle.ts)과 적 만들기(core/enemy.ts): 공격·강타·방어·도망·아이템, 레벨에 맞춘 적.
+// 턴제 싸움 한 턴(core/combat/battle.ts)과 적 만들기(core/combat/enemy.ts): 공격·강타·방어·도망·아이템, 레벨에 맞춘 적.
 
 import { describe, expect, it } from "vitest";
-import { REGIONS, REGION_IDS } from "../../data/regions";
-import { battleTurn, FLEE_CHANCE, GUARD_RATE, type Battle } from "../../core/combat/battle";
-import { ENEMY_LEVEL, enemyScale, startBattle, startBattleWith } from "../../core/combat/enemy";
 import { POTION_HEAL } from "../../core/character/items";
-import type { Player } from "../../core/character/player";
+import { battleTurn } from "../../core/combat/battle";
+import { ENEMY_LEVEL, enemyScale, startBattle, startBattleWith } from "../../core/combat/enemy";
+import { FLEE_CHANCE, GUARD_RATE } from "../../core/combat/rules";
 import { createRng } from "../../core/infra/rng";
+import { REGIONS, REGION_IDS } from "../../data/regions";
+import type { Battle, Player } from "../../shared/state";
 import { testPlayer } from "../testkit";
 
 // 낡은 손도끼(공격 3), 해진 털옷(방어 1)

@@ -1,10 +1,11 @@
 // 마을에서 말을 섞는다 (03 G2). 고르는 대화가 아니라, 내가 한 일에 따라 들리는 말이 바뀐다.
 // 다시 찾아간 고유 인물의 한마디(사람마다 하나)가 먼저, 그 뒤에 소문 몇 줄. 데이터는 data/rumors.ts.
 
-import { RUMORS, type RumorDef } from "../../data/rumors";
-import { meets } from "./flags";
+import { RUMORS } from "../../data/rumors";
+import type { RumorDef } from "../../data/rumors/types";
+import { meets } from "../../shared/flags";
+import type { RegionId } from "../../shared/ids";
 import type { Rng } from "../infra/rng";
-import type { RegionId } from "../../data/regions";
 
 /** [임시값] 한 번에 듣는 소문 수 [최소, 최대] (고유 인물의 말은 따로) */
 const RUMOR_COUNT: [number, number] = [2, 3];

@@ -5,10 +5,8 @@
 
 import { SKILL_TEXT } from "../../content/character";
 import { itemDef } from "../../data/items";
-import type { Player } from "./player";
-
-/** 기술 6개 (F4): 무기술, 방어, 파괴, 회복, 은신, 흥정 */
-export type SkillId = "weapon" | "block" | "destruction" | "restoration" | "sneak" | "speech";
+import type { SkillId } from "../../shared/ids";
+import type { Player } from "../../shared/state";
 
 export const SKILL_IDS: readonly SkillId[] = ["weapon", "block", "destruction", "restoration", "sneak", "speech"];
 
@@ -95,7 +93,7 @@ export const restorationBonus = (p: Player) => Math.floor(above(p, "restoration"
 export const SNEAK = { base: 0.35, perSkill: 0.03, heavy: 0.2, min: 0.05, max: 0.9 };
 
 /** [임시값] 턴제 전투 회피 확률: 기본 + 기민함 1당, 무거운 갑옷이면 크게 깎인다 */
-export const DODGE = { base: 0.05, perSkill: 0.008, heavy: 0.08, min: 0.02, max: 0.22 };
+const DODGE = { base: 0.05, perSkill: 0.008, heavy: 0.08, min: 0.02, max: 0.22 };
 
 /** 무거운 갑옷을 입고 있나 */
 export function heavyArmor(p: Player): boolean {

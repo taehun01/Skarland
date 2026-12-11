@@ -1,12 +1,13 @@
 // 화면 한 판의 묶음: 지금 게임과 화면 상태, 줄 단위 프레임 타임라인·최근 기록·연출을 관리하고 다시 그린다. main.ts 가 하나 만든다.
 
+import type { GameHooks } from "../core/context";
+import { isDarkUi } from "../core/explore/time";
 import { newGame, resumeGame, type Game } from "../core/game";
 import { randomSeed } from "../core/infra/rng";
 import type { SaveSlotId } from "../core/infra/save";
-import type { GameHooks } from "../core/run";
-import type { GameState } from "../core/state";
-import { sceneSegmentKey, type StoryFrame } from "../core/timeline";
-import { isDarkUi } from "../core/explore/time";
+import { sceneSegmentKey } from "../core/timeline";
+import type { StoryFrame } from "../shared/cues";
+import type { GameState } from "../shared/state";
 import { diffFrameFx, EMPTY_FX, takeSnapshot, type StateSnapshot } from "./fx";
 import { syncCursor } from "./input/cursor";
 import { render } from "./render";
@@ -76,12 +77,7 @@ export function createSession(app: HTMLElement, fixedSeed: number | null): Sessi
   prevSnap = takeSnapshot(initFrames[0].view);
 
   const ui: UiState = {
-    itemMenu: false,
-    runeMenu: false,
-    wordMenu: false,
-    mapMenu: false,
-    sellMenu: false,
-    boardMenu: false,
+    subMenu: null,
     overlay: null,
     bagCategory: "all",
     townTab: DEFAULT_TOWN_TAB,
@@ -128,6 +124,7 @@ export function createSession(app: HTMLElement, fixedSeed: number | null): Sessi
       s.pendingChoice = null;
       captured = [];
       ui.history = [];
+      ui.subMenu = null;
       ui.overlay = null;
       ui.bagCategory = "all";
       ui.townTab = DEFAULT_TOWN_TAB;
@@ -156,11 +153,7 @@ export function createSession(app: HTMLElement, fixedSeed: number | null): Sessi
     run: (f) => () => {
       captured = [];
       f();
-      ui.itemMenu = false;
-      ui.runeMenu = false;
-      ui.wordMenu = false;
-      ui.mapMenu = false;
-      ui.boardMenu = false;
+      if (ui.subMenu !== "sell") ui.subMenu = null;
       ui.overlay = null;
       ui.townTab = DEFAULT_TOWN_TAB;
       ui.cursor = 0;

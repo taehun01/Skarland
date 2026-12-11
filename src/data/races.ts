@@ -1,14 +1,10 @@
 // 종족 4개 (F2). 시작 수치 보너스와 시작 기술 보너스만 다르다 (고유 능력은 docs/open-questions.md).
 // 세계관 설명은 docs/world/README.md 종족. 숫자는 모두 [임시값].
 
-import type { RuneId } from "./runes";
-import type { SkillId } from "../core/character/skills";
-import { keysOf } from "../core/infra/keys";
+import type { RaceId, RuneId, SkillId } from "../shared/ids";
+import { keysOf } from "../shared/keys";
 
-/** 종족 4개 (data/races.ts) */
-export type RaceId = "northman" | "halfgiant" | "snowelf" | "wolfblood";
-
-export interface RaceDef {
+interface RaceDef {
   id: RaceId;
   name: string;
   /** 캐릭터 만들기 화면의 설명 */

@@ -1,9 +1,8 @@
 // 탐험·여행·마을·던전·야영·낮밤·날씨·숨은 장소 공통 글.
 
-import type { RoomKind } from "../core/explore/dungeon";
-import type { RegionId } from "../data/regions";
+import { josa } from "../shared/format";
+import type { RegionId, RoomKind } from "../shared/ids";
 import { RUNE_TEXT, SHOP_TEXT } from "./character";
-import { josa } from "./format";
 
 /** 던전 갈림길 단서 */
 export const ROOM_HINTS: Record<Exclude<RoomKind, "event" | "chief">, readonly string[]> = {

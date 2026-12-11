@@ -1,9 +1,8 @@
 // 고정·숨은 장소 타입과 고유 우두머리 적 정의.
 
-import type { FlagCond } from "../../core/world/flags";
-import type { ItemId } from "../items";
-import type { LetterId } from "../letters";
-import type { EnemyDef, RegionId } from "../regions";
+import type { FlagCond } from "../../shared/flags";
+import type { ItemId, LetterId, RegionId } from "../../shared/ids";
+import type { EnemyDef } from "../regions-types";
 
 export interface PlaceChief extends FlagCond {
   enemy: EnemyDef;

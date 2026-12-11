@@ -4,7 +4,8 @@ import { newDungeon } from "../core/explore/dungeon";
 import { newGame } from "../core/game";
 import { createRng } from "../core/infra/rng";
 import { RACE_IDS } from "../data/races";
-import { REGION_IDS, REGIONS, type RegionId } from "../data/regions";
+import { REGION_IDS, REGIONS } from "../data/regions";
+import type { RegionId } from "../shared/ids";
 import { botStep } from "./bot";
 import { CHECKPOINTS, type RunResult } from "./run";
 

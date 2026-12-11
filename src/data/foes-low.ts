@@ -1,6 +1,6 @@
 // 프로스트비크·파인쉐이드·본베일 초반 적의 넷째 줄과 맞서기 결과 글.
 
-import type { Foe } from "./foes";
+import type { Foe } from "./foes-types";
 
 export const FOES_LOW: Record<string, Foe> = {
   // ── 프로스트비크: 바다 ──

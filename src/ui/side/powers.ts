@@ -3,11 +3,11 @@
 import { SKILL_NAMES, WORD_TEXT } from "../../content/character";
 import { knownLetters, wovenOf } from "../../core/character/letters";
 import { SKILL_IDS } from "../../core/character/skills";
-import type { GameState } from "../../core/state";
 import { IRSA_TEXT } from "../../data/irsa/lines";
 import { LETTERS, WEAVES } from "../../data/letters";
 import { REGIONS } from "../../data/regions";
 import { RUNES } from "../../data/runes";
+import type { GameState } from "../../shared/state";
 import type { Handlers } from "../ui-state";
 import { small } from "../widgets";
 
@@ -50,7 +50,7 @@ export function renderPowersTab(body: HTMLElement, s: GameState, h: Handlers, fi
     acts.className = "item-actions";
     if (r.field && field) {
       const btn = small("쓰기", () => {
-        h.onRecordChoice(`${r.name} 사용`);
+        h.recordChoice(`${r.name} 사용`);
         h.keep((g) => g.cast(i));
       });
       if (p.mp < r.cost) {

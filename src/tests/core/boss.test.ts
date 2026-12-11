@@ -1,14 +1,14 @@
 // 우두머리 턴제 (05 S3): 예고와 고유 행동(내려치기·두 번·부하·굳히기), 약점, 빈틈.
 
 import { describe, expect, it } from "vitest";
+import { battleTurn } from "../../core/combat/battle";
+import { BOSS } from "../../core/combat/boss-turn";
+import { makeEnemy } from "../../core/combat/enemy";
+import { sceneTurn } from "../../core/combat/scene";
 import { BOSSES } from "../../data/bosses";
 import { PLACES } from "../../data/places";
 import { REGIONS } from "../../data/regions";
-import { battleTurn, type Battle } from "../../core/combat/battle";
-import { BOSS } from "../../core/combat/boss-turn";
-import { makeEnemy } from "../../core/combat/enemy";
-import type { Player } from "../../core/character/player";
-import { sceneTurn } from "../../core/combat/scene";
+import type { Battle, Player } from "../../shared/state";
 import { fixedRng, testPlayer } from "../testkit";
 
 const fixed = (x: number) => fixedRng(x, { int: (a: number) => a });

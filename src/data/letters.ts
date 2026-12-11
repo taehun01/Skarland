@@ -1,15 +1,14 @@
 // 옛 글자와 엮은 능력 (03 G9, docs/world/story-main.md "고대의 힘").
 // 거인 뼈에 새겨진 글자는 나에게만 보인다. 글자를 낱개로 익히고, 정해진 둘을 엮으면 능력 하나가 된다.
 // - 글자 넷: 불·멈춤(메인 첫 장 끝, 블리크본 배로우), 피(요툰립 동굴), 숨(스컬 리프트).
-// - 능력 넷: 정해진 쌍만 엮인다. 싸울 때만, 싸움마다 하나를 한 번 쓴다 (core/letters.ts).
+// - 능력 넷: 정해진 쌍만 엮인다. 싸울 때만, 싸움마다 하나를 한 번 쓴다 (core/character/letters.ts).
 // - 룬과 겹치지 않게: 룬은 마력으로 몇 번이고 쏘는 불길·서리·치유, 글자는 싸움마다 한 번 크게 판을 바꾸는 것.
-// 익힌 글자는 표식 letter:<id> 로 남는다. 세기 숫자는 core/letters.ts 의 [임시값].
+// 익힌 글자는 표식 letter:<id> 로 남는다. 세기 숫자는 core/character/letters.ts 의 [임시값].
 
-import { keysOf } from "../core/infra/keys";
+import type { LetterId, WeaveId } from "../shared/ids";
+import { keysOf } from "../shared/keys";
 
-export type LetterId = "fire" | "stop" | "blood" | "breath";
-
-export interface LetterDef {
+interface LetterDef {
   name: string;
   /** 뼈 위에서 보이는 생김새 (장면 글에 쓴다) */
   shape: string;
@@ -24,9 +23,7 @@ export const LETTERS: Record<LetterId, LetterDef> = {
 
 export const LETTER_IDS = keysOf(LETTERS);
 
-export type WeaveId = "shackle" | "boil" | "share" | "still";
-
-export interface WeaveDef {
+interface WeaveDef {
   name: string;
   /** 엮는 두 글자 */
   pair: readonly [LetterId, LetterId];

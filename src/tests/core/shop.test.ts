@@ -1,12 +1,6 @@
 // 캐릭터·장비·무게·물건·상점 (F2): 종족, 장착, 무게 막힘, 회복약·숫돌·부적, 사고팔기, 진열.
 
 import { describe, expect, it } from "vitest";
-import { DROPS, ITEM_IDS, itemDef } from "../../data/items";
-import { RACES, RACE_IDS } from "../../data/races";
-import { REGIONS, REGION_IDS } from "../../data/regions";
-import { guardRate } from "../../core/combat/battle";
-import { newGame } from "../../core/game";
-import { CAMPFIRE_HEAL } from "../../core/actions/road";
 import {
   BOMB_DAMAGE,
   GEAR_IDS,
@@ -20,11 +14,17 @@ import {
   TOWN_GEAR_STOCK,
   useItem,
 } from "../../core/character/items";
-import { attackOf, BASE, defenseOf, equip, loadOf, newPlayer, overloaded, START_KIT, type Player } from "../../core/character/player";
-import { createRng } from "../../core/infra/rng";
+import { attackOf, BASE, defenseOf, equip, loadOf, newPlayer, overloaded, START_KIT } from "../../core/character/player";
 import { blockBonus, weaponBonus } from "../../core/character/skills";
+import { guardRate } from "../../core/combat/rules";
+import { CAMPFIRE_HEAL } from "../../core/explore/time";
+import { newGame } from "../../core/game";
+import { createRng } from "../../core/infra/rng";
+import { DROPS, ITEM_IDS, itemDef } from "../../data/items";
+import { RACES, RACE_IDS } from "../../data/races";
+import { REGIONS, REGION_IDS } from "../../data/regions";
+import type { Enemy, Player } from "../../shared/state";
 import { asTurns, fightOnce, inScene, onRoad, reach, testPlayer } from "../testkit";
-import type { Enemy } from "../../core/combat/enemy";
 
 const player = (over: Partial<Player> = {}) => testPlayer({ hp: 10, maxHp: 20, bag: [], ...over });
 const enemy = (): Enemy => ({ id: "wolf", name: "적", hp: 20, maxHp: 20, atk: 4, def: 0, gold: [1, 1] });

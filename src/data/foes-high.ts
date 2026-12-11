@@ -1,6 +1,6 @@
 // 본베일·윈드워치·특수 적의 넷째 줄과 맞서기 결과 글.
 
-import type { Foe } from "./foes";
+import type { Foe } from "./foes-types";
 
 export const FOES_HIGH: Record<string, Foe> = {
   collector: {

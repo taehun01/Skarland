@@ -2,14 +2,15 @@
 
 import type { Game } from "../core/game";
 import type { SaveSlotId, SaveStore } from "../core/infra/save";
-import type { StoryFrame } from "../core/timeline";
-import type { RegionId } from "../data/regions";
+import type { StoryFrame } from "../shared/cues";
+import type { RegionId } from "../shared/ids";
 import type { FxEvent } from "./fx";
 
 export type OverlayView = "powers" | "gear" | "log" | "journal";
 export type BagCategory = "all" | "gear" | "use" | "misc";
-export type ArtView = "scene" | "map";
-export type TitleView = "menu" | "save" | "load";
+type SubMenu = "item" | "rune" | "word" | "map" | "sell" | "board";
+type ArtView = "scene" | "map";
+type TitleView = "menu" | "save" | "load";
 /** 마을 기본 탭: 출발(0) · 마을(1) · 이야기(2) 중 마을이 기본 */
 export const DEFAULT_TOWN_TAB = 1;
 
@@ -20,76 +21,49 @@ export interface HistoryEntry {
 }
 
 export interface Handlers {
-  /** 게임을 움직이고 다시 그린다. 행동 뒤 아이템·룬·옛 글자·지도·게시판 목록은 닫힌다 */
+  /** 게임을 움직이고 다시 그린다. 행동 뒤 하위 메뉴·보조 화면은 닫힌다 */
   play(f: (g: Game) => void): void;
   /** 목록을 닫지 않고 게임을 움직인다 (팔기 목록·짐 칸·게시판·레벨업처럼 연달아 할 때) */
   keep(f: (g: Game) => void): void;
   /** 최근 기록에 남길 직전 선택지 기록 */
-  onRecordChoice(label: string): void;
-  /** 개발 모드 토글 */
-  onToggleDevMode(): void;
-  /** 메인 화면으로 나가기 */
-  onOpenTitle(): void;
-  /** 메인 화면에서 진행 중인 판으로 돌아가기 */
-  onResumeCurrent(): void;
-  /** 새로 시작하기 전 짧은 세계 도입(프롤로그)으로 들어간다 */
-  onStartPrologue(): void;
-  /** 프롤로그 다음 장으로 넘긴다 */
-  onPrologueNext(): void;
-  /** 프롤로그에서 메인 화면으로 돌아간다 */
-  onPrologueBack(): void;
-  /** 한 문장씩 넘기기 */
-  onNextLine(): void;
-  /** 메인 화면 하위 보기 전환(기본·저장·불러오기) */
-  onTitleView(view: TitleView): void;
-  /** 지정한 수동 저장 칸(0~2)에 현재 상태를 저장한다 */
-  onSaveSlot(slot: 0 | 1 | 2): void;
-  /** 지정한 저장 칸(자동 또는 수동 0~2)에서 이어 한다 */
-  onLoadSlot(id: SaveSlotId): void;
-  /** 전투 중 옛 글자 목록 열기/닫기 (03 G9) */
-  onWordMenu(open: boolean): void;
-  /** 개발용 바로 시작 */
-  onSkipOpening(): void;
-  /** 개발용 이르사 동행 상태로 바로 시작 */
-  onSkipWithIrsa(): void;
-  /** 알려진 숨은 장소로 곁길을 간다 (03 G5) */
-  onSidetrip(placeId: string): void;
-  /** 이웃 지역으로 길을 떠난다 (장면 칸은 장면 보기로 돌린다) */
-  onDepart(to: RegionId): void;
-  /** 길 위에서 세계 지도를 통해 출발 마을로 발길을 돌린다 */
-  onTurnBack(): void;
-  /** 마을에서 지도(목적지 목록) 열기/닫기 (화면 상태라 게임 로직엔 없다) */
-  onMapMenu(open: boolean): void;
-  /** 마을 게시판 열기/닫기 */
-  onBoardMenu(open: boolean): void;
-  /** 보조 화면(기술·가방·기록·일지) 열기/전환/닫기 */
-  onOverlay(view: OverlayView | null): void;
-  /** 가방 내부 카테고리 전환 (전체·장비·소모품·기타) */
-  onBagCategory(cat: BagCategory): void;
-  /** 마을 선택지 가로 카테고리 전환 */
-  onTownTab(index: number): void;
-  /** 상단 도트 영역 장면/지도 전환 */
-  onArtView(view: ArtView): void;
-  /** 전투 중 아이템 목록 열기/닫기 (화면 상태라 게임 로직엔 없다) */
-  onItemMenu(open: boolean): void;
-  /** 전투 중 룬 목록 열기/닫기 */
-  onRuneMenu(open: boolean): void;
-  /** 상점에서 팔기 목록 열기/닫기 */
-  onSellMenu(open: boolean): void;
-  /** 상점을 나간다 (팔기 목록도 닫는다) */
-  onLeaveShop(): void;
-  /** 새 판을 오프닝부터 시작한다 */
-  onRestart(): void;
+  recordChoice(label: string): void;
+  /** 처음 화면·저장·불러오기·프롤로그 */
+  title: {
+    open(): void;
+    resume(): void;
+    view(view: TitleView): void;
+    save(slot: 0 | 1 | 2): void;
+    load(id: SaveSlotId): void;
+    startPrologue(): void;
+    nextPrologue(): void;
+    backPrologue(): void;
+    restart(): void;
+  };
+  /** 화면 이동·하위 메뉴·보조 화면·지도 행동 */
+  nav: {
+    nextLine(): void;
+    subMenu(menu: SubMenu | null): void;
+    overlay(view: OverlayView | null): void;
+    bagCategory(cat: BagCategory): void;
+    townTab(index: number): void;
+    artView(view: ArtView): void;
+    depart(to: RegionId): void;
+    sidetrip(placeId: string): void;
+    turnBack(): void;
+    leaveShop(): void;
+  };
+  /** 개발 디버그 모드 */
+  dev: {
+    toggle(): void;
+    skipOpening(): void;
+    skipWithIrsa(): void;
+  };
 }
 
 /** 게임 상태가 아닌 화면만의 상태 */
 export interface UiState {
-  itemMenu: boolean;
-  runeMenu: boolean;
-  wordMenu: boolean;
-  mapMenu: boolean;
-  sellMenu: boolean;
-  boardMenu: boolean;
+  /** 현재 열린 하위 선택지 메뉴(전투 아이템/룬/옛 글자, 마을 지도/게시판, 상점 팔기) */
+  subMenu: SubMenu | null;
   overlay: OverlayView | null;
   bagCategory: BagCategory;
   townTab: number;

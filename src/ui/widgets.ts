@@ -40,7 +40,7 @@ export function choiceList(box: HTMLElement, h: Handlers): ChoiceList {
     add(label, onClick, disabled = false, reason?: string) {
       const chosen = choiceTextOf(label);
       const b = button(choiceHtml(label, disabled ? reason : undefined), () => {
-        h.onRecordChoice(chosen);
+        h.recordChoice(chosen);
         onClick();
       });
       b.disabled = disabled;
@@ -64,7 +64,7 @@ export function choiceList(box: HTMLElement, h: Handlers): ChoiceList {
 }
 
 /** 선택지 HTML 에서 긴 부가 설명(.dim, .equip-diff, .choice-reason)을 빼고 기록용 핵심 텍스트만 뽑는다 */
-export function choiceTextOf(html: string): string {
+function choiceTextOf(html: string): string {
   const el = document.createElement("div");
   el.innerHTML = html;
   const full = (el.textContent ?? "").replace(/\s+/g, " ").trim();

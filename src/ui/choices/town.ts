@@ -1,21 +1,20 @@
 // 마을 선택지: 브라더후드 회관 안, 게시판, 지도(떠날 곳·곁길), 마을 가로 카테고리 탭(출발 / 마을 / 이야기).
 
-import { BROTHER_TEXT, QUEST_TEXT } from "../../content/world";
-import { PLACE_TEXT, TOWN_TEXT, TRAVEL_TEXT } from "../../content/explore";
 import { RUNE_TEXT } from "../../content/character";
+import { PLACE_TEXT, TOWN_TEXT, TRAVEL_TEXT } from "../../content/explore";
+import { BROTHER_TEXT, QUEST_TEXT } from "../../content/world";
+import { innPrice } from "../../core/actions/town";
+import { neighbors } from "../../core/explore/travel";
 import { canUse, hallEvents, RANK_ARMORY, RANK_FREE_REST } from "../../core/world/brotherhood";
 import { needsRest, townAction } from "../../core/world/companion-ops";
-import { meets } from "../../core/world/flags";
-import { innPrice } from "../../core/actions/town";
-import type { Player } from "../../core/character/player";
 import { MAX_QUESTS, questTitle } from "../../core/world/quests";
-import type { GameState } from "../../core/state";
 import { hasTalk } from "../../core/world/talk";
-import { neighbors } from "../../core/explore/travel";
 import { townEvents } from "../../data/events/registry";
 import { IRSA_TEXT } from "../../data/irsa/lines";
 import { itemDef } from "../../data/items";
 import { SAGA_ENTRIES } from "../../data/main";
+import { meets } from "../../shared/flags";
+import type { GameState, Player } from "../../shared/state";
 import { knownPlaces, placeDone } from "../../data/places";
 import { REGIONS } from "../../data/regions";
 import type { Handlers, UiState } from "../ui-state";
@@ -40,7 +39,7 @@ interface TownTabEntry {
 export function townChoices(box: HTMLElement, c: ChoiceList, s: GameState, p: Player, ui: UiState, h: Handlers, heavy: boolean): void {
   const { add, note } = c;
   // 마을: 게시판 / 지도 / 기본 메뉴
-  if (ui.boardMenu) {
+  if (ui.subMenu === "board") {
     note(QUEST_TEXT.boardTitle);
     if (s.board.length === 0) note(QUEST_TEXT.boardEmpty);
     if (s.quests.length >= MAX_QUESTS) note(QUEST_TEXT.full(MAX_QUESTS));
@@ -53,24 +52,24 @@ export function townChoices(box: HTMLElement, c: ChoiceList, s: GameState, p: Pl
         "의뢰 가득 참"
       );
     });
-    add(QUEST_TEXT.boardBack, () => h.onBoardMenu(false));
+    add(QUEST_TEXT.boardBack, () => h.nav.subMenu(null));
     return;
   }
-  if (ui.mapMenu) {
+  if (ui.subMenu === "map") {
     note(TOWN_TEXT.mapTitle);
     for (const n of neighbors(s.at)) {
-      const btn = add(TRAVEL_TEXT.go(REGIONS[n.to].name), () => h.onDepart(n.to), heavy, "과적");
+      const btn = add(TRAVEL_TEXT.go(REGIONS[n.to].name), () => h.nav.depart(n.to), heavy, "과적");
       btn.dataset.mapTarget = `depart:${n.to}`;
     }
     const known = knownPlaces(s.at, s.flags);
     if (known.length) {
       note(PLACE_TEXT.knownTitle);
       for (const pl of known) {
-        const btn = add((placeDone(pl, s.flags) ? PLACE_TEXT.goEmpty : PLACE_TEXT.go)(pl.name), () => h.onSidetrip(pl.id), heavy, "과적");
+        const btn = add((placeDone(pl, s.flags) ? PLACE_TEXT.goEmpty : PLACE_TEXT.go)(pl.name), () => h.nav.sidetrip(pl.id), heavy, "과적");
         btn.dataset.mapTarget = `spot:${pl.id}`;
       }
     }
-    add(TOWN_TEXT.mapBack, () => h.onMapMenu(false));
+    add(TOWN_TEXT.mapBack, () => h.nav.subMenu(null));
     return;
   }
 
@@ -84,7 +83,7 @@ export function townChoices(box: HTMLElement, c: ChoiceList, s: GameState, p: Pl
     {
       label: "출발",
       render(list) {
-        list.add(TOWN_TEXT.map, () => h.onMapMenu(true));
+        list.add(TOWN_TEXT.map, () => h.nav.subMenu("map"));
       },
     },
     {
@@ -93,7 +92,7 @@ export function townChoices(box: HTMLElement, c: ChoiceList, s: GameState, p: Pl
         list.add(TOWN_TEXT.inn(town.inn, inn), () => h.play((g) => g.inn()), Boolean(innReason), innReason);
         list.add(TOWN_TEXT.shop, () => h.play((g) => g.openShop()));
         list.add(RUNE_TEXT.shop, () => h.play((g) => g.openRunes()));
-        list.add(QUEST_TEXT.boardButton, () => h.onBoardMenu(true));
+        list.add(QUEST_TEXT.boardButton, () => h.nav.subMenu("board"));
         if (s.at === "bones") list.add(BROTHER_TEXT.hallButton, () => h.play((g) => g.openHall()));
       },
     },
@@ -137,7 +136,7 @@ export function townChoices(box: HTMLElement, c: ChoiceList, s: GameState, p: Pl
     b.setAttribute("aria-selected", String(i === activeIdx));
     b.dataset.townTab = String(i);
     b.textContent = t.label;
-    b.addEventListener("click", () => h.onTownTab(i));
+    b.addEventListener("click", () => h.nav.townTab(i));
     tabBar.append(b);
   });
   tabBar.insertAdjacentHTML("beforeend", `<span class="tab-key dim" aria-hidden="true">D</span>`);

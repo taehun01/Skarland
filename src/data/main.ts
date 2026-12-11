@@ -1,5 +1,5 @@
 // 메인 이야기 첫 장 (03 G8, docs/world/story-main.md). 고정 장면 틀은 오프닝(data/opening.ts)과 같다: 장면마다 글과 고를 거리,
-// 고르면 다음 장면으로 가고 "end" 면 장면 틀이 닫힌다. 처리하는 쪽은 core/play-story.ts (state.saga).
+// 고르면 다음 장면으로 가고 "end" 면 장면 틀이 닫힌다. 처리하는 쪽은 core/actions/story.ts (state.saga).
 // 흐름: 계기(레벨이 MAIN_LEVEL 을 넘은 뒤 어느 마을에든 닿으면, m_rumor) → 본베일 아슬라크(마을 버튼, m_aslak)
 //   → 블리크본 배로우(고정 장소, data/places.ts knee_barrow, 방은 data/events/bones.ts) → 쓰러진 부두목(끝 장면, m_fallen)
 //   → 아슬라크에게 장부를 알린다(마을 버튼, m_report, 고르지 않아도 첫 장은 끝나 있다).
@@ -8,16 +8,15 @@
 // 글자: 오프닝 뒤로 거인 뼈의 흠집이 눈에 걸리지만, 읽히는 글자라고 처음 알아채는 것은 m_fragment 다.
 //   첫 장 끝(m_fallen)에서 불·멈춤을 익혀 불타는 족쇄를 엮는다 (data/letters.ts).
 
-import type { FlagCond } from "../core/world/flags";
-import type { SceneCue } from "../core/timeline";
-import type { RegionId } from "./regions";
+import type { SceneCue } from "../shared/cues";
+import type { FlagCond } from "../shared/flags";
+import type { LetterId, RegionId } from "../shared/ids";
 import type { BarrowDeed, Deed } from "./events/types";
-import type { LetterId } from "./letters";
 
 /** [임시값] 메인 첫 장의 계기가 붙는 레벨 */
 export const MAIN_LEVEL = 6;
 
-export interface SagaOption {
+interface SagaOption {
   label: string;
   /** 다음 장면 id. "end" 면 장면 틀이 닫힌다 */
   next: string;
@@ -36,7 +35,7 @@ export interface SagaOption {
   log?: string;
 }
 
-export interface SagaScene {
+interface SagaScene {
   id: string;
   /** 머리줄에 보이는 곳 이름. 없으면 지금 있는 곳 */
   place?: string;
@@ -57,7 +56,7 @@ export interface SagaScene {
 }
 
 /** 마을에서 찾아가 여는 장면 (마을 버튼) */
-export interface SagaEntry extends FlagCond {
+interface SagaEntry extends FlagCond {
   id: string;
   town: RegionId;
   label: string;

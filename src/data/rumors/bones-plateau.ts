@@ -1,6 +1,6 @@
 // 본베일·윈드워치 소문과 메인 이야기 소문.
 
-import type { RumorDef } from "../rumors";
+import type { RumorDef } from "./types";
 
 export const BONES_PLATEAU_RUMORS: readonly RumorDef[] = [
   // ═══ 본베일 ═══

@@ -1,16 +1,14 @@
 // 일반 싸움 장면의 확률·피해 어림과 적 고유 넷째 줄 판정 (실행은 core/combat/scene.ts).
 
-import { FOES, type Trick } from "../../data/foes";
-import { attackOf, defenseOf, type Player } from "../character/player";
-import { heavyArmor, SNEAK, sneakChance, START_SKILL, type SkillId } from "../character/skills";
+import { FOES } from "../../data/foes";
+import type { Trick } from "../../data/foes-types";
+import type { BattleAction, SkillId } from "../../shared/ids";
+import type { Battle, Enemy, GameState, Player } from "../../shared/state";
+import { attackOf, defenseOf } from "../character/player";
+import { heavyArmor, SNEAK, sneakChance, START_SKILL } from "../character/skills";
 import type { Rng } from "../infra/rng";
-import type { GameState } from "../state";
 import { withMe } from "../world/companion";
-import { AMBUSH_MULT, FIGHT_ST_GAIN, FLEE_CHANCE, POWER_COST, POWER_MULT, type Battle, type BattleAction } from "./battle";
-import type { Enemy } from "./enemy";
-
-/** 장면 싸움에서 고르는 행동 */
-export type SceneAction = "sneak" | "ambush" | "fight" | "press" | "flee" | "trick" | "spell" | "item";
+import { AMBUSH_MULT, FIGHT_ST_GAIN, FLEE_CHANCE, POWER_COST, POWER_MULT } from "./rules";
 
 /** [임시값] 장면 판정 수치 */
 export const SCENE = {
@@ -32,7 +30,7 @@ export const SCENE = {
   cap: { hurt: 0.45, pushed: 0.3, press: { clean: 0.2, hurt: 0.45, pushed: 0.55 } },
 };
 
-export interface Odds {
+interface Odds {
   clean: number;
   hurt: number;
   pushed: number;

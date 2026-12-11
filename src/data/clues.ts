@@ -2,9 +2,9 @@
 // 표식이 맞는 줄이 모두 보인다. 사슬이 끝나면 안 보이게 without 에 끝 표식을 단다.
 // 친절함: 다음 갈 곳을 분명히 적는다. — 첫 사슬이라 따라가는 길이 보여야 해서. ★1 점검에서 다시 본다.
 
-import type { FlagCond } from "../core/world/flags";
+import type { FlagCond } from "../shared/flags";
 
-export interface ClueDef extends FlagCond {
+interface ClueDef extends FlagCond {
   text: string;
 }
 

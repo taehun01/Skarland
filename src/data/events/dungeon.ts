@@ -2,7 +2,7 @@
 // 숫자는 모두 [임시값]. 형식은 ./types.ts.
 
 import type { EventDef } from "./types";
-import type { RegionId } from "../regions";
+import type { RegionId } from "../../shared/ids";
 
 export const DUNGEON_FEATURES: Record<RegionId, string> = {
   harbor: "hold_tide",

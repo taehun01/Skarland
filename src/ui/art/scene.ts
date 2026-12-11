@@ -1,13 +1,13 @@
 // 장면 칸 도트 그림 고르기: 지금 상태(오프닝·이야기·야영·여관·회관·상점·던전·길·마을)에 맞는 하이브리드 PNG 배경 + 오버레이와 적을 겹친다.
 
-import type { GameState } from "../../core/state";
-import type { FrameCue } from "../../core/timeline";
 import { isNight } from "../../core/explore/time";
 import { eventById } from "../../data/events/registry";
 import { sagaScene } from "../../data/main";
 import { openingScene } from "../../data/opening";
 import { placeById } from "../../data/places";
 import { REGIONS } from "../../data/regions";
+import type { FrameCue } from "../../shared/cues";
+import type { GameState } from "../../shared/state";
 import { enemySpriteSvg } from "./enemies/enemy";
 import {
   campSceneKey,

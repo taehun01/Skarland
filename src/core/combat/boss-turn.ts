@@ -4,12 +4,14 @@ import { BATTLE_TEXT, BOSS_TEXT } from "../../content/combat";
 import { WORD_TEXT } from "../../content/character";
 import { BOSSES, type Boss } from "../../data/bosses";
 import { ELITES } from "../../data/elites";
-import { defenseOf, type Player } from "../character/player";
-import { dodgeChance, type SkillId } from "../character/skills";
+import type { FrameCue } from "../../shared/cues";
+import type { SkillId } from "../../shared/ids";
+import type { Battle, Player } from "../../shared/state";
+import { defenseOf } from "../character/player";
+import { dodgeChance } from "../character/skills";
 import type { Rng } from "../infra/rng";
-import type { FrameCue } from "../timeline";
 import { IRSA } from "../world/companion";
-import { damage, guardRate, type Ally, type Battle, type TurnResult } from "./battle";
+import { damage, guardRate, type Ally, type TurnResult } from "./rules";
 
 /**
  * [임시값] 우두머리 규칙(data/bosses.ts).
@@ -58,7 +60,7 @@ export function burnWeak(b: Battle, dealt: number, emit: (line: string, cue?: Fr
   emit(BOSS_TEXT.weak.fire(e.name, more));
 }
 
-export interface EnemyTurnCtx {
+interface EnemyTurnCtx {
   b: Battle;
   p: Player;
   boss: Boss | undefined;

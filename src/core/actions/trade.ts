@@ -1,15 +1,17 @@
-// 상점·룬새김이 안의 행동: 사기, 팔기, 룬 새기기, 나가기. 값 계산은 core/items.ts·core/skills.ts.
+// 상점·룬새김이 안의 행동: 사기, 팔기, 룬 새기기, 나가기. 값 계산은 core/character/items.ts·core/character/skills.ts.
 
 import { SHOP_TEXT } from "../../content/character";
 import { runeLearnedAt, runeLeaveAt, shopBoughtAt, shopLeaveAt, shopSoldAt } from "../../content/explore";
 import { BROTHER_TEXT } from "../../content/world";
 import { itemDef } from "../../data/items";
-import { RUNE_IDS, RUNES, type RuneId } from "../../data/runes";
-import { nextStep } from "../flow";
+import { RUNE_IDS, RUNES } from "../../data/runes";
+import type { RuneId } from "../../shared/ids";
 import { buyPrice, sellPrice, shopPrice } from "../character/items";
-import { emitBroken, practice, type Run } from "../run";
-import { clearStory, pushLine } from "../timeline";
 import { sellRate, speechPractice } from "../character/skills";
+import type { Run } from "../context";
+import { nextStep } from "../flow";
+import { emitBroken, practice } from "../run";
+import { clearStory, pushLine } from "../timeline";
 
 export interface TradeActions {
   /** 상점 진열 index 번을 산다. 무게를 넘어도 살 수 있다 (넘으면 걷지 못한다). */

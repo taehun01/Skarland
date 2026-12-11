@@ -1,7 +1,7 @@
 // 아이템·상점·룬·기술·레벨·짐·옛 글자 공통 글.
 
-import type { SkillId } from "../core/character/skills";
-import { josa } from "./format";
+import { josa } from "../shared/format";
+import type { SkillId } from "../shared/ids";
 
 export const ITEM_TEXT = {
   potion: (heal: number) =>

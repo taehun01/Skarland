@@ -1,22 +1,23 @@
-// 싸움 행동 한 번과 그 뒤처리: 장면 싸움(core/scene.ts)·턴제(core/battle.ts)를 돌리고, 오프닝 구조·전리품·정예 보상·끝난 뒤 흐름.
+// 싸움 행동 한 번과 그 뒤처리: 장면 싸움(core/combat/scene.ts)·턴제(core/combat/battle.ts)를 돌리고, 오프닝 구조·전리품·정예 보상·끝난 뒤 흐름.
 
 import { BAG_TEXT } from "../../content/character";
 import { itemDef } from "../../data/items";
 import { OPENING_RESCUE, openingScene } from "../../data/opening";
-import { battleTurn, type BattleAction } from "../combat/battle";
-import { afterBattle, allyOf } from "../world/companion-ops";
-import { rollElitePrize } from "../explore/dungeon";
-import { sceneDone } from "../flow";
+import type { FrameCue } from "../../shared/cues";
+import type { BattleAction, SkillId } from "../../shared/ids";
 import { rollDrops } from "../character/items";
 import { wovenOf } from "../character/letters";
-import { chiefDone, retreatFromBattle } from "./dungeon";
-import { enterScene } from "./story";
-import { onKill } from "../world/quests";
-import { checkDeath, practice, tier, type Run } from "../run";
-import { clearStory, pushLine, pushLines, type FrameCue } from "../timeline";
+import { battleTurn } from "../combat/battle";
 import { sceneTurn } from "../combat/scene";
 import { sceneCtx } from "../combat/scene-odds";
-import type { SkillId } from "../character/skills";
+import type { Run } from "../context";
+import { rollElitePrize } from "../explore/dungeon";
+import { checkDeath, practice, tier } from "../run";
+import { clearStory, pushLine, pushLines } from "../timeline";
+import { afterBattle, allyOf } from "../world/companion-ops";
+import { onKill } from "../world/quests";
+import { chiefDone, retreatFromBattle, sceneDone } from "./dungeon";
+import { enterScene } from "./story";
 
 export interface BattleActions {
   /** 전투 행동을 한다. "item" 이면 index 번 짐, "spell" 이면 index 번 룬, "word" 면 index 번 엮은 능력. 전투 중이 아니면 아무 일도 없다. */
